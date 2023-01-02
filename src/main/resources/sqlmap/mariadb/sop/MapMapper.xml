@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sop.mapper.MapMapper">
+	<select id="getMaps" resultType="com.psm.boot.sop.model.MapModel">
+		/* MapMapper.getMaps */
+		SELECT sm.sop_map_id
+              ,sm.plant_cd
+              ,plant.code_name as plant_name
+              ,sm.map_name
+              ,sm.ratio
+              ,sm.use_flag
+              ,mapFile.sys_attach_file_id
+              ,mapFile.content_type
+              ,sm.sort_order
+          FROM sop_map sm
+         INNER JOIN sys_code_mst plant ON sm.plant_cd = plant.code 
+                                      AND plant.code_grp_cd = 'PLANT_CD'
+          LEFT OUTER JOIN sys_attach_file mapFile ON sm.sop_map_id = mapFile.task_key 
+                                                 AND mapFile.task_class_cd = 'WORK_MAP'
+                                                 AND mapFile.del_flag = 'N'
+        <where>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+           AND sm.use_flag = #{useFlag}
+        </if>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           AND sm.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+             #{item}
+           </foreach>
+        </if>
+        <if test='haveMap != null and !"".equals(haveMap)'>
+           AND ifnull(mapFile.sys_attach_file_id, '') != ''
+        </if>
+        </where>
+        order by sm.sort_order
+	</select>
+  
+	<select id="getMap" resultType="com.psm.boot.sop.model.MapModel">
+		/* MapMapper.getMap */
+		SELECT sm.sop_map_id
+              ,sm.plant_cd
+              ,plant.code_name as plant_name
+              ,sm.map_name
+              ,sm.ratio
+              ,sm.use_flag
+              ,mapFile.sys_attach_file_id
+              ,mapFile.content_type
+              ,sm.sort_order
+          FROM sop_map sm
+         INNER JOIN sys_code_mst plant ON sm.plant_cd = plant.code 
+                                      AND plant.code_grp_cd = 'PLANT_CD'
+          LEFT OUTER JOIN sys_attach_file mapFile ON sm.sop_map_id = mapFile.task_key 
+                                           AND mapFile.task_class_cd = 'WORK_MAP'
+                                                 AND mapFile.del_flag = 'N'
+         WHERE sm.sop_map_id = #{sopMapId}
+	</select>
+  
+	<insert id="insertMap" parameterType="com.psm.boot.sop.model.MapModel">
+		/* MapMapper.insertMap */
+        <selectKey keyProperty="sopMapId" resultType="String" order="BEFORE">
+            select seq_nextval('SOP_MAP_ID')
+        </selectKey>
+		insert into sop_map
+        (
+            sop_map_id
+            , plant_cd
+            , map_name
+            , ratio
+            , sort_order
+            , use_flag
+            , reg_user_id
+            , reg_dt
+        )
+         values (
+            #{sopMapId}
+            , #{plantCd}
+            , #{mapName}
+            , #{ratio}
+            , #{sortOrder}
+            , #{useFlag}
+            , #{regUserId}
+            , #{regDt}
+        )
+	</insert>
+  
+	<update id="updateMap" parameterType="com.psm.boot.sop.model.MapModel">
+		/* MapMapper.updateMap */
+		UPDATE sop_map
+           SET plant_cd = #{plantCd}
+              ,map_name = #{mapName}
+              ,ratio = #{ratio}
+              ,sort_order = #{sortOrder}
+              ,use_flag = #{useFlag}
+              ,chg_user_id = #{chgUserId}
+              ,chg_dt = #{chgDt}
+         WHERE sop_map_id = #{sopMapId}
+	</update>
+  
+    <select id="getMapRecent" resultType="com.psm.boot.sop.model.MapModel">
+        /* MapMapper.getMapRecent */
+        SELECT sm.sop_map_id
+              ,sm.plant_cd
+              ,plant.code_name as plant_name
+              ,sm.map_name
+              ,sm.use_flag
+              ,sm.ratio
+              ,mapFile.sys_attach_file_id
+              ,mapFile.content_type
+          FROM sop_map sm
+         INNER JOIN sys_code_mst plant ON sm.plant_cd = plant.code 
+                                      AND plant.code_grp_cd = 'PLANT_CD'
+         INNER JOIN sys_attach_file mapFile ON sm.sop_map_id = mapFile.task_key 
+                                           AND mapFile.task_class_cd = 'WORK_MAP'
+         WHERE 1=1
+        <if test='useFlag != null and !"".equals(useFlag)'>
+           AND sm.use_flag = #{useFlag}
+        </if>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           AND sm.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+             #{item}
+           </foreach>
+        </if>
+         ORDER BY sm.sort_order
+         LIMIT 1
+    </select>
+  
+    <select id="getMapProcesses" resultType="com.psm.boot.sop.model.MapProcessModel">
+        /* MapMapper.getMapProcesses */
+        SELECT sop_map_process_id
+              ,sop_map_id
+              ,process_cd
+              ,process_name
+              ,map_name
+              ,x
+              ,y
+              ,w
+              ,h
+          FROM sop_map_process
+         WHERE sop_map_id = #{sopMapId}
+    </select>
+  
+    <insert id="insertMapProcess" parameterType="com.psm.boot.sop.model.MapProcessModel">
+        /* MapMapper.insertMapProcess */
+        <selectKey keyProperty="sopMapProcessId" resultType="String" order="BEFORE">
+            select seq_nextval('SOP_MAP_PROCESS_ID')
+        </selectKey>
+        INSERT INTO sop_map_process
+        (
+            sop_map_process_id
+            , sop_map_id
+            , process_cd
+            , process_name
+            , map_name
+            , x
+            , y
+            , w
+            , h
+            , reg_user_id
+            , reg_dt
+        )
+         VALUES (
+            #{sopMapProcessId}
+            , #{sopMapId}
+            , #{processCd}
+            , #{processName}
+            , #{mapName}
+            , #{x}
+            , #{y}
+            , #{w}
+            , #{h}
+            , #{regUserId}
+            , #{regDt}
+        )
+    </insert>
+    
+    <update id="updateMapProcess" parameterType="com.psm.boot.sop.model.MapProcessModel">
+        /* MapMapper.updateMapProcess */
+        update sop_map_process
+           set x = #{x}
+              ,y = #{y}
+              ,w = #{w}
+              ,h = #{h}
+              ,chg_user_id = #{chgUserId}
+              ,chg_dt = #{chgDt}
+         WHERE sop_map_process_id = #{sopMapProcessId}
+    </update>
+    
+    <delete id="deleteMapProcess">
+        /* MapMapper.deleteMapProcess */
+        DELETE FROM sop_map_process
+         WHERE sop_map_process_id = #{sopMapProcessId}
+    </delete>
+    
+</mapper>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sys.mapper.UserFavoriteMapper">
+	<select id="getUserFavorites" resultType="com.psm.boot.sys.model.UserFavoriteModel">
+		/* UserFavoriteMapper.getUserFavorites */
+		select
+			suf.user_id 
+			, suf.sys_menu_id 
+			, sm.menu_nm as title
+			, sm.url as href
+			, suf.sort_order 
+			, 'star' as icon
+			, sm.manual_flag
+		  from sys_user_favorites suf inner join sys_menu sm 
+		    on suf.sys_menu_id = sm.sys_menu_id
+		 where suf.user_id = #{userId}
+		 order by suf.sort_order
+	</select>
+	<insert id="insertUserFavorite">
+		/* UserFavoriteMapper.insertUserFavorite */
+		insert into sys_user_favorites
+		(
+		    user_id
+		    , sys_menu_id
+		    , sort_order
+		)
+		 values (
+		    #{userId}
+		    , #{sysMenuId}
+		    , #{sortOrder}
+		)
+	</insert>
+	<delete id="deleteUserFavoriteByUser">
+		/* UserFavoriteMapper.deleteUserFavoriteByUser */
+		delete from sys_user_favorites
+		 where user_id = #{userId}
+	</delete>
+	<delete id="deleteUserFavoriteByMenu">
+		/* UserFavoriteMapper.deleteUserFavoriteByMenu */
+		delete from sys_user_favorites
+		 where user_id = #{userId}
+		   and sys_menu_id = #{sysMenuId}
+	</delete>
+</mapper>

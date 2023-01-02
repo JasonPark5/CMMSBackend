@@ -1,0 +1,78 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.mdm.mapper.DeptManagerMapper">
+    <select id="getDeptManagers" resultType="com.psm.boot.mdm.model.DeptManagerModel">
+        /* DeptManagerMapper.getDeptManagers */
+        select mdm.plant_cd
+              , plant.code_name as plant_name
+              , mdm.dept_cd 
+              , md.dept_name 
+              , mdm.user_id 
+              , mu.user_name 
+              , mdm.dept_ban 
+              , mdm.dept_jo 
+              , mu.spot_cd 
+              , fn_GetCommCdNm('SPOT_CD',mu.spot_cd,#{lang}) as spot_name
+              , mu.job_cd 
+              , fn_GetCommCdNm('JOB_CD',mu.job_cd,#{lang}) as job_name
+          from mdm_dept_manager mdm
+         inner join mdm_user mu
+            on mdm.user_id = mu.user_id 
+           and mu.retire_flag = 'N'
+         inner join mdm_dept md
+            on mu.dept_cd = md.dept_cd 
+         inner join sys_code_mst plant 
+            on mdm.plant_cd = plant.code 
+           and plant.code_grp_cd = 'PLANT_CD'
+        <where>
+        <if test='deptCd != null and !"".equals(deptCd)'>
+            and mdm.dept_cd = #{deptCd}
+        </if>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and mdm.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        </where>
+         order by mdm.plant_cd, mdm.dept_cd
+    </select>
+	<insert id="insertDeptManager">
+		/* DeptManagerMapper.insertDeptManager */
+		insert into mdm_dept_manager
+		(
+		    plant_cd
+		    , dept_cd
+		    , dept_ban
+		    , dept_jo
+		    , user_id
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{plantCd}
+		    , #{deptCd}
+		    , #{deptBan}
+		    , #{deptJo}
+		    , #{userId}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateDeptManager">
+		/* DeptManagerMapper.updateDeptManager */
+		update mdm_dept_manager
+		   set dept_ban = #{deptBan}
+		    , dept_jo = #{deptJo}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where dept_cd = #{deptCd}
+		   and user_id = #{userId}
+	</update>
+	<delete id="deleteDeptManager">
+		/* DeptManagerMapper.deleteDeptManager */
+		delete from mdm_dept_manager
+		 where dept_cd = #{deptCd}
+		   and user_id = #{userId}
+	</delete>
+</mapper>

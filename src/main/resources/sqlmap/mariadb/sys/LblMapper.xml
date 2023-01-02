@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sys.mapper.LblMapper">
+	<select id="selectLblMstList" resultType="com.psm.boot.sys.model.LblMstModel">
+		/* LblMapper.selectLblMstList */
+		select
+		    mst_cd
+		    , mst_name
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		    , chg_user_id
+		    , chg_dt
+		  from sys_lbl_mst
+		 order by mst_cd
+	</select>
+	<insert id="insertLblMst">
+		/* LblMapper.insertLblMst */
+		insert into sys_lbl_mst
+		(
+		    mst_cd
+		    , mst_name
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		    , chg_user_id
+		    , chg_dt
+		)
+		 values (
+		    #{mstCd}
+		    , #{mstName}
+		    , #{useFlag}
+		    , #{regUserId}
+		    , #{regDt}
+		    , #{regUserId}
+		    , #{chgDt}
+		)
+	</insert>
+	<update id="updateLblMst">
+		/* LblMapper.updateLblMst */
+		update sys_lbl_mst
+		   set mst_name = #{mstName}
+		    , use_flag = #{useFlag}
+		    , chg_user_id = #{regUserId}
+		    , chg_dt = #{chgDt}
+		 where mst_cd = #{mstCd}
+	</update>
+	<delete id="deleteLblMst">
+		/* LblMapper.deleteLblMst */
+		delete from sys_lbl_mst
+		 where mst_cd = #{mstCd}
+	</delete>
+	
+	<select id="selectLblDtlList" resultType="com.psm.boot.sys.model.LblDtlModel">
+		/* LblMapper.selectLblDtlList */
+		select
+		    mst_cd
+		    , lbl_cd
+		    , lbl_val
+		    , lbl_val_en
+		    , lbl_val_ja
+		    , lbl_val_zh_cn
+		    , lbl_val_zh_tw
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		    , chg_user_id
+		    , chg_dt
+		  from sys_lbl_dtl
+		 where mst_cd = #{mstCd}
+		 order by lbl_cd
+	</select>
+	<select id="selectLblDtl" resultType="com.psm.boot.sys.model.LblDtlModel">
+		/* LblMapper.selectLblDtl */
+		select
+		    mst_cd
+		    , lbl_cd
+		    , lbl_val
+		    , lbl_val_en
+		    , lbl_val_ja
+		    , lbl_val_zh_cn
+		    , lbl_val_zh_tw
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		    , chg_user_id
+		    , chg_dt
+		  from sys_lbl_dtl
+		 where lbl_cd = #{lblCd}
+	</select>
+	<insert id="insertLblDtl">
+		/* LblMapper.insertLblDtl */
+        <selectKey keyProperty= "lblCd" resultType= "String" order= "BEFORE">
+        	SELECT seq_nextval('LBL_CD')
+        </selectKey>
+		insert into sys_lbl_dtl
+		(
+		    mst_cd
+		    , lbl_cd
+		    , lbl_val
+		    , lbl_val_en
+		    , lbl_val_ja
+		    , lbl_val_zh_cn
+		    , lbl_val_zh_tw
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{mstCd}
+		    , #{lblCd}
+		    , #{lblVal}
+		    , #{lblValEn}
+		    , #{lblValJa}
+		    , #{lblValZhCn}
+		    , #{lblValZhTw}
+		    , #{useFlag}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateLblDtl">
+		/* LblMapper.updateLblDtl */
+		update sys_lbl_dtl
+		   set lbl_val = #{lblVal}
+		    , lbl_val_en = #{lblValEn}
+		    , lbl_val_ja = #{lblValJa}
+		    , lbl_val_zh_cn = #{lblValZhCn}
+		    , lbl_val_zh_tw = #{lblValZhTw}
+		    , use_flag = #{useFlag}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where lbl_cd = #{lblCd}
+	</update>
+	<delete id="deleteLblDtl">
+		/* LblMapper.deleteLblDtl */
+		delete from sys_lbl_dtl
+		 where lbl_cd = #{lblCd}
+	</delete>
+</mapper>

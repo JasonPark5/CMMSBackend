@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sop.mapper.GasMapper">
+	<select id="getGases" resultType="com.psm.boot.sop.model.GasModel">
+		/* GasMapper.getGases */
+		SELECT sg.sop_gas_id
+              ,sg.plant_cd
+              ,plant.code_name as plant_name
+              ,sg.gas_name
+              ,sg.safety_standards
+              ,sg.use_flag
+          FROM sop_gas sg
+         INNER JOIN sys_code_mst plant ON sg.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+         WHERE 1=1
+        <if test='useFlag != null and !"".equals(useFlag)'>
+           AND sg.use_flag = #{useFlag}
+        </if>
+        <if test='plantCd != null and !"".equals(plantCd) and plantCdList != null'>
+           AND sg.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+             #{item}
+           </foreach>
+        </if>
+        <if test='plantCd != null and !"".equals(plantCd) and plantCdList == null'>
+           AND sg.plant_cd = #{plantCd}
+        </if>
+        <if test='sopWorkTypeCd != null and !"".equals(sopWorkTypeCd)'>
+           AND EXISTS(SELECT 1
+                        FROM sop_gas_has_work_type sghwt
+                       WHERE sg.sop_gas_id = sghwt.sop_gas_id
+                         AND sghwt.sop_work_type_cd = #{sopWorkTypeCd})
+        </if>
+	</select>
+  
+	<insert id="insertGas" parameterType="com.psm.boot.sop.model.GasModel">
+		/* GasMapper.insertGas */
+        <selectKey keyProperty="sopGasId" resultType="String" order="BEFORE">
+            select seq_nextval('SOP_GAS_ID')
+        </selectKey>
+		INSERT INTO sop_gas
+        (
+            sop_gas_id
+            , plant_cd
+            , gas_name
+            , safety_standards
+            , use_flag
+            , reg_user_id
+            , reg_dt
+        )
+         VALUES (
+            #{sopGasId}
+            , #{plantCd}
+            , #{gasName}
+            , #{safetyStandards}
+            , #{useFlag}
+            , #{regUserId}
+            , #{regDt}
+        )
+	</insert>
+  
+	<update id="updateGas" parameterType="com.psm.boot.sop.model.GasModel">
+		/* GasMapper.updateGas */
+		UPDATE sop_gas
+           SET plant_cd = #{plantCd}
+              ,gas_name = #{gasName}
+              ,safety_standards = #{safetyStandards}
+              ,use_flag = #{useFlag}
+              ,chg_user_id = #{chgUserId}
+              ,chg_dt = #{chgDt}
+         WHERE sop_gas_id = #{sopGasId}
+	</update>
+  
+    <select id="getGasHasWorkTypes" resultType="com.psm.boot.sop.model.GasHasWorkTypeModel">
+        /* GasMapper.getGasHasWorkTypes */
+        SELECT sop_gas_id
+              ,sop_work_type_cd
+          FROM sop_gas_has_work_type
+         WHERE sop_gas_id = #{sopGasId}
+    </select>
+    
+    <insert id="insertGasHasWorkType" parameterType="com.psm.boot.sop.model.GasHasWorkTypeModel">
+        /* GasMapper.insertGasHasWorkType */
+        INSERT INTO sop_gas_has_work_type
+        (
+            sop_gas_id
+            , sop_work_type_cd
+        )
+         VALUES (
+            #{sopGasId}
+            , #{sopWorkTypeCd}
+        )
+
+    </insert>
+    
+    <delete id="deleteGasHasWorkType">
+        /* GasMapper.deleteGasHasWorkType */
+        DELETE FROM sop_gas_has_work_type
+         WHERE sop_gas_id = #{sopGasId}
+    </delete>
+</mapper>

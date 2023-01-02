@@ -1,0 +1,1018 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.mdm.mapper.SopMapper">
+    <select id="getSopStepList" resultType="com.psm.boot.mdm.model.SopListModel">
+        /* SopMapper.getSopStepList */
+		select
+			ROW_NUMBER() OVER() as idx
+		    , ms.mdm_sop_id
+		    , ms.plant_cd
+		    , scm.code_name as plant_name
+		    , ms.sub_process_cd
+		    , mp.process_name 
+		    , ms.sop_no
+		    , ms.sop_name
+		    , mss.job_step_no 
+		    , mss.job_step_id 
+		    , mss.job_step_name
+		    , mss.job_step_desc
+		    , mss.safty_work_method
+		    , mss.safty_shied
+		    , mss.use_tool
+		    , mss.caution
+		  from mdm_sop ms inner join mdm_sop_step mss
+		    on ms.mdm_sop_id = mss.mdm_sop_id 
+		  inner join mdm_process mp 
+		    on ms.sub_process_cd = mp.process_cd 
+		  inner join sys_code_mst scm 
+		    on scm.code_grp_cd = 'PLANT_CD'
+		   and ms.plant_cd = scm.code
+		  inner join (select group_id, max(sys_revision) as sys_revision
+		  from mdm_sop
+		<where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='mdmSopId != null and !"".equals(mdmSopId)'>
+            and mdm_sop_id = #{mdmSopId}
+        </if>
+        <if test='subProcessCd != null and !"".equals(subProcessCd)'>
+            and sub_process_cd = #{subProcessCd}
+        </if>
+        <if test='sopName != null and !"".equals(sopName)'>
+            and sop_name like concat('%',#{sopName},'%')
+        </if>
+        </where>
+		  group by group_id) rev
+		    on ms.group_id = rev.group_id
+		   and ms.sys_revision = rev.sys_revision
+		<where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and ms.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='mdmSopId != null and !"".equals(mdmSopId)'>
+            and ms.mdm_sop_id = #{mdmSopId}
+        </if>
+        <if test='subProcessCd != null and !"".equals(subProcessCd)'>
+            and ms.sub_process_cd = #{subProcessCd}
+        </if>
+        <if test='sopName != null and !"".equals(sopName)'>
+            and ms.sop_name like concat('%',#{sopName},'%')
+        </if>
+        <if test='jobStepName != null and !"".equals(jobStepName)'>
+            and mss.job_step_name like concat('%',#{jobStepName},'%')
+        </if>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+		    and ms.use_flag = #{useFlag}
+		    and mss.use_flag = #{useFlag}
+        </if>
+        </where>
+        order by ms.plant_cd, ms.mdm_sop_id desc
+    </select>
+    <select id="getSoplisthazard" resultType="com.psm.boot.mdm.model.SopListModel">
+        /* SopMapper.getSoplisthazard */
+		select
+		    ROW_NUMBER() OVER() as idx
+		    , ms.mdm_sop_id
+		    , ms.plant_cd
+		    , scm.code_name as plant_name
+		    , ms.sub_process_cd
+		    , mp.process_name 
+		    , ms.sop_no
+		    , ms.sop_name
+		    , mss.job_step_no 
+		    , mss.job_step_id
+		    , mss.job_step_name
+		    , mss.job_step_desc
+		    , msshfm.mdm_hazard_factors_id
+            , rrh.ram_risk_hazard_class_cd as ram_risk_hazard_class_cd
+            , hazardClass.code_name as ram_risk_hazard_class_name
+            , rrh.relevant_legal_standards
+		    , rrh.risk_hazard_name 
+		    , mss.safty_work_method
+		    , mss.safty_shied
+		    , mss.use_tool
+		    , mss.caution
+		  from mdm_sop ms inner join mdm_sop_step mss
+		    on ms.mdm_sop_id = mss.mdm_sop_id 
+		  inner join mdm_process mp 
+		    on ms.sub_process_cd = mp.process_cd 
+		  left outer join (select distinct mdm_sop_id,job_step_id,mdm_hazard_factors_id from mdm_sop_step_hazard_factor) msshfm
+		    on mss.mdm_sop_id = msshfm.mdm_sop_id 
+		    and mss.job_step_id = msshfm.job_step_id 
+          inner join ram_risk_hazard rrh 
+            on msshfm.mdm_hazard_factors_id = rrh.ram_risk_hazard_id 
+          INNER JOIN sys_code_mst hazardClass 
+            ON rrh.ram_risk_hazard_class_cd = hazardClass.code 
+            AND hazardClass.code_grp_cd = 'RAM_RISK_HAZARD_CLASS_CD'
+		  inner join sys_code_mst scm 
+		    on scm.code_grp_cd = 'PLANT_CD'
+		   and ms.plant_cd = scm.code
+		  inner join (select group_id, max(sys_revision) as sys_revision
+		  from mdm_sop
+		<where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='mdmSopId != null and !"".equals(mdmSopId)'>
+            and mdm_sop_id = #{mdmSopId}
+        </if>
+        <if test='subProcessCd != null and !"".equals(subProcessCd)'>
+            and sub_process_cd = #{subProcessCd}
+        </if>
+        <if test='sopName != null and !"".equals(sopName)'>
+            and sop_name like concat('%',#{sopName},'%')
+        </if>
+        </where>
+		  group by group_id) rev
+		    on ms.group_id = rev.group_id
+		   and ms.sys_revision = rev.sys_revision
+		<where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and ms.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='mdmSopId != null and !"".equals(mdmSopId)'>
+            and ms.mdm_sop_id = #{mdmSopId}
+        </if>
+        <if test='subProcessCd != null and !"".equals(subProcessCd)'>
+            and ms.sub_process_cd = #{subProcessCd}
+        </if>
+        <if test='sopName != null and !"".equals(sopName)'>
+            and ms.sop_name like concat('%',#{sopName},'%')
+        </if>
+        <if test='jobStepName != null and !"".equals(jobStepName)'>
+            and mss.job_step_name like concat('%',#{jobStepName},'%')
+        </if>
+        <if test='jobStepId != null and !"".equals(jobStepId)'>
+            and mss.job_step_id = #{jobStepId}
+        </if>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+		    and ms.use_flag = #{useFlag}
+		    and mss.use_flag = #{useFlag}
+		    and rrh.use_flag = #{useFlag}
+        </if>
+        </where>
+		  order by ms.mdm_sop_id, mss.job_step_no, msshfm.mdm_hazard_factors_id
+    </select>
+    <select id="getSoplisthazardreason" resultType="com.psm.boot.mdm.model.SopListModel">
+        /* SopMapper.getSoplisthazardreason */
+		select
+		    ROW_NUMBER() OVER() as idx
+		    , ms.mdm_sop_id
+		    , ms.plant_cd
+		    , scm.code_name as plant_name
+		    , ms.sub_process_cd
+		    , mp.process_name 
+		    , ms.sop_no
+		    , ms.sop_name
+		    , mss.job_step_id 
+		    , mss.job_step_no 
+		    , mss.job_step_name
+		    , mss.job_step_desc
+		    , msshfm.sop_step_hazard_factor_id
+		    , msshfm.mdm_hazard_factors_id
+            , rrh.ram_risk_hazard_class_cd as ram_risk_hazard_class_cd
+		    , fn_GetCommCdNm('RAM_RISK_HAZARD_CLASS_CD',rrh.ram_risk_hazard_class_cd,#{lang}) as ram_risk_hazard_class_name
+            , rrh.relevant_legal_standards
+		    , rrh.risk_hazard_name 
+		    , msshfm.hazard_occur_reason 
+		    , msshfm.hazard_occur_result 
+		    , mss.safty_work_method
+		    , mss.safty_shied
+		    , mss.use_tool
+		    , mss.caution
+		    , saf.sys_attach_file_id 
+		  from mdm_sop ms inner join mdm_sop_step mss
+		    on ms.mdm_sop_id = mss.mdm_sop_id 
+		  inner join mdm_process mp 
+		    on ms.sub_process_cd = mp.process_cd 
+		  left outer join mdm_sop_step_hazard_factor msshfm
+		    on mss.mdm_sop_id = msshfm.mdm_sop_id 
+		    and mss.job_step_id = msshfm.job_step_id 
+          left outer join ram_risk_hazard rrh 
+            on msshfm.mdm_hazard_factors_id = rrh.ram_risk_hazard_id 
+		  left outer join sys_attach_file saf
+		    on mss.job_step_id = saf.task_key 
+		   and saf.task_class_cd = 'SOP_STEP_PHOTO'
+		   and saf.del_flag = 'N'
+		  inner join sys_code_mst scm 
+		    on scm.code_grp_cd = 'PLANT_CD'
+		   and ms.plant_cd = scm.code
+		  inner join (select group_id, max(sys_revision) as sys_revision
+		  from mdm_sop
+		<where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='mdmSopId != null and !"".equals(mdmSopId)'>
+            and mdm_sop_id = #{mdmSopId}
+        </if>
+        <if test='subProcessCd != null and !"".equals(subProcessCd)'>
+            and sub_process_cd = #{subProcessCd}
+        </if>
+        <if test='sopName != null and !"".equals(sopName)'>
+            and msop_name like concat('%',#{sopName},'%')
+        </if>
+        </where>
+		  group by group_id) rev
+		    on ms.group_id = rev.group_id
+		   and ms.sys_revision = rev.sys_revision
+		<where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and ms.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='mdmSopId != null and !"".equals(mdmSopId)'>
+            and ms.mdm_sop_id = #{mdmSopId}
+        </if>
+        <if test='subProcessCd != null and !"".equals(subProcessCd)'>
+            and ms.sub_process_cd = #{subProcessCd}
+        </if>
+        <if test='sopName != null and !"".equals(sopName)'>
+            and ms.sop_name like concat('%',#{sopName},'%')
+        </if>
+        <if test='jobStepName != null and !"".equals(jobStepName)'>
+            and mss.job_step_name like concat('%',#{jobStepName},'%')
+        </if>
+        <if test='jobStepId != null and !"".equals(jobStepId)'>
+            and mss.job_step_id = #{jobStepId}
+        </if>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+		    and ms.use_flag = #{useFlag}
+		    and mss.use_flag = #{useFlag}
+		    and rrh.use_flag = #{useFlag}
+        </if>
+        <if test='mdmHazardFactorsId != null and !"".equals(mdmHazardFactorsId)'>
+            and msshfm.mdm_hazard_factors_id = #{mdmHazardFactorsId}
+        </if>
+        </where>
+		  order by ms.mdm_sop_id, mss.job_step_no, msshfm.mdm_hazard_factors_id
+    </select>
+    <select id="getSoplistProcesshazards" resultType="com.psm.boot.mdm.model.SopListModel">
+        /* SopMapper.getSoplistProcesshazards */
+        select
+            ROW_NUMBER() OVER() as idx
+            , scm.code_name as plant_name
+            , ms.sub_process_cd
+            , mp.process_name 
+            , msshfm.mdm_hazard_factors_id
+            , max(rrh.ram_risk_hazard_class_cd) as ram_risk_hazard_class_cd
+            , max(hazardClass.code_name) as ram_risk_hazard_class_name
+            , max(rrh.relevant_legal_standards) as relevant_legal_standards
+            , max(rrh.risk_hazard_name) as risk_hazard_name
+          from mdm_sop ms inner join mdm_sop_step mss
+            on ms.mdm_sop_id = mss.mdm_sop_id 
+          inner join mdm_process mp 
+            on ms.sub_process_cd = mp.process_cd 
+          left outer join mdm_sop_step_hazard_factor msshfm
+            on mss.mdm_sop_id = msshfm.mdm_sop_id 
+            and mss.job_step_id = msshfm.job_step_id 
+          inner join ram_risk_hazard rrh 
+            on msshfm.mdm_hazard_factors_id = rrh.ram_risk_hazard_id 
+          INNER JOIN sys_code_mst hazardClass 
+            ON rrh.ram_risk_hazard_class_cd = hazardClass.code 
+            AND hazardClass.code_grp_cd = 'RAM_RISK_HAZARD_CLASS_CD'
+          inner join sys_code_mst scm 
+            on scm.code_grp_cd = 'PLANT_CD'
+           and ms.plant_cd = scm.code
+		  inner join (select group_id, max(sys_revision) as sys_revision
+		  from mdm_sop
+		<where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='mdmSopId != null and !"".equals(mdmSopId)'>
+            and mdm_sop_id = #{mdmSopId}
+        </if>
+        <if test='subProcessCd != null and !"".equals(subProcessCd)'>
+            and sub_process_cd = #{subProcessCd}
+        </if>
+        <if test='sopName != null and !"".equals(sopName)'>
+            and sop_name like concat('%',#{sopName},'%')
+        </if>
+        </where>
+		  group by group_id) rev
+		    on ms.group_id = rev.group_id
+		   and ms.sys_revision = rev.sys_revision
+        <where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and ms.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='mdmSopId != null and !"".equals(mdmSopId)'>
+            and ms.mdm_sop_id = #{mdmSopId}
+        </if>
+        <if test='subProcessCd != null and !"".equals(subProcessCd)'>
+            and ms.sub_process_cd = #{subProcessCd}
+        </if>
+        <if test='sopName != null and !"".equals(sopName)'>
+            and ms.sop_name like concat('%',#{sopName},'%')
+        </if>
+        <if test='jobStepName != null and !"".equals(jobStepName)'>
+            and mss.job_step_name like concat('%',#{jobStepName},'%')
+        </if>
+        <if test='jobStepId != null and !"".equals(jobStepId)'>
+            and mss.job_step_id = #{jobStepId}
+        </if>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+        and ms.use_flag = #{useFlag}
+        and mss.use_flag = #{useFlag}
+        and rrh.use_flag = #{useFlag}
+        </if>
+        <if test='mdmHazardFactorsId != null and !"".equals(mdmHazardFactorsId)'>
+            and msshfm.mdm_hazard_factors_id = #{mdmHazardFactorsId}
+        </if>
+        </where>
+        group by scm.code_name
+          	 , ms.sub_process_cd
+             , mp.process_name 
+             , msshfm.mdm_hazard_factors_id
+    </select>
+    <select id="getSoplistProcesshazardreasons" resultType="com.psm.boot.mdm.model.SopListModel">
+        /* SopMapper.getSoplistProcesshazardreasons */
+        select
+            ROW_NUMBER() OVER() as idx
+            , scm.code_name as plant_name
+            , ms.sub_process_cd
+            , mp.process_name 
+            , msshfm.sop_step_hazard_factor_id
+            , msshfm.mdm_hazard_factors_id
+            , max(rrh.ram_risk_hazard_class_cd) as ram_risk_hazard_class_cd
+            , max(hazardClass.code_name) as ram_risk_hazard_class_name
+            , max(rrh.relevant_legal_standards) as relevant_legal_standards
+            , max(rrh.risk_hazard_name) as risk_hazard_name
+            , max(msshfm.hazard_occur_reason) as hazard_occur_reason
+            , max(msshfm.hazard_occur_result) as hazard_occur_result
+          from mdm_sop ms inner join mdm_sop_step mss
+            on ms.mdm_sop_id = mss.mdm_sop_id 
+          inner join mdm_process mp 
+            on ms.sub_process_cd = mp.process_cd 
+          left outer join mdm_sop_step_hazard_factor msshfm
+            on mss.mdm_sop_id = msshfm.mdm_sop_id 
+            and mss.job_step_id = msshfm.job_step_id 
+          inner join ram_risk_hazard rrh 
+            on msshfm.mdm_hazard_factors_id = rrh.ram_risk_hazard_id 
+          INNER JOIN sys_code_mst hazardClass 
+            ON rrh.ram_risk_hazard_class_cd = hazardClass.code 
+            AND hazardClass.code_grp_cd = 'RAM_RISK_HAZARD_CLASS_CD'
+          inner join sys_code_mst scm 
+            on scm.code_grp_cd = 'PLANT_CD'
+           and ms.plant_cd = scm.code
+		  inner join (select group_id, max(sys_revision) as sys_revision
+		  from mdm_sop
+		<where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='mdmSopId != null and !"".equals(mdmSopId)'>
+            and mdm_sop_id = #{mdmSopId}
+        </if>
+        <if test='subProcessCd != null and !"".equals(subProcessCd)'>
+            and sub_process_cd = #{subProcessCd}
+        </if>
+        <if test='sopName != null and !"".equals(sopName)'>
+            and sop_name like concat('%',#{sopName},'%')
+        </if>
+        </where>
+		  group by group_id) rev
+		    on ms.group_id = rev.group_id
+		   and ms.sys_revision = rev.sys_revision
+        <where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and ms.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='mdmSopId != null and !"".equals(mdmSopId)'>
+            and ms.mdm_sop_id = #{mdmSopId}
+        </if>
+        <if test='subProcessCd != null and !"".equals(subProcessCd)'>
+            and ms.sub_process_cd = #{subProcessCd}
+        </if>
+        <if test='sopName != null and !"".equals(sopName)'>
+            and ms.sop_name like concat('%',#{sopName},'%')
+        </if>
+        <if test='jobStepName != null and !"".equals(jobStepName)'>
+            and mss.job_step_name like concat('%',#{jobStepName},'%')
+        </if>
+        <if test='jobStepId != null and !"".equals(jobStepId)'>
+            and mss.job_step_id = #{jobStepId}
+        </if>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+        and ms.use_flag = #{useFlag}
+        and mss.use_flag = #{useFlag}
+        and rrh.use_flag = #{useFlag}
+        </if>
+        <if test='mdmHazardFactorsId != null and !"".equals(mdmHazardFactorsId)'>
+            and msshfm.mdm_hazard_factors_id = #{mdmHazardFactorsId}
+        </if>
+        </where>
+        group by scm.code_name
+          	 , ms.sub_process_cd
+             , mp.process_name 
+             , msshfm.mdm_hazard_factors_id
+             , msshfm.sop_step_hazard_factor_id
+    </select>
+    <select id="getProcessSophazard" resultType="com.psm.boot.mdm.model.SopListModel">
+        /* SopMapper.getProcessSophazard */
+        select
+            ROW_NUMBER() OVER() as idx
+            , scm.code_name as plant_name
+            , ms.sub_process_cd
+            , mp.process_name 
+            , ms.mdm_sop_id 
+            , ms.sop_name 
+            , msshfm.mdm_hazard_factors_id
+            , max(rrh.ram_risk_hazard_class_cd) as ram_risk_hazard_class_cd
+            , max(hazardClass.code_name) as ram_risk_hazard_class_name
+            , max(rrh.relevant_legal_standards) as relevant_legal_standards
+            , max(rrh.risk_hazard_name) as risk_hazard_name
+          from mdm_sop ms inner join mdm_sop_step mss
+            on ms.mdm_sop_id = mss.mdm_sop_id 
+          inner join mdm_process mp 
+            on ms.sub_process_cd = mp.process_cd 
+          left outer join mdm_sop_step_hazard_factor msshfm
+            on mss.mdm_sop_id = msshfm.mdm_sop_id 
+            and mss.job_step_id = msshfm.job_step_id 
+          inner join ram_risk_hazard rrh 
+            on msshfm.mdm_hazard_factors_id = rrh.ram_risk_hazard_id 
+          INNER JOIN sys_code_mst hazardClass 
+            ON rrh.ram_risk_hazard_class_cd = hazardClass.code 
+            AND hazardClass.code_grp_cd = 'RAM_RISK_HAZARD_CLASS_CD'
+          inner join sys_code_mst scm 
+            on scm.code_grp_cd = 'PLANT_CD'
+           and ms.plant_cd = scm.code
+         inner join (select group_id, max(sys_revision) as sys_revision
+                       from mdm_sop
+                    <where>
+                    <if test='plantCd != null and !"".equals(plantCd)'>
+                        and plant_cd in 
+                       <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                   </foreach>
+                    </if>
+                    <if test='mdmSopId != null and !"".equals(mdmSopId)'>
+                        and mdm_sop_id = #{mdmSopId}
+                    </if>
+                    <if test='subProcessCd != null and !"".equals(subProcessCd)'>
+                        and sub_process_cd = #{subProcessCd}
+                    </if>
+                    <if test='sopName != null and !"".equals(sopName)'>
+                        and sop_name like concat('%',#{sopName},'%')
+                    </if>
+                    </where>
+                    group by group_id) rev
+            on ms.group_id = rev.group_id
+           and ms.sys_revision = rev.sys_revision
+        <where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and ms.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+        #{item}
+       </foreach>
+        </if>
+        <if test='mdmSopId != null and !"".equals(mdmSopId)'>
+            and ms.mdm_sop_id = #{mdmSopId}
+        </if>
+        <if test='subProcessCd != null and !"".equals(subProcessCd)'>
+            and ms.sub_process_cd = #{subProcessCd}
+        </if>
+        <if test='sopName != null and !"".equals(sopName)'>
+            and ms.sop_name like concat('%',#{sopName},'%')
+        </if>
+        <if test='jobStepName != null and !"".equals(jobStepName)'>
+            and mss.job_step_name like concat('%',#{jobStepName},'%')
+        </if>
+        <if test='jobStepId != null and !"".equals(jobStepId)'>
+            and mss.job_step_id = #{jobStepId}
+        </if>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+        and ms.use_flag = #{useFlag}
+        and mss.use_flag = #{useFlag}
+        and rrh.use_flag = #{useFlag}
+        </if>
+        <if test='mdmHazardFactorsId != null and !"".equals(mdmHazardFactorsId)'>
+            and msshfm.mdm_hazard_factors_id = #{mdmHazardFactorsId}
+        </if>
+        </where>
+        group by scm.code_name
+             , ms.sub_process_cd
+             , mp.process_name 
+             , ms.mdm_sop_id 
+             , ms.sop_name 
+             , msshfm.mdm_hazard_factors_id
+    </select>
+
+    <select id="getSops" resultType="com.psm.boot.mdm.model.SopModel">
+        /* SopMapper.getSops */
+		select
+		    ROW_NUMBER() OVER() as idx
+		    , ms.mdm_sop_id
+		    , ms.plant_cd
+		    , scm.code_name as plant_name
+		    , ms.sub_process_cd
+		    , mp.process_name
+		    , ms.sop_no
+		    , ms.sop_name
+		    , ms.apply_range
+		    , ms.purpose
+		    , ms.hazard_grade_cd
+		    , scm2.code_name as hazard_grade_name
+		    , ms.work_type_cd
+		    , scm3.code_name as work_type_name
+		    , ms.work_kind_cd
+		    , scm4.code_name as work_kind_name
+		    , ms.work_class_cd
+		    , scm5.code_name as work_class_name
+		    , ms.worker_name
+		    , ms.management_depts
+		    , ms.safty_shied
+		    , ms.safty_caution
+		    , ms.use_flag
+		    , ms.revision_num
+		  from mdm_sop ms inner join mdm_process mp 
+		    on ms.sub_process_cd = mp.process_cd 
+		  inner join sys_code_mst scm 
+		    on scm.code_grp_cd = 'PLANT_CD'
+		   and ms.plant_cd = scm.code
+		  left outer join sys_code_mst scm2 
+		    on scm2.code_grp_cd = 'HAZARD_GRADE_CD'
+		   and ms.hazard_grade_cd = scm2.code
+		  left outer join sys_code_mst scm3 
+		    on scm3.code_grp_cd = 'WORK_TYPE_CD'
+		   and ms.work_type_cd = scm3.code
+		  left outer join sys_code_mst scm4 
+		    on scm4.code_grp_cd = 'WORK_KIND_CD'
+		   and ms.work_kind_cd = scm4.code
+		  left outer join sys_code_mst scm5 
+		    on scm5.code_grp_cd = 'WORK_CLASS_CD'
+		   and ms.work_class_cd = scm5.code
+		  left outer join (select group_id, max(sys_revision) as sys_revision
+		  from mdm_sop
+		<where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='subProcessCd != null and !"".equals(subProcessCd)'>
+            and sub_process_cd = #{subProcessCd}
+        </if>
+        <if test='sopName != null and !"".equals(sopName)'>
+            and sop_name like concat('%',#{sopName},'%')
+        </if>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+		    and use_flag = #{useFlag}
+        </if>
+        </where>
+		  group by group_id) rev
+		    on ms.group_id = rev.group_id
+		   and ms.sys_revision = rev.sys_revision
+		<where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and ms.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='subProcessCd != null and !"".equals(subProcessCd)'>
+            and ms.sub_process_cd = #{subProcessCd}
+        </if>
+        <if test='sopName != null and !"".equals(sopName)'>
+            and ms.sop_name like concat('%',#{sopName},'%')
+        </if>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+		    and ms.use_flag = #{useFlag}
+        </if>
+        </where>
+	  order by ms.plant_cd, mp.process_cd, ms.sop_no
+    </select>
+    <select id="getSopRevs" resultType="com.psm.boot.mdm.model.SopModel">
+        /* SopMapper.getSopRevs */
+		select
+		    mdm_sop_id
+		    , group_id
+		    , sys_revision
+		    , revision_num
+		    , revision_content
+		    , ppe.reg_dt as reg_dt_str
+		    , reg.user_name as reg_user_name
+		  from mdm_sop ppe left outer join mdm_user reg
+		    on ppe.reg_user_id = reg.user_id
+         where ppe.group_id = #{groupId}
+        order by sys_revision desc
+    </select>
+    <select id="getSop" resultType="com.psm.boot.mdm.model.SopModel">
+        /* SopMapper.getSop */
+		select
+		    ms.mdm_sop_id
+		    , ms.plant_cd
+		    , scm.code_name as plant_name
+		    , ms.sub_process_cd
+		    , mp.process_name
+		    , ms.sop_no
+		    , ms.sop_name
+		    , ms.apply_range
+		    , ms.purpose
+		    , ms.hazard_grade_cd
+		    , scm2.code_name as hazard_grade_name
+		    , ms.work_type_cd
+		    , scm3.code_name as work_type_name
+		    , ms.work_kind_cd
+		    , scm4.code_name as work_kind_name
+		    , ms.work_class_cd
+		    , scm5.code_name as work_class_name
+		    , ms.worker_name
+		    , ms.management_depts
+		    , ms.safty_shied
+		    , ms.safty_caution
+		    , ms.use_flag
+		    , ms.group_id
+		    , ms.sys_revision
+		    , ms.revision_num
+		    , ms.revision_content
+		    , ms.reg_dt as reg_dt_str
+		    , reg.user_name as reg_user_name
+		  from mdm_sop ms inner join mdm_process mp 
+		    on ms.sub_process_cd = mp.process_cd 
+		  inner join sys_code_mst scm 
+		    on scm.code_grp_cd = 'PLANT_CD'
+		   and ms.plant_cd = scm.code
+		  left outer join sys_code_mst scm2 
+		    on scm2.code_grp_cd = 'HAZARD_GRADE_CD'
+		   and ms.hazard_grade_cd = scm2.code
+		  left outer join sys_code_mst scm3 
+		    on scm3.code_grp_cd = 'WORK_TYPE_CD'
+		   and ms.work_type_cd = scm3.code
+		  left outer join sys_code_mst scm4 
+		    on scm4.code_grp_cd = 'WORK_KIND_CD'
+		   and ms.work_kind_cd = scm4.code
+		  left outer join sys_code_mst scm5 
+		    on scm5.code_grp_cd = 'WORK_CLASS_CD'
+		   and ms.work_class_cd = scm5.code 
+		  left outer join mdm_user reg
+		    on ms.reg_user_id = reg.user_id
+		 where ms.mdm_sop_id = #{mdmSopId}
+    </select>
+    <select id="checkSop" resultType="int">
+        /* SopMapper.checkSop */
+		select
+		    count(*) as cnt
+		  from mdm_sop
+		 where sop_no = #{sopNo}
+		   and group_id = mdm_sop_id
+    </select>
+	<insert id="insertSop">
+		/* SopMapper.insertSop */
+        <selectKey keyProperty="mdmSopId" resultType="String" order="BEFORE">
+            select seq_nextval('MDM_SOP_ID')
+        </selectKey>
+		insert into mdm_sop
+		(
+		    mdm_sop_id
+		    , plant_cd
+		    , sub_process_cd
+		    , sop_no
+		    , sop_name
+		    , apply_range
+		    , purpose
+		    , hazard_grade_cd
+		    , work_type_cd
+		    , work_kind_cd
+		    , work_class_cd
+		    , worker_name
+		    , management_depts
+		    , safty_shied
+		    , safty_caution
+		    , use_flag
+		    , group_id
+		    , sys_revision
+		    , revision_num
+		    , revision_content
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{mdmSopId}
+		    , #{plantCd}
+		    , #{subProcessCd}
+		    , #{sopNo}
+		    , #{sopName}
+		    , #{applyRange}
+		    , #{purpose}
+		    , #{hazardGradeCd}
+		    , #{workTypeCd}
+		    , #{workKindCd}
+		    , #{workClassCd}
+		    , #{workerName}
+		    , #{managementDepts}
+		    , #{saftyShied}
+		    , #{saftyCaution}
+		    , #{useFlag}
+		    <if test='sysRevision == 1'>
+		    , #{mdmSopId}
+		    </if>
+		    <if test='sysRevision > 1'>
+		    , #{groupId}
+		    </if>
+		    , #{sysRevision}
+		    , #{revisionNum}
+		    , #{revisionContent}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateSop">
+		/* SopMapper.updateSop */
+		update mdm_sop
+		   set sub_process_cd = #{subProcessCd}
+		    , sop_no = #{sopNo}
+		    , sop_name = #{sopName}
+		    , apply_range = #{applyRange}
+		    , purpose = #{purpose}
+		    , hazard_grade_cd = #{hazardGradeCd}
+		    , work_type_cd = #{workTypeCd}
+		    , work_kind_cd = #{workKindCd}
+		    , work_class_cd = #{workClassCd}
+		    , worker_name = #{workerName}
+		    , management_depts = #{managementDepts}
+		    , safty_shied = #{saftyShied}
+		    , safty_caution = #{saftyCaution}
+		    , use_flag = #{useFlag}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where mdm_sop_id = #{mdmSopId}
+	</update>
+	<delete id="deleteSop">
+		/* SopMapper.deleteSop */
+		delete from mdm_sop
+		 where mdm_sop_id = #{mdmSopId}
+	</delete>
+	
+    <select id="getSopSteps" resultType="com.psm.boot.mdm.model.SopStepModel">
+        /* SopMapper.getSteps */
+		select
+		    mdm_sop_id
+		    , job_step_id
+		    , job_step_no
+		    , job_step_name
+		    , job_step_desc
+		    , safty_work_method
+		    , safty_shied
+		    , use_tool
+		    , caution
+		    , use_flag
+		  from mdm_sop_step
+		 where mdm_sop_id = #{mdmSopId}
+		 order by job_step_no
+    </select>
+    <select id="getSopStep" resultType="com.psm.boot.mdm.model.SopStepModel">
+        /* SopMapper.getStep */
+		select
+		    mdm_sop_id
+		    , job_step_id
+		    , job_step_no
+		    , job_step_name
+		    , job_step_desc
+		    , safty_work_method
+		    , safty_shied
+		    , use_tool
+		    , caution
+		    , use_flag
+		  from mdm_sop_step
+		 where mdm_sop_id = #{mdmSopId}
+		   and job_step_no = #{jobStepNo}
+    </select>
+	<insert id="insertSopStep">
+        /* SopMapper.insertSopStep */
+        <selectKey keyProperty="jobStepId" resultType="String" order="BEFORE">
+            select seq_nextval('JOB_STEP_ID')
+        </selectKey>
+		insert into mdm_sop_step
+		(
+			job_step_id
+		    , mdm_sop_id
+		    , job_step_no
+		    , job_step_name
+		    , job_step_desc
+		    , safty_work_method
+		    , safty_shied
+		    , use_tool
+		    , caution
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{jobStepId}
+		    , #{mdmSopId}
+		    , #{jobStepNo}
+		    , #{jobStepName}
+		    , #{jobStepDesc}
+		    , #{saftyWorkMethod}
+		    , #{saftyShied}
+		    , #{useTool}
+		    , #{caution}
+		    , #{useFlag}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateSopStep">
+        /* SopMapper.updateSopStep */
+		update mdm_sop_step
+		   set job_step_name = #{jobStepName}
+		    , job_step_no = #{jobStepNo}
+		    , job_step_desc = #{jobStepDesc}
+		    , safty_work_method = #{saftyWorkMethod}
+		    , safty_shied = #{saftyShied}
+		    , use_tool = #{useTool}
+		    , caution = #{caution}
+		    , use_flag = #{useFlag}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where job_step_id = #{jobStepId}
+	</update>
+	<delete id="deleteSopStep">
+        /* SopMapper.deleteSopStep */
+		delete from mdm_sop_step
+		 where job_step_id = #{jobStepId}
+	</delete>
+	
+    <select id="getSopMms" resultType="com.psm.boot.mdm.model.SopMmModel">
+        /* SopMapper.getSopMms */
+        <if test='"EMT0000001".equals(equipMachineTypeCd)'>
+			select
+			    msm.mdm_sop_mm_cd
+			    , msm.mdm_sop_id
+			    , msm.equip_machine_type_cd
+			    , fn_GetCommCdNm('EQUIP_MACHINE_TYPE_CD',msm.equip_machine_type_cd,#{lang}) as equip_machine_type_name
+			    , msm.equip_machine_cd
+			    , me.equipment_no
+			    , me.equipment_name as equip_machine_name
+			  from mdm_sop_mm msm inner join mdm_equipment me
+			    on msm.equip_machine_cd = me.equipment_cd
+			 where msm.mdm_sop_id = #{mdmSopId}
+	           and msm.equip_machine_type_cd = #{equipMachineTypeCd}
+        </if>
+        <if test='"EMT0000002".equals(equipMachineTypeCd)'>
+			select
+			    msm.mdm_sop_mm_cd
+			    , msm.mdm_sop_id
+			    , msm.equip_machine_type_cd
+			    , fn_GetCommCdNm('EQUIP_MACHINE_TYPE_CD',msm.equip_machine_type_cd,#{lang}) as equip_machine_type_name
+			    , msm.equip_machine_cd
+			    , me.machinery_name as equip_machine_name
+			  from mdm_sop_mm msm inner join hhm_hazardous_machinery me
+			    on msm.equip_machine_cd = me.hhm_hazardous_machinery_id
+			 where msm.mdm_sop_id = #{mdmSopId}
+	           and msm.equip_machine_type_cd = #{equipMachineTypeCd}
+        </if>
+    </select>
+	<insert id="insertSopMm">
+        /* SopMapper.insertSopMm */
+        <selectKey keyProperty="mdmSopMmCd" resultType="String" order="BEFORE">
+            select seq_nextval('MDM_SOP_MM_CD')
+        </selectKey>
+		insert into mdm_sop_mm
+		(
+		    mdm_sop_mm_cd
+		    , mdm_sop_id
+		    , equip_machine_type_cd
+		    , equip_machine_cd
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{mdmSopMmCd}
+		    , #{mdmSopId}
+		    , #{equipMachineTypeCd}
+		    , #{equipMachineCd}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<delete id="deleteSopMm">
+        /* SopMapper.deleteSopMm */
+		delete from mdm_sop_mm
+		 where mdm_sop_mm_cd = #{mdmSopMmCd}
+	</delete>
+	
+    <select id="getSopChems" resultType="com.psm.boot.mdm.model.SopChemModel">
+        /* SopMapper.getSopChems */
+		select
+		    mscm.mdm_sop_chem_cd
+		    , mscm.mdm_sop_id
+		    , mscm.mdm_chem_material_id
+		    , mm.material_name
+		  from mdm_sop_chem mscm inner join mdm_chem_material mcm
+		    on mscm.mdm_chem_material_id = mcm.mdm_chem_material_id
+		 inner join mdm_material mm
+		    on mcm.material_cd = mm.material_cd
+		 where mscm.mdm_sop_id = #{mdmSopId}
+		 order by mscm.mdm_sop_chem_cd
+    </select>
+	<insert id="insertSopChem">
+        /* SopMapper.insertSopChem */
+        <selectKey keyProperty="mdmSopChemCd" resultType="String" order="BEFORE">
+            select seq_nextval('MDM_SOP_CHEM_CD')
+        </selectKey>
+		insert into mdm_sop_chem
+		(
+		    mdm_sop_chem_cd
+		    , mdm_sop_id
+		    , mdm_chem_material_id
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{mdmSopChemCd}
+		    , #{mdmSopId}
+		    , #{mdmChemMaterialId}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<delete id="deleteSopChem">
+        /* SopMapper.deleteSopChem */
+		delete from mdm_sop_chem
+		 where mdm_sop_chem_cd = #{mdmSopChemCd}
+	</delete>
+	
+    <select id="getSopStepHazardFactors" resultType="com.psm.boot.mdm.model.SopStepHazardFactorModel">
+        /* SopMapper.getSopStepHazardFactors */
+		select
+			sop_step_hazard_factor_id
+		    , mdm_sop_id
+		    , job_step_id
+		    , mdm_hazard_factors_id
+		    , hazard_occur_reason
+		    , hazard_occur_result
+		  from mdm_sop_step_hazard_factor
+		 where mdm_sop_id = #{mdmSopId}
+		   and job_step_id = #{jobStepId}
+		 order by mdm_hazard_factors_id
+    </select>
+	<insert id="insertSopStepHazardFactor">
+        /* SopMapper.insertSopStepHazardFactor */
+        <selectKey keyProperty="sopStepHazardFactorId" resultType="String" order="BEFORE">
+            select seq_nextval('SOP_STEP_HAZARD_FACTOR_ID')
+        </selectKey>
+		insert into mdm_sop_step_hazard_factor
+		(
+			sop_step_hazard_factor_id
+		    , mdm_sop_id
+		    , job_step_id
+		    , mdm_hazard_factors_id
+		    , hazard_occur_reason
+		    , hazard_occur_result
+		)
+		 values (
+		 	#{sopStepHazardFactorId}
+		    , #{mdmSopId}
+		    , #{jobStepId}
+		    , #{mdmHazardFactorsId}
+		    , #{hazardOccurReason}
+		    , #{hazardOccurResult}
+		)
+	</insert>
+	<update id="updateSopStepHazardFactor">
+        /* SopMapper.updateSopStepHazardFactor */
+		update mdm_sop_step_hazard_factor
+		   set hazard_occur_reason = #{hazardOccurReason}
+		    , hazard_occur_result = #{hazardOccurResult}
+		 where sop_step_hazard_factor_id = #{sopStepHazardFactorId}
+	</update>
+	<delete id="deleteSopStepHazardFactor">
+        /* SopMapper.deleteSopStepHazardFactor */
+		delete from mdm_sop_step_hazard_factor
+		 where sop_step_hazard_factor_id = #{sopStepHazardFactorId}
+	</delete>
+</mapper>

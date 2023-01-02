@@ -1,0 +1,114 @@
+package com.psm.boot.min.model;
+
+import com.psm.boot.base.model.BaseModel;
+
+import lombok.Data;
+
+@Data
+public class DailyResultModel extends BaseModel {
+    // 일상점검 일련 번호
+    private String dailyCheckId;
+
+    // 열화점검결과 일련 번호
+    private String dailyCheckResultId;
+
+    // 설비유형코드
+    private String equipmentTypeCd;
+    private String equipmentTypeName;
+
+    private String equipmentCd;
+    private String equipmentName;
+
+    // 열화관리 파트 cd
+    private String checkItemPartCd;
+
+    // 열화관리 파트명
+    private String checkItemPartName;
+
+    // 점검항목명
+    private String checkItemName;
+    // 측정기준
+    private String checkStandard;
+
+    // 점검방법
+    private String checkItemMethod;
+
+    // 점검주기
+    private String checkItemCycleCd;
+    private String checkItemCycleName;
+
+    // 사업장코드
+    private String plantCd;
+
+    // 점검항목 id
+    private String checkItemId;
+
+    private String cycle1;
+    private String cycle2;
+    private String cycle3;
+
+    // 점검항목 id
+    private String day1;
+    private String day2;
+    private String day3;
+    private String day4;
+    private String day5;
+    private String day6;
+    private String day7;
+    private String day8;
+    private String day9;
+    private String day10;
+    private String day11;
+    private String day12;
+    private String day13;
+    private String day14;
+    private String day15;
+    private String day16;
+    private String day17;
+    private String day18;
+    private String day19;
+    private String day20;
+    private String day21;
+    private String day22;
+    private String day23;
+    private String day24;
+    private String day25;
+    private String day26;
+    private String day27;
+    private String day28;
+    private String day29;
+    private String day30;
+    private String day31;
+
+    private String day1Name;
+    private String day2Name;
+    private String day3Name;
+    private String day4Name;
+    private String day5Name;
+    private String day6Name;
+    private String day7Name;
+    private String day8Name;
+    private String day9Name;
+    private String day10Name;
+    private String day11Name;
+    private String day12Name;
+    private String day13Name;
+    private String day14Name;
+    private String day15Name;
+    private String day16Name;
+    private String day17Name;
+    private String day18Name;
+    private String day19Name;
+    private String day20Name;
+    private String day21Name;
+    private String day22Name;
+    private String day23Name;
+    private String day24Name;
+    private String day25Name;
+    private String day26Name;
+    private String day27Name;
+    private String day28Name;
+    private String day29Name;
+    private String day30Name;
+    private String day31Name;
+}

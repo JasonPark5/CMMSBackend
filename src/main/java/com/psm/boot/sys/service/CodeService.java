@@ -1,0 +1,133 @@
+package com.psm.boot.sys.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.psm.boot.sys.controller.CodeCriteria;
+import com.psm.boot.sys.mapper.CodeMapper;
+import com.psm.boot.sys.model.CodeDomainModel;
+import com.psm.boot.sys.model.CodeGrpModel;
+import com.psm.boot.sys.model.CodeMstModel;
+
+@Service
+@Transactional
+public class CodeService {
+	@Autowired
+	private CodeMapper comCodeMapper;
+
+    public List<CodeDomainModel> selectCodeDomainList(CodeCriteria defaultParam) throws Exception {
+		return comCodeMapper.selectCodeDomainList(defaultParam);
+    }    
+    public CodeDomainModel selectCodeDomain(CodeCriteria defaultParam, String domainCd) throws Exception {
+    	defaultParam.setSrchDomainCd(domainCd);
+        return comCodeMapper.selectCodeDomain(defaultParam);
+    }    
+	public int saveCodeDomain(List<CodeDomainModel> model) throws Exception {
+		int result = 0;
+		for (CodeDomainModel dom : model) {
+			if (dom.getEditFlag().equals("C")) {
+				result += comCodeMapper.insertCodeDomain(dom);
+			} else if (dom.getEditFlag().equals("U")) {
+				result += comCodeMapper.updateCodeDomain(dom);
+			}
+		}
+		return result;
+	}	
+	public void insertCodeDomain(CodeDomainModel model) throws Exception {
+		comCodeMapper.insertCodeDomain(model);
+	}	
+	public void updateCodeDomain(CodeDomainModel model) throws Exception {
+		comCodeMapper.updateCodeDomain(model);
+	}	
+	public int deleteCodeDomain(List<CodeDomainModel> model) throws Exception {
+		int result = 0;
+		for (CodeDomainModel dom : model) {
+			result += comCodeMapper.deleteCodeDomain(dom);
+		}
+		return result;
+	}
+
+    public List<CodeGrpModel> selectCodeGrpList(CodeCriteria defaultParam, String domainCd) throws Exception {
+    	defaultParam.setSrchDomainCd(domainCd);
+    	return comCodeMapper.selectCodeGrpList(defaultParam);
+    }   
+    public List<CodeGrpModel> selectCodeGrpList(CodeCriteria defaultParam) throws Exception {
+    	return comCodeMapper.selectCodeGrpList(defaultParam);
+    }   
+    public CodeGrpModel selectCodeGrp(CodeCriteria defaultParam, String codeGrpCd) throws Exception {
+    	defaultParam.setSrchCodeGrpCd(codeGrpCd);
+        return comCodeMapper.selectCodeGrp(defaultParam);
+    }    
+	public int saveCodeGrp(List<CodeGrpModel> model) throws Exception {
+		int result = 0;
+		for (CodeGrpModel grp : model) {
+			if (grp.getEditFlag().equals("C")) {
+				result += comCodeMapper.insertCodeGrp(grp);
+			} else if (grp.getEditFlag().equals("U")) {
+				result += comCodeMapper.updateCodeGrp(grp);
+			}
+		}
+		return result;
+	}	
+	public void insertCodeGrp(CodeGrpModel model) throws Exception {
+		comCodeMapper.insertCodeGrp(model);
+	}	
+	public void updateCodeGrp(CodeGrpModel model) throws Exception {
+		comCodeMapper.updateCodeGrp(model);
+	}	
+	public int deleteCodeGrp(List<CodeGrpModel> model) throws Exception {
+		int result = 0;
+		for (CodeGrpModel dom : model) {
+			result += comCodeMapper.deleteCodeGrp(dom);
+		}
+		return result;
+	}
+
+	@Cacheable(cacheNames="sysCodeMstList", key="'CDLIST' + #codeGrpCd + 'ATTRVAL' + #defaultParam.getAttrVal1() + 'LANG' + #defaultParam.getLang()")
+    public List<CodeMstModel> selectCodeMstList(CodeCriteria defaultParam, String codeGrpCd) throws Exception {
+    	defaultParam.setSrchCodeGrpCd(codeGrpCd);
+    	return comCodeMapper.selectCodeMstList(defaultParam);
+    }
+    public List<CodeMstModel> selectCodeMstList(CodeCriteria defaultParam, String codeGrpCd, String attrVal1) throws Exception {
+    	defaultParam.setSrchCodeGrpCd(codeGrpCd);
+    	defaultParam.setAttrVal1(attrVal1);
+    	return comCodeMapper.selectCodeMstList(defaultParam);
+    }
+    public List<CodeMstModel> selectCodeMstMultiList(CodeCriteria defaultParam) throws Exception {
+    	return comCodeMapper.selectCodeMstList(defaultParam);
+    }
+    public CodeMstModel selectCodeMst(CodeCriteria defaultParam, String codeGrpCd, String code) throws Exception {
+    	defaultParam.setSrchCodeGrpCd(codeGrpCd);
+    	defaultParam.setSrchCode(code);
+        return comCodeMapper.selectCodeMst(defaultParam);
+    }    
+	@CacheEvict(cacheNames = {"sysCodeMstList"}, allEntries = true)
+	public int saveCodeMst(List<CodeMstModel> model) throws Exception {
+		int result = 0;
+		for (CodeMstModel mst : model) {
+			if (mst.getEditFlag().equals("C")) {
+				result += comCodeMapper.insertCodeMst(mst);
+			} else if (mst.getEditFlag().equals("U")) {
+				result += comCodeMapper.updateCodeMst(mst);
+			}
+		}
+		return result;
+	}	
+	@CacheEvict(cacheNames = {"sysCodeMstList"}, allEntries = true)
+	public void updateCodeMst(CodeMstModel model) throws Exception {
+		comCodeMapper.updateCodeMst(model);
+	}	
+	@CacheEvict(cacheNames = {"sysCodeMstList"}, allEntries = true)
+	public int deleteCodeMst(List<CodeMstModel> model) throws Exception {
+		int result = 0;
+		for (CodeMstModel mst : model) {
+			result += comCodeMapper.deleteCodeMst(mst);
+		}
+		return result;
+	}
+}

@@ -1,0 +1,597 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.mdm.mapper.EquipmentMapper">
+	<select id="getEquipments" resultType="com.psm.boot.mdm.model.EquipmentModel">
+		/* EquipmentMapper.getEquipments */
+		select
+		    me.plant_cd
+            , plant.code_name as plant_name
+		    , me.equipment_type_cd
+            , eqt.equipment_type_name as equipment_type_name
+            , ranks.grade as equip_grade_cd
+		    , fn_GetCommCdNm('MDM_EQUIP_GRADE_CD',ranks.grade,#{lang}) as equip_grade_name
+		    , me.equipment_cd
+		    , me.equipment_no
+		    , me.equipment_name
+		    , me.sub_process_cd
+		    , fn_GetSplitName('RELATED_PROCESS_UNIT',me.sub_process_cd) as process_name
+		    , me.management_depts
+		    , fn_GetSplitName('RELATED_DEPT',me.management_depts) as management_dept_name
+		    , me.equipment_location
+		    , me.func_location_cd
+		    , mfl.func_location_name
+		    , me.install_date
+		    , me.install_vendor
+		    , me.opertation_date
+		    , me.check_pass_no
+		    , me.check_pass_date
+		    , me.discard_flag
+		    , me.discard_date
+		    , me.psm_flag
+		    , me.law_equipment_flag
+		    , me.amount
+		    , me.inspection_cycle_cd
+		    , me.pm_cycle_cd
+		    , me.self_cycle_cd
+		    , fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.pm_cycle_cd,#{lang}) as pm_cycle_name
+			, fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.inspection_cycle_cd,'kr') as inspection_cycle_name
+			, fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.self_cycle_cd,'kr') as self_cycle_name
+			, fn_GetSplitName('RELATED_LAW',me.related_laws) as relatedLawsName
+			, me.recent_maintain_date
+			, me.related_laws
+		    , me.pm_flag
+		    , me.predictive_flag
+		    , me.cm_flag
+		    , me.oper_flag
+		    , me.hazardous_flag
+		    , me.recent_inspection_date
+			, me.recent_self_date
+		    , me.outsourcing_vendor
+          FROM mdm_equipment me
+         INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+         INNER JOIN mdm_equipment_type eqt ON eqt.equipment_type_cd = me.equipment_type_cd
+         LEFT OUTER JOIN (select rk.equipment_cd,rk.plant_cd, rk.grade from mdm_equipment_rank rk inner join (
+       select plant_cd, equipment_cd, max(record_no) record_no from mdm_equipment_rank group by plant_cd, equipment_cd ) rd
+       on rk.plant_cd = rd.plant_cd and rk.equipment_cd = rd.equipment_cd and rk.record_no = rd.record_no) ranks ON ranks.equipment_cd = me.equipment_cd and me.plant_cd = ranks.plant_cd
+         left outer join mdm_func_location mfl on me.func_location_cd=mfl.func_location_cd
+        <where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           AND me.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='equipmentTypeCd != null and !"".equals(equipmentTypeCd)'>
+            AND eqt.equipment_type_cd = #{equipmentTypeCd}
+        </if>
+        <if test='deptCd != null and !"".equals(deptCd)'>
+            AND me.management_depts like concat('%',#{deptCd},'%')
+        </if>
+        <if test='grade != null and !"".equals(grade)'>
+            AND ranks.grade = #{grade}
+        </if>
+        <if test='discardFlag != null and !"".equals(discardFlag)'>
+            AND me.discard_flag = #{discardFlag}
+        </if>
+        <if test='lawEquipmentFlag != null and !"".equals(lawEquipmentFlag)'>
+            AND me.law_equipment_flag = #{lawEquipmentFlag}
+        </if>
+        <if test='funcLocationCd != null and !"".equals(funcLocationCd)'>
+            AND me.func_location_cd = #{funcLocationCd}
+        </if>
+        <if test='managementDepts != null and !"".equals(managementDepts)'>
+            AND me.management_depts like concat('%',#{managementDepts},'%')
+        </if>
+        <if test='equipmentName != null and !"".equals(equipmentName)'>
+            AND me.equipment_name like concat(#{equipmentName},'%') 
+        </if>
+        <if test='equipInspectionTypeCd != null and "EITC000001".equals(equipInspectionTypeCd)'>
+            AND me.inspection_cycle_cd is not null and me.inspection_cycle_cd <![CDATA[<>]]> ''
+        </if>
+        <if test='equipInspectionTypeCd != null and "EITC000002".equals(equipInspectionTypeCd)'>
+            AND me.self_cycle_cd is not null and me.self_cycle_cd <![CDATA[<>]]> ''
+        </if>
+		<if test='hazardousFlag != null and !"".equals(hazardousFlag)'>
+			AND me.hazardous_flag = #{hazardousFlag}
+		</if>
+        <if test='inspectionCycleCd != null and !"".equals(inspectionCycleCd)'>
+	        <choose>
+				<when test='inspectionCycleCd.equals("moreThanYear")'>
+					AND me.inspection_cycle_cd in ('MECC000025', 'MECC000030', 'MECC000035', 'MECC000040')
+				</when>
+				<when test='inspectionCycleCd != null and !"".equals(inspectionCycleCd)'>
+					AND me.inspection_cycle_cd = #{inspectionCycleCd}
+				</when>
+			</choose>
+        </if>
+        <if test='equipmentCd != null and !"".equals(equipmentCd)'>
+           AND me.equipment_cd = #{equipmentCd}
+        </if>
+        <if test='subProcessCd != null and !"".equals(subProcessCd)'>
+            AND me.sub_process_cd like concat('%',#{subProcessCd},'%') 
+        </if>
+        </where>
+        order by me.equipment_no
+	</select>
+	<select id="getEquipment" resultType="com.psm.boot.mdm.model.EquipmentModel">
+		/* EquipmentMapper.getEquipment */
+		select
+		    me.plant_cd
+            , plant.code_name as plant_name
+		    , me.equipment_type_cd
+            , eqt.equipment_type_name as equipment_type_name
+            , ranks.grade as equip_grade_cd
+			, fn_GetCommCdNm('MDM_EQUIP_GRADE_CD',ranks.grade,#{lang}) as equip_grade_name
+			, me.equipment_cd
+		    , me.equipment_no
+		    , me.equipment_name
+		    , me.sub_process_cd
+		    , mp.process_name 
+		    , me.management_depts
+		    , me.equipment_location
+		    , me.func_location_cd
+		    , me.install_date
+		    , me.install_vendor
+		    , me.opertation_date
+		    , me.check_pass_no
+		    , me.check_pass_date
+		    , me.discard_flag
+		    , me.discard_date
+		    , me.psm_flag
+		    , me.law_equipment_flag
+		    , me.amount
+		    , me.inspection_cycle_cd
+		    , me.pm_cycle_cd
+		    , me.self_cycle_cd
+		    , fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.pm_cycle_cd,#{lang}) as pm_cycle_name
+		    , me.related_laws
+		    , me.hazardous_flag
+		    , me.pm_flag
+		    , me.predictive_flag
+		    , me.cm_flag
+		    , me.oper_flag
+		    , me.recent_inspection_date
+		    , me.outsourcing_vendor
+          FROM mdm_equipment me
+         INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+         INNER JOIN mdm_equipment_type eqt ON eqt.equipment_type_cd = me.equipment_type_cd
+         LEFT OUTER JOIN (select rk.equipment_cd,rk.plant_cd, rk.grade from mdm_equipment_rank rk inner join (
+       select plant_cd, equipment_cd, max(record_no) record_no from mdm_equipment_rank group by plant_cd, equipment_cd ) rd
+       on rk.plant_cd = rd.plant_cd and rk.equipment_cd = rd.equipment_cd and rk.record_no = rd.record_no) ranks ON ranks.equipment_cd = me.equipment_cd and me.plant_cd = ranks.plant_cd
+         LEFT OUTER JOIN mdm_process mp on me.sub_process_cd = mp.process_cd 
+        where me.equipment_cd = #{equipmentCd}
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           AND me.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+	</select>
+    <select id="checkEquipment" resultType="int">
+        /* EquipmentMapper.checkEquipment */
+        SELECT count(*) as cnt
+        FROM mdm_equipment
+        WHERE equipment_no = #{equipmentNo}
+    </select>
+	<insert id="insertEquipment">
+		/* EquipmentMapper.insertEquipment */
+        <selectKey keyProperty="equipmentCd" resultType="String" order="BEFORE">
+            select seq_nextval('EQUIPMENT_CD')
+        </selectKey>
+		insert into mdm_equipment
+		(
+		    plant_cd
+		    , equipment_type_cd
+		    , equipment_cd
+		    , equipment_no
+		    , equipment_name
+		    , sub_process_cd
+		    , management_depts
+		    , equipment_location
+		    , func_location_cd
+		    , install_date
+		    , install_vendor
+		    , opertation_date
+		    , check_pass_no
+		    , check_pass_date
+		    , discard_flag
+		    , discard_date
+		    , psm_flag
+		    , law_equipment_flag
+		    , amount
+		    , inspection_cycle_cd
+		    , self_cycle_cd
+		    , pm_cycle_cd
+		    , related_laws
+		    , pm_flag
+		    , predictive_flag
+		    , cm_flag
+		    , oper_flag
+		    , hazardous_flag
+		    , recent_inspection_date
+		    , outsourcing_vendor
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{plantCd}
+		    , #{equipmentTypeCd}
+		    , #{equipmentCd}
+		    , #{equipmentNo}
+		    , #{equipmentName}
+		    , #{subProcessCd}
+		    , #{managementDepts}
+		    , #{equipmentLocation}
+		    , #{funcLocationCd}
+		    , #{installDate}
+		    , #{installVendor}
+		    , #{opertationDate}
+		    , #{checkPassNo}
+		    , #{checkPassDate}
+		    , #{discardFlag}
+		    , #{discardDate}
+		    , #{psmFlag}
+		    , #{lawEquipmentFlag}
+		    , #{amount}
+		    , #{inspectionCycleCd}
+		    , #{selfCycleCd}
+		    , #{pmCycleCd}
+		    , #{relatedLaws}
+		    , #{pmFlag}
+		    , #{predictiveFlag}
+		    , #{cmFlag}
+		    , #{operFlag}
+		    , #{hazardousFlag}
+		    , #{recentInspectionDate}
+		    , #{outsourcingVendor}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateEquipment">
+		/* EquipmentMapper.updateEquipment */
+		update mdm_equipment
+		   set equipment_type_cd = #{equipmentTypeCd}
+		    , equipment_no = #{equipmentNo}
+		    , equipment_name = #{equipmentName}
+		    , sub_process_cd = #{subProcessCd}
+		    , management_depts = #{managementDepts}
+		    , equipment_location = #{equipmentLocation}
+		    , func_location_cd = #{funcLocationCd}
+		    , install_date = #{installDate}
+		    , install_vendor = #{installVendor}
+		    , opertation_date = #{opertationDate}
+		    , check_pass_no = #{checkPassNo}
+		    , check_pass_date = #{checkPassDate}
+		    , discard_flag = #{discardFlag}
+		    , discard_date = #{discardDate}
+		    , psm_flag = #{psmFlag}
+		    , law_equipment_flag = #{lawEquipmentFlag}
+		    , amount = #{amount}
+		    , inspection_cycle_cd = #{inspectionCycleCd}
+		    , self_cycle_cd = #{selfCycleCd}
+		    , pm_cycle_cd = #{pmCycleCd}
+		    , related_laws = #{relatedLaws}
+		    , pm_flag = #{pmFlag}
+		    , predictive_flag = #{predictiveFlag}
+		    , cm_flag = #{cmFlag}
+		    , oper_flag = #{operFlag}
+		    , hazardous_flag = #{hazardousFlag}
+		    , recent_inspection_date = #{recentInspectionDate}
+		    , outsourcing_vendor = #{outsourcingVendor}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where plant_cd = #{plantCd}
+		   and equipment_cd = #{equipmentCd}
+	</update>
+	
+	<select id="getEquipmentSpecs" resultType="com.psm.boot.mdm.model.EquipmentSpecModel">
+		/* EquipmentMapper.getEquipmentSpecs */
+        select
+            plant_cd
+            , equipment_cd
+            , equipment_spec_id
+            , sort_order 
+            , item 
+            , item_desc 
+            , item_value 
+            , item_unit 
+            , '' as edit_flag
+          from mdm_equipment_spec 
+         where equipment_cd = #{equipmentCd}
+           and plant_cd = #{plantCd}
+         
+        UNION 
+        
+        select
+            plant_cd
+            , #{equipmentCd} as equipment_cd
+            , '' as equipment_spec_id
+            , sort_order 
+            , item 
+            , item_desc 
+            , item_value 
+            , item_unit 
+            , 'C' as edit_flag
+          from mdm_equipment_type_spec 
+         where equipment_type_cd = (select equipment_type_cd from mdm_equipment where equipment_cd = #{equipmentCd})
+           and plant_cd = #{plantCd}
+           and item not in (select item from mdm_equipment_spec where equipment_cd = #{equipmentCd})
+           
+         order by sort_order
+	</select>
+	<insert id="insertEquipmentSpec">
+		/* EquipmentMapper.insertEquipmentSpec */
+        <selectKey keyProperty="equipmentSpecId" resultType="String" order="BEFORE">
+            select seq_nextval('EQUIPMENT_SPEC_ID')
+        </selectKey>
+		insert into mdm_equipment_spec
+		(
+		    plant_cd
+		    , equipment_cd
+		    , equipment_spec_id
+		    , sort_order
+		    , item
+		    , item_desc
+		    , item_value
+		    , item_unit
+		)
+		 values (
+		    #{plantCd}
+		    , #{equipmentCd}
+		    , #{equipmentSpecId}
+		    , #{sortOrder}
+		    , #{item}
+		    , #{itemDesc}
+		    , #{itemValue}
+		    , #{itemUnit}
+		)
+	</insert>
+	<update id="updateEquipmentSpec">
+		/* EquipmentMapper.updateEquipmentSpec */
+		update mdm_equipment_spec
+		   set sort_order = #{sortOrder}
+		    , item = #{item}
+		    , item_desc = #{itemDesc}
+		    , item_value = #{itemValue}
+		    , item_unit = #{itemUnit}
+		 where plant_cd = #{plantCd}
+		   and equipment_cd = #{equipmentCd}
+		   and equipment_spec_id = #{equipmentSpecId}
+	</update>
+	<delete id="deleteEquipmentSpec">
+		/* EquipmentMapper.deleteEquipmentSpec */
+		delete from mdm_equipment_spec
+		 where plant_cd = #{plantCd}
+		   and equipment_cd = #{equipmentCd}
+		   and equipment_spec_id = #{equipmentSpecId}
+	</delete>
+	
+	<select id="getEquipmentRanks" resultType="com.psm.boot.mdm.model.EquipmentRankModel">
+		/* EquipmentMapper.getEquipmentRanks */
+        select
+		    plant_cd
+		    , equipment_cd
+		    , record_no
+		    , grade
+		    , fn_GetCommCdNm('MDM_EQUIP_GRADE_CD',grade,#{lang}) as grade_name
+		    , estimation_score
+		    , grade_date
+		    , change_reason
+          from mdm_equipment_rank
+         where equipment_cd = #{equipmentCd}
+           and plant_cd = #{plantCd}
+         order by record_no desc
+	</select>
+	<select id="getEquipmentRank" resultType="com.psm.boot.mdm.model.EquipmentRankModel">
+		/* EquipmentMapper.getEquipmentRank */
+        select
+		    plant_cd
+		    , equipment_cd
+		    , record_no
+		    , grade
+		    , fn_GetCommCdNm('MDM_EQUIP_GRADE_CD',grade,#{lang}) as grade_name
+		    , estimation_score
+		    , grade_date
+		    , change_reason
+          from mdm_equipment_rank
+         where equipment_cd = #{equipmentCd}
+           and plant_cd = #{plantCd}
+           and record_no = #{recordNo}
+	</select>
+	<insert id="insertEquipmentRank">
+		/* EquipmentMapper.insertEquipmentRank */
+        <selectKey keyProperty="recordNo" resultType="int" order="BEFORE">
+        	<if test='editFlag == "R"'>
+            select max(record_no)+1 from mdm_equipment_rank where plant_cd = #{plantCd} and equipment_cd = #{equipmentCd}
+            </if>
+        	<if test='editFlag == "C"'>
+            select #{recordNo}
+            </if>
+        </selectKey>
+		insert into mdm_equipment_rank
+		(
+		    plant_cd
+		    , equipment_cd
+		    , record_no
+		    , grade
+		    , estimation_score
+		    , grade_date
+		    , change_reason
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{plantCd}
+		    , #{equipmentCd}
+		    , #{recordNo}
+		    , #{grade}
+		    , #{estimationScore}
+		    , #{gradeDate}
+		    , #{changeReason}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateEquipmentRank">
+		/* EquipmentMapper.updateEquipmentRank */
+		update mdm_equipment_rank
+		   set estimation_score = #{estimationScore}
+		    , grade_date = #{gradeDate}
+		    , change_reason = #{changeReason}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where plant_cd = #{plantCd}
+		   and equipment_cd = #{equipmentCd}
+		   and record_no = #{recordNo}
+	</update>
+	
+	<select id="getEquipmentMaterials" resultType="com.psm.boot.mdm.model.EquipmentMaterialModel">
+		/* EquipmentMapper.getEquipmentMaterials */
+		select
+			mcme.equipment_material_cd
+			, mcme.equipment_cd
+		    , mcme.process_cd
+		    , mcme.material_cd
+		    , mm.material_name
+		    , mcme.chem_material_flag
+		    , mcme.chem_daily_volume
+		    , mcme.chem_daily_hour
+		  from mdm_chem_material_equipment mcme inner join mdm_material mm
+		    on mcme.material_cd = mm.material_cd 
+		 where equipment_cd = #{equipmentCd}
+	     order by mcme.process_cd, mcme.material_cd
+	</select>
+	<insert id="insertEquipmentMaterial">
+		/* EquipmentMapper.insertEquipmentMaterial */
+        <selectKey keyProperty="equipmentMaterialCd" resultType="String" order="BEFORE">
+            select seq_nextval('EQUIPMENT_MATERIAL_CD')
+        </selectKey>
+		insert into mdm_chem_material_equipment
+		(
+		    equipment_material_cd
+		    , equipment_cd
+		    , process_cd
+		    , material_cd
+		    , chem_material_flag
+		    , chem_daily_volume
+		    , chem_daily_hour
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{equipmentMaterialCd}
+		    , #{equipmentCd}
+		    , #{processCd}
+		    , #{materialCd}
+		    , #{chemMaterialFlag}
+		    , #{chemDailyVolume}
+		    , #{chemDailyHour}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateEquipmentMaterial">
+		/* EquipmentMapper.updateEquipmentMaterial */
+		update mdm_chem_material_equipment
+		   set process_cd = #{processCd}
+		    , chem_material_flag = #{chemMaterialFlag}
+		    , chem_daily_volume = #{chemDailyVolume}
+		    , chem_daily_hour = #{chemDailyHour}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where equipment_material_cd = #{equipmentMaterialCd}
+	</update>
+	<delete id="deleteEquipmentMaterial">
+		/* EquipmentMapper.deleteEquipmentMaterial */
+		delete from mdm_chem_material_equipment
+		 where equipment_material_cd = #{equipmentMaterialCd}
+	</delete>
+	
+	<select id="getEquipmentPsm" resultType="com.psm.boot.mdm.model.EquipmentPsmModel">
+		/* EquipmentMapper.getEquipmentPsm */
+		select 
+			 psi_power_equipment_id as pid
+			 , '동력기계' as pname
+			 , 'power' as ptype
+		  from psi_power_equipment ppe inner join (select group_id, max(sys_revision) as sys_revision 
+		  from psi_power_equipment where equipment_cd =#{equipmentCd}
+		  group by group_id) rev
+		    on ppe.group_id = rev.group_id
+		   and ppe.sys_revision = rev.sys_revision  
+		 where ppe.equipment_cd =#{equipmentCd}
+		union
+		select 	
+			 psi_device_equipment_id as pid
+			 , '장치 및 설비' as pname
+			 , 'device' as ptype
+		  from psi_device_equipment ppe inner join (select group_id, max(sys_revision) as sys_revision 
+		  from psi_device_equipment where equipment_cd =#{equipmentCd}
+		  group by group_id) rev
+		    on ppe.group_id = rev.group_id
+		   and ppe.sys_revision = rev.sys_revision  
+		 where ppe.equipment_cd =#{equipmentCd}
+		union
+		select 
+		     psi_valve_rupture_id as pid
+			 , '안전밸브 및 파열판' as pname
+			 , 'valve' as ptype
+		  from psi_valve_rupture ppe inner join (select group_id, max(sys_revision) as sys_revision 
+		  from psi_valve_rupture where equipment_cd =#{equipmentCd}
+		  group by group_id) rev
+		    on ppe.group_id = rev.group_id
+		   and ppe.sys_revision = rev.sys_revision  
+		 where ppe.equipment_cd =#{equipmentCd}
+	</select>
+	
+	<select id="getEquipmentLicense" resultType="com.psm.boot.mdm.model.EquipmentLicenseModel">
+		/* EquipmentMapper.getEquipmentLicense */
+		select
+			ll.lim_license_id 
+			, ll.license_no 
+			, ll.related_laws_cd 
+		    , fn_GetCommCdNm('RELATED_LAWS_CD',ll.related_laws_cd,#{lang}) as related_laws_name
+			, ll.lim_license_kind_id 
+		    , llk.lim_license_kind_name 
+			, ll.license_start_date 
+			, ll.license_end_date
+		  from lim_license_equipment lle
+		  inner join lim_license ll 
+		    on ll.lim_license_id = lle.lim_license_id  
+		  inner join lim_license_kind llk
+		    on ll.lim_license_kind_id = llk.lim_license_kind_id 
+		 where lle.equipment_cd = #{equipmentCd}
+		 order by ll.license_no
+	</select>
+
+	<delete id="deleteEquipmentDailyItemByEquipmentCd">
+		/* EquipmentMapper.deleteEquipmentDailyItemByEquipmentCd */
+		delete from mdm_equipment_check_item_daily
+		 where equipment_cd=#{equipmentCd}
+	</delete>
+	<insert id="insertEquipmentDailyItem">
+		/* EquipmentMapper.insertEquipmentDailyItem */
+		insert into mdm_equipment_check_item_daily
+		select
+			seq_nextval('EQUIP_ITEM_NO')
+			, plant_cd
+			, #{equipmentCd}
+			, check_item_part_cd
+			, check_item_part_name
+			, check_item_name
+			, check_standard
+			, check_item_method
+			, check_item_cycle_cd
+			, gauge_warn_ucl
+			, gauge_warn_lcl
+			, gauge_exec_ucl
+			, gauge_exec_lcl
+			, sort_order
+			, #{regUserId}
+			, reg_dt
+			, null
+			, null
+		  from mdm_equipment_type_check_item_daily
+		 where equipment_type_cd=#{equipmentTypeCd}
+	</insert>
+</mapper>

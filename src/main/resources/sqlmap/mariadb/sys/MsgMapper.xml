@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sys.mapper.MsgMapper">
+	<select id="selectMsgMstList" resultType="com.psm.boot.sys.model.MsgMstModel">
+		/* MsgMapper.selectMsgMstList */
+		select
+		    mst_cd
+		    , mst_name
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		    , chg_user_id
+		    , chg_dt
+		  from sys_msg_mst
+		 order by mst_cd
+	</select>
+	<insert id="insertMsgMst">
+		/* MsgMapper.insertMsgMst */
+		insert into sys_msg_mst
+		(
+		    mst_cd
+		    , mst_name
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		    , chg_user_id
+		    , chg_dt
+		)
+		 values (
+		    #{mstCd}
+		    , #{mstName}
+		    , #{useFlag}
+		    , #{regUserId}
+		    , #{regDt}
+		    , #{regUserId}
+		    , #{chgDt}
+		)
+	</insert>
+	<update id="updateMsgMst">
+		/* MsgMapper.updateMsgMst */
+		update sys_msg_mst
+		   set mst_name = #{mstName}
+		    , use_flag = #{useFlag}
+		    , chg_user_id = #{regUserId}
+		    , chg_dt = #{chgDt}
+		 where mst_cd = #{mstCd}
+	</update>
+	<delete id="deleteMsgMst">
+		/* MsgMapper.deleteMsgMst */
+		delete from sys_msg_mst
+		 where mst_cd = #{mstCd}
+	</delete>
+	
+	<select id="selectMsgDtlList" resultType="com.psm.boot.sys.model.MsgDtlModel">
+		/* MsgMapper.selectMsgDtlList */
+		select
+		    mst_cd
+		    , msg_cd
+		    , msg_val
+		    , msg_val_en
+		    , msg_val_ja
+		    , msg_val_zh_cn
+		    , msg_val_zh_tw
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		    , chg_user_id
+		    , chg_dt
+		  from sys_msg_dtl
+		 where mst_cd = #{mstCd}
+		 order by msg_cd
+	</select>
+	<select id="selectMsgDtl" resultType="com.psm.boot.sys.model.MsgDtlModel">
+		/* MsgMapper.selectMsgDtl */
+		select
+		    mst_cd
+		    , msg_cd
+		    , msg_val
+		    , msg_val_en
+		    , msg_val_ja
+		    , msg_val_zh_cn
+		    , msg_val_zh_tw
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		    , chg_user_id
+		    , chg_dt
+		  from sys_msg_dtl
+		 where msg_cd = #{msgCd}
+	</select>
+	<insert id="insertMsgDtl">
+		/* MsgMapper.insertMsgDtl */
+        <selectKey keyProperty= "msgCd" resultType= "String" order= "BEFORE">
+        	SELECT seq_nextval('MSG_CD')
+        </selectKey>
+		insert into sys_msg_dtl
+		(
+		    mst_cd
+		    , msg_cd
+		    , msg_val
+		    , msg_val_en
+		    , msg_val_ja
+		    , msg_val_zh_cn
+		    , msg_val_zh_tw
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{mstCd}
+		    , #{msgCd}
+		    , #{msgVal}
+		    , #{msgValEn}
+		    , #{msgValJa}
+		    , #{msgValZhCn}
+		    , #{msgValZhTw}
+		    , #{useFlag}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateMsgDtl">
+		/* MsgMapper.updateMsgDtl */
+		update sys_msg_dtl
+		   set msg_val = #{msgVal}
+		    , msg_val_en = #{msgValEn}
+		    , msg_val_ja = #{msgValJa}
+		    , msg_val_zh_cn = #{msgValZhCn}
+		    , msg_val_zh_tw = #{msgValZhTw}
+		    , use_flag = #{useFlag}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where msg_cd = #{msgCd}
+	</update>
+	<delete id="deleteMsgDtl">
+		/* MsgMapper.deleteMsgDtl */
+		delete from sys_msg_dtl
+		 where msg_cd = #{msgCd}
+	</delete>
+</mapper>

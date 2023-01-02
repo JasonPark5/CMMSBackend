@@ -1,0 +1,31 @@
+package com.psm.boot.base.security.auth.jwt.extractor;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.security.authentication.AuthenticationServiceException;
+import org.springframework.stereotype.Component;
+
+@Component
+public class JwtHeaderTokenExtractor implements TokenExtractor {
+    public static String HEADER_PREFIX = "Bearer ";
+
+    @Override
+    public String extract(String header) {
+        if (StringUtils.isBlank(header)) {
+            try {
+                throw new AuthenticationServiceException("Authorization header cannot be blank!");
+            } catch (Exception e) {
+                throw e;
+            }
+        }
+
+        if (header.length() < HEADER_PREFIX.length()) {
+            try {
+                throw new AuthenticationServiceException("Invalid authorization header size.");
+            } catch (Exception e) {
+                throw e;
+            }
+        }
+
+        return header.substring(HEADER_PREFIX.length(), header.length());
+    }
+}

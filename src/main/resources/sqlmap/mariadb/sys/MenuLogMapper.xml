@@ -1,0 +1,80 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace= "com.psm.boot.sys.mapper.MenuLogMapper">
+    <select id="getMenuLogs" resultType="com.psm.boot.sys.model.MenuLogModel">
+        /* MenuLogMapper.getMenuLogs [MenuLogMapper.xml] */
+        SELECT slm.sys_log_menu_id
+              ,slm.sys_menu_id
+              ,slm.menu_nm
+              ,slm.menu_path
+              ,slm.url
+              ,slm.user_id
+              ,slm.user_name
+              ,slm.reg_dt as regDtStr
+          FROM sys_log_menu slm
+        <where>
+        <if test= 'userId != null and !"".equals(userId)'>
+           AND slm.user_id = #{userId}
+        </if>
+        <if test='period != null and period.length > 0'>
+          <foreach collection="period" item="date" index= "index">
+            <if test='0 eq index and !"".equals(date)'>
+              AND slm.reg_dt <![CDATA[>=]]> cast(#{date} as datetime)
+            </if>
+            <if test='1 eq index and !"".equals(date)'>
+              AND slm.reg_dt <![CDATA[<=]]> DATE_ADD(cast(#{date} as datetime), INTERVAL 1 DAY)
+            </if>
+          </foreach>
+        </if>
+        </where>
+        ORDER BY slm.reg_dt desc
+    </select>
+    
+    <insert id="insertMenuLog" parameterType="com.psm.boot.sys.model.MenuLogModel">
+        /* MenuLogMapper.insertMenuLog [MenuLogMapper.xml] */
+        <selectKey keyColumn="sysLogMenuId,menuNm,menuPath" keyProperty="sysLogMenuId,menuNm,menuPath" resultType="com.psm.boot.sys.model.MenuLogModel" order="BEFORE">
+             with recursive a as (
+                select sm.sys_menu_id 
+                      ,sm.up_menu_id 
+                      ,sm.menu_nm 
+                      ,sm.menu_lvl 
+                  from sys_menu sm
+                 where sm.sys_menu_id = #{sysMenuId}
+                 union all
+                select smm.sys_menu_id 
+                      ,smm.up_menu_id 
+                      ,smm.menu_nm 
+                      ,smm.menu_lvl 
+                  from sys_menu smm
+                 inner join a on a.up_menu_id = smm.sys_menu_id 
+              )
+              select seq_nextval('SYS_LOG_MENU_ID') as sys_log_menu_id
+                    ,max(menu_nm) over(partition by menu_lvl desc) as menu_nm
+                    ,GROUP_CONCAT(a.menu_nm order by a.menu_lvl separator ' / ' ) as menu_path
+                from a
+        </selectKey>
+        INSERT INTO sys_log_menu
+        (
+            sys_log_menu_id
+            , sys_menu_id
+            , menu_nm
+            , menu_path
+            , url
+            , user_id
+            , user_name
+            , reg_dt
+        )
+         VALUES (
+            #{sysLogMenuId}
+            , #{sysMenuId}
+            , #{menuNm}
+            , #{menuPath}
+            , #{url}
+            , #{userId}
+            , #{userName}
+            , #{regDt}
+        )
+    </insert>
+
+</mapper>

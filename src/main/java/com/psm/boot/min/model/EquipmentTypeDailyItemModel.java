@@ -1,0 +1,50 @@
+package com.psm.boot.min.model;
+
+import com.psm.boot.base.model.BaseModel;
+import lombok.Data;
+
+@Data
+public class EquipmentTypeDailyItemModel extends BaseModel {
+    // 점검항목 id
+    private String check_type_item_id;
+
+    // 사업장코드
+    private String plantCd;
+
+    // 설비유형 코드
+    private String equipmentTypeCd;
+
+    // 부품코드
+    private String checkItemPartCd;
+
+    // 부품명
+    private String checkItemPartName;
+
+    // 점검항목명
+    private String checkItemName;
+
+    // 점검기준
+    private String checkStandard;
+
+    // 점검항목
+    private String checkItemMethod;
+
+    // 점검주기
+    private String checkItemCycleCd;
+
+	// 경고 상한값
+	private Long gaugeWarnUcl;
+	
+	// 경고 하한값
+	private Long gaugeWarnLcl;
+	
+	// 실행 상한값
+	private Long gaugeExecUcl;
+	
+	// 실행 하한값
+	private Long gaugeExecLcl;
+
+    // 순번
+    private int sortOrder;
+
+}

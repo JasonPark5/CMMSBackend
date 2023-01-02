@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="jsa_scenario" pageWidth="1230" pageHeight="842" columnWidth="1230" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" whenResourceMissingType="Error" uuid="ff3c21db-800f-4aea-a5dc-aa723739102f">
+	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<queryString>
+		<![CDATA[]]>
+	</queryString>
+	<field name="processName" class="java.lang.String"/>
+	<field name="materialName" class="java.lang.String"/>
+	<field name="existingRiskManagementActivities" class="java.lang.String"/>
+	<field name="addingRiskManagementActivies" class="java.lang.String"/>
+	<field name="sopImprovementId" class="java.lang.String"/>
+	<field name="ibmTitle" class="java.lang.String"/>
+	<field name="ibmStepName" class="java.lang.String"/>
+	<field name="improveRequest" class="java.lang.String"/>
+	<field name="actionCompleteRequestDate" class="java.lang.String"/>
+	<field name="actionDeptName" class="java.lang.String"/>
+	<field name="improveRequestContents" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="30" splitType="Stretch">
+			<staticText>
+				<reportElement mode="Opaque" x="100" y="0" width="100" height="30" forecolor="#FCFAFA" backcolor="#574848" uuid="f898101d-acd6-4172-acb2-fd7a14585b56">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[화학자재]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="440" y="0" width="790" height="15" forecolor="#FCFAFA" backcolor="#574848" uuid="270a3b39-789b-443d-8357-7b4a561c1124">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[개  선]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="500" y="15" width="160" height="15" forecolor="#FCFAFA" backcolor="#574848" uuid="ac2ce641-752b-4080-a36b-c6146543ec19">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[제목]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="660" y="15" width="210" height="15" forecolor="#FCFAFA" backcolor="#574848" uuid="7f8e3c01-ace9-4fe5-a0a3-3bafb5070d4e">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[요청내용]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="870" y="15" width="100" height="15" forecolor="#FCFAFA" backcolor="#574848" uuid="ba0f0fc1-fdca-4a9d-aa9c-f22d674fe99b">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[요청부서정보]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="970" y="15" width="80" height="15" forecolor="#FCFAFA" backcolor="#574848" uuid="0c5fe26e-50c4-4694-a0cd-288639740daf">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[진행상태]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="1050" y="15" width="80" height="15" forecolor="#FCFAFA" backcolor="#574848" uuid="51b21995-16e8-45b9-bbce-541113df6b3a">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[조치완료요청일]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="1130" y="15" width="100" height="15" forecolor="#FCFAFA" backcolor="#574848" uuid="3bf7e328-3fc9-469c-9dd0-d8b2952d4c05">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[조치부서]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="200" y="0" width="120" height="30" forecolor="#FCFAFA" backcolor="#574848" uuid="c94baa9b-9dd0-446a-ae67-9ec94909f781">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[현재안전보건조치]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="320" y="0" width="120" height="30" forecolor="#FCFAFA" backcolor="#574848" uuid="87b33e4c-cfee-4f01-b675-570014c2cfa8">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[감소대책]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="0" width="100" height="30" forecolor="#FCFAFA" backcolor="#574848" uuid="6350ed6f-70e4-41fd-8dfc-1194c2fe6f85">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[공정]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="440" y="15" width="60" height="15" forecolor="#FCFAFA" backcolor="#574848" uuid="1b46cad8-c65b-4964-b132-8a125d2d7e3a">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[번호]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="15" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="100" y="0" width="100" height="15" uuid="d73fe377-9a85-4122-93ca-c388d65dbf97">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box leftPadding="3">
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{materialName}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="500" y="0" width="160" height="15" uuid="4ec73c82-c101-48eb-b058-008772a32cde">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ibmTitle}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="660" y="0" width="210" height="15" isPrintWhenDetailOverflows="true" uuid="c25ef671-3bff-4426-916d-4a30e248d806">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{improveRequestContents}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="870" y="0" width="100" height="15" uuid="227ccff1-a880-4949-b4f0-e95c4503b9b5">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{improveRequest}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="970" y="0" width="80" height="15" uuid="a614df20-e7d4-4805-881b-7c3d04b77eaf">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ibmStepName}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1050" y="0" width="80" height="15" uuid="7eb1900c-dbd4-456d-9f7b-bfbe862a74f4">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{actionCompleteRequestDate}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1130" y="0" width="100" height="15" uuid="afdfffdc-d468-4e9d-8bd5-472e2c203ed2">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{actionDeptName}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="320" y="0" width="120" height="15" uuid="e096cd30-7792-411e-ba1d-06f169223d48">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{addingRiskManagementActivies}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="200" y="0" width="120" height="15" uuid="21a249d0-5e4a-48e9-a84d-89c6bd365681">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box leftPadding="3">
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{existingRiskManagementActivities}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="0" width="100" height="15" uuid="75c61f6a-4ba6-4ad3-9007-6041911c8c3a">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box leftPadding="3">
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{processName}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="440" y="0" width="60" height="15" uuid="430e4c0d-a67e-43de-b58e-2a667d7a98c6">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{sopImprovementId}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

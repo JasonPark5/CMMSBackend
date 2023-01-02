@@ -1,0 +1,71 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.sys.mapper.UserMenuMapper">
+    <select id="getUserMenus" resultType="com.psm.boot.sys.model.UserMenuModel">
+        /* UserMenuMapper.getUserMenus */
+        SELECT sys_menu_id
+              ,up_menu_id
+              ,menu_nm
+              ,menu_nm_en
+              ,menu_nm_ja
+              ,menu_nm_zh_cn
+              ,menu_nm_zh_tw
+              ,menu_lvl
+              ,url
+              ,menu_color
+              ,menu_icon
+              ,sort_order
+              ,use_flag
+              ,manual_flag
+          FROM sys_menu
+         WHERE use_flag = 'Y'
+           AND IFNULL(partner_flag, '') != 'Y'
+    </select>
+    <select id="getUserAuths" resultType="String">
+        /* UserMenuMapper.getUserAuths */
+		select
+			sau.sys_auth_grp_id 
+		  from sys_auth_user sau inner join mdm_user mu 
+		    on sau.user_id = mu.user_id 
+		   and mu.emp_no = #{empNo}
+		 
+		 UNION 
+		 
+		select
+			sad.sys_auth_grp_id 
+		  from sys_auth_dept sad inner join mdm_dept md
+		    on sad.dept_cd = md.dept_cd 
+		 inner join mdm_user mu 
+		    on md.dept_cd = mu.dept_cd 
+		   and mu.emp_no = #{empNo}
+		 
+		 UNION 
+		 
+		select 
+			sys_auth_grp_id
+		  from sys_auth_grp
+		 where default_flag = 'Y'
+		   and use_flag = 'Y'
+    </select>
+    
+    <select id= "getDefaultUserMenus" resultType= "com.psm.boot.sys.model.UserMenuModel">
+        /* UserMenuMapper.getDefaultUserMenus */
+        select   cm.menu_id
+               , cm.menu_nm
+               , cm.menu_lvl
+               , cm.up_menu_id
+               , cm.front_end_url
+               , cm.sort_order
+               , agm.write_yn
+               , cm.color
+               , cm.icon
+          from dbo.LANG_MENU(#{defaultParam.lang}) cm
+         inner join com_auth_grp_menu agm
+            on agm.menu_id = cm.menu_id
+         inner join com_auth_grp ag
+            on ag.auth_grp_no = agm.auth_grp_no
+         where cm.use_yn = 'Y'
+           and ag.auth_grp_no = 1020
+         order by cm.menu_lvl, cm.sort_order
+    </select>
+</mapper>

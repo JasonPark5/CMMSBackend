@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.min.mapper.EquipmentMaintenanceMapper">
+    <select id="getPlans" resultType="com.psm.boot.min.model.EquipmentMaintenanceModel">
+        /* EquipmentMaintenanceMapper.getPlans */
+        select
+        mem.min_equipment_maintenance_id
+        , case when mem.maintenance_status_cd = 'MCSC000015' then true else false end as disable
+        , mem.plant_cd
+        , plant.code_name as plant_name
+        , mem.equipment_cd
+        , me.equipment_name
+        , CONCAT(me.equipment_name, '(', me.equipment_no, ')')  as equipment_cd_name
+        , case when (ifnull(mem.maintenance_date, '') = '') and (mem.maintenance_due_date <![CDATA[<]]> DATE_FORMAT(now(), '%Y-%m-%d') )
+            then 'MCSC000020' else mem.maintenance_status_cd end as maintenance_status_cd
+        , mem.equipment_type_cd
+        , met.equipment_type_name
+        , mem.mem_dept_entrant_user_id
+        , mu2.user_name as mem_dept_entrant_user_name
+        , mem.equipment_check_type_cd
+        , type.code_name as equipment_check_type_name
+        , mu.user_name as maintenance_user_name
+        , mu3.user_name as maintenance_due_user_name
+        , mem.maintenance_due_date
+        , mem.maintenance_due_user_id
+        , result.code_name as insp_result_after_mem_name
+        , mem.sop_moc_id
+        , mem.maintenance_user_id
+        , mem.maintenance_date
+        , mem.maintenance_result_summary
+        , mem.insp_result_after_mem_cd
+        , mem.maintenance_complete_flag
+        , mem.no_plan_result_enroll_flag
+        , status.stepper_mst_nm as maintenance_status_nm
+        , me.related_laws
+        , me.pm_cycle_cd
+        , me.equipment_no
+        , case when mem.equipment_check_type_cd = 'MMKC00005' then fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.pm_cycle_cd,#{lang}) else ''
+            end as pm_cycle_name
+        , fn_GetSplitName('RELATED_LAW',me.related_laws) as related_laws_name
+        , case when mem.no_plan_result_enroll_flag = 'Y' then '무계획' else '계획' end as no_plan_name
+        from min_equipment_maintenance mem
+        INNER JOIN mdm_equipment me ON me.equipment_cd = mem.equipment_cd
+        INNER JOIN mdm_equipment_type met ON me.equipment_type_cd = met.equipment_type_cd
+        LEFT OUTER JOIN mdm_user mu3 ON mu3.user_id = mem.maintenance_due_user_id
+        LEFT OUTER JOIN mdm_user mu ON mu.user_id = mem.maintenance_user_id
+        LEFT OUTER JOIN mdm_user mu2 ON mu2.user_id = mem.mem_dept_entrant_user_id
+        LEFT OUTER JOIN (
+            select  equipment_cd,
+            plant_cd,
+            grade,
+            estimation_score
+            from mdm_equipment_rank m
+            where record_no = (select max(record_no) from mdm_equipment_rank
+            where equipment_cd = m.equipment_cd
+            and plant_cd = m.plant_cd
+            group by equipment_cd, plant_cd)
+        group by equipment_cd, plant_cd) mer ON mer.equipment_cd = me.equipment_cd and mer.plant_cd = me.plant_cd
+        INNER JOIN sys_code_mst plant ON mem.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+        LEFT OUTER JOIN sys_stepper_mst status ON mem.maintenance_status_cd = status.stepper_mst_cd AND status.stepper_grp_cd = 'MIM_MAIN_STATUS_CD'
+        INNER JOIN sys_code_mst type ON mem.equipment_check_type_cd = type.code AND type.code_grp_cd = 'MDM_MAINTENANCE_KIND_CD'
+        LEFT OUTER JOIN sys_code_mst result ON mem.insp_result_after_mem_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+        <where>
+            <if test='plantCd != null and !"".equals(plantCd)'>
+                AND mem.plant_cd in
+                <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test='maintenanceStatusCd != null and !"".equals(maintenanceStatusCd)'>
+                <choose>
+                    <when test='maintenanceStatusCd.equals("MCSC000020")'>
+                        AND ifnull(mem.maintenance_date, '') = ''
+                        AND mem.maintenance_due_date <![CDATA[<]]> DATE_FORMAT(now(), '%Y-%m-%d')
+                    </when>
+                    <when test='maintenanceStatusCd.equals("MCSC000015")'>
+                        AND mem.maintenance_status_cd = #{maintenanceStatusCd}
+                    </when>
+                    <otherwise>
+                        AND (ifnull(mem.maintenance_date, '') != ''
+                        OR mem.maintenance_due_date <![CDATA[>]]> DATE_FORMAT(now(), '%Y-%m-%d'))
+                        AND mem.maintenance_status_cd = #{maintenanceStatusCd}
+                    </otherwise>
+                </choose>
+            </if>
+            <if test='equipmentCheckTypeCd != null and !"".equals(equipmentCheckTypeCd)'>
+                AND mem.equipment_check_type_cd = #{equipmentCheckTypeCd}
+            </if>
+            <if test='noPlanResultEnrollFlag != null and !"".equals(noPlanResultEnrollFlag)'>
+                AND mem.no_plan_result_enroll_flag = #{noPlanResultEnrollFlag}
+            </if>
+            <if test= "startYmd != null and !startYmd.equals('') and endYmd != null and !endYmd.equals('')">
+                AND DATE_FORMAT(mem.maintenance_date, '%Y-%m-%d') BETWEEN  DATE_FORMAT(#{startYmd}, '%Y-%m-%d') and DATE_FORMAT(#{endYmd}, '%Y-%m-%d')
+            </if>
+            <if test='equipmentTypeCd != null and !"".equals(equipmentTypeCd)'>
+                AND met.equipment_type_cd = #{equipmentTypeCd}
+            </if>
+            <if test='equipmentCd != null and !"".equals(equipmentCd)'>
+                AND me.equipment_cd = #{equipmentCd}
+            </if>
+            <if test='equipmentCheckTypeCd != null and !"".equals(equipmentCheckTypeCd)'>
+                AND mem.equipment_check_type_cd = #{equipmentCheckTypeCd}
+            </if>
+            <if test='grade != null and !"".equals(grade)'>
+                AND mer.grade = #{grade}
+            </if>
+            <if test='equipmentCd != null and !"".equals(equipmentCd)'>
+                and mem.equipment_cd = #{equipmentCd}
+            </if>
+            <if test='month != null and !"".equals(month)'>
+                AND (DATE_FORMAT(mem.maintenance_date, '%Y-%m') = #{month} or
+                 DATE_FORMAT(mem.maintenance_due_date, '%Y-%m') = #{month})
+            </if>
+        </where>
+        ORDER BY plant_cd, mem.maintenance_due_date
+         desc
+    </select>
+
+    <select id="getPlan" resultType="com.psm.boot.min.model.EquipmentMaintenanceModel">
+        /* EquipmentMaintenanceMapper.getPlan */
+        select
+        mem.min_equipment_maintenance_id
+        , case when mem.maintenance_status_cd = 'MCSC000015' then true else false end as disable
+        , mem.plant_cd
+        , plant.code_name as plant_name
+        , mem.equipment_cd
+        , me.equipment_name
+        , mem.maintenance_status_cd
+        , mem.equipment_type_cd
+        , met.equipment_type_name
+        , mem.mem_dept_entrant_user_id
+        , mu2.user_name as mem_dept_entrant_user_name
+        , mem.equipment_check_type_cd
+        , type.code_name as equipment_check_type_name
+        , mu.user_name as maintenance_user_name
+        , mem.maintenance_due_date
+        , mem.maintenance_due_user_id
+        , mu3.user_name as maintenance_due_user_name
+        , mem.sop_moc_id
+        , mem.maintenance_user_id
+        , mem.maintenance_date
+        , mem.maintenance_result_summary
+        , mem.insp_result_after_mem_cd
+        , results.code_name as insp_result_after_mem_name
+        , mem.maintenance_complete_flag
+        , mem.no_plan_result_enroll_flag
+        , status.stepper_mst_nm as maintenance_status_nm
+        , mem.review_opinion_of_mananger
+        , mem.maintenance_start_time
+        , me.equipment_no
+        , mem.maintenance_end_time
+        , mem.stop_driving_start_time
+        , mem.stop_driving_end_time
+        , mem.maintenance_content
+        , mem.maintenance_cause
+        , mem.maintenance_qualifications
+        , swp.work_summary
+        , swp.permit_type_cd
+        , mem.sop_work_permit_id
+        , mem.report_no
+        , mem.manager_confirm
+        , mem.failure_severity
+        , mem.failure_mode
+        , mem.no_use_start_time
+        , mem.no_use_end_time
+        , mem.total_number
+        , mem.all_driving_start_time
+        , mem.all_driving_end_time
+        , fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.pm_cycle_cd,#{lang}) as pm_cycle_name
+        , fn_GetSplitName('RELATED_LAW',me.related_laws) as related_laws_name
+        , me.recent_maintain_date
+        , CONCAT(SUBSTR(mem.maintenance_start_time, 1, 2), '시', SUBSTR(mem.maintenance_start_time, 4, 2), '분', '~',
+            SUBSTR(mem.maintenance_end_time, 1, 2), '시', SUBSTR(mem.maintenance_end_time, 4, 2), '분') as maintenanceTimeT
+        , CONCAT(SUBSTR(mem.stop_driving_start_time, 1, 2), '시', SUBSTR(mem.stop_driving_start_time, 4, 2), '분', '~',
+            SUBSTR(mem.stop_driving_end_time, 1, 2), '시', SUBSTR(mem.stop_driving_end_time, 4, 2), '분') as stopDrivingTimeT
+        , case when mem.maintenance_complete_flag = 'Y' then '완료' else '미완료' end as maintenanceCompleteFlagName
+        , case when mem.no_plan_result_enroll_flag = 'Y' then '무계획' else '계획' end as no_plan_name
+        from min_equipment_maintenance mem
+        INNER JOIN mdm_equipment me ON me.equipment_cd = mem.equipment_cd
+        INNER JOIN mdm_equipment_type met ON me.equipment_type_cd = met.equipment_type_cd
+        LEFT OUTER JOIN mdm_user mu ON mu.user_id = mem.maintenance_user_id
+        LEFT OUTER JOIN mdm_user mu2 ON mu2.user_id = mem.mem_dept_entrant_user_id
+        LEFT OUTER JOIN mdm_user mu3 ON mu3.user_id = mem.maintenance_due_user_id
+        INNER JOIN sys_code_mst plant ON mem.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+        INNER JOIN sys_stepper_mst status ON mem.maintenance_status_cd = status.stepper_mst_cd AND status.stepper_grp_cd = 'MIM_MAIN_STATUS_CD'
+        INNER JOIN sys_code_mst type ON mem.equipment_check_type_cd = type.code AND type.code_grp_cd = 'MDM_MAINTENANCE_KIND_CD'
+        LEFT OUTER JOIN sys_code_mst results ON mem.insp_result_after_mem_cd = results.code AND results.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+        LEFT OUTER JOIN sys_code_mst cycle2 ON me.pm_cycle_cd = cycle2.code AND cycle2.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
+        left outer join sop_work_permit swp on swp.sop_work_permit_id = mem.sop_work_permit_id
+        <where>
+            <if test='minEquipmentMaintenanceId != null and !"".equals(minEquipmentMaintenanceId)'>
+                AND mem.min_equipment_maintenance_id = #{minEquipmentMaintenanceId}
+            </if>
+        </where>
+
+    </select>
+
+    <insert id="insertPlan" parameterType="com.psm.boot.min.model.EquipmentMaintenanceModel">
+        /* EquipmentMaintenanceMapper.insertPlan */
+        <selectKey keyProperty="minEquipmentMaintenanceId" resultType="String" order="BEFORE">
+            SELECT seq_nextval('MIN_EQUIPMENT_MAINTENANCE_ID')
+        </selectKey>
+        INSERT INTO min_equipment_maintenance
+            (
+            min_equipment_maintenance_id
+            , plant_cd
+            , equipment_cd
+            , maintenance_status_cd
+            , equipment_type_cd
+            , equipment_check_type_cd
+            , mem_dept_entrant_user_id
+            , maintenance_due_date
+            , maintenance_due_user_id
+            , sop_moc_id
+            , maintenance_user_id
+            , maintenance_qualifications
+            , maintenance_date
+            , maintenance_result_summary
+            , insp_result_after_mem_cd
+            , maintenance_complete_flag
+            , no_plan_result_enroll_flag
+            , maintenance_cause
+            , maintenance_content
+            , maintenance_start_time
+            , maintenance_end_time
+            , stop_driving_start_time
+            , stop_driving_end_time
+            , review_opinion_of_mananger
+            , report_no
+            , manager_confirm
+            , failure_severity
+            , failure_mode
+            , no_use_start_time
+            , no_use_end_time
+            , total_number
+            , all_driving_start_time
+            , all_driving_end_time
+            , sop_work_permit_id
+            , reg_user_id
+            , reg_dt
+            )
+        VALUES (
+            #{minEquipmentMaintenanceId}
+            , #{plantCd}
+            , #{equipmentCd}
+            , #{maintenanceStatusCd}
+            , #{equipmentTypeCd}
+            , #{equipmentCheckTypeCd}
+            , #{memDeptEntrantUserId}
+            , #{maintenanceDueDate}
+            , #{maintenanceDueUserId}
+            , #{sopMocId}
+            , #{maintenanceUserId}
+            , #{maintenanceQualifications}
+            , #{maintenanceDate}
+            , #{maintenanceResultSummary}
+            , #{inspResultAfterMemCd}
+            , #{maintenanceCompleteFlag}
+            , #{noPlanResultEnrollFlag}
+            , #{maintenanceCause}
+            , #{maintenanceContent}
+            , #{maintenanceStartTime}
+            , #{maintenanceEndTime}
+            , #{stopDrivingStartTime}
+            , #{stopDrivingEndTime}
+            , #{reviewOpinionOfMananger}
+            , #{reportNo}
+            , #{managerConfirm}
+            , #{failureSeverity}
+            , #{failureMode}
+            , #{noUseStartTime}
+            , #{noUseEndTime}
+            , #{totalNumber}
+            , #{allDrivingStartTime}
+            , #{allDrivingEndTime}
+            , #{sopWorkPermitId}
+            , #{regUserId}
+            , #{regDt}
+            )
+    </insert>
+
+    <update id="updatePlan" parameterType="com.psm.boot.min.model.EquipmentMaintenanceModel">
+        /* EquipmentMaintenanceMapper.updatePlan */
+        UPDATE min_equipment_maintenance
+            SET plant_cd = #{plantCd}
+              , equipment_cd = #{equipmentCd}
+              , maintenance_status_cd = #{maintenanceStatusCd}
+              , equipment_type_cd = #{equipmentTypeCd}
+              , equipment_check_type_cd = #{equipmentCheckTypeCd}
+              , mem_dept_entrant_user_id = #{memDeptEntrantUserId}
+              , maintenance_due_date = #{maintenanceDueDate}
+              , maintenance_due_user_id = #{maintenanceDueUserId}
+              , sop_moc_id = #{sopMocId}
+              , maintenance_user_id = #{maintenanceUserId}
+              , maintenance_qualifications = #{maintenanceQualifications}
+              , maintenance_date = #{maintenanceDate}
+              , maintenance_result_summary = #{maintenanceResultSummary}
+              , insp_result_after_mem_cd = #{inspResultAfterMemCd}
+              , maintenance_complete_flag = #{maintenanceCompleteFlag}
+              , no_plan_result_enroll_flag = #{noPlanResultEnrollFlag}
+              , maintenance_cause = #{maintenanceCause}
+              , maintenance_content = #{maintenanceContent}
+              , maintenance_start_time = #{maintenanceStartTime}
+              , maintenance_end_time = #{maintenanceEndTime}
+              , stop_driving_start_time = #{stopDrivingStartTime}
+              , stop_driving_end_time = #{stopDrivingEndTime}
+              , review_opinion_of_mananger = #{reviewOpinionOfMananger}
+              , report_no = #{reportNo}
+              , manager_confirm = #{managerConfirm}
+              , failure_severity = #{failureSeverity}
+              , failure_mode = #{failureMode}
+              , no_use_start_time = #{noUseStartTime}
+              , no_use_end_time = #{noUseEndTime}
+              , total_number = #{totalNumber}
+              , all_driving_start_time = #{allDrivingStartTime}
+              , all_driving_end_time = #{allDrivingEndTime}
+              , sop_work_permit_id = #{sopWorkPermitId}
+              , chg_user_id = #{chgUserId}
+              , chg_dt = #{chgDt}
+        WHERE min_equipment_maintenance_id = #{minEquipmentMaintenanceId}
+    </update>
+
+    <update id="updateRecentDateEquipment" parameterType="com.psm.boot.min.model.EquipmentMaintenanceModel">
+        /* EquipmentMaintenanceMapper.updateRecentDateEquipment */
+        UPDATE mdm_equipment
+        set recent_maintain_date = #{maintenanceDate}
+        WHERE equipment_cd = #{equipmentCd}
+    </update>
+
+    <update id="completePlan" parameterType="com.psm.boot.min.model.EquipmentMaintenanceModel">
+        /* EquipmentMaintenanceMapper.completePlan */
+        update min_equipment_maintenance
+        set  maintenance_status_cd = #{maintenanceStatusCd}
+          , chg_user_id = #{chgUserId}
+          , chg_dt = #{chgDt}
+        where min_equipment_maintenance_id = #{minEquipmentMaintenanceId}
+    </update>
+
+    <delete id="deletePlan">
+        /* EquipmentMaintenanceMapper.deletePlan */
+        DELETE FROM min_equipment_maintenance
+        <where>
+            <if test='minEquipmentMaintenanceId != null and !"".equals(minEquipmentMaintenanceId)'>
+                and min_equipment_maintenance_id = #{minEquipmentMaintenanceId}
+            </if>
+        </where>
+    </delete>
+</mapper>

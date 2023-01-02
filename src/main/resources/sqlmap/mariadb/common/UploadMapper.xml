@@ -1,0 +1,150 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.common.mapper.UploadMapper">
+    <select id="getUploadedFiles" resultType="com.psm.boot.common.model.UploadModel">
+        /* UploadMapper.getUploadedFiles */
+        SELECT saf.sys_attach_file_id
+              ,saf.task_class_cd
+              ,saf.task_key
+              ,saf.ori_file_nm
+              ,saf.save_file_nm
+              ,saf.file_ext
+              ,saf.file_size
+              ,saf.file_physical_path
+              ,saf.file_down_path
+              ,saf.content_type
+              ,saf.description
+          FROM sys_attach_file saf
+         WHERE saf.task_class_cd = #{taskClassCd}
+           AND saf.task_key = #{taskKey}
+           AND saf.del_flag = 'N'
+    </select>
+    
+    <select id="getUploadedFile" resultType="com.psm.boot.common.model.UploadModel">
+        /* UploadMapper.getUploadedFile */
+        SELECT saf.sys_attach_file_id
+              ,saf.task_class_cd
+              ,saf.task_key
+              ,saf.ori_file_nm
+              ,saf.save_file_nm
+              ,saf.file_ext
+              ,saf.file_size
+              ,saf.file_physical_path
+              ,saf.file_down_path
+              ,saf.content_type
+              ,saf.description
+          FROM sys_attach_file saf
+         WHERE saf.del_flag = 'N'
+          <if test='sysAttachFileId != null and !"".equals(sysAttachFileId)'>
+           AND saf.sys_attach_file_id = #{sysAttachFileId}
+          </if>
+          <if test='taskKey != null and !"".equals(taskKey)'>
+           AND saf.task_key = #{taskKey}
+          </if>
+          <if test='taskClassCd != null and !"".equals(taskClassCd)'>
+           AND saf.task_class_cd = #{taskClassCd}
+          </if>
+    </select>
+    
+    <select id="getUploadedFileTop" resultType="com.psm.boot.common.model.UploadModel">
+        /* UploadMapper.getUploadedFileTop */
+        SELECT saf.sys_attach_file_id
+              ,saf.task_class_cd
+              ,saf.task_key
+              ,saf.ori_file_nm
+              ,saf.save_file_nm
+              ,saf.file_ext
+              ,saf.file_size
+              ,saf.file_physical_path
+              ,saf.file_down_path
+              ,saf.content_type
+              ,saf.description
+          FROM sys_attach_file saf
+         WHERE saf.del_flag = 'N'
+          <if test='sysAttachFileId != null and !"".equals(sysAttachFileId)'>
+           AND saf.sys_attach_file_id = #{sysAttachFileId}
+          </if>
+          <if test='taskKey != null and !"".equals(taskKey)'>
+           AND saf.task_key = #{taskKey}
+          </if>
+          <if test='taskClassCd != null and !"".equals(taskClassCd)'>
+           AND saf.task_class_cd = #{taskClassCd}
+          </if>
+         LIMIT 1
+    </select>
+    
+    <insert id= "insertUploadFile" parameterType= "com.psm.boot.common.model.UploadModel">
+        /* UploadMapper.insertUploadFile */
+        <selectKey keyProperty= "sysAttachFileId" resultType= "String" order= "BEFORE">
+        	SELECT seq_nextval('SYS_ATTACH_FILE_ID')
+        </selectKey>
+        INSERT INTO sys_attach_file
+        (
+            sys_attach_file_id
+            , task_class_cd
+            , task_key
+            , ori_file_nm
+            , save_file_nm
+            , file_ext
+            , file_size
+            , file_physical_path
+            , file_down_path
+            , content_type
+            , description
+            , del_flag
+            , reg_user_id
+            , reg_dt
+        )
+         VALUES (
+            #{sysAttachFileId}
+            , #{taskClassCd}
+            , #{taskKey}
+            , #{oriFileNm}
+            , #{saveFileNm}
+            , #{fileExt}
+            , #{fileSize}
+            , #{filePhysicalPath}
+            , #{fileDownPath}
+            , #{contentType}
+            , #{description}
+            , 'N'
+            , #{regUserId}
+            , #{regDt}
+        )
+    </insert>
+    
+    <update id="updateUploadFile" parameterType= "com.psm.boot.common.model.UploadModel">
+        /* UploadMapper.updateUploadFile */
+    	UPDATE sys_attach_file
+		   SET task_key = #{taskKey}
+     	      ,description = #{description}
+		      ,chg_user_id = #{chgUserId}
+		      ,chg_dt = #{chgDt}
+		 WHERE sys_attach_file_id = #{sysAttachFileId}
+    </update>
+    
+    <update id="updateTaskKeyForTable" parameterType= "com.psm.boot.common.model.UploadModel">
+        /* UploadMapper.updateTaskKeyForTable */
+    	UPDATE sys_attach_file
+		   SET task_key = #{taskKey}
+		 WHERE task_class_cd = #{taskClassCd}
+		   AND task_key = #{tempTaskKey}
+    </update>
+    
+    <delete id="deleteFile">
+        /* UploadMapper.deleteFile */
+    	UPDATE sys_attach_file
+    	   SET del_flag = 'Y'
+    	     , del_dt = now()
+		 WHERE sys_attach_file_id = #{sysAttachFileId}
+    </delete>
+    
+    <delete id="deleteFiles">
+        /* UploadMapper.deleteFiles */
+    	UPDATE sys_attach_file
+    	   SET del_flag = 'Y'
+    	     , del_dt = now()
+		 WHERE task_class_cd = #{taskClassCd}
+           AND task_key = #{taskKey}
+    </delete>
+</mapper>

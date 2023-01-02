@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sys.mapper.SequenceMapper">
+	<select id="getSequences" resultType="com.psm.boot.sys.model.SequenceModel">
+		/* SequenceMapper.getSequences */
+		SELECT sequence_id
+		      ,sequence_nm
+		      ,current_val
+		      ,prefix
+		      ,num_length
+		      ,increase_rate
+		      ,use_flag
+		      ,description
+		  FROM sys_sequence
+	   ORDER BY sequence_id asc
+	</select>
+	<select id="getSequence" resultType="com.psm.boot.sys.model.SequenceModel">
+		/* SequenceMapper.getSequence */
+		SELECT sequence_id
+		      ,sequence_nm
+		      ,current_val
+		      ,prefix
+		      ,num_length
+		      ,increase_rate
+		      ,use_flag
+		      ,description
+		  FROM sys_sequence
+	   WHERE sequence_id = #{sequenceId}
+	</select>
+    <select id="checkSequence" resultType="int">
+        /* SequenceMapper.checkSequence */
+        SELECT count(*) as cnt
+        FROM sys_sequence
+        WHERE sequence_id = #{sequenceId}
+    </select>
+	<insert id="insertSequence">
+		/* SequenceMapper.insertSequence */
+		INSERT INTO sys_sequence (
+		    sequence_id
+		    ,sequence_nm
+		    ,current_val
+		    ,prefix
+		    ,num_length
+		    ,increase_rate
+		    ,use_flag
+		    ,description
+		)
+		VALUES (
+		     #{sequenceId}
+		    ,#{sequenceNm}
+		    ,#{currentVal}
+		    ,#{prefix}
+		    ,#{numLength}
+		    ,#{increaseRate}
+		    ,#{useFlag}
+		    ,#{description}
+		)
+	</insert>
+	<update id="updateSequence">
+		/* SequenceMapper.updateSequence */
+		UPDATE sys_sequence
+		   SET sequence_nm = #{sequenceNm}
+		      ,current_val = #{currentVal}
+		      ,prefix = #{prefix}
+		      ,num_length = #{numLength}
+		      ,increase_rate = #{increaseRate}
+		      ,use_flag = #{useFlag}
+		      ,description = #{description}
+		WHERE sequence_id = #{sequenceId}
+	</update>
+	<delete id="deleteSequence">
+		/* SequenceMapper.deleteSequence */
+		DELETE FROM sys_sequence
+	 	 WHERE sequence_id = #{sequenceId}
+	</delete>
+</mapper>

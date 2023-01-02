@@ -1,0 +1,27 @@
+package com.psm.boot.wod.model;
+
+import com.psm.boot.base.model.BaseModel;
+
+import lombok.Data;
+
+@Data
+public class WorkOrderResultMaterialModel extends BaseModel {
+	// 작업지시번호
+	private String workPlanId;
+
+	// 작업자재 일련번호
+	private String materialCd;
+	private String materialName;
+
+	// 작업자재 용도
+	private String materialDesc;
+
+	// 단가
+	private int unitPrice;
+
+	// 수량
+	private int unitEa;
+
+	// 소계
+	private int priceCost;
+}

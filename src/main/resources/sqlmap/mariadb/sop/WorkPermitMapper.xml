@@ -1,0 +1,1466 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sop.mapper.WorkPermitMapper">
+	<select id="getWorkPermits" resultType="com.psm.boot.sop.model.WorkPermitModel">
+		/* WorkPermitMapper.getWorkPermits */
+		select swp.sop_work_permit_id
+              ,swp.plant_cd
+              ,plant.code_name as plant_name
+              ,swp.mdm_sop_id
+              ,swp.sop_name
+              ,swp.permit_no
+              ,swp.swp_step_cd
+              ,workStep.stepper_mst_nm as swp_step_name
+              ,swp.application_dept_cd
+              ,fn_GetDeptName(swp.application_dept_cd, 'Y') as application_dept_name
+              ,swp.application_user_id
+              ,fn_GetUserName(swp.application_user_id) as application_user_name
+              ,CASE WHEN swp.application_dept_cd != swp.application_user_id
+                         THEN concat_ws(' / ', fn_GetDeptName(swp.application_dept_cd, 'Y'), fn_GetUserName(swp.application_user_id))
+                         ELSE fn_GetUserName(swp.application_user_id)
+                END as application_dept_user_name
+              ,swp.permit_type_cd
+              ,permitType.code_name as permit_type_name
+              ,swp.permit_date
+              ,swp.work_start_time
+              ,swp.work_end_time
+              ,swp.process_cd
+              ,mp.process_name
+              ,swp.work_location
+              ,swp.work_manager_id
+              ,swp.equipment_cd
+              ,me.equipment_name
+              ,swp.work_summary
+              ,swp.special_requirements
+              ,swp.cancel_remark
+              ,swp.action_remark
+              ,swp.maintenance_dept_check_user_id
+              ,swp.maintenance_dept_entry_user_id
+              ,swp.work_complete_time
+              ,swp.work_complete_entry_user_id
+              ,swp.work_complete_work_user_id
+              ,swp.issued_dept_cd
+              ,fn_GetDeptName(swp.issued_dept_cd, 'Y') as issued_dept_name
+              ,swp.issued_user_id
+              ,fn_GetUserName(swp.issued_user_id) as issued_user_name
+              ,concat_ws(' / ', fn_GetDeptName(swp.issued_dept_cd, 'Y'), fn_GetUserName(swp.issued_user_id)) as issued_dept_user_name
+              ,swp.approval_dept_cd
+              ,swp.approval_user_id
+              ,swp.relation_cooperation1_dept_cd
+              ,swp.relation_cooperation1_user_id
+              ,swp.relation_cooperation2_dept_cd
+              ,swp.relation_cooperation2_user_id
+              ,swp.vendor_cd
+              ,mv.vendor_name
+              ,swp.over_work_flag
+              ,swp.psm_flag
+              ,swp.sop_moc_id
+              ,swp.assess_write_user_id
+              ,swp.assess_approval_user_id
+              ,swp.swp_work_request_cd
+              ,swp.return_remark
+              ,fn_GetCommCdNm('SWP_WORK_REQUEST_CD', swp.swp_work_request_cd, #{lang}) as swp_work_request_name
+          	-- [S]결재현황확인용 값
+          	  ,appr.sys_approval_request_id
+              ,appr.approval_type_cd
+              ,appr.approval_status_cd
+			  ,fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,'kr') as approval_status_name
+          	-- [E]결재현황확인용 값
+              ,(SELECT GROUP_CONCAT(supWork.code_name)
+                  FROM sop_supplement_work ssw
+                 INNER JOIN sys_code_mst supWork ON ssw.supplement_work_type_cd = supWork.code 
+                                                AND supWork.code_grp_cd = 'SOP_SUPPLEMENT_WORK_TYPE_CD'
+                 WHERE swp.sop_work_permit_id = ssw.sop_work_permit_id) as supplement_work_type_names
+          FROM sop_work_permit swp
+         INNER JOIN sys_code_mst plant ON swp.plant_cd = plant.code 
+                                      AND plant.code_grp_cd = 'PLANT_CD'
+          LEFT OUTER JOIN mdm_sop ms ON swp.mdm_sop_id = ms.mdm_sop_id
+         INNER JOIN sys_stepper_mst workStep ON swp.swp_step_cd = workStep.stepper_mst_cd
+                                            AND workStep.stepper_grp_cd = 'SWP_STEP_CD'
+         <!-- INNER JOIN mdm_dept appDept ON swp.application_dept_cd = appDept.dept_cd
+         INNER JOIN mdm_user appUser ON swp.application_user_id = appUser.user_id -->
+         INNER JOIN sys_code_mst permitType ON swp.permit_type_cd = permitType.code 
+                                           AND permitType.code_grp_cd = 'SOP_PERMIT_TYPE_CD'
+          LEFT OUTER JOIN mdm_process mp ON swp.process_cd = mp.process_cd
+          LEFT OUTER JOIN mdm_equipment me ON swp.equipment_cd = me.equipment_cd
+          <!-- LEFT OUTER  JOIN mdm_dept issDept ON swp.issued_dept_cd = issDept.dept_cd
+          LEFT OUTER  JOIN mdm_user issUser ON swp.issued_user_id = issUser.user_id -->
+          LEFT OUTER JOIN mdm_vendor mv ON swp.vendor_cd = mv.vendor_cd
+          -- [S]결재현황확인용 join
+         left outer join (
+         	select 
+				sac.approval_conn_id 
+				, sac.approval_type_cd 
+				, sar.approval_status_cd 
+				, sac.sys_approval_request_id
+         	  from sys_approval_connect sac inner join sys_approval_request sar 
+         	    on sac.sys_approval_request_id = sar.sys_approval_request_id
+         	   and sac.approval_type_cd = 'APTC000001'
+         ) appr
+             on swp.sop_work_permit_id = appr.approval_conn_id 
+          -- [E]결재현황확인용 join
+          <if test='workPlanId != null and !"".equals(workPlanId)'>
+          inner join wod_work_plan_swp wwps
+             on swp.sop_work_permit_id = wwps.sop_work_permit_id 
+          </if>
+         <where>
+          <if test='plantCd != null and !"".equals(plantCd)'>
+             AND swp.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+          </if>
+          <if test='permitDates != null and permitDates.length > 0'>
+            <foreach collection="permitDates" item="permitDate" index= "index">
+              <if test='0 eq index and !"".equals(permitDate)'>
+                AND swp.permit_date <![CDATA[>=]]> #{permitDate}
+              </if>
+              <if test='1 eq index and !"".equals(permitDate)'>
+                AND swp.permit_date <![CDATA[<=]]> #{permitDate}
+              </if>
+            </foreach>
+          </if>
+          <if test='applicationDeptCd != null and !"".equals(applicationDeptCd)'>
+             AND swp.application_dept_cd = #{applicationDeptCd}
+          </if>
+          <if test='issuedDeptCd != null and !"".equals(issuedDeptCd)'>
+             AND swp.issued_dept_cd = #{issuedDeptCd}
+          </if>
+          <if test='permitTypeCd != null and !"".equals(permitTypeCd)'>
+             AND swp.permit_type_cd = #{permitTypeCd}
+          </if>
+          <if test='workPlanId != null and !"".equals(workPlanId)'>
+             AND wwps.work_plan_id = #{workPlanId}
+          </if>
+          <if test='supplementWorkTypeCd != null and !"".equals(supplementWorkTypeCd)'>
+             AND EXISTS(SELECT 1
+                          FROM sop_supplement_work ssw
+                         WHERE swp.sop_work_permit_id = ssw.sop_work_permit_id
+                           AND ssw.supplement_work_type_cd = #{supplementWorkTypeCd}) 
+          </if>
+          <if test='swpStepCd != null and !"".equals(swpStepCd)'>
+             AND swp.swp_step_cd = #{swpStepCd}
+          </if>
+          <if test='processCd != null and !"".equals(processCd)'>
+             AND swp.process_cd = #{processCd}
+          </if>
+          <if test='year != null and !"".equals(year)'>
+             AND YEAR(swp.permit_date) = #{year}
+          </if>
+          <if test='defaultVendorCd != null and !"".equals(defaultVendorCd)'>
+             AND (swp.vendor_cd = #{defaultVendorCd} OR swp.application_user_id = #{defaultVendorCd})
+          </if>
+          <if test='vendorCd != null and !"".equals(vendorCd)'>
+             AND swp.vendor_cd = #{vendorCd}
+          </if>
+          <if test='workManagerId != null and !"".equals(workManagerId)'>
+             AND swp.work_manager_id = #{workManagerId}
+             AND EXISTS(SELECT 1
+                          FROM mdm_vendor mv
+                         WHERE swp.application_user_id = mv.vendor_cd)
+          </if>
+          <if test='swpWorkRequestCd != null and !"".equals(swpWorkRequestCd)'>
+             AND swp.swp_work_request_cd = #{swpWorkRequestCd}
+          </if>
+         </where>
+         ORDER BY swp.permit_date desc
+	</select>
+  
+	<select id="getWorkPermit" resultType="com.psm.boot.sop.model.WorkPermitModel">
+		/* WorkPermitMapper.getWorkPermit */
+		select swp.sop_work_permit_id
+              ,swp.plant_cd
+              ,swp.mdm_sop_id
+              ,swp.sop_name
+              ,swp.permit_no
+              ,swp.swp_step_cd
+              ,swp.application_dept_cd
+              ,fn_GetDeptName(swp.application_dept_cd, 'Y') as application_dept_name
+              ,swp.application_user_id
+              ,fn_GetUserName(swp.application_user_id) as application_user_name
+              ,swp.permit_type_cd
+              ,swp.permit_date
+              ,swp.work_start_time
+              ,swp.work_end_time
+              ,swp.process_cd
+              ,swp.work_location
+              ,swp.work_manager_id
+              ,swp.equipment_cd
+              ,swp.work_summary
+              ,swp.special_requirements
+              ,swp.cancel_remark
+              ,swp.action_remark
+              ,swp.maintenance_dept_check_user_id
+              ,swp.maintenance_dept_entry_user_id
+              ,swp.work_complete_time
+              ,swp.work_complete_entry_user_id
+              ,swp.work_complete_work_user_id
+              ,swp.issued_dept_cd
+              ,swp.issued_user_id
+              ,swp.approval_dept_cd
+              ,swp.approval_user_id
+              ,swp.relation_cooperation1_dept_cd
+              ,swp.relation_cooperation1_user_id
+              ,swp.relation_cooperation2_dept_cd
+              ,swp.relation_cooperation2_user_id
+              ,swp.vendor_cd
+              ,swp.over_work_flag
+              ,swp.psm_flag
+              ,swp.sop_moc_id
+              ,swp.assess_write_user_id
+              ,swp.assess_approval_user_id
+              ,swp.swp_work_request_cd
+              ,CASE WHEN EXISTS(SELECT 1 FROM mdm_vendor mv
+                                 WHERE swp.application_user_id = mv.vendor_cd)
+                         THEN 1
+                         ELSE 0
+                END as vendor_flag
+              ,swp.return_remark
+              ,swp.reg_dt -- moc 연결을 위해
+          	-- [S]결재현황확인용 값
+          	  ,appr.sys_approval_request_id
+              ,appr.approval_type_cd
+              ,appr.approval_status_cd
+			  ,fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,#{lang}) as approval_status_name
+          	-- [E]결재현황확인용 값
+          FROM sop_work_permit swp
+          LEFT OUTER JOIN mdm_sop ms ON swp.mdm_sop_id = ms.mdm_sop_id
+          -- [S]결재현황확인용 join
+         left outer join (
+         	select 
+				sac.approval_conn_id 
+				, sac.approval_type_cd 
+				, sar.approval_status_cd 
+				, sac.sys_approval_request_id
+         	  from sys_approval_connect sac inner join sys_approval_request sar 
+         	    on sac.sys_approval_request_id = sar.sys_approval_request_id
+         	   and sac.approval_type_cd = 'APTC000001'
+         ) appr
+             on swp.sop_work_permit_id = appr.approval_conn_id 
+          -- [E]결재현황확인용 join
+         WHERE swp.sop_work_permit_id = #{sopWorkPermitId}
+	</select>
+  
+	<insert id="insertWorkPermit" parameterType="com.psm.boot.sop.model.WorkPermitModel">
+		/* WorkPermitMapper.insertWorkPermit */
+        <selectKey keyColumn="sopWorkPermitId,permitNo" keyProperty="sopWorkPermitId,permitNo" resultType="com.psm.boot.sop.model.WorkPermitModel" order="BEFORE">
+            select seq_nextval('SOP_WORK_PERMIT_ID') as sopWorkPermitId
+                  ,fn_GetEnvSetNo('WORK_PERMIT_NO_FORMAT') as permitNo
+        </selectKey>
+		INSERT INTO sop_work_permit
+        (
+            sop_work_permit_id
+            , plant_cd
+            , sop_name
+            , mdm_sop_id
+            , permit_no
+            , swp_step_cd
+            , application_dept_cd
+            , application_user_id
+            , permit_type_cd
+            , permit_date
+            , work_start_time
+            , work_end_time
+            , process_cd
+            , work_location
+            , work_manager_id
+            , equipment_cd
+            , work_summary
+            , special_requirements
+            , cancel_remark
+            , action_remark
+            , maintenance_dept_check_user_id
+            , maintenance_dept_entry_user_id
+            , work_complete_time
+            , work_complete_entry_user_id
+            , work_complete_work_user_id
+            , issued_dept_cd
+            , issued_user_id
+            , approval_dept_cd
+            , approval_user_id
+            , relation_cooperation1_dept_cd
+            , relation_cooperation1_user_id
+            , relation_cooperation2_dept_cd
+            , relation_cooperation2_user_id
+            , vendor_cd
+            , over_work_flag
+            , psm_flag
+            , sop_moc_id
+            , assess_write_user_id
+            , assess_approval_user_id
+            , swp_work_request_cd
+            , return_remark
+            , reg_user_id
+            , reg_dt
+        )
+         VALUES (
+            #{sopWorkPermitId}
+            , #{plantCd}
+            , #{sopName}
+            , #{mdmSopId}
+            , #{permitNo}
+            , #{swpStepCd}
+            , #{applicationDeptCd}
+            , #{applicationUserId}
+            , #{permitTypeCd}
+            , #{permitDate}
+            , #{workStartTime}
+            , #{workEndTime}
+            , #{processCd}
+            , #{workLocation}
+            , #{workManagerId}
+            , #{equipmentCd}
+            , #{workSummary}
+            , #{specialRequirements}
+            , #{cancelRemark}
+            , #{actionRemark}
+            , #{maintenanceDeptCheckUserId}
+            , #{maintenanceDeptEntryUserId}
+            , #{workCompleteTime}
+            , #{workCompleteEntryUserId}
+            , #{workCompleteWorkUserId}
+            , #{issuedDeptCd}
+            , #{issuedUserId}
+            , #{approvalDeptCd}
+            , #{approvalUserId}
+            , #{relationCooperation1DeptCd}
+            , #{relationCooperation1UserId}
+            , #{relationCooperation2DeptCd}
+            , #{relationCooperation2UserId}
+            , #{vendorCd}
+            , #{overWorkFlag}
+            , #{psmFlag}
+            , #{sopMocId}
+            , #{assessWriteUserId}
+            , #{assessApprovalUserId}
+            , #{swpWorkRequestCd}
+            , #{returnRemark}
+            , #{regUserId}
+            , #{regDt}
+        )
+	</insert>
+  
+	<update id="updateWorkPermit" parameterType="com.psm.boot.sop.model.WorkPermitModel">
+		/* WorkPermitMapper.updateWorkPermit */
+		UPDATE sop_work_permit
+           SET sop_name = #{sopName}
+              ,mdm_sop_id = #{mdmSopId}
+              ,swp_step_cd = #{swpStepCd}
+              ,application_dept_cd = #{applicationDeptCd}
+              ,application_user_id = #{applicationUserId}
+              ,permit_type_cd = #{permitTypeCd}
+              ,permit_date = #{permitDate}
+              ,work_start_time = #{workStartTime}
+              ,work_end_time = #{workEndTime}
+              ,process_cd = #{processCd}
+              ,work_location = #{workLocation}
+              ,work_manager_id = #{workManagerId}
+              ,equipment_cd = #{equipmentCd}
+              ,work_summary = #{workSummary}
+              ,special_requirements = #{specialRequirements}
+              ,cancel_remark = #{cancelRemark}
+              ,action_remark = #{actionRemark}
+              ,maintenance_dept_check_user_id = #{maintenanceDeptCheckUserId}
+              ,maintenance_dept_entry_user_id = #{maintenanceDeptEntryUserId}
+              ,work_complete_time = #{workCompleteTime}
+              ,work_complete_entry_user_id = #{workCompleteEntryUserId}
+              ,work_complete_work_user_id = #{workCompleteWorkUserId}
+              ,issued_dept_cd = #{issuedDeptCd}
+              ,issued_user_id = #{issuedUserId}
+              ,approval_dept_cd = #{approvalDeptCd}
+              ,approval_user_id = #{approvalUserId}
+              ,relation_cooperation1_dept_cd = #{relationCooperation1DeptCd}
+              ,relation_cooperation1_user_id = #{relationCooperation1UserId}
+              ,relation_cooperation2_dept_cd = #{relationCooperation2DeptCd}
+              ,relation_cooperation2_user_id = #{relationCooperation2UserId}
+              ,vendor_cd = #{vendorCd}
+              ,over_work_flag = #{overWorkFlag}
+              ,psm_flag = #{psmFlag}
+              ,sop_moc_id = #{sopMocId}
+              ,assess_write_user_id = #{assessWriteUserId}
+              ,assess_approval_user_id = #{assessApprovalUserId}
+              ,swp_work_request_cd = #{swpWorkRequestCd}
+              ,return_remark = #{returnRemark}
+              ,chg_user_id = #{chgUserId}
+              ,chg_dt = #{chgDt}
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+	</update>
+	<update id="updateWorkPermitStatus">
+		/* WorkPermitMapper.updateWorkPermitStatus */
+		UPDATE sop_work_permit
+           SET swp_step_cd = 'SS00000005'
+              ,swp_work_request_cd = null
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+	</update>
+	<update id="updateWorkPermitApproval" parameterType="com.psm.boot.sop.model.WorkPermitModel">
+		/* WorkPermitMapper.updateWorkPermitApproval */
+		UPDATE sop_work_permit
+           SET sys_approval_request_id = #{sysApprovalRequestId}
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+	</update>
+  
+    <delete id="deleteWorkPermit">
+        /* WorkPermitMapper.updateWorkPermit */
+        DELETE FROM sop_work_permit
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+    </delete>
+    
+    
+    <select id="getSupWorks" resultType="com.psm.boot.sop.model.SupplementWorkModel">
+        /* WorkPermitMapper.getSupWorks */
+        SELECT ssw.sop_work_permit_id
+              ,ssw.supplement_work_type_cd
+              ,supWork.code_name as supplement_work_type_name
+              ,ssw.work_proposal_no
+              ,ssw.work_location
+              ,ssw.work_summary
+              ,ssw.issued_dept_cd
+              ,fn_GetDeptName(ssw.issued_dept_cd, 'Y') as issued_dept_name
+              ,ssw.issued_user_id
+              ,fn_GetUserName(ssw.issued_user_id) as issued_user_name
+              ,ssw.approval_dept_cd
+              ,ssw.approval_user_id
+              ,ssw.maintenance_dept_check_user_id
+              ,ssw.maintenance_dept_entry_user_id
+              ,ssw.relation_cooperation1_dept_cd
+              ,ssw.relation_cooperation1_user_id
+              ,ssw.relation_cooperation2_dept_cd
+              ,ssw.relation_cooperation2_user_id
+              ,ssw.special_requirements
+              ,ssw.close_machine
+              ,ssw.close_entry_resaon
+              ,ssw.close_entry_user_ids
+              ,fn_GetSplitName('RELATED_USER', ssw.close_entry_user_ids) as close_entry_user_names
+              ,ssw.close_expected_risk
+              ,ssw.blackout_circuit_breaker
+              ,ssw.blackout_circuit_breaker_no
+              ,ssw.blackout_power_recovery_request_user_id
+              ,ssw.blackout_power_recovery_time
+              ,ssw.blackout_electric_block_user_id
+              ,ssw.blackout_maintenance_block_user_id
+              ,ssw.sketch_src
+              ,ssw.radiation_responsible_user_id
+              ,ssw.heavy_equip_safety_check_user_id
+              ,ssw.heavy_equip_manage_user_id
+              ,ssw.heavy_equip_drive_user_id
+              ,ssw.heavy_equip_director_requirements
+              ,ssw.heavy_equip_require_dept_requirements
+              ,ssw.heavy_equip_support_dept_requirements
+              ,ssw.heavy_signal_man
+              ,ssw.heavy_type
+          FROM sop_supplement_work ssw
+         INNER JOIN sys_code_mst supWork ON ssw.supplement_work_type_cd = supWork.code 
+                                        AND supWork.code_grp_cd = 'SOP_SUPPLEMENT_WORK_TYPE_CD'
+         WHERE ssw.sop_work_permit_id = #{sopWorkPermitId}
+    </select>
+    
+    <insert id="insertSupWork" parameterType="com.psm.boot.sop.model.SupplementWorkModel">
+        /* WorkPermitMapper.insertSupWork */
+        INSERT INTO sop_supplement_work
+        (
+            sop_work_permit_id
+            , supplement_work_type_cd
+            , work_proposal_no
+            , work_location
+            , work_summary
+            , issued_dept_cd
+            , issued_user_id
+            , approval_dept_cd
+            , approval_user_id
+            , maintenance_dept_check_user_id
+            , maintenance_dept_entry_user_id
+            , relation_cooperation1_dept_cd
+            , relation_cooperation1_user_id
+            , relation_cooperation2_dept_cd
+            , relation_cooperation2_user_id
+            , special_requirements
+            , close_machine
+            , close_entry_resaon
+            , close_entry_user_ids
+            , close_expected_risk
+            , blackout_circuit_breaker
+            , blackout_circuit_breaker_no
+            , blackout_power_recovery_request_user_id
+            , blackout_power_recovery_time
+            , blackout_electric_block_user_id
+            , blackout_maintenance_block_user_id
+            , sketch_src
+            , radiation_responsible_user_id
+            , heavy_equip_safety_check_user_id
+            , heavy_equip_manage_user_id
+            , heavy_equip_drive_user_id
+            , heavy_equip_director_requirements
+            , heavy_equip_require_dept_requirements
+            , heavy_equip_support_dept_requirements
+            , heavy_signal_man
+            , heavy_type
+            , reg_user_id
+            , reg_dt
+        )
+         VALUES (
+            #{sopWorkPermitId}
+            , #{supplementWorkTypeCd}
+            , #{workProposalNo}
+            , #{workLocation}
+            , #{workSummary}
+            , #{issuedDeptCd}
+            , #{issuedUserId}
+            , #{approvalDeptCd}
+            , #{approvalUserId}
+            , #{maintenanceDeptCheckUserId}
+            , #{maintenanceDeptEntryUserId}
+            , #{relationCooperation1DeptCd}
+            , #{relationCooperation1UserId}
+            , #{relationCooperation2DeptCd}
+            , #{relationCooperation2UserId}
+            , #{specialRequirements}
+            , #{closeMachine}
+            , #{closeEntryResaon}
+            , #{closeEntryUserIds}
+            , #{closeExpectedRisk}
+            , #{blackoutCircuitBreaker}
+            , #{blackoutCircuitBreakerNo}
+            , #{blackoutPowerRecoveryRequestUserId}
+            , #{blackoutPowerRecoveryTime}
+            , #{blackoutElectricBlockUserId}
+            , #{blackoutMaintenanceBlockUserId}
+            , #{sketchSrc}
+            , #{radiationResponsibleUserId}
+            , #{heavyEquipSafetyCheckUserId}
+            , #{heavyEquipManageUserId}
+            , #{heavyEquipDriveUserId}
+            , #{heavyEquipDirectorRequirements}
+            , #{heavyEquipRequireDeptRequirements}
+            , #{heavyEquipSupportDeptRequirements}
+            , #{heavySignalMan}
+            , #{heavyType}
+            , #{regUserId}
+            , #{regDt}
+        )
+    </insert>
+    
+    <update id="updateSupWork" parameterType="com.psm.boot.sop.model.SupplementWorkModel">
+        /* WorkPermitMapper.updateSupWork */
+        UPDATE sop_supplement_work
+           SET work_proposal_no = #{workProposalNo}
+              ,work_location = #{workLocation}
+              ,work_summary = #{workSummary}
+              ,issued_dept_cd = #{issuedDeptCd}
+              ,issued_user_id = #{issuedUserId}
+              ,approval_dept_cd = #{approvalDeptCd}
+              ,approval_user_id = #{approvalUserId}
+              ,maintenance_dept_check_user_id = #{maintenanceDeptCheckUserId}
+              ,maintenance_dept_entry_user_id = #{maintenanceDeptEntryUserId}
+              ,relation_cooperation1_dept_cd = #{relationCooperation1DeptCd}
+              ,relation_cooperation1_user_id = #{relationCooperation1UserId}
+              ,relation_cooperation2_dept_cd = #{relationCooperation2DeptCd}
+              ,relation_cooperation2_user_id = #{relationCooperation2UserId}
+              ,special_requirements = #{specialRequirements}
+              ,close_machine = #{closeMachine}
+              ,close_entry_resaon = #{closeEntryResaon}
+              ,close_entry_user_ids = #{closeEntryUserIds}
+              ,close_expected_risk = #{closeExpectedRisk}
+              ,blackout_circuit_breaker = #{blackoutCircuitBreaker}
+              ,blackout_circuit_breaker_no = #{blackoutCircuitBreakerNo}
+              ,blackout_power_recovery_request_user_id = #{blackoutPowerRecoveryRequestUserId}
+              ,blackout_power_recovery_time = #{blackoutPowerRecoveryTime}
+              ,blackout_electric_block_user_id = #{blackoutElectricBlockUserId}
+              ,blackout_maintenance_block_user_id = #{blackoutMaintenanceBlockUserId}
+              ,sketch_src = #{sketchSrc}
+              ,radiation_responsible_user_id = #{radiationResponsibleUserId}
+              ,heavy_equip_safety_check_user_id = #{heavyEquipSafetyCheckUserId}
+              ,heavy_equip_manage_user_id = #{heavyEquipManageUserId}
+              ,heavy_equip_drive_user_id = #{heavyEquipDriveUserId}
+              ,heavy_equip_director_requirements = #{heavyEquipDirectorRequirements}
+              ,heavy_equip_require_dept_requirements = #{heavyEquipRequireDeptRequirements}
+              ,heavy_equip_support_dept_requirements = #{heavyEquipSupportDeptRequirements}
+              ,heavy_signal_man = #{heavySignalMan}
+              ,heavy_type = #{heavyType}
+              ,chg_user_id = #{chgUserId}
+              ,chg_dt = #{chgDt}
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+           AND supplement_work_type_cd = #{supplementWorkTypeCd}
+    </update>
+    
+    <delete id="deleteSupWork">
+        /* WorkPermitMapper.deleteSupWork */
+        DELETE FROM sop_supplement_work
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+           AND supplement_work_type_cd = #{supplementWorkTypeCd}
+    </delete>
+    
+    <delete id="deleteSupWorkAll">
+        /* WorkPermitMapper."deleteSupWorkAll" */
+        DELETE FROM sop_supplement_work
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+    </delete>
+    
+    
+    <select id="getWorkCheckResults" resultType="com.psm.boot.sop.model.WorkCheckResultModel">
+        /* WorkPermitMapper.getWorkCheckResults */
+        SELECT scr.sop_work_permit_id
+              ,scr.supplement_work_type_cd
+              ,scr.sop_check_item_id
+              ,sci.check_item_name
+              ,sci.sop_check_item_kind_cd
+              ,scr.necessary_flag
+              ,scr.confirm_flag
+              ,scr.confirm_user_id
+              ,fn_GetUserName(scr.confirm_user_id) as confirm_user_name
+          FROM sop_check_result scr
+         INNER JOIN sop_check_item sci ON scr.sop_check_item_id = sci.sop_check_item_id
+                                      AND sci.sop_work_type_cd = #{sopWorkTypeCd}
+         WHERE scr.sop_work_permit_id = #{sopWorkPermitId}
+        <choose>
+            <when test='supplementWorkTypeCd != null and !"".equals(supplementWorkTypeCd)'>
+                AND scr.supplement_work_type_cd = #{supplementWorkTypeCd}
+            </when>
+            <otherwise>
+                AND IFNULL(scr.supplement_work_type_cd, '') = ''
+            </otherwise>
+        </choose>
+    </select>
+    
+    <insert id="insertWorkCheckResult" parameterType="com.psm.boot.sop.model.WorkCheckResultModel">
+        /* WorkPermitMapper.insertWorkCheckResult */
+        INSERT INTO sop_check_result
+        (
+            sop_work_permit_id
+            , supplement_work_type_cd
+            , sop_check_item_id
+            , necessary_flag
+            , confirm_flag
+            , confirm_user_id
+            , reg_user_id
+            , reg_dt
+        )
+         VALUES (
+            #{sopWorkPermitId}
+            , #{supplementWorkTypeCd}
+            , #{sopCheckItemId}
+            , #{necessaryFlag}
+            , #{confirmFlag}
+            , #{confirmUserId}
+            , #{regUserId}
+            , #{regDt}
+        )
+    </insert>
+    
+    <update id="updateWorkCheckResult" parameterType="com.psm.boot.sop.model.WorkCheckResultModel">
+        /* WorkPermitMapper.updateWorkCheckResult */
+        UPDATE sop_check_result
+           SET necessary_flag = #{necessaryFlag}
+              ,confirm_flag = #{confirmFlag}
+              ,confirm_user_id = #{confirmUserId}
+              ,chg_user_id = #{chgUserId}
+              ,chg_dt = #{chgDt}
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+           AND sop_check_item_id = #{sopCheckItemId}
+        <choose>
+            <when test='supplementWorkTypeCd != null and !"".equals(supplementWorkTypeCd)'>
+                AND supplement_work_type_cd = #{supplementWorkTypeCd}
+            </when>
+            <otherwise>
+                AND IFNULL(supplement_work_type_cd, '') = ''
+            </otherwise>
+        </choose>
+    </update>
+    
+    <delete id="deleteWorkCheckResultAll">
+        /* WorkPermitMapper.deleteWorkCheckResultAll */
+        DELETE FROM sop_check_result
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+    </delete>
+    
+    <delete id="deleteWorkCheckResult">
+        /* WorkPermitMapper.deleteWorkCheckResult */
+        DELETE FROM sop_check_result
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+           AND sop_check_item_id = #{sopCheckItemId}
+    </delete>
+    
+    
+    <!-- <select id="getGasChecks" resultType="com.psm.boot.sop.model.GasCheckModel"> -->
+    <select id="getGasChecks" resultType="Map">
+        /* WorkPermitMapper.getGasChecks */
+        SELECT sgc.sop_gas_check_id as sopGasCheckId
+              ,sgc.sop_work_permit_id as sopWorkPermitId
+              ,sgc.supplement_work_type_cd as supplementWorkTypeCd
+              ,sgc.check_time as checkTime
+              ,sgc.gas_check_machine as gasCheckMachine
+              ,sgc.gas_check_user_id as gasCheckUserId
+              ,fn_GetUserName(sgc.gas_check_user_id) as gasCheckUserName
+              ,sgc.gas_confirm_user_id as gasConfirmUserId
+              ,fn_GetUserName(sgc.gas_confirm_user_id) as gasConfirmUserName
+              ,t_val.*
+          FROM sop_gas_check sgc
+         INNER JOIN (
+         	SELECT t_val.sop_gas_check_id as t_val_sop_gas_check_id
+                  ,
+                  <foreach collection= "gases" item= "gas" index= "index" separator= ",">
+                  MAX(IF(t_val.sop_gas_id = #{gas.sopGasId}, IFNULL(t_val.measurement, 0), '-')) as ${gas.sopGasId}
+                  </foreach>
+			      <!-- ,MAX(IF(t_val.sop_gas_id = 'SG00000003', IFNULL(t_val.measurement, 0), '-')) as SG00000003
+			      ,MAX(IF(t_val.sop_gas_id = 'SG00000004', IFNULL(t_val.measurement, 0), '-')) as SG00000004
+			      ,MAX(IF(t_val.sop_gas_id = 'SG00000005', IFNULL(t_val.measurement, 0), '-')) as SG00000005
+			      ,MAX(IF(t_val.sop_gas_id = 'SG00000006', IFNULL(t_val.measurement, 0), '-')) as SG00000006 -->
+			  FROM (
+			  	SELECT sgcv.sop_gas_check_id
+					  ,sgcv.sop_gas_id
+					  ,sg.gas_name 
+					  ,sgcv.measurement
+			      FROM sop_gas_check_value sgcv
+			     INNER JOIN sop_gas sg ON sgcv.sop_gas_id = sg.sop_gas_id
+			  ) t_val
+			  GROUP BY t_val.sop_gas_check_id
+         ) AS t_val ON sgc.sop_gas_check_id = t_val.t_val_sop_gas_check_id
+         WHERE sgc.sop_work_permit_id = #{sopWorkPermitId}
+        <choose>
+            <when test='supplementWorkTypeCd != null and !"".equals(supplementWorkTypeCd)'>
+                AND sgc.supplement_work_type_cd = #{supplementWorkTypeCd}
+            </when>
+            <otherwise>
+                AND IFNULL(supplement_work_type_cd, '') = ''
+            </otherwise>
+        </choose>
+    </select>
+    
+    <insert id="insertWorkGasCheck" parameterType="com.psm.boot.sop.model.GasCheckModel">
+        /* WorkPermitMapper.insertWorkGasCheck */
+        <selectKey keyProperty="sopGasCheckId" resultType="String" order="BEFORE">
+            select seq_nextval('SOP_GAS_CHECK_ID')
+        </selectKey>
+        INSERT INTO sop_gas_check
+        (
+            sop_gas_check_id
+            , sop_work_permit_id
+            , supplement_work_type_cd
+            , check_time
+            , gas_check_machine
+            , gas_check_user_id
+            , gas_confirm_user_id
+            , reg_user_id
+            , reg_dt
+        )
+         VALUES (
+            #{sopGasCheckId}
+            , #{sopWorkPermitId}
+            , #{supplementWorkTypeCd}
+            , #{checkTime}
+            , #{gasCheckMachine}
+            , #{gasCheckUserId}
+            , #{gasConfirmUserId}
+            , #{regUserId}
+            , #{regDt}
+        )
+    </insert>
+    
+    <update id="updateWorkGasCheck" parameterType="com.psm.boot.sop.model.GasCheckModel">
+        /* WorkPermitMapper.updateWorkGasCheck */
+        UPDATE sop_gas_check
+           SET sop_work_permit_id = #{sopWorkPermitId}
+              ,supplement_work_type_cd = #{supplementWorkTypeCd}
+              ,check_time = #{checkTime}
+              ,gas_check_machine = #{gasCheckMachine}
+              ,gas_check_user_id = #{gasCheckUserId}
+              ,gas_confirm_user_id = #{gasConfirmUserId}
+              ,chg_user_id = #{chgUserId}
+              ,chg_dt = #{chgDt}
+         WHERE sop_gas_check_id = #{sopGasCheckId}
+    </update>
+    
+    <delete id="deleteWorkGasCheck">
+        /* WorkPermitMapper.deleteWorkGasCheck */
+        DELETE FROM sop_gas_check
+         WHERE sop_gas_check_id = #{sopGasCheckId}
+    </delete>
+    
+    <delete id="deleteWorkGasCheckAll">
+        /* WorkPermitMapper.deleteWorkGasCheckAll */
+        DELETE FROM sop_gas_check
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+    </delete>
+    
+    <insert id="insertWorkGasCheckValue" parameterType="com.psm.boot.sop.model.GasCheckValueModel">
+        /* WorkPermitMapper.insertWorkGasCheckValue */
+        INSERT INTO sop_gas_check_value
+        (
+            sop_gas_check_id
+            , sop_gas_id
+            , measurement
+            , reg_user_id
+            , reg_dt
+        )
+         VALUES (
+            #{sopGasCheckId}
+            , #{sopGasId}
+            , #{measurement}
+            , #{regUserId}
+            , #{regDt}
+        )
+    </insert>
+    
+    <update id="updateWorkGasCheckValue" parameterType="com.psm.boot.sop.model.GasCheckValueModel">
+        /* WorkPermitMapper.updateWorkGasCheckValue */
+        UPDATE sop_gas_check_value
+           SET measurement = #{measurement}
+              ,chg_user_id = #{chgUserId}
+              ,chg_dt = #{chgDt}
+         WHERE sop_gas_check_id = #{sopGasCheckId}
+           AND sop_gas_id = #{sopGasId}
+    </update>
+    
+    <delete id="deleteWorkGasCheckValue">
+        /* WorkPermitMapper.deleteWorkGasCheckValue */
+        DELETE FROM sop_gas_check_value
+         WHERE sop_gas_check_id = #{sopGasCheckId}
+           AND sop_gas_id = #{sopGasId}
+    </delete>
+    
+    <delete id="deleteWorkGasCheckValueAll">
+        /* WorkPermitMapper.deleteWorkGasCheckValueAll */
+        DELETE t1 FROM sop_gas_check_value t1
+         WHERE EXISTS(SELECT 1
+                        FROM sop_gas_check t2
+                       WHERE t1.sop_gas_check_id = t2.sop_gas_check_id
+                         AND t2.sop_work_permit_id = #{sopWorkPermitId})
+    </delete>
+    
+    
+    <select id="getWorkMapResults" resultType="com.psm.boot.sop.model.WorkMapResultModel">
+        /* WorkPermitMapper.getWorkMapResults */
+        SELECT smr.sop_map_result_id
+              ,smr.sop_work_permit_id
+              ,smr.sop_map_id
+              ,smr.location_xcoordinate
+              ,smr.location_ycoordinate
+              ,sm.ratio
+          FROM sop_map_result smr
+         INNER JOIN sop_map sm ON smr.sop_map_id = sm.sop_map_id
+         WHERE smr.sop_work_permit_id = #{sopWorkPermitId}
+    </select>
+    
+    <insert id="insertWorkWorkMapResult" parameterType="com.psm.boot.sop.model.WorkMapResultModel">
+        /* WorkPermitMapper.insertWorkWorkMapResult */
+        <selectKey keyProperty="sopMapResultId" resultType="String" order="BEFORE">
+            select seq_nextval('SOP_MAP_RESULT_ID')
+        </selectKey>
+        INSERT INTO sop_map_result
+        (
+            sop_map_result_id
+            , sop_work_permit_id
+            , sop_map_id
+            , location_xcoordinate
+            , location_ycoordinate
+            , reg_user_id
+            , reg_dt
+        )
+         VALUES (
+            #{sopMapResultId}
+            , #{sopWorkPermitId}
+            , #{sopMapId}
+            , #{locationXcoordinate}
+            , #{locationYcoordinate}
+            , #{regUserId}
+            , #{regDt}
+        )
+    </insert>
+    
+    <update id="updateWorkWorkMapResult" parameterType="com.psm.boot.sop.model.WorkMapResultModel">
+        /* WorkPermitMapper.updateWorkWorkMapResult */
+        UPDATE sop_map_result
+           SET sop_map_id = #{sopMapId}
+              ,location_xcoordinate = #{locationXcoordinate}
+              ,location_ycoordinate = #{locationYcoordinate}
+              ,chg_user_id = #{chgUserId}
+              ,chg_dt = #{chgDt}
+         WHERE sop_map_result_id = #{sopMapResultId}
+    </update>
+    
+    <delete id="deleteWorkWorkMapResult">
+        /* WorkPermitMapper.deleteWorkWorkMapResult */
+        DELETE FROM sop_map_result
+         WHERE sop_map_result_id = #{sopMapResultId}
+    </delete>
+    
+    <delete id="deleteWorkWorkMapResultAll">
+        /* WorkPermitMapper.deleteWorkWorkMapResultAll */
+        DELETE FROM sop_map_result
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+    </delete>
+    
+    
+    <select id="getWorkMapResultTypes" resultType="com.psm.boot.sop.model.WorkMapResultTypeModel">
+        /* WorkPermitMapper.getWorkMapResultTypes */
+        SELECT sop_map_result_id
+              ,sop_work_type_cd
+          FROM sop_map_result_type
+         WHERE sop_map_result_id = #{sopMapResultId}
+    </select>
+    
+    <insert id="insertWorkWorkMapResultType" parameterType="com.psm.boot.sop.model.WorkMapResultTypeModel">
+        /* WorkPermitMapper.insertWorkWorkMapResultType */
+        INSERT INTO sop_map_result_type
+        (
+            sop_map_result_id
+            , sop_work_type_cd
+        )
+         VALUES (
+            #{sopMapResultId}
+            , #{sopWorkTypeCd}
+        )
+    </insert>
+    
+    <delete id="deleteWorkWorkMapResultTypeAll">
+        /* WorkPermitMapper.deleteWorkWorkMapResultTypeAll */
+        DELETE smrt FROM sop_map_result_type smrt
+         WHERE EXISTS(SELECT 1
+                        FROM sop_map_result smr
+                       WHERE smrt.sop_map_result_id = smr.sop_map_result_id
+                         AND sop_work_permit_id = #{sopWorkPermitId}) 
+    </delete>
+    
+    
+    <select id="getWorkPermitWorkers" resultType="com.psm.boot.sop.model.WorkPermitWorkerModel">
+        /* WorkPermitMapper.getWorkPermitWorkers */
+        select sw.sop_worker_id
+              ,sw.sop_work_permit_id
+              <!-- ,CONCAT_WS(' ', (CASE WHEN IFNULL(sw.vendor_cd, '') != '' 
+                                      THEN '(협력업체)'
+                                      ELSE '(현업)'
+                               END)
+               ,sw.belong_name) as belong_name -->
+              ,sw.belong_name
+              ,sw.vendor_cd
+              ,sw.dept_cd
+              ,sw.vendor_user_cd
+              ,sw.user_id
+              ,sw.worker_name
+              ,CASE WHEN IFNULL(sw.vendor_cd, '') != '' 
+                      THEN mvu.birth_date
+                      ELSE mu.birth_date
+               END as birth_date
+              ,CASE WHEN IFNULL(mvu.vendor_cd, '') != '' 
+                      THEN mvu.job_name
+                      ELSE job.code_name
+               END as job_name
+          from sop_worker sw
+          LEFT OUTER JOIN mdm_vendor_user mvu ON sw.vendor_user_cd = mvu.vendor_user_cd
+          LEFT OUTER JOIN mdm_user mu ON sw.user_id = mu.user_id
+          LEFT OUTER JOIN sys_code_mst job ON mu.job_cd = job.code 
+                                          AND job.code_grp_cd = 'JOB_CD' 
+         WHERE sw.sop_work_permit_id = #{sopWorkPermitId}
+         ORDER BY sw.belong_name
+    </select>
+    
+    <insert id="insertWorkPermitWorker" parameterType="com.psm.boot.sop.model.WorkPermitWorkerModel">
+        /* WorkPermitMapper.insertWorkPermitWorker */
+        <selectKey keyProperty="sopWorkerId" resultType="String" order="BEFORE">
+            select seq_nextval('SOP_WORKER_ID')
+        </selectKey>
+        INSERT INTO sop_worker
+        (
+            sop_worker_id
+            , sop_work_permit_id
+            , belong_name
+            , vendor_cd
+            , dept_cd
+            , vendor_user_cd
+            , user_id
+            , worker_name
+            , reg_user_id
+            , reg_dt
+        )
+         VALUES (
+            #{sopWorkerId}
+            , #{sopWorkPermitId}
+            , #{belongName}
+            , #{vendorCd}
+            , #{deptCd}
+            , #{vendorUserCd}
+            , #{userId}
+            , #{workerName}
+            , #{regUserId}
+            , #{regDt}
+        )
+    </insert>
+    
+    <update id="updateWorkPermitWorker" parameterType="com.psm.boot.sop.model.WorkPermitWorkerModel">
+        /* WorkPermitMapper.updateWorkPermitWorker */
+        UPDATE sop_worker
+           SET sop_work_permit_id = #{sopWorkPermitId}
+              ,belong_name = #{belongName}
+              ,vendor_cd = #{vendorCd}
+              ,dept_cd = #{deptCd}
+              ,vendor_user_cd = #{vendorUserCd}
+              ,user_id = #{userId}
+              ,worker_name = #{workerName}
+              ,chg_user_id = #{chgUserId}
+              ,chg_dt = #{chgDt}
+         WHERE sop_worker_id = #{sopWorkerId}
+    </update>
+    
+    <delete id="deleteWorkPermitWorker">
+        /* WorkPermitMapper.deleteWorkPermitWorker */
+        DELETE FROM sop_worker
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+           AND sop_worker_id = #{sopWorkerId}
+    </delete>
+    
+    <delete id="deleteWorkPermitWorkerAll">
+        /* WorkPermitMapper.deleteWorkPermitWorkerAll */
+        DELETE FROM sop_worker
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+    </delete>
+    
+    
+    <select id="getWorkSopAssessments" resultType="com.psm.boot.sop.model.WorkSopAssessmentModel">
+        /* WorkPermitMapper.getWorkSopAssessments */
+        SELECT swsa.sop_work_sop_assessment_id
+              ,swsa.sop_work_permit_id
+              ,swsa.job_step_name
+              ,swsa.risk_hazard_name
+              ,swsa.safety_action_measures
+              ,swsa.action_education_flag
+              ,swsa.before_frequency
+              ,swsa.before_strength
+              ,swsa.before_risk
+              ,swsa.after_frequency
+              ,swsa.after_strength
+              ,swsa.after_risk
+          FROM sop_work_sop_assessment swsa
+         WHERE swsa.sop_work_permit_id = #{sopWorkPermitId}
+    </select>
+    
+    <insert id="insertWorkSopAssessment" parameterType="com.psm.boot.sop.model.WorkSopAssessmentModel">
+        /* WorkPermitMapper.insertWorkSopAssessment */
+        <selectKey keyProperty="sopWorkSopAssessmentId" resultType="String" order="BEFORE">
+            SELECT seq_nextval('SOP_WORK_SOP_ASSESSMENT_ID')
+        </selectKey>
+        INSERT INTO sop_work_sop_assessment
+        (
+            sop_work_sop_assessment_id
+            , sop_work_permit_id
+            , job_step_name
+            , risk_hazard_name
+            , safety_action_measures
+            , action_education_flag
+            , before_frequency
+            , before_strength
+            , before_risk
+            , after_frequency
+            , after_strength
+            , after_risk
+            , reg_user_id
+            , reg_dt
+        )
+         VALUES (
+            #{sopWorkSopAssessmentId}
+            , #{sopWorkPermitId}
+            , #{jobStepName}
+            , #{riskHazardName}
+            , #{safetyActionMeasures}
+            , #{actionEducationFlag}
+            , #{beforeFrequency}
+            , #{beforeStrength}
+            , #{beforeRisk}
+            , #{afterFrequency}
+            , #{afterStrength}
+            , #{afterRisk}
+            , #{regUserId}
+            , #{regDt}
+        )
+    </insert>
+    
+    <update id="updateWorkSopAssessment" parameterType="com.psm.boot.sop.model.WorkSopAssessmentModel">
+        /* WorkPermitMapper.updateWorkSopAssessment */
+        UPDATE sop_work_sop_assessment
+           SET job_step_name = #{jobStepName}
+              ,risk_hazard_name = #{riskHazardName}
+              ,safety_action_measures = #{safetyActionMeasures}
+              ,action_education_flag = #{actionEducationFlag}
+              ,before_frequency = #{beforeFrequency}
+              ,before_strength = #{beforeStrength}
+              ,before_risk = #{beforeRisk}
+              ,after_frequency = #{afterFrequency}
+              ,after_strength = #{afterStrength}
+              ,after_risk = #{afterRisk}
+              ,chg_user_id = #{chgUserId}
+              ,chg_dt = #{chgDt}
+         WHERE sop_work_sop_assessment_id = #{sopWorkSopAssessmentId}
+    </update>
+    
+    <delete id="deleteWorkSopAssessment">
+        /* WorkPermitMapper.deleteWorkSopAssessment */
+        DELETE FROM sop_work_sop_assessment
+         WHERE sop_work_sop_assessment_id = #{sopWorkSopAssessmentId}
+    </delete>
+    
+    <delete id="deleteWorkSopAssessmentAll">
+        /* WorkPermitMapper.deleteWorkSopAssessmentAll */
+        DELETE FROM sop_work_sop_assessment
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+    </delete>
+    
+    
+    <select id="getWorkOverResults" resultType="com.psm.boot.sop.model.WorkOverResultModel">
+        /* WorkPermitMapper.getWorkOverResults */
+        SELECT sor.sop_over_result_id
+              ,sor.sop_work_permit_id
+              ,sor.over_time
+              ,sor.over_reason
+          FROM sop_over_result sor
+         WHERE sor.sop_work_permit_id = #{sopWorkPermitId}
+    </select>
+    
+    <insert id="insertWorkOverResult" parameterType="com.psm.boot.sop.model.WorkOverResultModel">
+        /* WorkPermitMapper.insertWorkOverResult */
+        <selectKey keyProperty="sopOverResultId" resultType="String" order="BEFORE">
+            select seq_nextval('SOP_OVER_RESULT_ID')
+        </selectKey>
+        INSERT INTO sop_over_result
+        (
+            sop_over_result_id
+            , sop_work_permit_id
+            , over_time
+            , over_reason
+            , reg_user_id
+            , reg_dt
+        )
+         VALUES (
+            #{sopOverResultId}
+            , #{sopWorkPermitId}
+            , #{overTime}
+            , #{overReason}
+            , #{regUserId}
+            , #{regDt}
+        )
+    </insert>
+    
+    <update id="updateWorkOverResult" parameterType="com.psm.boot.sop.model.WorkOverResultModel">
+        /* WorkPermitMapper.updateWorkOverResult */
+        UPDATE sop_over_result
+           SET sop_work_permit_id = #{sopWorkPermitId}
+              ,over_time = #{overTime}
+              ,over_reason = #{overReason}
+              ,chg_user_id = #{chgUserId}
+              ,chg_dt = #{chgDt}
+         WHERE sop_over_result_id = #{sopOverResultId}
+    </update>
+    
+    <delete id="deleteWorkOverResult">
+        /* WorkPermitMapper.deleteWorkOverResult */
+        DELETE FROM sop_over_result
+         WHERE sop_over_result_id = #{sopOverResultId}
+    </delete>
+    
+    <delete id="deleteWorkOverResultAll">
+        /* WorkPermitMapper.deleteWorkOverResultAll */
+        DELETE FROM sop_over_result
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+    </delete>
+    
+    
+    <select id="getWorkProtectiveGears" resultType="com.psm.boot.sop.model.WorkProtectiveGearModel">
+        /* WorkPermitMapper.getWorkProtectiveGears */
+        SELECT swpg.sop_work_permit_id
+              ,swpg.sop_protective_gear_cd
+          FROM sop_work_protective_gear swpg
+         WHERE swpg.sop_work_permit_id = #{sopWorkPermitId}
+    </select>
+    
+    <insert id="insertWorkProtectiveGear" parameterType="com.psm.boot.sop.model.WorkProtectiveGearModel">
+        /* WorkPermitMapper.insertWorkProtectiveGear */
+        INSERT INTO sop_work_protective_gear
+        (
+            sop_work_permit_id
+            , sop_protective_gear_cd
+        )
+         VALUES (
+            #{sopWorkPermitId}
+            , #{sopProtectiveGearCd}
+        )
+    </insert>
+    
+    <delete id="deleteWorkProtectiveGearAll">
+        /* WorkPermitMapper.deleteWorkProtectiveGearAll */
+        DELETE FROM sop_work_protective_gear
+         WHERE sop_work_permit_id = #{sopWorkPermitId}
+    </delete>
+
+    <select id="getWorkPermitPrint" resultType="com.psm.boot.sop.model.WorkPermitPrintModel">
+        /* WorkPermitMapper.getWorkPermitPrint */
+        select swp.sop_work_permit_id -- 일련번호
+             ,swp.plant_cd
+             ,swp.permit_no -- 허가번호
+              ,fn_GetDeptName(swp.application_dept_cd, 'Y') as application_dept_name -- 신청부서
+              ,fn_GetUserName(swp.application_user_id) as application_user_name -- 신청인
+              ,fn_GetSpotName(swp.application_user_id) as application_job_name -- 신청인직책
+             ,swp.permit_type_cd -- 화기, 일반 구분
+             ,DATE_FORMAT(swp.permit_date, '%Y년%m월%d일') AS permit_date -- 허가일자
+             ,swp.work_start_time -- 허가시작
+             ,swp.work_end_time -- 허가끝
+             ,equip.equipment_no -- 번호
+             ,equip.equipment_name -- 작업명
+             ,swp.work_location -- 작업장소
+             ,swp.work_summary -- 작업개요
+             ,swp.special_requirements -- 기타 특별사항
+             ,swp.work_complete_time -- 작업완료시간
+              ,fn_GetUserName(swp.work_complete_work_user_id) as work_complete_entry_user_name -- 입회자
+              ,fn_GetUserName(swp.work_complete_entry_user_id) as work_complete_work_user_name -- 책임자
+              ,fn_GetUserName(swp.maintenance_dept_check_user_id) as maintenance_dept_check_user_name -- 안전조치 책임자
+              ,fn_GetUserName(swp.maintenance_dept_entry_user_id) as maintenance_dept_entry_user_name -- 안전조치 입회자
+              ,fn_GetDeptName(swp.issued_dept_cd, 'Y') as issued_dept_name -- 발급자 부서
+              ,fn_GetSpotName(swp.issued_user_id) as issued_job_name -- 발급자 직책
+              ,fn_GetUserName(swp.issued_user_id) as issued_user_name -- 발급자
+              ,fn_GetDeptName(swp.approval_dept_cd, 'Y') as approval_dept_name -- 승인자 부서
+              ,fn_GetSpotName(swp.approval_user_id) as approval_job_name -- 승인자 직책
+              ,fn_GetUserName(swp.approval_user_id) as approval_user_name -- 승인자
+              ,fn_GetDeptName(swp.relation_cooperation1_dept_cd, 'Y') as relation_cooperation1_dept_name -- 관련부서 협조자1
+              ,fn_GetSpotName(swp.relation_cooperation1_user_id) as relation_cooperation1_job_name -- 관련부서 협조자1 직책
+              ,fn_GetUserName(swp.relation_cooperation1_user_id) as relation_cooperation1_user_name -- 협조자1
+              ,fn_GetDeptName(swp.relation_cooperation2_dept_cd, 'Y') as relation_cooperation2_dept_name -- 관련부서 협조자2
+              ,fn_GetSpotName(swp.relation_cooperation2_user_id) as relation_cooperation2_job_name -- 관련부서 협조자2 직책
+              ,fn_GetUserName(swp.relation_cooperation2_user_id) as relation_cooperation2_user_name -- 협조자2
+             ,swp.vendor_cd
+             ,swp.over_work_flag
+             ,swp.psm_flag
+             ,swp.sop_moc_id
+             ,swp.assess_write_user_id
+             ,swp.assess_approval_user_id
+             ,(SELECT count(*)
+                 FROM sop_supplement_work ssw
+                WHERE swp.sop_work_permit_id = ssw.sop_work_permit_id) as supwork_cnt
+        FROM sop_work_permit swp
+         <!-- LEFT OUTER JOIN mdm_sop ms ON swp.mdm_sop_id = ms.mdm_sop_id -->
+         LEFT OUTER JOIN mdm_equipment equip ON swp.equipment_cd = equip.equipment_cd
+        WHERE swp.sop_work_permit_id = #{sopWorkPermitId}
+    </select>
+
+    <select id="getSupplementTypePrint" resultType="HashMap">
+        /* WorkPermitMapper.getWorkPermitPrint */
+        SELECT
+            <foreach collection="suppleTypes" item="suppleType" index="index" separator=",">
+        	CASE WHEN EXISTS(SELECT 1
+        					   FROM sop_supplement_work ssw
+        					  WHERE ssw.sop_work_permit_id = #{sopWorkPermitId}
+        					    AND ssw.supplement_work_type_cd = #{suppleType.code}) THEN 'Y' ELSE 'N' END AS ${suppleType.code}
+            </foreach>
+    </select>
+
+    <select id="getSupWorkPrint" resultType="com.psm.boot.sop.model.SupplementWorkPrintModel">
+        /* WorkPermitMapper.getSupWorkPrint */
+        SELECT ssw.sop_work_permit_id
+             -- 작업허가서 정보
+             ,swp.permit_type_cd
+             ,swp.plant_cd
+        	 ,swp.permit_no 
+        	 ,swp.permit_date 
+              ,fn_GetDeptName(swp.application_dept_cd, 'Y') as application_dept_name
+              ,fn_GetSpotName(swp.application_user_id) as application_job_name -- 신청인직책
+              ,fn_GetUserName(swp.application_user_id) as application_user_name
+        	 ,swp.work_start_time 
+        	 ,swp.work_end_time 
+             ,me.equipment_no 
+        	 ,me.equipment_name
+        	 ,swp.work_location 
+        	 ,swp.work_summary 
+        	 ,swp.work_complete_time 
+              ,fn_GetUserName(swp.work_complete_entry_user_id) as work_complete_entry_user_name
+              ,fn_GetUserName(swp.work_complete_work_user_id) as work_complete_work_user_name
+        	 ,swp.action_remark 
+             ,swp.special_requirements 
+             -- 보충작업 정보
+             ,ssw.supplement_work_type_cd
+             ,supWork.code_name as supplement_work_type_name
+             ,ssw.work_proposal_no
+              ,fn_GetUserName(ssw.maintenance_dept_check_user_id) as maintenance_dept_check_user_name -- 안전조치 책임자
+              ,fn_GetUserName(ssw.maintenance_dept_entry_user_id) as maintenance_dept_entry_user_name -- 안전조치 입회자
+              ,fn_GetDeptName(ssw.issued_dept_cd, 'Y') as issued_dept_name -- 발급자 부서
+              ,fn_GetSpotName(ssw.issued_user_id) as issued_job_name -- 발급자 직책
+              ,fn_GetUserName(ssw.issued_user_id) as issued_user_name -- 발급자
+              ,fn_GetDeptName(ssw.approval_dept_cd, 'Y') as approval_dept_name -- 승인자 부서
+              ,fn_GetSpotName(ssw.approval_user_id) as approval_job_name -- 승인자 직책
+              ,fn_GetUserName(ssw.approval_user_id) as approval_user_name -- 승인자
+              ,fn_GetDeptName(ssw.relation_cooperation1_dept_cd, 'Y') as relation_cooperation1_dept_name -- 관련부서 협조자1
+              ,fn_GetSpotName(ssw.relation_cooperation1_user_id) as relation_cooperation1_job_name -- 관련부서 협조자1 직책
+              ,fn_GetUserName(ssw.relation_cooperation1_user_id) as relation_cooperation1_user_name -- 협조자1
+              ,fn_GetDeptName(ssw.relation_cooperation2_dept_cd, 'Y') as relation_cooperation2_dept_name -- 관련부서 협조자2
+              ,fn_GetSpotName(ssw.relation_cooperation2_user_id) as relation_cooperation2_job_name -- 관련부서 협조자2 직책
+              ,fn_GetUserName(ssw.relation_cooperation2_user_id) as relation_cooperation2_user_name -- 협조자2
+             ,ssw.close_machine
+             ,ssw.close_entry_resaon
+             ,ssw.close_entry_user_ids
+             ,fn_GetSplitName('RELATED_USER', ssw.close_entry_user_ids) as close_entry_user_names
+             ,ssw.close_expected_risk
+             ,ssw.blackout_circuit_breaker
+             ,ssw.blackout_circuit_breaker_no
+             ,ssw.blackout_power_recovery_request_user_id
+              ,fn_GetUserName(ssw.blackout_power_recovery_request_user_id) as blackout_power_recovery_request_user_name
+             ,ssw.blackout_power_recovery_time
+             ,ssw.blackout_electric_block_user_id
+              ,fn_GetUserName(ssw.blackout_electric_block_user_id) as blackout_electric_block_user_name
+             ,ssw.blackout_maintenance_block_user_id
+              ,fn_GetUserName(ssw.blackout_maintenance_block_user_id) as blackout_maintenance_block_user_name
+             ,ssw.radiation_responsible_user_id
+              ,fn_GetUserName(ssw.radiation_responsible_user_id) as radiation_responsible_user_name
+             ,ssw.heavy_equip_safety_check_user_id
+              ,fn_GetUserName(ssw.heavy_equip_safety_check_user_id) as heavy_equip_safety_check_user_name
+             ,ssw.heavy_equip_manage_user_id
+              ,fn_GetUserName(ssw.heavy_equip_manage_user_id) as heavy_equip_manage_user_name
+             ,ssw.heavy_equip_drive_user_id
+              ,fn_GetUserName(ssw.heavy_equip_drive_user_id) as heavy_equip_drive_user_name
+             ,ssw.heavy_equip_director_requirements
+             ,ssw.heavy_equip_require_dept_requirements
+             ,ssw.heavy_equip_support_dept_requirements
+             ,ssw.sketch_src
+        FROM sop_supplement_work ssw
+       INNER JOIN sop_work_permit swp ON ssw.sop_work_permit_id = swp.sop_work_permit_id 
+        LEFT OUTER JOIN mdm_equipment me ON swp.equipment_cd = me.equipment_cd
+       INNER JOIN sys_code_mst supWork ON ssw.supplement_work_type_cd = supWork.code
+                                      AND supWork.code_grp_cd = 'SOP_SUPPLEMENT_WORK_TYPE_CD'
+       WHERE ssw.sop_work_permit_id = #{sopWorkPermitId}
+         AND ssw.supplement_work_type_cd = #{supplementWorkTypeCd}
+    </select>
+
+    <select id="getWorkCheckResultPrints" resultType="com.psm.boot.sop.model.WorkCheckResultPrintModel">
+        /* WorkPermitMapper.getWorkCheckResultPrints */
+        SELECT scr.sop_work_permit_id
+        ,sci.check_item_name
+        ,scr.necessary_flag
+        ,scr.confirm_flag
+        FROM sop_check_result scr
+        INNER JOIN sop_check_item sci ON scr.sop_check_item_id = sci.sop_check_item_id
+        AND sci.sop_work_type_cd = #{sopWorkTypeCd}
+        WHERE scr.sop_work_permit_id = #{sopWorkPermitId}
+        <choose>
+            <when test='supplementWorkTypeCd != null and !"".equals(supplementWorkTypeCd)'>
+                AND scr.supplement_work_type_cd = #{supplementWorkTypeCd}
+            </when>
+            <otherwise>
+                AND IFNULL(scr.supplement_work_type_cd, '') = ''
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="getGasCheckPrints" resultType="com.psm.boot.sop.model.GasCheckPrintModel">
+        /* WorkPermitMapper.getGasCheckPrints */
+        SELECT sgc.sop_gas_check_id as sopGasCheckId
+              ,sgc.sop_work_permit_id as sopWorkPermitId
+              ,sgc.supplement_work_type_cd as supplementWorkTypeCd
+              ,sgc.check_time as checkTime
+              ,sgc.gas_check_machine as gasCheckMachine
+              ,sgc.gas_check_user_id as gasCheckUserId
+              ,fn_GetUserName(sgc.gas_check_user_id) as gasCheckUserName
+              ,sgc.gas_confirm_user_id as gasConfirmUserId
+              ,fn_GetUserName(sgc.gas_confirm_user_id) as gasConfirmUserName
+              ,t_val.*
+          FROM sop_gas_check sgc
+         INNER JOIN (
+        SELECT t_val.sop_gas_check_id as t_val_sop_gas_check_id
+        ,
+        <foreach collection= "gasPrints" item= "gas" index= "index" separator= ",">
+            MAX(IF(t_val.sop_gas_id = ifnull(#{gas.sopGasId}, ''), IFNULL(t_val.measurement, 0), '')) as ${gas.separator}
+        </foreach>
+        FROM (
+        SELECT sgcv.sop_gas_check_id
+        ,sgcv.sop_gas_id
+        ,sg.gas_name
+        ,sgcv.measurement
+        FROM sop_gas_check_value sgcv
+        INNER JOIN sop_gas sg ON sgcv.sop_gas_id = sg.sop_gas_id
+        ) t_val
+        GROUP BY t_val.sop_gas_check_id
+        ) AS t_val ON sgc.sop_gas_check_id = t_val.t_val_sop_gas_check_id
+        WHERE sgc.sop_work_permit_id = #{sopWorkPermitId}
+        <choose>
+            <when test='supplementWorkTypeCd != null and !"".equals(supplementWorkTypeCd)'>
+                AND sgc.supplement_work_type_cd = #{supplementWorkTypeCd}
+            </when>
+            <otherwise>
+                AND IFNULL(supplement_work_type_cd, '') = ''
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="getGasPrints" resultType="com.psm.boot.sop.model.GasPrintModel">
+        /* WorkPermitMapper.getGasPrints */
+        SELECT sg.sop_gas_id
+              ,sg.gas_name
+              ,sg.safety_standards
+          FROM sop_gas sg
+         WHERE sg.use_flag = 'Y'
+           AND sg.plant_cd = #{plantCd}
+           AND EXISTS(SELECT 1
+                        FROM sop_gas_has_work_type sghwt
+                       WHERE sg.sop_gas_id = sghwt.sop_gas_id
+                         AND sghwt.sop_work_type_cd = #{sopWorkTypeCd})
+    </select>
+
+    <select id="getWorkPermitState" resultType="com.psm.boot.sop.model.WorkPermitStateModel">
+        /* WorkPermitMapper.getWorkPermitState */
+        SELECT YEAR(swp.permit_date) as work_year
+              ,SUM(CASE WHEN swp.permit_type_cd = 'SPT0000005' THEN 1 ELSE 0 END) as fire
+              ,SUM(CASE WHEN swp.permit_type_cd = 'SPT0000001' THEN 1 ELSE 0 END) as normal
+              ,SUM((SELECT COUNT(*)
+                     FROM sop_supplement_work ssw
+                    WHERE ssw.sop_work_permit_id = swp.sop_work_permit_id)) as subSum
+              ,SUM((SELECT COUNT(*)
+                     FROM sop_supplement_work ssw
+                    WHERE ssw.sop_work_permit_id = swp.sop_work_permit_id
+                      AND ssw.supplement_work_type_cd = 'SSWT000001')) as confinedSpace
+              ,SUM((SELECT COUNT(*)
+                     FROM sop_supplement_work ssw
+                    WHERE ssw.sop_work_permit_id = swp.sop_work_permit_id
+                      AND ssw.supplement_work_type_cd = 'SSWT000005')) as blackout
+              ,SUM((SELECT COUNT(*)
+                     FROM sop_supplement_work ssw
+                    WHERE ssw.sop_work_permit_id = swp.sop_work_permit_id
+                      AND ssw.supplement_work_type_cd = 'SSWT000010')) as radiation
+              ,SUM((SELECT COUNT(*)
+                     FROM sop_supplement_work ssw
+                    WHERE ssw.sop_work_permit_id = swp.sop_work_permit_id
+                      AND ssw.supplement_work_type_cd = 'SSWT000015')) as excavation
+              ,SUM((SELECT COUNT(*)
+                     FROM sop_supplement_work ssw
+                    WHERE ssw.sop_work_permit_id = swp.sop_work_permit_id
+                      AND ssw.supplement_work_type_cd = 'SSWT000020')) as highPlace
+              ,SUM((SELECT COUNT(*)
+                     FROM sop_supplement_work ssw
+                    WHERE ssw.sop_work_permit_id = swp.sop_work_permit_id
+                      AND ssw.supplement_work_type_cd = 'SSWT000025')) as heavyEquipment
+              ,SUM((SELECT COUNT(*)
+                     FROM sop_supplement_work ssw
+                    WHERE ssw.sop_work_permit_id = swp.sop_work_permit_id)) + COUNT(*) as totalSum
+          FROM sop_work_permit swp 
+         <where>
+          <if test='plantCd != null and !"".equals(plantCd)'>
+             AND swp.plant_cd in 
+             <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+               #{item}
+             </foreach>
+          </if>
+          <if test='years != null and years.length > 0'>
+            <foreach collection="years" item="year" index= "index">
+              <if test='0 eq index and !"".equals(year)'>
+                AND YEAR(swp.permit_date) <![CDATA[>=]]> #{year}
+              </if>
+              <if test='1 eq index and !"".equals(year)'>
+                AND YEAR(swp.permit_date) <![CDATA[<=]]> #{year}
+              </if>
+            </foreach>
+          </if>
+          <if test='issuedDeptCd != null and !"".equals(issuedDeptCd)'>
+             AND swp.issued_dept_cd = #{issuedDeptCd}
+          </if>
+          <if test='processCd != null and !"".equals(processCd)'>
+             AND swp.process_cd = #{processCd}
+          </if>
+          <if test='swpStepCd != null and !"".equals(swpStepCd)'>
+             AND swp.swp_step_cd = #{swpStepCd}
+          </if>
+         </where>
+         GROUP BY YEAR(swp.permit_date)
+         ORDER BY YEAR(swp.permit_date) DESC
+    </select>
+</mapper>

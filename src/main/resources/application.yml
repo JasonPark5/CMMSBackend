@@ -1,0 +1,117 @@
+spring:
+  profiles:
+    include:
+    - local, dev, prod
+    active: local
+  application:
+    name: CMMSBackEndApi 1.0
+  mvc:
+    locale: ko  # ko, en, ja, zh_TW, zh_CN   
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 200MB
+server: 
+  http2:
+    enabled: true
+  max-http-header-size: 30000
+  error:
+    whitelabel:
+      enabled: false
+info:
+  version: 1.0
+  groupId: com.psm.boot
+  artifactId: CMMSBackEndApi
+jwt:
+  tokenExpirationTime: 720
+  refreshTokenExpTime: 1440
+  tokenIssuer: http://cmms.andami.kr
+  tokenSigningKey: 6A650FHJ19FE999B58635815257RW431
+  tokenHeader: X-Authorization
+  localIp: X-LocalIP
+  devtoken: eyJlbmMiOiJBMTI4Q0JDLUhTMjU2IiwiYWxnIjoiZGlyIn0..xyDw00o3XIUb4dBfnrHBnQ.xCYYyh3MP4SElQtb-9NlCfoPWxh33yTgrXA4RfREfIfHKJg7Z6UnCc4PJF0gwqrSTHmUpFUq7uqzUhkWtu_IV2jcrklCZHYfMabtsGf65P57wPbBb85fDJ_8x_zqVXfopuGl6BENIxcFOlQptI16YlMKEOUUK_N57FsCew-HAwnt0BHfN6Dv6mSYgnYLXNPbq9rY3hofmwMeQRwiofPiWII9IKjfxnQ34fqo52nUv9P1PrE3Hb7JhomXWAjiq0rWqYYb480RYLMHua-beA3rCQ.ilI6LEKh_MdDLj1Qq304fA
+  opentoken: eyJlbmMiOiJBMTI4Q0JDLUhTMjU2IiwiYWxnIjoiZGlyIn0..xyDw00o3XIUb4dBfnrHBnQ.xCYYyh3MP4SElQtb-9NlCfoPWxh33yTgrXA4RfREfIfHKJg7Z6UnCc4PJF0gwqrSTHmUpFUq7uqzUhkWtu_IV2jcrklCZHYfMabtsGf65P57wPbBb85fDJ_8x_zqVXfopuGl6BENIxcFOlQptI16YlMKEOUUK_N57FsCew-HAwnt0BHfN6Dv6mSYgnYLXNPbq9rY3hofmwMeQRwiofPiWII9IKjfxnQ34fqo52nUv9P1PrE3Hb7JhomXWAjiq0rWqYYb480RYLMHua-beA3rCQ.ilI6LEKh_MdDLj1Qq304fA
+  
+## Globals      
+globals:
+  noImageFilePath: static/image/noimg.gif
+  logoImageFilePath: static/image/psm_logo.png
+  andamiLogoFilePath: static/image/andami_logo.ico
+  fileStorePath: psm-file-folder
+  fileIllegalExp: "[:\\\\/%*?:|\"<>]"
+  
+## Jasper      
+jasper:
+  sheetNameExp: "[:\\\\/*?:\"]"
+  hazop: static/jasper/hazop/hazop_main.jrxml
+  hazopImpr: static/jasper/hazop/hazop_improve_main.jrxml
+  hazopSub: static/jasper/hazop/
+  jsa: static/jasper/jsa/jsa_main.jrxml
+  jsaImpr: static/jasper/jsa/jsa_improve_main.jrxml
+  jsaSub: static/jasper/jsa/
+  kras: static/jasper/kras/kras_main.jrxml
+  krasImpr: static/jasper/kras/kras_improve_main.jrxml
+  krasSub: static/jasper/kras/
+  kpsr: static/jasper/kpsr/kpsr_main.jrxml
+  kpsrImpr: static/jasper/kpsr/kpsr_improve_main.jrxml
+  kpsrSub: static/jasper/kpsr/
+  fm: static/jasper/4m/fm_main.jrxml
+  fmImpr: static/jasper/4m/fm_improve_main.jrxml
+  fmVendor: static/jasper/4m/fm_vendor_main.jrxml
+  fmImprVendor: static/jasper/4m/fm_improve_vendor_main.jrxml
+  fmSub: static/jasper/4m/
+  charm: static/jasper/charm/charm_main.jrxml
+  charmImpr: static/jasper/charm/charm_improve_main.jrxml
+  charmSub: static/jasper/charm/
+  checklist: static/jasper/checklist/checklist_main.jrxml
+  checklistImpr: static/jasper/checklist/checklist_improve_main.jrxml
+  checklistSub: static/jasper/checklist/
+  preStartup: static/jasper/preStartup/preStartup_main.jrxml
+  preStartupSub: static/jasper/preStartup/
+  impr: static/jasper/impr/impr_main.jrxml
+  safeHealSurvey: static/jasper/safeHealSurvey/safe_heal_survey_main.jrxml
+  safeHealSurveySub: static/jasper/safeHealSurvey/
+  accident: static/jasper/accident/accident_main.jrxml
+  accidentSub: static/jasper/accident/
+  workPermitNormal: static/jasper/work/work_permit_main.jrxml
+  workPermitSub: static/jasper/work/
+  supWorkConfinedSpace: static/jasper/work/supple1/confined_space_main.jrxml
+  supWorkConfinedSpaceSub: static/jasper/work/supple1/
+  supWorkBlackout: static/jasper/work/supple2/blackout_main.jrxml
+  supWorkBlackoutSub: static/jasper/work/supple2/
+  supWorkRadiation: static/jasper/work/supple3/radiation_main.jrxml
+  supWorkRadiationSub: static/jasper/work/supple3/
+  supWorkExcavation: static/jasper/work/supple4/excavation_main.jrxml
+  supWorkExcavationSub: static/jasper/work/supple4/
+  supWorkHighPlace: static/jasper/work/supple5/highplace_main.jrxml
+  supWorkHighPlaceSub: static/jasper/work/supple5/
+  supWorkHeavyEquipment: static/jasper/work/supple6/heavy_equipment_main.jrxml
+  supWorkHeavyEquipmentSub: static/jasper/work/supple6/
+  equipMaintain: static/jasper/equip/history/equip_maintains.jrxml
+  equipMaintainSub: static/jasper/equip/history/
+  equipCheckCycle: static/jasper/equip/checkCycle/equip_checkcycle_main.jrxml
+  equipCheckCycleSub: static/jasper/equip/checkCycle/
+  equipCheckResult: static/jasper/equip/checkResult/equip_check_result_main.jrxml
+  equipCheckResultSub: static/jasper/equip/checkResult/
+  tbm: static/jasper/tbm/tbm.jrxml
+  tbmSub: static/jasper/tbm/
+  facilitySelfCheck: static/jasper/facility/facility_self_check_main.jrxml
+  facilitySelfCheckSub: static/jasper/facility/
+  educationResult: static/jasper/edu/edu_result_main.jrxml
+  educationResultSub: static/jasper/edu/
+  educationTargetUsers: static/jasper/edu/edu_targetusers_main.jrxml
+  educationSecTargetUsers: static/jasper/edu/sec/edu_targetusers_main.jrxml
+  inout: static/jasper/inout/inout_main.jrxml
+  inoutSub: static/jasper/inout/
+  save: static/jasper/save/save_main.jrxml
+  saveSub: static/jasper/save/
+
+mail:
+  userName: ""
+  userPass: ""
+
+## file   
+file:
+  upload-dir: ./uploads
+  zip-dir: ./zips
+  

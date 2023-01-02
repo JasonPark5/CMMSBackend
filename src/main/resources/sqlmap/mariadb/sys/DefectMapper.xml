@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sys.mapper.DefectMapper">
+	<select id="getDefects" resultType="com.psm.boot.sys.model.DefectModel">
+		/* DefectMapper.getDefects */
+		select
+		    sd.sys_defect_id
+		    , sd.sys_menu_id
+		    , sm.menu_nm
+		    , sd.sys_defect_cd
+		    , fn_GetCommCdNm('SYS_DEFECT_CD',sd.sys_defect_cd,#{lang}) as sys_defect_name
+		    , sd.defect_title
+		    , sd.defect_contents
+		    , sd.defect_status_cd
+		    , fn_GetCommCdNm('DEFECT_STATUS_CD',sd.defect_status_cd,#{lang}) as defect_status_name
+		    , sd.defect_answer
+		    , sd.reg_user_id
+		    , mu.user_name as reg_user_name
+		    , sd.reg_dt as reg_dt_str
+		  from sys_defect sd inner join mdm_user mu
+		    on sd.reg_user_id = mu.user_id
+		  inner join sys_menu sm
+		    on sd.sys_menu_id = sm.sys_menu_id
+	    <where>
+        <if test='sysMenuId != null and !"".equals(sysMenuId)'>
+            and sd.sys_menu_id = #{sysMenuId}
+        </if>
+        <if test='sysDefectCd != null and !"".equals(sysDefectCd)'>
+            and sd.sys_defect_cd = #{sysDefectCd}
+        </if>
+        <if test='defectStatusCd != null and !"".equals(defectStatusCd)'>
+            and sd.defect_status_cd = #{defectStatusCd}
+        </if>
+        </where>
+          order by sd.reg_dt desc
+	</select>
+	<select id="getDefect" resultType="com.psm.boot.sys.model.DefectModel">
+		/* DefectMapper.getDefect */
+		select
+		    sd.sys_defect_id
+		    , sd.sys_menu_id
+		    , sm.menu_nm
+		    , sd.sys_defect_cd
+		    , sd.defect_title
+		    , sd.defect_contents
+		    , sd.defect_status_cd
+		    , sd.defect_answer
+		    , sd.reg_user_id
+		    , mu.user_name as reg_user_name
+		    , sd.reg_dt as reg_dt_str
+		  from sys_defect sd inner join mdm_user mu
+		    on sd.reg_user_id = mu.user_id
+		  inner join sys_menu sm
+		    on sd.sys_menu_id = sm.sys_menu_id
+		 where sd.sys_defect_id = #{sysDefectId}
+	</select>
+	<insert id="insertDefect">
+		/* DefectMapper.insertDefect */
+        <selectKey keyProperty="sysDefectId" resultType="String" order="BEFORE">
+            select seq_nextval('SYS_DEFECT_ID')
+        </selectKey>
+		insert into sys_defect
+		(
+		    sys_defect_id
+		    , sys_menu_id
+		    , sys_defect_cd
+		    , defect_title
+		    , defect_contents
+		    , defect_status_cd
+		    , defect_answer
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{sysDefectId}
+		    , #{sysMenuId}
+		    , #{sysDefectCd}
+		    , #{defectTitle}
+		    , #{defectContents}
+		    , #{defectStatusCd}
+		    , #{defectAnswer}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateDefect">
+		/* DefectMapper.updateDefect */
+		update sys_defect
+		   set sys_defect_cd = #{sysDefectCd}
+		    , defect_title = #{defectTitle}
+		    , defect_contents = #{defectContents}
+		    , defect_status_cd = #{defectStatusCd}
+		    , defect_answer = #{defectAnswer}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where sys_defect_id = #{sysDefectId}
+	</update>
+	<delete id="deleteDefect">
+		/* DefectMapper.deleteDefect */
+		delete from sys_defect
+		 where sys_defect_id = #{sysDefectId}
+	</delete>
+</mapper>

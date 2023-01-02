@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sys.mapper.BatchSettingMapper">
+	<select id="getBatchSettings" resultType="com.psm.boot.sys.model.BatchSettingModel">
+		/* BatchSettingMapper.getBatchSettings */
+		select
+		    batch_id
+		    , batch_class_name
+		    , batch_name
+		    , cron_option
+		    , remark
+		    , batch_cycle_rpt
+		    , batch_cycle_rpt_type1
+		    , batch_cycle_rpt_type2
+		    , batch_cycle_rpt_type3
+		    , batch_cycle_rpt_type4
+		    , batch_cycle_rpt_type5
+		    , batch_cycle_exe
+		    , batch_cycle_hour
+		    , batch_cycle_min
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		    , chg_user_id
+		    , chg_dt
+		  from sys_batch_setting
+		<where>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+            and use_flag = #{useFlag}
+        </if>
+        </where>
+	   ORDER BY batch_id asc
+	</select>
+	<select id="getBatchSetting" resultType="com.psm.boot.sys.model.BatchSettingModel">
+		/* BatchSettingMapper.getBatchSetting */
+		select
+		    batch_id
+		    , batch_class_name
+		    , batch_name
+		    , cron_option
+		    , remark
+		    , batch_cycle_rpt
+		    , batch_cycle_rpt_type1
+		    , batch_cycle_rpt_type2
+		    , batch_cycle_rpt_type3
+		    , batch_cycle_rpt_type4
+		    , batch_cycle_rpt_type5
+		    , batch_cycle_exe
+		    , batch_cycle_hour
+		    , batch_cycle_min
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		    , chg_user_id
+		    , chg_dt
+		  from sys_batch_setting
+	   WHERE batch_id = #{batchId}
+	</select>
+    <select id="checkBatchClassName" resultType="int">
+        /* BatchSettingMapper.checkBatchClassName */
+        SELECT count(*) as cnt
+        FROM sys_batch_setting
+        WHERE batch_class_name = #{batchClassName}
+    </select>
+	<insert id="insertBatchSetting">
+		/* BatchSettingMapper.insertBatchSetting */
+        <selectKey keyProperty="batchId" resultType="String" order="BEFORE">
+        	SELECT seq_nextval('BATCH_ID')
+        </selectKey>
+		insert into sys_batch_setting
+		(
+		    batch_id
+		    , batch_class_name
+		    , batch_name
+		    , cron_option
+		    , remark
+		    , batch_cycle_rpt
+		    , batch_cycle_rpt_type1
+		    , batch_cycle_rpt_type2
+		    , batch_cycle_rpt_type3
+		    , batch_cycle_rpt_type4
+		    , batch_cycle_rpt_type5
+		    , batch_cycle_exe
+		    , batch_cycle_hour
+		    , batch_cycle_min
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{batchId}
+		    , #{batchClassName}
+		    , #{batchName}
+		    , #{cronOption}
+		    , #{remark}
+		    , #{batchCycleRpt}
+		    , #{batchCycleRptType1}
+		    , #{batchCycleRptType2}
+		    , #{batchCycleRptType3}
+		    , #{batchCycleRptType4}
+		    , #{batchCycleRptType5}
+		    , #{batchCycleExe}
+		    , #{batchCycleHour}
+		    , #{batchCycleMin}
+		    , #{useFlag}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateBatchSetting">
+		/* BatchSettingMapper.updateBatchSetting */
+		update sys_batch_setting
+		   set batch_name = #{batchName}
+		    , cron_option = #{cronOption}
+		    , remark = #{remark}
+		    , batch_cycle_rpt = #{batchCycleRpt}
+		    , batch_cycle_rpt_type1 = #{batchCycleRptType1}
+		    , batch_cycle_rpt_type2 = #{batchCycleRptType2}
+		    , batch_cycle_rpt_type3 = #{batchCycleRptType3}
+		    , batch_cycle_rpt_type4 = #{batchCycleRptType4}
+		    , batch_cycle_rpt_type5 = #{batchCycleRptType5}
+		    , batch_cycle_exe = #{batchCycleExe}
+		    , batch_cycle_hour = #{batchCycleHour}
+		    , batch_cycle_min = #{batchCycleMin}
+		    , use_flag = #{useFlag}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where batch_id = #{batchId}
+	</update>
+	<delete id="deleteBatchSetting">
+		/* BatchSettingMapper.deleteBatchSetting */
+		DELETE FROM sys_batch_setting
+	 	 WHERE batch_id = #{batchId}
+	</delete>
+</mapper>

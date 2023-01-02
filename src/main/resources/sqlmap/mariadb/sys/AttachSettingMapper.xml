@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sys.mapper.AttachSettingMapper">
+	<select id="selectAttachSettingList" resultType="com.psm.boot.sys.model.AttachSettingModel">
+		/* AttachSettingMapper.selectAttachSettingList */
+		select
+		    task_class_cd
+		    , task_class_desc
+		    , accept_ext
+		    , limit_cnt
+		    , limit_size
+		    , drag_drop_flag
+		    , multiple_sel_flag
+		    , preview_flag
+		    , explain_flag
+		    , only_image_flag
+		    , img_width
+		    , img_height
+		    , resize_width
+		    , resize_quality
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		    , chg_user_id
+		    , chg_dt
+		  from sys_attach_setting
+	    <where>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+            and use_flag = #{useFlag}
+        </if>
+        </where>
+	   ORDER BY task_class_cd asc
+	</select>
+	<select id="selectAttachSetting" resultType="com.psm.boot.sys.model.AttachSettingModel">
+		/* AttachSettingMapper.selectAttachSetting */
+		select
+		    task_class_cd
+		    , task_class_desc
+		    , accept_ext
+		    , limit_cnt
+		    , limit_size
+		    , drag_drop_flag
+		    , multiple_sel_flag
+		    , preview_flag
+		    , explain_flag
+		    , only_image_flag
+		    , img_width
+		    , img_height
+		    , resize_width
+		    , resize_quality
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		    , chg_user_id
+		    , chg_dt
+		  from sys_attach_setting
+	   WHERE task_class_cd = #{taskClassCd}
+	</select>
+    <select id="checkTaskClassCd" resultType="int">
+        /* AttachSettingMapper.checkTaskClassCd */
+        SELECT count(*) as cnt
+        FROM sys_attach_setting
+        WHERE task_class_cd = #{taskClassCd}
+    </select>
+	<insert id="insertAttachSetting">
+		/* AttachSettingMapper.insertAttachSetting */
+		insert into sys_attach_setting
+		(
+		    task_class_cd
+		    , task_class_desc
+		    , accept_ext
+		    , limit_cnt
+		    , limit_size
+		    , drag_drop_flag
+		    , multiple_sel_flag
+		    , preview_flag
+		    , explain_flag
+		    , only_image_flag
+		    , img_width
+		    , img_height
+		    , resize_width
+		    , resize_quality
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		    , chg_user_id
+		    , chg_dt
+		)
+		 values (
+		    #{taskClassCd}
+		    , #{taskClassDesc}
+		    , #{acceptExt}
+		    , #{limitCnt}
+		    , #{limitSize}
+		    , #{dragDropFlag}
+		    , #{multipleSelFlag}
+		    , #{previewFlag}
+		    , #{explainFlag}
+		    , #{onlyImageFlag}
+		    , #{imgWidth}
+		    , #{imgHeight}
+		    , #{resizeWidth}
+		    , #{resizeQuality}
+		    , #{useFlag}
+		    , #{regUserId}
+		    , #{regDt}
+		    , #{chgUserId}
+		    , #{chgDt}
+		)
+	</insert>
+	<update id="updateAttachSetting">
+		/* AttachSettingMapper.updateAttachSetting */
+		update sys_attach_setting
+		   set task_class_desc = #{taskClassDesc}
+		    , accept_ext = #{acceptExt}
+		    , limit_cnt = #{limitCnt}
+		    , limit_size = #{limitSize}
+		    , drag_drop_flag = #{dragDropFlag}
+		    , multiple_sel_flag = #{multipleSelFlag}
+		    , preview_flag = #{previewFlag}
+		    , explain_flag = #{explainFlag}
+		    , only_image_flag = #{onlyImageFlag}
+		    , img_width = #{imgWidth}
+		    , img_height = #{imgHeight}
+		    , resize_width = #{resizeWidth}
+		    , resize_quality = #{resizeQuality}
+		    , use_flag = #{useFlag}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where task_class_cd = #{taskClassCd}
+	</update>
+	<delete id="deleteAttachSetting">
+		/* AttachSettingMapper.deleteAttachSetting */
+		DELETE FROM sys_attach_setting
+	 	 WHERE task_class_cd = #{taskClassCd}
+	</delete>
+</mapper>

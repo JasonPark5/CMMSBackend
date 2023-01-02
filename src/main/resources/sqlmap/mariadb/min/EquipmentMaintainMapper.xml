@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.min.mapper.EquipmentMaintainMapper">
+    <select id="getMaintains" resultType="com.psm.boot.min.model.EquipmentMaintainModel">
+        /* EquipmentMaintainMapper.getMaintains */
+        WITH A as (SELECT
+                    mec.min_equipment_check_id
+                    , met.equipment_type_cd
+                    , me.equipment_cd
+                    , mec.plant_cd
+                    , plant.code_name as plant_name
+                    , CONCAT(me.equipment_name, '(', me.equipment_no, ')')  as equipment_cd_name
+                    , '점검' as statusTypeName
+                    , 'Y' as statusTypeCd
+                    , mu.user_name
+                    , md.dept_name
+                    , mec.no_plan_result_enroll_flag
+                    , mec.check_result_cd as resultCd
+                    , result.code_name as result_name
+                    , mec.equipment_check_kind_cd as type_cd
+                    , kind.code_name as type_name
+                    , mec.check_date as realDate
+                    , (select max(m.check_schedule_date) from min_equipment_check m where m.check_schedule_date <![CDATA[<]]> mec.check_schedule_date
+                        and m.equipment_cd = mec.equipment_cd and m.equipment_type_cd = mec.equipment_type_cd
+                    --  and m.equipment_check_kind_cd = mec.equipment_check_kind_cd
+                    ) as recent_inspection_date
+                    , (select result2.code_name from min_equipment_check m
+                        left outer join sys_code_mst result2 ON m.check_result_cd = result2.code AND result2.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+                        where m.check_schedule_date <![CDATA[<]]> mec.check_schedule_date
+                        and m.equipment_cd = mec.equipment_cd and m.equipment_type_cd = mec.equipment_type_cd
+                         order by m.check_date desc limit 1
+                    --  and m.equipment_check_kind_cd = mec.equipment_check_kind_cd
+                    ) as recent_type_name
+                    , me.inspection_cycle_cd
+                    , case when mec.equipment_check_kind_cd = 'MCKC000010' then
+                    fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.inspection_cycle_cd,#{lang}) else
+                    fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.self_cycle_cd,#{lang}) end as cycleName
+                    , fn_GetSplitName('RELATED_LAW',me.related_laws) as related_laws_name
+                    , me.related_laws
+                    , me.law_equipment_flag
+                    , case when me.law_equipment_flag = 'Y' then '해당' else
+                        '미해당' end as law_equipment_flag_name
+                    FROM min_equipment_check mec
+                    INNER JOIN mdm_equipment me ON me.equipment_cd = mec.equipment_cd
+                    INNER JOIN mdm_equipment_type met ON me.equipment_type_cd = met.equipment_type_cd
+                    LEFT OUTER JOIN mdm_dept md ON md.dept_cd = mec.check_dept_cd
+                    LEFT OUTER JOIN mdm_user mu ON mu.user_id = mec.check_user_id
+                    INNER JOIN sys_code_mst plant ON mec.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+                    INNER JOIN sys_code_mst kind ON mec.equipment_check_kind_cd = kind.code AND kind.code_grp_cd = 'MDM_CHECK_KIND_CD'
+                    LEFT OUTER JOIN sys_code_mst result ON mec.check_result_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+                    WHERE mec.check_status_cd = 'MCSC000015'
+                        UNION ALL
+                    SELECT
+                    mem.min_equipment_maintenance_id
+                    , met.equipment_type_cd
+                    , me.equipment_cd
+                    , mem.plant_cd
+                    , plant.code_name as plant_name
+                    , CONCAT(me.equipment_name, '(', me.equipment_no, ')')  as equipment_cd_name
+                    , '정비' as statusTypeName
+                    , 'N' as statusTypeCd
+                    , mu.user_name
+                    , mu2.user_name
+                    , mem.no_plan_result_enroll_flag
+                    , mem.insp_result_after_mem_cd as resultCd
+                    , result.code_name as result_name
+                    , mem.equipment_check_type_cd as type_cd
+                    , type.code_name as type_name
+                    , mem.maintenance_date as realDate
+                    , (select max(m.maintenance_due_date) from min_equipment_maintenance m where m.maintenance_due_date <![CDATA[<]]> mem.maintenance_due_date
+                        and m.equipment_cd = mem.equipment_cd and m.equipment_type_cd = mem.equipment_type_cd
+                    --   and m.equipment_check_type_cd = mem.equipment_check_type_cd
+                    ) as recent_inspection_date
+                    , (select result2.code_name from min_equipment_maintenance m
+                        left outer join sys_code_mst result2 ON m.insp_result_after_mem_cd = result2.code AND result2.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+                        where m.maintenance_due_date <![CDATA[<]]> mem.maintenance_due_date
+                        and m.equipment_cd = mem.equipment_cd and m.equipment_type_cd = mem.equipment_type_cd
+                        order by m.maintenance_due_date desc limit 1
+                    --   and m.equipment_check_type_cd = mem.equipment_check_type_cd
+                    ) as recent_type_name
+                    , me.pm_cycle_cd
+                    , case when mem.equipment_check_type_cd = 'MMKC00005' then fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.pm_cycle_cd,#{lang}) else ''
+                    end as cycleName
+                    , fn_GetSplitName('RELATED_LAW',me.related_laws) as related_laws_name
+                    , me.related_laws
+                    , me.law_equipment_flag
+                    , case when me.law_equipment_flag = 'Y' then '해당' else
+                    '미해당' end as law_equipment_flag_name
+                    FROM min_equipment_maintenance mem
+                    INNER JOIN mdm_equipment me ON me.equipment_cd = mem.equipment_cd
+                    INNER JOIN mdm_equipment_type met ON me.equipment_type_cd = met.equipment_type_cd
+                    LEFT OUTER JOIN mdm_user mu ON mu.user_id = mem.mem_dept_entrant_user_id
+                    LEFT OUTER JOIN mdm_user mu2 ON mu2.user_id = mem.maintenance_user_id
+                    INNER JOIN sys_code_mst plant ON mem.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+                    INNER JOIN sys_code_mst type ON mem.equipment_check_type_cd = type.code AND type.code_grp_cd = 'MDM_MAINTENANCE_KIND_CD'
+                    LEFT OUTER JOIN sys_code_mst result ON mem.insp_result_after_mem_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+                    WHERE mem.maintenance_status_cd = 'MCSC000015'
+                )
+        SELECT * FROM A
+        <where>
+            <if test='year != null and !"".equals(year)'>
+                AND DATE_FORMAT(realDate, '%Y') = #{year}
+            </if>
+            <if test='plantCd != null and !"".equals(plantCd)'>
+                AND plant_cd in
+                <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test='resultCd != null and !"".equals(resultCd)'>
+                AND resultCd = #{resultCd}
+            </if>
+            <if test='equipmentCd != null and !"".equals(equipmentCd)'>
+                AND equipment_cd = #{equipmentCd}
+            </if>
+            <if test='noPlanResultEnrollFlag != null and !"".equals(noPlanResultEnrollFlag)'>
+                AND no_plan_result_enroll_flag = #{noPlanResultEnrollFlag}
+            </if>
+            <if test= "startYmd != null and !startYmd.equals('') and endYmd != null and !endYmd.equals('')">
+                AND DATE_FORMAT(realDate, '%Y-%m-%d') BETWEEN  DATE_FORMAT(#{startYmd}, '%Y-%m-%d') and DATE_FORMAT(#{endYmd}, '%Y-%m-%d')
+            </if>
+            <if test='equipmentType != null and !"".equals(equipmentType)'>
+                <choose>
+                    <when test='equipmentType.equals("1")'>
+                        AND statusTypeCd = 'Y'
+                    </when>
+                    <when test='equipmentType.equals("2")'>
+                        AND statusTypeCd = 'N'
+                    </when>
+                </choose>
+            </if>
+            <if test='safCheckTypeCd1 != null and !"".equals(safCheckTypeCd1) or safCheckTypeCd2 != null and !"".equals(safCheckTypeCd2)'>
+                <choose>
+                    <when test='safCheckTypeCd1 != null and !"".equals(safCheckTypeCd1)'>
+                        AND type_cd = #{safCheckTypeCd1}
+                    </when>
+                    <when test='safCheckTypeCd2 != null and !"".equals(safCheckTypeCd2)'>
+                        AND type_cd = #{safCheckTypeCd2}
+                    </when>
+                </choose>
+            </if>
+            <if test= "relatedLawList != null and relatedLawList.length > 0">
+                AND
+                <foreach collection= "relatedLawList" item= "relatedLaws" separator= "AND" open= "(" close= ")" >
+                    related_laws LIKE CONCAT('%', #{relatedLaws}, '%')
+                </foreach>
+            </if>
+            <if test='lawEquipmentFlag != null and !"".equals(lawEquipmentFlag)'>
+                AND law_equipment_flag = #{lawEquipmentFlag}
+            </if>
+        </where>
+        ORDER BY plant_cd, equipment_type_cd, equipment_cd, statusTypeName, realDate DESC
+    </select>
+
+    <select id="getPrintMaintains" resultType="com.psm.boot.min.model.EquipmentMaintainsPrintModel">
+        /* EquipmentMaintainMapper.getPrintMaintains */
+        WITH A as
+          (SELECT
+            mem.plant_cd
+            , mem.equipment_cd
+            ,'정비' as statusTypeName
+            , result.code_name as result_name
+            , mem.equipment_check_type_cd as type_cd
+            , type.code_name as type_name
+            , mem.maintenance_date as realDate
+            , concat(mem.stop_driving_start_time , ' ~ ', mem.stop_driving_end_time) as stop_driving_time
+            , mem.maintenance_content  as resultContent
+            , mem.maintenance_cause
+            , concat(mem.maintenance_start_time, ' ~ ', mem.maintenance_end_time) as maintenance_time
+            , mem.review_opinion_of_mananger
+            , me.related_laws
+            , mem.report_no
+            , mem.maintenance_status_cd
+            , mem.manager_confirm
+            , mem.failure_severity
+            , mem.min_equipment_maintenance_id
+            , mem.failure_mode
+            , concat(mem.no_use_start_time, ' ~ ', mem.no_use_end_time) as no_use_time
+            , mem.total_number
+            , concat(mem.all_driving_start_time, ' ~ ', mem.all_driving_end_time) as all_driving_time
+            FROM min_equipment_maintenance mem
+             INNER JOIN mdm_equipment me ON me.equipment_cd = mem.equipment_cd
+             INNER JOIN mdm_equipment_type met ON me.equipment_type_cd = met.equipment_type_cd
+             INNER JOIN sys_code_mst plant ON mem.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+             INNER JOIN sys_code_mst type ON mem.equipment_check_type_cd = type.code AND type.code_grp_cd = 'MDM_MAINTENANCE_KIND_CD'
+             LEFT OUTER JOIN sys_code_mst result ON mem.insp_result_after_mem_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+        )
+        SELECT * FROM A
+        <where>
+            <if test='year != null and !"".equals(year)'>
+                AND DATE_FORMAT(realDate, '%Y') = #{year}
+            </if>
+            <if test='plantCd != null and !"".equals(plantCd)'>
+                AND plant_cd in
+                <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test='resultCd != null and !"".equals(resultCd)'>
+                AND resultCd = #{resultCd}
+            </if>
+            <if test='equipmentCd != null and !"".equals(equipmentCd)'>
+                AND equipment_cd = #{equipmentCd}
+            </if>
+            <if test='noPlanResultEnrollFlag != null and !"".equals(noPlanResultEnrollFlag)'>
+                AND no_plan_result_enroll_flag = #{noPlanResultEnrollFlag}
+            </if>
+            <if test='"N".equals(detailFlag)'>
+                AND maintenance_status_cd = 'MCSC000015'
+            </if>
+            <if test= "startYmd != null and !startYmd.equals('') and endYmd != null and !endYmd.equals('')">
+                AND DATE_FORMAT(realDate, '%Y-%m-%d') BETWEEN  DATE_FORMAT(#{startYmd}, '%Y-%m-%d') and DATE_FORMAT(#{endYmd}, '%Y-%m-%d')
+            </if>
+            <if test='safCheckTypeCd1 != null and !"".equals(safCheckTypeCd1) or safCheckTypeCd2 != null and !"".equals(safCheckTypeCd2)'>
+                <choose>
+                    <when test='safCheckTypeCd1 != null and !"".equals(safCheckTypeCd1)'>
+                        AND type_cd = #{safCheckTypeCd1}
+                    </when>
+                    <when test='safCheckTypeCd2 != null and !"".equals(safCheckTypeCd2)'>
+                        AND type_cd = #{safCheckTypeCd2}
+                    </when>
+                </choose>
+            </if>
+            <if test= "relatedLawList != null and relatedLawList.length > 0">
+                AND
+                <foreach collection= "relatedLawList" item= "relatedLaws" separator= "AND" open= "(" close= ")" >
+                    related_laws LIKE CONCAT('%', #{relatedLaws}, '%')
+                </foreach>
+            </if>
+            <if test='minEquipmentMaintenanceId != null and !"".equals(minEquipmentMaintenanceId)'>
+                and min_equipment_maintenance_id = #{minEquipmentMaintenanceId}
+            </if>
+        </where>
+        ORDER BY plant_cd, equipment_cd, statusTypeName, realDate DESC
+    </select>
+
+    <select id="getMaintainByYear" resultType="com.psm.boot.min.model.EquipmentMaintainModel">
+        /* EquipmentMaintainMapper.getMaintainByYear */
+        WITH A as (SELECT
+                    mec.min_equipment_check_id as equipKey
+                    , met.equipment_type_cd
+                    , me.equipment_cd
+                    , mec.plant_cd
+                    , plant.code_name as plant_name
+                    , CONCAT(me.equipment_name, '(', me.equipment_no, ')')  as equipment_cd_name
+                    , '점검' as statusTypeName
+                    , 'Y' as statusTypeCd
+                    , mu.user_name
+                    , md.dept_name
+                    , status.stepper_mst_nm as status_name
+                    , mec.check_status_cd
+                    , mec.no_plan_result_enroll_flag
+                    , mec.check_result_cd as resultCd
+                    , result.code_name as result_name
+                    , mec.equipment_check_kind_cd as type_cd
+                    , kind.code_name as type_name
+                    , DATE_FORMAT(mec.check_date, '%Y') realYear
+                    , mec.check_date as realDate
+                    , DATE_FORMAT(mec.check_date, '%m') realMonth
+                    , mec.check_date realDateT
+                    , (select max(m.check_schedule_date) from min_equipment_check m where m.check_schedule_date <![CDATA[<]]> mec.check_schedule_date
+                        and m.equipment_cd = mec.equipment_cd and m.equipment_type_cd = mec.equipment_type_cd
+                    --  and m.equipment_check_kind_cd = mec.equipment_check_kind_cd
+                    ) as recent_inspection_date
+                    , (select result2.code_name from min_equipment_check m
+                        left outer join sys_code_mst result2 ON m.check_result_cd = result2.code AND result2.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+                        where m.check_schedule_date <![CDATA[<]]> mec.check_schedule_date
+                        and m.equipment_cd = mec.equipment_cd and m.equipment_type_cd = mec.equipment_type_cd
+                        order by m.check_date desc limit 1
+                        --  and m.equipment_check_kind_cd = mec.equipment_check_kind_cd
+                    ) as recent_type_name
+                    , me.inspection_cycle_cd
+                    , cycle2.code_name cycleName
+                    , me.related_laws
+                    , fn_GetSplitName('RELATED_LAW',me.related_laws) as related_laws_name
+                FROM min_equipment_check mec
+                INNER JOIN mdm_equipment me ON me.equipment_cd = mec.equipment_cd
+                INNER JOIN mdm_equipment_type met ON me.equipment_type_cd = met.equipment_type_cd
+                LEFT OUTER JOIN mdm_dept md ON md.dept_cd = mec.check_dept_cd
+                LEFT OUTER JOIN mdm_user mu ON mu.user_id = mec.check_user_id
+                INNER JOIN sys_code_mst plant ON mec.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+                INNER JOIN sys_stepper_mst status ON mec.check_status_cd = status.stepper_mst_cd AND status.stepper_grp_cd = 'MIM_CHECK_STATUS_CD'
+                INNER JOIN sys_code_mst kind ON mec.equipment_check_kind_cd = kind.code AND kind.code_grp_cd = 'MDM_CHECK_KIND_CD'
+                LEFT OUTER JOIN sys_code_mst result ON mec.check_result_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+                LEFT OUTER JOIN sys_code_mst cycle2 ON me.inspection_cycle_cd = cycle2.code AND cycle2.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
+                WHERE mec.check_status_cd = 'MCSC000015'
+            UNION ALL
+                SELECT
+                    mem.min_equipment_maintenance_id as equipKey
+                    , met.equipment_type_cd
+                    , me.equipment_cd
+                    , mem.plant_cd
+                    , plant.code_name as plant_name
+                    , CONCAT(me.equipment_name, '(', me.equipment_no, ')')  as equipment_cd_name
+                    , '정비' as statusTypeName
+                    , 'N' as statusTypeCd
+                    , mu.user_name
+                    , mu2.user_name
+                    , status.stepper_mst_nm as status_name
+                    , mem.maintenance_status_cd
+                    , mem.no_plan_result_enroll_flag
+                    , mem.insp_result_after_mem_cd as resultCd
+                    , result.code_name as result_name
+                    , mem.equipment_check_type_cd as type_cd
+                    , type.code_name as type_name
+                    , DATE_FORMAT(mem.maintenance_date, '%Y') realYear
+                    , mem.maintenance_date realDate
+                    , DATE_FORMAT(mem.maintenance_date, '%m') realMonth
+                    , mem.maintenance_date as realDateT
+                    , (select max(m.maintenance_due_date) from min_equipment_maintenance m where m.maintenance_due_date <![CDATA[<]]> mem.maintenance_due_date
+                        and m.equipment_cd = mem.equipment_cd and m.equipment_type_cd = mem.equipment_type_cd
+                    --   and m.equipment_check_type_cd = mem.equipment_check_type_cd
+                    ) as recent_inspection_date
+                    , (select result2.code_name from min_equipment_maintenance m
+                        left outer join sys_code_mst result2 ON m.insp_result_after_mem_cd = result2.code AND result2.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+                        where m.maintenance_due_date <![CDATA[<]]> mem.maintenance_due_date
+                        and m.equipment_cd = mem.equipment_cd and m.equipment_type_cd = mem.equipment_type_cd
+                        order by m.maintenance_due_date desc limit 1
+                        --   and m.equipment_check_type_cd = mem.equipment_check_type_cd
+                    ) as recent_type_name
+                    , me.inspection_cycle_cd
+                    , cycle2.code_name cycleName
+                    , me.related_laws
+                    , fn_GetSplitName('RELATED_LAW',me.related_laws) as related_laws_name
+                FROM min_equipment_maintenance mem
+                INNER JOIN mdm_equipment me ON me.equipment_cd = mem.equipment_cd
+                INNER JOIN mdm_equipment_type met ON me.equipment_type_cd = met.equipment_type_cd
+                LEFT OUTER JOIN mdm_user mu ON mu.user_id = mem.mem_dept_entrant_user_id
+                LEFT OUTER JOIN mdm_user mu2 ON mu2.user_id = mem.maintenance_user_id
+                INNER JOIN sys_code_mst plant ON mem.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+                INNER JOIN sys_stepper_mst status ON mem.maintenance_status_cd = status.stepper_mst_cd AND status.stepper_grp_cd = 'MIM_MAIN_STATUS_CD'
+                INNER JOIN sys_code_mst type ON mem.equipment_check_type_cd = type.code AND type.code_grp_cd = 'MDM_MAINTENANCE_KIND_CD'
+                LEFT OUTER JOIN sys_code_mst result ON mem.insp_result_after_mem_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+                LEFT OUTER JOIN sys_code_mst cycle2 ON me.pm_cycle_cd = cycle2.code AND cycle2.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
+                WHERE mem.maintenance_status_cd = 'MCSC000015'
+            )
+        SELECT * FROM A
+        <where>
+            <if test='year != null and !"".equals(year)'>
+                AND DATE_FORMAT(realDate, '%Y') = #{year}
+            </if>
+            <if test='plantCd != null and !"".equals(plantCd)'>
+                AND plant_cd in
+                <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test='resultCd != null and !"".equals(resultCd)'>
+                AND resultCd = #{resultCd}
+            </if>
+            <if test='noPlanResultEnrollFlag != null and !"".equals(noPlanResultEnrollFlag)'>
+                AND no_plan_result_enroll_flag = #{noPlanResultEnrollFlag}
+            </if>
+            <if test= "startYmd != null and !startYmd.equals('') and endYmd != null and !endYmd.equals('')">
+                AND DATE_FORMAT(realDate, '%Y-%m-%d') BETWEEN  DATE_FORMAT(#{startYmd}, '%Y-%m-%d') and DATE_FORMAT(#{endYmd}, '%Y-%m-%d')
+            </if>
+            <if test='equipmentType != null and !"".equals(equipmentType)'>
+                <choose>
+                    <when test='equipmentType.equals("1")'>
+                        AND statusTypeCd = 'Y'
+                    </when>
+                    <when test='equipmentType.equals("2")'>
+                        AND statusTypeCd = 'N'
+                    </when>
+                </choose>
+            </if>
+            <if test='safCheckTypeCd1 != null and !"".equals(safCheckTypeCd1) or safCheckTypeCd2 != null and !"".equals(safCheckTypeCd2)'>
+                <choose>
+                    <when test='safCheckTypeCd1 != null and !"".equals(safCheckTypeCd1)'>
+                        AND type_cd = #{safCheckTypeCd1}
+                    </when>
+                    <when test='safCheckTypeCd2 != null and !"".equals(safCheckTypeCd2)'>
+                        AND type_cd = #{safCheckTypeCd2}
+                    </when>
+                </choose>
+            </if>
+            <if test= "relatedLawList != null and relatedLawList.length > 0">
+                AND
+                <foreach collection= "relatedLawList" item= "relatedLaws" separator= "AND" open= "(" close= ")" >
+                    related_laws LIKE CONCAT('%', #{relatedLaws}, '%')
+                </foreach>
+            </if>
+
+            AND equipment_cd = #{equipmentCd}
+        </where>
+        ORDER BY plant_cd, equipment_type_cd, statusTypeName, realDate DESC
+    </select>
+
+    <select id="getMaintainYear" resultType="String">
+        /* EquipmentMaintainMapper.getMaintainYear */
+        WITH A AS (
+            SELECT DATE_FORMAT(mec.check_date, '%Y') realDate
+                  ,me.equipment_cd
+            FROM min_equipment_check mec
+             INNER JOIN mdm_equipment me ON me.equipment_cd = mec.equipment_cd
+            UNION ALL
+            SELECT DATE_FORMAT(mem.maintenance_date, '%Y') realDate
+                  ,me.equipment_cd
+            FROM min_equipment_maintenance mem
+             INNER JOIN mdm_equipment me ON me.equipment_cd = mem.equipment_cd
+        )
+        SELECT realDate FROM A
+        WHERE equipment_cd = #{equipmentCd}
+          AND realDate is not null
+        GROUP BY realDate
+    </select>
+
+    <select id="getMaintainMonth" resultType="String">
+        /* EquipmentMaintainMapper.getMaintainYear */
+        WITH A AS (
+        SELECT DATE_FORMAT(mec.check_date, '%Y') realDate
+        ,DATE_FORMAT(mec.check_date, '%m') realMonth
+        ,me.equipment_cd
+        FROM min_equipment_check mec
+        INNER JOIN mdm_equipment me ON me.equipment_cd = mec.equipment_cd
+        UNION ALL
+        SELECT DATE_FORMAT(mem.maintenance_date, '%Y') realDate
+        ,DATE_FORMAT(mem.maintenance_date, '%m') realMonth
+        ,me.equipment_cd
+        FROM min_equipment_maintenance mem
+        INNER JOIN mdm_equipment me ON me.equipment_cd = mem.equipment_cd
+        )
+        SELECT realMonth FROM A
+        <where>
+            <if test='year != null and !"".equals(year)'>
+                AND realDate = #{year}
+            </if>
+            AND equipment_cd = #{equipmentCd}
+            AND realMonth is not null
+        </where>
+        GROUP BY realMonth
+    </select>
+</mapper>

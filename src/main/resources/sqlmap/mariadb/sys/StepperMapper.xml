@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sys.mapper.StepperMapper">
+	<select id="getStepperGrps" resultType="com.psm.boot.sys.model.StepperGrpModel">
+		/* StepperMapper.getStepperGrps */
+		select
+		    stepper_grp_cd
+		    , stepper_grp_nm
+		  from sys_stepper_grp
+		 order by stepper_grp_cd
+	</select>
+	<insert id="insertStepperGrp">
+		/* StepperMapper.insertStepperGrp */
+		insert into sys_stepper_grp
+		(
+		    stepper_grp_cd
+		    , stepper_grp_nm
+		)
+		 values (
+		    #{stepperGrpCd}
+		    , #{stepperGrpNm}
+		)
+	</insert>
+	<update id="updateStepperGrp">
+		/* StepperMapper.updateStepperGrp */
+		update sys_stepper_grp
+		   set stepper_grp_nm = #{stepperGrpNm}
+		 where stepper_grp_cd = #{stepperGrpCd}
+	</update>
+	<delete id="deleteStepperGrp">
+		/* StepperMapper.deleteStepperGrp */
+		delete from sys_stepper_grp
+		where stepper_grp_cd = #{stepperGrpCd}
+	</delete>
+	
+	<select id="getStepperMsts" resultType="com.psm.boot.sys.model.StepperMstModel">
+		/* StepperMapper.getStepperMsts */
+		select
+		    stepper_grp_cd
+		    , stepper_mst_cd
+		    , stepper_mst_nm as stepper_mst_nm_kr
+        <choose>
+            <when test= "lang != null and lang.equals('kr')">
+            , stepper_mst_nm as stepper_mst_nm
+            </when>
+            <when test= "lang != null and lang.equals('en')">
+            , case when stepper_mst_nm_en is null or stepper_mst_nm_en = '' then stepper_mst_nm else stepper_mst_nm_en end as stepper_mst_nm
+            </when>
+            <when test= "lang != null and lang.equals('ja')">
+            , case when stepper_mst_nm_ja is null or stepper_mst_nm_ja = '' then stepper_mst_nm else stepper_mst_nm_ja end as stepper_mst_nm
+            </when>
+            <when test= "lang != null and lang.equals('zh_cn')">
+            , case when stepper_mst_nm_zh_cn is null or stepper_mst_nm_zh_cn = '' then stepper_mst_nm else stepper_mst_nm_zh_cn end as stepper_mst_nm
+            </when>
+            <when test= "lang != null and lang.equals('zh_tw')">
+            , case when stepper_mst_nm_zh_tw is null or stepper_mst_nm_zh_tw = '' then stepper_mst_nm else stepper_mst_nm_zh_tw end as stepper_mst_nm
+            </when>
+            <otherwise>
+            , stepper_mst_nm as stepper_mst_nm
+            </otherwise>
+        </choose>
+		    , stepper_mst_nm_en
+		    , stepper_mst_nm_ja
+		    , stepper_mst_nm_zh_cn
+		    , stepper_mst_nm_zh_tw
+		    , remark
+		    , icon_class
+		    , color_class
+		    , vue_path
+		    , sort_order
+		    , use_flag
+		  from sys_stepper_mst
+		 where stepper_grp_cd = #{stepperGrpCd}
+        <if test='useFlag != null and !"".equals(useFlag)'>
+            and use_flag = #{useFlag}
+        </if>
+		 order by sort_order 
+	</select>
+	<select id="getStepperMst" resultType="com.psm.boot.sys.model.StepperMstModel">
+		/* StepperMapper.getStepperMst */
+		select
+		    stepper_grp_cd
+		    , stepper_mst_cd
+		    , stepper_mst_nm
+		    , stepper_mst_nm_en
+		    , stepper_mst_nm_ja
+		    , stepper_mst_nm_zh_cn
+		    , stepper_mst_nm_zh_tw
+		    , remark
+		    , icon_class
+		    , color_class
+		    , vue_path
+		    , sort_order
+		    , use_flag
+		  from sys_stepper_mst
+		 where stepper_grp_cd = #{stepperGrpCd}
+		   and stepper_mst_cd = #{stepperMstCd}
+	</select>
+	<insert id="insertStepperMst">
+		/* StepperMapper.insertStepperMst */
+		insert into sys_stepper_mst
+		(
+		    stepper_grp_cd
+		    , stepper_mst_cd
+		    , stepper_mst_nm
+		    , stepper_mst_nm_en
+		    , stepper_mst_nm_ja
+		    , stepper_mst_nm_zh_cn
+		    , stepper_mst_nm_zh_tw
+		    , remark
+		    , icon_class
+		    , color_class
+		    , vue_path
+		    , sort_order
+		    , use_flag
+		)
+		 values (
+		    #{stepperGrpCd}
+		    , #{stepperMstCd}
+		    , #{stepperMstNmKr}
+		    , #{stepperMstNmEn}
+		    , #{stepperMstNmJa}
+		    , #{stepperMstNmZhCn}
+		    , #{stepperMstNmZhTw}
+		    , #{remark}
+		    , #{iconClass}
+		    , #{colorClass}
+		    , #{vuePath}
+		    , #{sortOrder}
+		    , #{useFlag}
+		)
+	</insert>
+	<update id="updateStepperMst">
+		/* StepperMapper.updateStepperMst */
+		update sys_stepper_mst
+		   set stepper_mst_nm = #{stepperMstNmKr}
+		    , stepper_mst_nm_en = #{stepperMstNmEn}
+		    , stepper_mst_nm_ja = #{stepperMstNmJa}
+		    , stepper_mst_nm_zh_cn = #{stepperMstNmZhCn}
+		    , stepper_mst_nm_zh_tw = #{stepperMstNmZhTw}
+		    , remark = #{remark}
+		    , icon_class = #{iconClass}
+		    , color_class = #{colorClass}
+		    , vue_path = #{vuePath}
+		    , sort_order = #{sortOrder}
+		    , use_flag = #{useFlag}
+		 where stepper_grp_cd = #{stepperGrpCd}
+		   and stepper_mst_cd = #{stepperMstCd}
+	</update>
+	<delete id="deleteStepperMst">
+		/* StepperMapper.deleteStepperMst */
+		delete from sys_stepper_mst
+		 where stepper_grp_cd = #{stepperGrpCd}
+		   and stepper_mst_cd = #{stepperMstCd}
+	</delete>
+</mapper>

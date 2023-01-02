@@ -1,0 +1,27 @@
+package com.psm.boot.sys.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.psm.boot.sys.controller.AuthCriteria;
+import com.psm.boot.sys.controller.UserMenuCriteria;
+import com.psm.boot.sys.mapper.UserMenuMapper;
+import com.psm.boot.sys.model.AuthMenuModel;
+
+@Service
+public class UserMenuService {
+    @Autowired
+    private UserMenuMapper userMenuMapper;
+    @Autowired
+    private AuthService authService;
+
+    public List<AuthMenuModel> getUserMenus(String empNo, UserMenuCriteria defaultParam) throws Exception {
+    	defaultParam.setEmpNo(empNo);
+    	AuthCriteria _cre = new AuthCriteria();
+    	_cre.setSysAuthGrpIds(userMenuMapper.getUserAuths(defaultParam));
+    	_cre.setLang(defaultParam.getLang());
+        return authService.getAuthMenus(_cre, "Y");
+    }
+}

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sop.mapper.CheckItemMapper">
+	<select id="getCheckItems" resultType="com.psm.boot.sop.model.CheckItemModel">
+		/* CheckItemMapper.getCheckItems */
+		SELECT sci.sop_check_item_id
+              ,sci.plant_cd
+              ,plant.code_name as plant_name
+              ,sci.sop_work_type_cd
+              ,workType.code_name as sop_work_type_name
+              ,sci.check_item_name
+              ,sci.sop_check_item_kind_cd
+              ,checkKind.code_name as sop_check_item_kind_name
+              ,sci.use_flag
+              ,sci.sort_order
+          FROM sop_check_item sci
+         INNER JOIN sys_code_mst plant ON sci.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+         INNER JOIN sys_code_mst workType ON sci.sop_work_type_cd = workType.code AND workType.code_grp_cd = 'SOP_WORK_TYPE_CD'
+         INNER JOIN sys_code_mst checkKind ON sci.sop_check_item_kind_cd = checkKind.code AND checkKind.code_grp_cd = 'SOP_CHECK_ITEM_KIND_CD'
+         WHERE 1=1
+        <if test='useFlag != null and !"".equals(useFlag)'>
+           AND sci.use_flag = #{useFlag}
+        </if>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           AND sci.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+             #{item}
+           </foreach>
+        </if>
+        <if test='sopWorkTypeCd != null and !"".equals(sopWorkTypeCd)'>
+           AND sci.sop_work_type_cd = #{sopWorkTypeCd}
+        </if>
+         ORDER BY sci.sort_order
+	</select>
+  
+	<insert id="insertCheckItem" parameterType="com.psm.boot.sop.model.CheckItemModel">
+		/* CheckItemMapper.insertCheckItem */
+        <selectKey keyProperty="sopCheckItemId" resultType="String" order="BEFORE">
+            select seq_nextval('SOP_CHECK_ITEM_ID')
+        </selectKey>
+		INSERT INTO sop_check_item
+        (
+            sop_check_item_id
+            , plant_cd
+            , sop_work_type_cd
+            , check_item_name
+            , sop_check_item_kind_cd
+            , use_flag
+            , sort_order
+            , reg_user_id
+            , reg_dt
+        )
+         VALUES (
+            #{sopCheckItemId}
+            , #{plantCd}
+            , #{sopWorkTypeCd}
+            , #{checkItemName}
+            , #{sopCheckItemKindCd}
+            , #{useFlag}
+            , #{sortOrder}
+            , #{regUserId}
+            , #{regDt}
+        )
+	</insert>
+  
+	<update id="updateCheckItem" parameterType="com.psm.boot.sop.model.CheckItemModel">
+		/* CheckItemMapper.updateCheckItem */
+		UPDATE sop_check_item
+           SET plant_cd = #{plantCd}
+              ,sop_work_type_cd = #{sopWorkTypeCd}
+              ,check_item_name = #{checkItemName}
+              ,sop_check_item_kind_cd = #{sopCheckItemKindCd}
+              ,use_flag = #{useFlag}
+              ,sort_order = #{sortOrder}
+              ,chg_user_id = #{chgUserId}
+              ,chg_dt = #{chgDt}
+         WHERE sop_check_item_id = #{sopCheckItemId}
+	</update>
+</mapper>

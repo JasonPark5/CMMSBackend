@@ -1,0 +1,217 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.mdm.mapper.ProcessMapper">
+    <select id="getProcesses" resultType="com.psm.boot.mdm.model.ProcessModel">
+        /* ProcessMapper.getProcesses */
+		select
+		prc.plant_cd
+			, plant.code_name as plant_name
+			, prc.process_cd
+			, prc.process_no
+			, prc.process_name
+		    , prc.temperature
+			, prc.up_process_cd
+			, upprc.process_name as upProcessName
+			, prc.process_level_cd
+			, prc.process_desc
+			, prc.main_material
+			, prc.worker_cnt
+			, prc.product_name
+			, prc.psm_flag
+			, prc.order_no
+			, prc.use_flag
+			, prc.work_cycle_cd
+			, prc.working_time
+			, GROUP_CONCAT(mpd.process_dept_cd) as management_depts
+			from mdm_process prc
+			LEFT OUTER JOIN mdm_process_dept mpd
+			on prc.process_cd = mpd.process_cd
+			INNER JOIN sys_code_mst plant
+			ON prc.plant_cd = plant.code
+			AND plant.code_grp_cd = 'PLANT_CD'
+			LEFT OUTER JOIN mdm_process upprc
+			ON prc.up_process_cd = upprc.process_cd
+		<where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           and prc.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='deptCd != null and !"".equals(deptCd)'>
+           and mpd.process_dept_cd like concat('%',#{deptCd},'%')
+        </if>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+           and prc.use_flag = #{useFlag}
+        </if>
+        <if test='processLevelCd != null and !"".equals(processLevelCd)'>
+           and prc.process_level_cd = #{processLevelCd}
+        </if>
+        <if test='upProcessCd != null and !"".equals(upProcessCd)'>
+           and prc.up_process_cd = #{upProcessCd}
+        </if>
+        <if test='psmFlag != null and !"".equals(psmFlag)'>
+           and prc.use_flag = #{psmFlag}
+        </if>
+        </where>
+		group by prc.process_cd
+       	order by prc.plant_cd, prc.up_process_cd, prc.order_no
+    </select>
+    <select id="getProcess" resultType="com.psm.boot.mdm.model.ProcessModel">
+        /* ProcessMapper.getProcess */
+		select
+			mp.plant_cd
+		    , mp.process_cd
+			, mp.process_no
+		    , mp.process_name
+			, mp.temperature
+		    , mp.up_process_cd
+		    , mp.process_level_cd
+		    , mp.process_desc
+		    , mp.order_no
+		    , mp.psm_flag
+		    , mp.use_flag
+		    , mp.main_material
+		    , mp.worker_cnt
+		    , mp.product_name
+		    , mp.work_cycle_cd
+		    , mp.working_time
+			, GROUP_CONCAT(mpd.process_dept_cd) as management_depts
+		from mdm_process mp
+		  LEFT OUTER JOIN mdm_process_dept mpd
+		   on mp.process_cd = mpd.process_cd
+		where mp.process_cd = #{processCd}
+		group by mp.process_cd
+    </select>
+    <select id="getProcessByCodes" resultType="com.psm.boot.mdm.model.ProcessModel">
+        /* ProcessMapper.getProcessByCodes */
+        select fn_GetSplitName('RELATED_PROCESS_UNIT',#{processCd}) as process_name
+    </select>
+    <select id="getProcessByCodeNames" resultType="com.psm.boot.sys.model.CodeMstModel">
+        /* ProcessMapper.getProcessByCodeNames */
+        select
+        	process_cd as code
+        	, process_name as code_name
+		  from mdm_process
+		<foreach item="item" index="index" collection="defaultParam" open="where process_cd in (" separator="," close=")">
+		 '${item}'
+		 </foreach>
+    </select>
+    
+    <select id="checkProcessCd" resultType="int">
+        /* ProcessMapper.checkProcessCd */
+        SELECT count(*) as cnt
+        FROM mdm_process
+        WHERE process_cd = #{processCd}
+    </select>
+	<select id="checkProcessNo" resultType="int">
+		/* ProcessMapper.checkProcessNo */
+		SELECT count(*) as cnt
+		FROM mdm_process
+		WHERE process_no = #{processNo}
+	</select>
+	<insert id="insertProcess">
+        /* ProcessMapper.insertProcess */
+		insert into mdm_process
+		(
+		    plant_cd
+		    , process_cd
+		    , process_no
+		    , process_name
+		    , up_process_cd
+		    , process_level_cd
+		    , process_desc
+		    , psm_flag
+		    , order_no
+		    , use_flag
+		    , main_material
+		    , worker_cnt
+		    , product_name
+		    , work_cycle_cd
+		    , working_time
+		    , temperature
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{plantCd}
+		    , #{processCd}
+			, #{processNo}
+		    , #{processName}
+		    , #{upProcessCd}
+		    , #{processLevelCd}
+		    , #{processDesc}
+		    , #{psmFlag}
+		    , #{orderNo}
+		    , #{useFlag}
+		    , #{mainMaterial}
+		    , #{workerCnt}
+		    , #{productName}
+		    , #{workCycleCd}
+		    , #{workingTime}
+	        , #{temperature}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateProcess">
+        /* ProcessMapper.updateProcess */
+		update mdm_process
+		   set process_name = #{processName}
+		    , process_no = #{processNo}
+		    , up_process_cd = #{upProcessCd}
+		    , process_level_cd = #{processLevelCd}
+		    , process_desc = #{processDesc}
+		    , order_no = #{orderNo}
+		    , use_flag = #{useFlag}
+		    , psm_flag = #{psmFlag}
+		    , main_material = #{mainMaterial}
+		    , worker_cnt = #{workerCnt}
+		    , product_name = #{productName}
+		    , work_cycle_cd = #{workCycleCd}
+		    , working_time = #{workingTime}
+		    , temperature = #{temperature}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where plant_cd = #{plantCd}
+		   and process_cd = #{processCd}
+	</update>
+	<delete id="deleteProcess">
+        /* ProcessMapper.deleteProcess */
+		delete from mdm_process
+		 where process_cd = #{processCd}
+	</delete>
+	<insert id="insertProcessDept">
+		/* ProcessMapper.insertProcessDept */
+		insert into mdm_process_dept
+		(
+			process_cd
+		, process_dept_cd
+		, process_dept_name
+		, reg_user_id
+		, reg_dt
+		)
+		values (
+				   #{processCd}
+			   , #{processDeptCd}
+			   , #{processDeptName}
+			   , #{regUserId}
+			   , #{regDt}
+			   )
+	</insert>
+	<update id="updateProcessDept">
+		/* ProcessMapper.updateProcessDept */
+		update mdm_process_dept
+		set process_cd = #{processCd}
+		  , process_dept_cd = #{processDeptCd}
+		  , process_dept_name = #{processDeptName}
+		  , chg_user_id = #{chgUserId}
+		  , chg_dt = #{chgDt}
+		where process_cd = #{processCd}
+	</update>
+	<delete id="deleteProcessDept">
+		/* ProcessMapper.deleteProcessDept */
+		delete from mdm_process_dept
+		where process_cd = #{processCd}
+	</delete>
+</mapper>

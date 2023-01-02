@@ -1,0 +1,48 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace= "com.psm.boot.base.fcm.mapper.FcmTokenMapper">
+    <select id= "getFcmTokens" resultType= "com.psm.boot.base.fcm.model.FcmTokenModel">
+        /* FcmTokenMapper.getFcmTokens */
+        select distinct
+            client_token
+        from sys_fcm_client_token
+    </select>
+
+    <select id= "getFindToken" resultType= "int">
+        /* FcmTokenMapper.getFindToken */
+        select count(*) as cnt
+        from sys_fcm_client_token
+        where user_id = #{userId}
+    </select>
+
+    <insert id= "insertFcmToken" parameterType= "com.psm.boot.base.fcm.model.FcmTokenModel">
+        /* FcmTokenMapper.insertFcmToken */
+        <selectKey keyProperty= "sysFcmTokenId" resultType= "String" order= "BEFORE">
+        	SELECT seq_nextval('SYS_FCM_TOKEN_ID')
+        </selectKey>
+        insert into sys_fcm_client_token
+        (
+        sys_fcm_token_id
+        , user_id
+        , client_token
+        , reg_dt
+        )
+        values (
+        #{sysFcmTokenId}
+        , #{userId}
+        , #{clientToken}
+        , #{regDt}
+        )
+    </insert>
+    
+    <update id ="updateFcmToken">
+        /* FcmTokenMapper.updateFcmToken */
+        update sys_fcm_client_token
+        set client_token = #{clientToken}
+          , chg_dt = #{chgDt}
+        where user_id = #{userId}
+    </update>
+    
+    
+</mapper>

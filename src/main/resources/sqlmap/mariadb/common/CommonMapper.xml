@@ -1,0 +1,16 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.common.mapper.CommonMapper">
+    <select id="getWeeks" resultType="com.psm.boot.common.model.WeeksModel">
+        /* CommonMapper.getWeeks */
+        SELECT year
+              ,month
+              ,weeks
+          FROM com_dummy_weeks
+         WHERE year = #{year}
+    </select>
+    
+    <select id="getTasks" resultType="com.psm.boot.common.model.TaskModel">
+        /* CommonMapper.getTasks */
+    </select>
+</mapper>

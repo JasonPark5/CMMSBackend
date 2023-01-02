@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sys.mapper.NoticeMapper">
+	<select id="getMainNoticePops" resultType="com.psm.boot.sys.model.NoticeModel">
+		/* NoticeMapper.getMainNoticePops */
+		select
+		    case when ROW_NUMBER() OVER() = 1 then true else false end expanded
+			, sys_notice_id 
+			, notice_title 
+			, notice_contents 
+			, false as day_view
+		  from sys_notice
+		 where popup_flag = 'Y'
+		   and DATE_FORMAT(now(), '%Y-%m-%d') between popup_start_date and popup_end_date 
+        <if test='vendorFlag != null and !"".equals(vendorFlag)'>
+           AND IFNULL(vendor_flag, 'N') = #{vendorFlag}
+        </if>
+	</select>
+	<select id="getNotices" resultType="com.psm.boot.sys.model.NoticeModel">
+		/* NoticeMapper.getNotices */
+		select
+		    sys_notice_id
+		    , notice_class_cd
+		    , fn_GetCommCdNm('NOTICE_CLASS_CD',notice_class_cd,#{lang}) as notice_class_name
+		    , notice_title
+		    , notice_contents
+		    , popup_flag
+		    , popup_start_date
+		    , popup_end_date
+        , vendor_flag
+		    , reg_user_id
+		    , reg_dt as reg_dt_str
+		  from sys_notice
+        <where>
+        <if test='vendorFlag != null and !"".equals(vendorFlag)'>
+           AND IFNULL(vendor_flag, 'N') = #{vendorFlag}
+        </if>
+        </where>
+		 order by sys_notice_id desc
+        <if test='pagelimit != null and pagelimit > 0'>
+           limit #{pagelimit}
+        </if>
+	</select>
+	<select id="getNotice" resultType="com.psm.boot.sys.model.NoticeModel">
+		/* NoticeMapper.getNotice */
+		select
+		    sys_notice_id
+		    , notice_class_cd
+		    , notice_title
+		    , notice_contents
+		    , popup_flag
+		    , popup_start_date
+		    , popup_end_date
+            , vendor_flag
+		    , reg_user_id
+		    , reg_dt
+		    , chg_user_id
+		    , chg_dt
+		  from sys_notice
+		 where sys_notice_id = #{sysNoticeId}
+	</select>
+	<insert id="insertNotice">
+		/* NoticeMapper.insertNotice */
+        <selectKey keyProperty="sysNoticeId" resultType="String" order="BEFORE">
+            select seq_nextval('SYS_NOTICE_ID')
+        </selectKey>
+		insert into sys_notice
+		(
+		    sys_notice_id
+		    , notice_class_cd
+		    , notice_title
+		    , notice_contents
+		    , popup_flag
+		    , popup_start_date
+		    , popup_end_date
+            , vendor_flag
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{sysNoticeId}
+		    , #{noticeClassCd}
+		    , #{noticeTitle}
+		    , #{noticeContents}
+		    , #{popupFlag}
+		    , #{popupStartDate}
+		    , #{popupEndDate}
+            , #{vendorFlag}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateNotice">
+		/* NoticeMapper.updateNotice */
+		update sys_notice
+		   set notice_class_cd = #{noticeClassCd}
+		    , notice_title = #{noticeTitle}
+		    , notice_contents = #{noticeContents}
+		    , popup_flag = #{popupFlag}
+		    , popup_start_date = #{popupStartDate}
+		    , popup_end_date = #{popupEndDate}
+            , vendor_flag = #{vendorFlag}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where sys_notice_id = #{sysNoticeId}
+	</update>
+	<delete id="deleteNotice">
+		/* NoticeMapper.deleteNotice */
+		delete from sys_notice
+		 where sys_notice_id = #{sysNoticeId}
+	</delete>
+</mapper>

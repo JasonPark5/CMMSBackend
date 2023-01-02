@@ -1,0 +1,91 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.mdm.mapper.FuncLocationMapper">
+    <select id="getFuncLocations" resultType="com.psm.boot.mdm.model.FuncLocationModel">
+        /* FuncLocationMapper.getFuncLocations */
+		select
+		    md.plant_cd
+            ,plant.code_name as plant_name
+		    , md.func_location_cd
+		    , md.func_location_name
+		    , md.up_func_location_cd
+		    , md.location_lvl
+		    , md.use_flag
+		    , md.sort_order
+		  from mdm_func_location md
+         INNER JOIN sys_code_mst plant 
+            ON md.plant_cd = plant.code 
+           AND plant.code_grp_cd = 'PLANT_CD'
+        <where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and md.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+            and md.use_flag = #{useFlag}
+        </if>
+        </where>
+         order by md.plant_cd, sort_order
+    </select>
+    <select id="getFuncLocation" resultType="com.psm.boot.mdm.model.FuncLocationModel">
+        /* FuncLocationMapper.getFuncLocation */
+		select
+		    plant_cd
+		    , func_location_cd
+		    , func_location_name
+		    , up_func_location_cd
+		    , location_lvl
+		    , use_flag
+		    , sort_order
+		  from mdm_func_location
+         where func_location_cd = #{funcLocationCd}
+    </select>
+	<insert id="insertFuncLocation">
+		/* FuncLocationMapper.insertFuncLocation */
+        <selectKey keyProperty="funcLocationCd" resultType="String" order="BEFORE">
+            select seq_nextval('FUNC_LOCATION_CD')
+        </selectKey>
+		insert into mdm_func_location
+		(
+		    plant_cd
+		    , func_location_cd
+		    , func_location_name
+		    , up_func_location_cd
+		    , location_lvl
+		    , use_flag
+		    , sort_order
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{plantCd}
+		    , #{funcLocationCd}
+		    , #{funcLocationName}
+		    , #{upFuncLocationCd}
+		    , #{locationLvl}
+		    , #{useFlag}
+		    , #{sortOrder}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateFuncLocation">
+		/* FuncLocationMapper.updateFuncLocation */
+		update mdm_func_location
+		   set func_location_name = #{funcLocationName}
+		    , up_func_location_cd = #{upFuncLocationCd}
+		    , location_lvl = #{locationLvl}
+		    , use_flag = #{useFlag}
+		    , sort_order = #{sortOrder}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where func_location_cd = #{funcLocationCd}
+	</update>
+	<delete id="deleteFuncLocation">
+		/* FuncLocationMapper.deleteFuncLocation */
+		delete from mdm_func_location
+		 where func_location_cd = #{funcLocationCd}
+	</delete>
+</mapper>

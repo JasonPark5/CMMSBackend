@@ -1,0 +1,36 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.common.mapper.LogMapper">
+    <!-- 로그 정보 등록 -->
+    <insert id= "createLog" parameterType= "com.psm.boot.common.model.LogModel">
+        <selectKey keyProperty= "sysComLogId" resultType= "String" order= "BEFORE">
+        	SELECT seq_nextval('SYS_COM_LOG_ID')
+        </selectKey>
+        insert into sys_log_com
+            (sys_com_log_id
+            ,log_class_cd
+            ,log_info
+            ,status_cd
+            ,query_string
+            ,cause
+            ,cause_message
+            ,reg_dt)
+        values
+            (#{sysComLogId}
+            ,#{logClassCd}
+            ,#{logInfo}
+            ,#{statusCd}
+            ,#{queryString}
+            ,#{cause}
+            ,#{causeMessage}
+            <choose>
+                <when test= "regDt != null and !regDt.equals('')">
+                    ,#{regDt}
+                </when>
+                <otherwise>
+                    ,now()
+                </otherwise>
+            </choose>
+            )
+    </insert>
+</mapper>

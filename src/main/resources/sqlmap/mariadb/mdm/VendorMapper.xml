@@ -1,0 +1,680 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.mdm.mapper.VendorMapper">
+    <select id="getVendors" resultType="com.psm.boot.mdm.model.VendorModel">
+        /* VendorMapper.getVendors */
+		select
+		    vendor_cd
+		    , vendor_name
+		    , vendor_class_cd
+		    , fn_GetCommCdNm('VENDOR_CLASS_CD',vendor_class_cd,#{lang}) as vendor_class_name
+		    , vendor_type_cd
+		    , fn_GetCommCdNm('VENDOR_TYPE_CD',vendor_type_cd,#{lang}) as vendor_type_name
+		    , address
+		    , biz_no
+		    , charge_dept_cd
+		    , phone_no
+		    , email
+		    , charge_name
+		    , represent_name
+		    , portal_conn_flag
+		    , portal_id
+		    , use_flag
+		    , plant_cds
+		    , fn_GetSplitName('RELATED_PLANT',plant_cds) as plant_names
+		  from mdm_vendor
+        <where>
+        <if test='vendorName != null and !"".equals(vendorName)'>
+           and vendor_name like concat('%',#{vendorName},'%')
+        </if>
+        <if test='vendorClassCd != null and !"".equals(vendorClassCd)'>
+           and vendor_class_cd = #{vendorClassCd}
+        </if>
+        <if test='vendorTypeCd != null and !"".equals(vendorTypeCd)'>
+           and vendor_type_cd = #{vendorTypeCd}
+        </if>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+           and use_flag = #{useFlag}
+        </if>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           and 
+        (
+           <foreach collection="plantCdList" item="item" index="index" open="" close="" separator="or">
+           plant_cds like concat('%',#{item},'%')
+		   </foreach>
+        )
+        </if>
+        </where>
+    </select>
+    <select id="getVendor" resultType="com.psm.boot.mdm.model.VendorModel">
+        /* VendorMapper.getVendor */
+		select
+		    vendor_cd
+		    , vendor_name
+		    , vendor_class_cd
+		    , vendor_type_cd
+		    , address
+		    , biz_no
+		    , charge_dept_cd
+		    , phone_no
+		    , email
+		    , charge_name
+		    , represent_name
+		    , portal_conn_flag
+		    , portal_id
+		    , use_flag
+		    , plant_cds
+		  from mdm_vendor
+         where vendor_cd = #{vendorCd}
+    </select>
+    <select id="checkVendor" resultType="int">
+        /* VendorMapper.checkVendor */
+        select
+        	count(*) as cnt
+          from mdm_vendor
+         where vendor_cd = #{vendorCd}
+    </select>
+	<insert id="insertVendor">
+		/* VendorMapper.insertVendor */
+		insert into mdm_vendor
+		(
+		    vendor_cd
+		    , vendor_name
+		    , vendor_class_cd
+		    , vendor_type_cd
+		    , address
+		    , biz_no
+		    , charge_dept_cd
+		    , phone_no
+		    , email
+		    , charge_name
+		    , represent_name
+		    , portal_conn_flag
+		    , portal_id
+		    , portal_pw
+		    , use_flag
+		    , plant_cds
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{vendorCd}
+		    , #{vendorName}
+		    , #{vendorClassCd}
+		    , #{vendorTypeCd}
+		    , #{address}
+		    , #{bizNo}
+		    , #{chargeDeptCd}
+		    , #{phoneNo}
+		    , #{email}
+		    , #{chargeName}
+		    , #{representName}
+		    , #{portalConnFlag}
+		    , #{portalId}
+		    , #{portalPw}
+		    , #{useFlag}
+		    , #{plantCds}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateVendor">
+		/* VendorMapper.updateVendor */
+		update mdm_vendor
+		   set vendor_name = #{vendorName}
+		    , vendor_class_cd = #{vendorClassCd}
+		    , vendor_type_cd = #{vendorTypeCd}
+		    , address = #{address}
+		    , biz_no = #{bizNo}
+		    , charge_dept_cd = #{chargeDeptCd}
+		    , phone_no = #{phoneNo}
+		    , email = #{email}
+		    , charge_name = #{chargeName}
+		    , represent_name = #{representName}
+		    , portal_conn_flag = #{portalConnFlag}
+		    , portal_id = #{portalId}
+		    , use_flag = #{useFlag}
+		    , plant_cds = #{plantCds}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where vendor_cd = #{vendorCd}
+	</update>
+	<update id="updateVendorPwdReset">
+		/* VendorMapper.updateVendorPwdReset */
+		update mdm_vendor
+		   set portal_pw = #{portalPw}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where vendor_cd = #{vendorCd}
+	</update>
+	<delete id="deleteVendor">
+		/* VendorMapper.deleteVendor */
+		delete from mdm_vendor
+		 where vendor_cd = #{vendorCd}
+	</delete>
+    
+    <select id="getVendorUsers" resultType="com.psm.boot.mdm.model.VendorUserModel">
+        /* VendorMapper.getVendorUsers */
+		select usr.vendor_user_cd as id
+		    , usr.vendor_cd
+		    , vend.vendor_name
+		    , usr.vendor_user_cd
+		    , usr.person_name
+		    , usr.birth_date
+		    , usr.sex_cd
+		    , fn_GetCommCdNm('SEX_CD',usr.sex_cd,#{lang}) as sex_name
+		    , usr.job_name
+		    , usr.remarks
+            , IFNULL(usr.daily_employ_flag, 'N') as daily_employ_flag
+            , usr.employ_start_date
+            , usr.employ_end_date
+            , IFNULL(usr.industry_safety_edcation_flag, 'N') as industry_safety_edcation_flag
+            , IFNULL(usr.construction_safety_edcation_flag, 'N') as construction_safety_edcation_flag
+		  from mdm_vendor_user usr inner join mdm_vendor vend
+		    on usr.vendor_cd = vend.vendor_cd
+        <where>
+           AND IFNULL(usr.delete_flag, 'N') != 'Y'
+        <if test='vendorCd != null and !"".equals(vendorCd)'>
+           and usr.vendor_cd = #{vendorCd}
+        </if>
+        <if test='vendorName != null and !"".equals(vendorName)'>
+           and vend.vendor_name like concat('%',#{vendorName},'%')
+        </if>
+        <if test='defaultVendorCd != null and !"".equals(defaultVendorCd)'>
+           and usr.vendor_cd = #{defaultVendorCd}
+        </if>
+        </where>
+         order by usr.vendor_cd, vendor_user_cd
+    </select>
+	<insert id="insertVendorUser">
+		/* VendorMapper.insertVendorUser */
+        <selectKey keyProperty="vendorUserCd" resultType="String" order="BEFORE">
+            select seq_nextval('MDM_VENDOR_USER_CD')
+        </selectKey>
+		insert into mdm_vendor_user
+		(
+		    vendor_cd
+		    , vendor_user_cd
+		    , person_name
+		    , birth_date
+		    , sex_cd
+		    , job_name
+		    , remarks
+            , daily_employ_flag
+            , employ_start_date
+            , employ_end_date
+            , industry_safety_edcation_flag
+            , construction_safety_edcation_flag
+		)
+		 values (
+		    #{vendorCd}
+		    , #{vendorUserCd}
+		    , #{personName}
+		    , #{birthDate}
+		    , #{sexCd}
+		    , #{jobName}
+		    , #{remarks}
+            , #{dailyEmployFlag}
+            , #{employStartDate}
+            , #{employEndDate}
+            , #{industrySafetyEdcationFlag}
+            , #{constructionSafetyEdcationFlag}
+		)
+	</insert>
+	<update id="updateVendorUser">
+		/* VendorMapper.updateVendorUser */
+		update mdm_vendor_user
+		   set person_name = #{personName}
+		    , birth_date = #{birthDate}
+		    , sex_cd = #{sexCd}
+		    , job_name = #{jobName}
+		    , remarks = #{remarks}
+            , daily_employ_flag = #{dailyEmployFlag}
+            , employ_start_date = #{employStartDate}
+            , employ_end_date = #{employEndDate}
+            , industry_safety_edcation_flag = #{industrySafetyEdcationFlag}
+            , construction_safety_edcation_flag = #{constructionSafetyEdcationFlag}
+		 where vendor_user_cd = #{vendorUserCd}
+	</update>
+	<delete id="deleteVendorUser">
+		/* VendorMapper.deleteVendorUser */
+		<!-- delete from mdm_vendor_user
+		 where vendor_user_cd = #{vendorUserCd} -->
+        UPDATE mdm_vendor_user
+           SET delete_flag = 'Y'
+         WHERE vendor_user_cd = #{vendorUserCd}
+	</delete>
+    
+    <select id="getVendorEvaluationItems" resultType="com.psm.boot.mdm.model.VendorEvaluationItemModel">
+        /* VendorMapper.getVendorEvaluationItems */
+		select
+		    vei.plant_cd
+		    , scm.code_name as plant_name
+		    , vei.mdm_vendor_evaluation_item_id
+		    , vei.vendor_evaluation_type_cd
+		    , vei.item_nm
+		    , vei.scoring
+		    , vei.evaluation_criteria
+		    , vei.order_no
+		    , vei.use_flag
+		  from mdm_vendor_evaluation_item vei 
+		  inner join sys_code_mst scm 
+		    on scm.code_grp_cd = 'PLANT_CD'
+		   and vei.plant_cd = scm.code
+        <where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           and vei.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='vendorEvaluationTypeCd != null and !"".equals(vendorEvaluationTypeCd)'>
+           and vei.vendor_evaluation_type_cd = #{vendorEvaluationTypeCd}
+        </if>
+        </where>
+         order by vei.plant_cd, vei.vendor_evaluation_type_cd, vei.order_no
+    </select>
+	<insert id="insertVendorEvaluationItem">
+		/* VendorMapper.insertVendorEvaluationItem */
+        <selectKey keyProperty="mdmVendorEvaluationItemId" resultType="String" order="BEFORE">
+            select seq_nextval('MDM_VENDOR_EVALUATION_ITEM_ID')
+        </selectKey>
+		insert into mdm_vendor_evaluation_item
+		(
+		    plant_cd
+		    , mdm_vendor_evaluation_item_id
+		    , vendor_evaluation_type_cd
+		    , item_nm
+		    , scoring
+		    , evaluation_criteria
+		    , order_no
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{plantCd}
+		    , #{mdmVendorEvaluationItemId}
+		    , #{vendorEvaluationTypeCd}
+		    , #{itemNm}
+		    , #{scoring}
+		    , #{evaluationCriteria}
+		    , #{orderNo}
+		    , #{useFlag}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateVendorEvaluationItem">
+		/* VendorMapper.updateVendorEvaluationItem */
+		update mdm_vendor_evaluation_item
+		   set plant_cd = #{plantCd}
+		    , vendor_evaluation_type_cd = #{vendorEvaluationTypeCd}
+		    , item_nm = #{itemNm}
+		    , scoring = #{scoring}
+		    , evaluation_criteria = #{evaluationCriteria}
+		    , order_no = #{orderNo}
+		    , use_flag = #{useFlag}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where mdm_vendor_evaluation_item_id = #{mdmVendorEvaluationItemId}
+	</update>
+	<delete id="deleteVendorEvaluationItem">
+		/* VendorMapper.deleteVendorEvaluationItem */
+		delete from mdm_vendor_evaluation_item
+		 where mdm_vendor_evaluation_item_id = #{mdmVendorEvaluationItemId}
+	</delete>
+	
+    <select id="getVendorEvaluations" resultType="com.psm.boot.mdm.model.VendorEvaluationModel">
+        /* VendorMapper.getVendorEvaluations */
+		select
+		    mve.mdm_vendor_evaluation_id
+		    , mve.vendor_cd
+		    , mv.vendor_name 
+		    , mve.plant_cd
+		    , scm.code_name as plant_name
+		    , mve.vendor_evaluation_kind_cd
+		    , fn_GetCommCdNm('VENDOR_EVALUATION_KIND_CD',mve.vendor_evaluation_kind_cd,'kr') as vendor_evaluation_kind_name
+		    , mve.evaluation_start_date
+		    , mve.evaluation_end_date
+		    , concat(mve.evaluation_start_date, ' ~ ', mve.evaluation_end_date) as evaluation_date
+		    , mve.evaluation_year
+		    , mve.score
+		    , mve.total_score
+		    , mve.evaluation_grade_cd
+		    , fn_GetCommCdNm('EVALUATION_GRADE_CD',mve.evaluation_grade_cd,'kr') as evaluation_grade_name
+		    , mve.remarks
+		    , mve.evaluation_complete_flag
+			-- [S]결재현황확인용 값
+			, appr.sys_approval_request_id
+			, appr.approval_type_cd
+			, appr.approval_status_cd
+			, case when mve.evaluation_complete_flag = 'Y' then '평가완료' else case when appr.approval_status_cd is null then '평가중' else fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,'kr') end end as approval_status_name
+			-- [E]결재현황확인용 값
+		  from mdm_vendor_evaluation mve 
+		 inner join sys_code_mst scm 
+		    on scm.code_grp_cd = 'PLANT_CD'
+		   and mve.plant_cd = scm.code
+		 inner join mdm_vendor mv 
+		    on mve.vendor_cd = mv.vendor_cd 
+		 -- [S]결재현황확인용 join
+		  left outer join (
+		 	 select 
+				sac.approval_conn_id 
+				, sac.approval_type_cd 
+				, sar.approval_status_cd 
+				, sac.sys_approval_request_id
+		 	   from sys_approval_connect sac inner join sys_approval_request sar 
+		 	     on sac.sys_approval_request_id = sar.sys_approval_request_id
+		 	    and sac.approval_type_cd = 'APTC000002'
+		  ) appr
+		    on mve.mdm_vendor_evaluation_id = appr.approval_conn_id 
+		  -- [E]결재현황확인용 join
+        <where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           and mve.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='evalTerms != null and evalTerms.length > 0'>
+          <foreach collection="evalTerms" item="evalTerm" index="index">
+            <if test='0 eq index and !"".equals(evalTerm)'>
+              AND mve.evaluation_end_date <![CDATA[>=]]> #{evalTerm}
+            </if>
+            <if test='1 eq index and !"".equals(evalTerm)'>
+              AND mve.evaluation_start_date <![CDATA[<=]]> #{evalTerm}
+            </if>
+          </foreach>
+        </if>
+        <if test='vendorCd != null and !"".equals(vendorCd)'>
+           and mve.vendor_cd = #{vendorCd}
+        </if>
+        <if test='vendorEvaluationKindCd != null and !"".equals(vendorEvaluationKindCd)'>
+           and mve.vendor_evaluation_kind_cd = #{vendorEvaluationKindCd}
+        </if>
+        <if test='evaluationGradeCd != null and !"".equals(evaluationGradeCd)'>
+           and mve.evaluation_grade_cd = #{evaluationGradeCd}
+        </if>
+        </where>
+         order by mve.plant_cd, mve.mdm_vendor_evaluation_id desc
+    </select>
+    <select id="getVendorEvaluation" resultType="com.psm.boot.mdm.model.VendorEvaluationModel">
+        /* VendorMapper.getVendorEvaluation */
+		select
+		    mve.mdm_vendor_evaluation_id
+		    , mve.vendor_cd
+		    , mv.vendor_name 
+		    , mve.plant_cd
+		    , scm.code_name as plant_name
+		    , mve.vendor_evaluation_kind_cd
+		    , mve.evaluation_start_date
+		    , mve.evaluation_end_date
+		    , mve.evaluation_year
+		    , mve.score
+		    , mve.total_score
+		    , mve.evaluation_grade_cd
+		    , fn_GetCommCdNm('EVALUATION_GRADE_CD',mve.evaluation_grade_cd,'kr') as evaluation_grade_name
+		    , mve.remarks
+		    , mve.evaluation_complete_flag
+			-- [S]결재현황확인용 값
+			, appr.sys_approval_request_id
+			, appr.approval_type_cd
+			, appr.approval_status_cd
+			, case when mve.evaluation_complete_flag = 'Y' then '평가완료' else fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,'kr') end as approval_status_name
+			-- [E]결재현황확인용 값
+		  from mdm_vendor_evaluation mve 
+		 inner join sys_code_mst scm 
+		    on scm.code_grp_cd = 'PLANT_CD'
+		   and mve.plant_cd = scm.code
+		 inner join mdm_vendor mv 
+		    on mve.vendor_cd = mv.vendor_cd 
+		 -- [S]결재현황확인용 join
+		  left outer join (
+		 	 select 
+				sac.approval_conn_id 
+				, sac.approval_type_cd 
+				, sar.approval_status_cd 
+				, sac.sys_approval_request_id
+		 	   from sys_approval_connect sac inner join sys_approval_request sar 
+		 	     on sac.sys_approval_request_id = sar.sys_approval_request_id
+		 	    and sac.approval_type_cd = 'APTC000002'
+		  ) appr
+		    on mve.mdm_vendor_evaluation_id = appr.approval_conn_id 
+		  -- [E]결재현황확인용 join
+         where mve.mdm_vendor_evaluation_id = #{mdmVendorEvaluationId}
+    </select>
+    <select id="getVendorEvaluationHistorys" resultType="com.psm.boot.mdm.model.VendorEvaluationModel">
+        /* VendorMapper.getVendorEvaluationHistorys */
+		select
+		    mve.mdm_vendor_evaluation_id
+		    , mve.vendor_cd
+		    , mv.vendor_name 
+		    , mve.plant_cd
+		    , scm.code_name as plant_name
+		    , mve.vendor_evaluation_kind_cd
+		    , fn_GetCommCdNm('VENDOR_EVALUATION_KIND_CD',mve.vendor_evaluation_kind_cd,'kr') as vendor_evaluation_kind_name
+		    , mve.evaluation_start_date
+		    , mve.evaluation_end_date
+		    , concat(mve.evaluation_start_date, ' ~ ', mve.evaluation_end_date) as evaluation_date
+		    , mve.evaluation_year
+		    , mve.score
+		    , mve.total_score
+		    , mve.evaluation_grade_cd
+		    , fn_GetCommCdNm('EVALUATION_GRADE_CD',mve.evaluation_grade_cd,'kr') as evaluation_grade_name
+		    , mve.remarks
+		    , mve.evaluation_complete_flag
+		  from mdm_vendor_evaluation mve 
+		 inner join sys_code_mst scm 
+		    on scm.code_grp_cd = 'PLANT_CD'
+		   and mve.plant_cd = scm.code
+		 inner join mdm_vendor mv 
+		    on mve.vendor_cd = mv.vendor_cd 
+         where mve.evaluation_complete_flag = 'Y'
+           and mve.vendor_cd = #{vendorCd}
+         order by mve.mdm_vendor_evaluation_id desc
+    </select>
+    <select id="getVendorEvaluationItemResults" resultType="com.psm.boot.mdm.model.VendorEvaluationItemResultModel">
+        /* VendorMapper.getVendorEvaluationItemResults */
+		select
+		    mvei.plant_cd
+		    , mvei.mdm_vendor_evaluation_item_id
+		    , mvei.vendor_evaluation_type_cd
+		    , fn_GetCommCdNm('VENDOR_EVALUATION_TYPE_CD',mvei.vendor_evaluation_type_cd,'kr') as vendor_evaluation_type_name
+		    , mvei.item_nm
+		    , mvei.scoring
+		    , mvei.evaluation_criteria
+		    , mvei.order_no
+		    , case when mveir.mdm_vendor_evaluation_id is null then #{mdmVendorEvaluationId} else mveir.mdm_vendor_evaluation_id end mdm_vendor_evaluation_id
+		    , mveir.evaluation_score
+		    , mveir.remarks
+		    , case when mveir.mdm_vendor_evaluation_id is null then 'C' else '' end edit_flag
+		  from mdm_vendor_evaluation_item mvei
+		  left outer join (
+		  	select
+			    mdm_vendor_evaluation_id
+			    , mdm_vendor_evaluation_item_id
+			    , evaluation_score
+			    , remarks
+		  	  from mdm_vendor_evaluation_item_result 
+		  	 where mdm_vendor_evaluation_id = #{mdmVendorEvaluationId}
+		  ) mveir 
+		    on mvei.mdm_vendor_evaluation_item_id = mveir.mdm_vendor_evaluation_item_id 
+		 where mvei.use_flag = 'Y'
+		   and mvei.plant_cd = #{plantCd}
+		 order by mvei.vendor_evaluation_type_cd, mvei.order_no
+    </select>
+    <select id="getVendorEvaluationUsers" resultType="com.psm.boot.mdm.model.VendorEvaluationUserModel">
+        /* VendorMapper.getVendorEvaluationUsers */
+		select
+		    mdm_vendor_evaluation_id
+		    , vendor_evaluation_type_cd
+		    , evaluation_user_title
+		    , evaluation_user_id
+		    , mu.user_name  as evaluation_user_name
+		    , md.dept_name 
+		    , veu.sort_order
+		  from mdm_vendor_evaluation_user veu
+		  left outer join mdm_user mu 
+		    on veu.evaluation_user_id = mu.user_id 
+		  left outer join mdm_dept md 
+		    on mu.dept_cd = md.dept_cd 
+		 where mdm_vendor_evaluation_id = #{mdmVendorEvaluationId}
+		 order by vendor_evaluation_type_cd, veu.sort_order
+    </select>
+	<insert id="insertVendorEvaluation">
+		/* VendorMapper.insertVendorEvaluation */
+        <selectKey keyProperty="mdmVendorEvaluationId" resultType="String" order="BEFORE">
+            select seq_nextval('MDM_VENDOR_EVALUATION_ID')
+        </selectKey>
+		insert into mdm_vendor_evaluation
+		(
+		    mdm_vendor_evaluation_id
+		    , vendor_cd
+		    , plant_cd
+		    , vendor_evaluation_kind_cd
+		    , evaluation_start_date
+		    , evaluation_end_date
+		    , evaluation_year
+		    , score
+		    , total_score
+		    , evaluation_grade_cd
+		    , remarks
+		    , evaluation_complete_flag
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{mdmVendorEvaluationId}
+		    , #{vendorCd}
+		    , #{plantCd}
+		    , #{vendorEvaluationKindCd}
+		    , #{evaluationStartDate}
+		    , #{evaluationEndDate}
+		    , #{evaluationYear}
+		    , #{score}
+		    , #{totalScore}
+		    , #{evaluationGradeCd}
+		    , #{remarks}
+		    , 'N'
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateVendorEvaluation">
+		/* VendorMapper.updateVendorEvaluation */
+		update mdm_vendor_evaluation
+		   set vendor_cd = #{vendorCd}
+		    , plant_cd = #{plantCd}
+		    , vendor_evaluation_kind_cd = #{vendorEvaluationKindCd}
+		    , evaluation_start_date = #{evaluationStartDate}
+		    , evaluation_end_date = #{evaluationEndDate}
+		    , evaluation_year = #{evaluationYear}
+		    , score = #{score}
+		    , total_score = #{totalScore}
+		    , evaluation_grade_cd = #{evaluationGradeCd}
+		    , remarks = #{remarks}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where mdm_vendor_evaluation_id = #{mdmVendorEvaluationId}
+	</update>
+	<update id="updateVendorEvaluationScore">
+		/* VendorMapper.updateVendorEvaluationScore */
+		update mdm_vendor_evaluation
+		   set score = #{score}
+		    , total_score = #{totalScore}
+		    , evaluation_grade_cd = #{evaluationGradeCd}
+		 where mdm_vendor_evaluation_id = #{mdmVendorEvaluationId}
+	</update>
+	<update id="updateVendorEvaluationComplete">
+		/* VendorMapper.updateVendorEvaluationComplete */
+		update mdm_vendor_evaluation
+		   set evaluation_complete_flag = 'Y'
+		 where mdm_vendor_evaluation_id = #{mdmVendorEvaluationId}
+	</update>
+	<delete id="deleteVendorEvaluation">
+		/* VendorMapper.deleteVendorEvaluation */
+		delete from mdm_vendor_evaluation
+		 where mdm_vendor_evaluation_id = #{mdmVendorEvaluationId}
+	</delete>
+	<insert id="insertVendorEvaluationUser">
+		/* VendorMapper.insertVendorEvaluationUser */
+		insert into mdm_vendor_evaluation_user
+		(
+		    mdm_vendor_evaluation_id
+		    , vendor_evaluation_type_cd
+		    , evaluation_user_title
+		    , evaluation_user_id
+		    , sort_order
+		)
+		 values (
+		    #{mdmVendorEvaluationId}
+		    , #{vendorEvaluationTypeCd}
+		    , #{evaluationUserTitle}
+		    , #{evaluationUserId}
+		    , #{sortOrder}
+		)
+	</insert>
+	<delete id="deleteVendorEvaluationUser">
+		/* VendorMapper.deleteVendorEvaluationUser */
+		delete from mdm_vendor_evaluation_user
+		 where mdm_vendor_evaluation_id = #{mdmVendorEvaluationId}
+	</delete>
+	<insert id="insertVendorEvaluationItemResult">
+		/* VendorMapper.insertVendorEvaluationItemResult */
+		insert into mdm_vendor_evaluation_item_result
+		(
+		    mdm_vendor_evaluation_id
+		    , mdm_vendor_evaluation_item_id
+		    , evaluation_score
+		    , remarks
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{mdmVendorEvaluationId}
+		    , #{mdmVendorEvaluationItemId}
+		    , #{evaluationScore}
+		    , #{remarks}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateVendorEvaluationItemResult">
+		/* VendorMapper.updateVendorEvaluationItemResult */
+		update mdm_vendor_evaluation_item_result
+		   set evaluation_score = #{evaluationScore}
+		    , remarks = #{remarks}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where mdm_vendor_evaluation_id = #{mdmVendorEvaluationId}
+		   and mdm_vendor_evaluation_item_id = #{mdmVendorEvaluationItemId}
+	</update>
+	<delete id="deleteVendorEvaluationItemResult">
+		/* VendorMapper.deleteVendorEvaluationItemResult */
+		delete from mdm_vendor_evaluation_item_result
+		 where mdm_vendor_evaluation_id = #{mdmVendorEvaluationId}
+		   and mdm_vendor_evaluation_item_id = #{mdmVendorEvaluationItemId}
+	</delete>
+	<delete id="deleteVendorEvaluationItemResultAll">
+		/* VendorMapper.deleteVendorEvaluationItemResultAll */
+		delete from mdm_vendor_evaluation_item_result
+		 where mdm_vendor_evaluation_id = #{mdmVendorEvaluationId}
+	</delete>
+  
+    <select id="getVendorInfo" resultType="com.psm.boot.mdm.model.VendorModel">
+        /* VendorMapper.getVendorInfo */
+        select
+            vendor_cd
+            , vendor_name
+            , vendor_cd as user_id
+            , vendor_name as user_name
+            , vendor_cd as dept_cd
+            , vendor_name as dept_name
+            , portal_id
+            , vendor_class_cd
+            ,plant_cds
+          from mdm_vendor
+         where vendor_cd = #{vendorCd}
+    </select>
+</mapper>

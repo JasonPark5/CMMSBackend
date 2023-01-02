@@ -1,0 +1,54 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace= "com.psm.boot.base.security.mapper.LoginLogMapper">
+    <select id= "getLoginLogs" parameterType= "com.psm.boot.base.security.model.SearchCond" resultType= "com.psm.boot.base.security.model.token.UserTokenStore">
+        /* LoginLogMapper.getLoginLogs */
+        select log_no_login
+        , login_type
+        , conn_user_id
+        , conn_user_nm
+        , conn_user_token
+        , conn_error_yn
+        , conn_error_msg
+        , conn_ip
+        , insert_dt
+        from sys_log_login
+    </select>
+
+    <insert id= "createLoginLog" parameterType= "com.psm.boot.base.security.model.LoginLog">
+        /* LoginLogMapper.createLoginLog */
+        <selectKey keyProperty= "sysLoginLogId" resultType= "String" order= "BEFORE">
+        	SELECT seq_nextval('SYS_LOGIN_LOG_ID')
+        </selectKey>
+        INSERT INTO sys_log_login
+        (sys_login_log_id
+        , login_type
+        , conn_user_id
+        , conn_user_nm
+        , conn_user_token
+        , conn_error_yn
+        , conn_error_msg
+        , conn_ip
+        , insert_dt)
+        VALUES
+        (#{sysLoginLogId}
+        , #{loginType}
+        , #{connUserId}
+        , #{connUserNm}
+        , #{connUserToken}
+        , #{connErrorYn}
+        , #{connErrorMsg}
+        , #{connIp}
+        , now())
+    </insert>
+    
+    <update id ="updateLoginLog">
+        /* LoginLogMapper.updateLoginLog */
+        Update sys_log_login Set
+            logout_dt = now()
+        Where conn_user_id = #{userId} And logout_dt Is Null
+    </update>
+    
+    
+</mapper>

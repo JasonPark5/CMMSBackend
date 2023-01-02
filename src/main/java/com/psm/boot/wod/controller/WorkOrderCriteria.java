@@ -1,0 +1,24 @@
+package com.psm.boot.wod.controller;
+
+import com.psm.boot.base.model.ParamModel;
+
+import lombok.Data;
+
+@Data
+public class WorkOrderCriteria extends ParamModel {
+	public String plantCd;
+	public String workPlanId;
+	public String workDeptCd;
+	public String woRequestId;
+	public String equipmentCd;
+	public String funcLocationCd;
+	public String woWorkReqStepCd;
+	public String[] requestDts;
+	public String wodWorkPlanStepId;
+	public String woWorkPlanStepCd;
+	public String materialCd;
+	public String vendorCd;
+	public String workerId;
+	public String wodWorkPlanToolId;
+	public String reqDeptCd;
+}

@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sys.mapper.MenuMapper">
+	<select id="getDashboards" resultType="com.psm.boot.sys.model.MenuModel">
+		/* MenuMapper.getDashboards */
+		select sys_menu_id
+              ,up_menu_id
+              ,menu_nm
+              ,menu_nm_en
+              ,menu_nm_ja
+              ,menu_nm_zh_cn
+              ,menu_nm_zh_tw
+              ,menu_lvl
+              ,url
+              ,menu_color
+              ,menu_icon
+              ,sort_order
+              ,use_flag
+              ,manual_flag
+              ,dashboard_flag
+		  FROM sys_menu
+         WHERE dashboard_flag = 'Y'
+           and use_flag = 'Y'
+	</select>
+	<select id="getMenus" resultType="com.psm.boot.sys.model.MenuModel">
+		/* SysMenuMapper.getMenus */
+		SELECT sys_menu_id
+              ,up_menu_id
+              ,menu_nm
+              ,menu_nm_en
+              ,menu_nm_ja
+              ,menu_nm_zh_cn
+              ,menu_nm_zh_tw
+              ,menu_lvl
+              ,url
+              ,menu_color
+              ,menu_icon
+              ,sort_order
+              ,use_flag
+              ,manual_flag
+              ,dashboard_flag
+		  FROM sys_menu
+        <where>
+          IFNULL(partner_flag, '') != 'Y'
+        <if test='useFlag != null and !"".equals(useFlag)'>
+           AND use_flag = #{useFlag}
+        </if>
+        </where>
+		 ORDER BY sort_order
+	</select>
+  
+	<select id="getMenu" resultType="com.psm.boot.sys.model.MenuModel">
+		/* SysMenuMapper.getMenu */
+		select sys_menu_id
+              ,up_menu_id
+              ,menu_nm
+              ,menu_nm_en
+              ,menu_nm_ja
+              ,menu_nm_zh_cn
+              ,menu_nm_zh_tw
+              ,menu_lvl
+              ,url
+              ,menu_color
+              ,menu_icon
+              ,sort_order
+              ,use_flag
+              ,manual_flag
+              ,dashboard_flag
+		  FROM sys_menu
+         WHERE sys_menu_id = #{sysMenuId}
+	</select>
+  
+	<insert id="insertMenu" parameterType="com.psm.boot.sys.model.MenuModel">
+		/* SysMenuMapper.insertMenu */
+        <selectKey keyProperty="sysMenuId" resultType="String" order="BEFORE">
+            select seq_nextval('SYS_MENU_ID')
+        </selectKey>
+		INSERT INTO sys_menu
+		(
+		    sys_menu_id
+		    , up_menu_id
+		    , menu_nm
+		    , menu_nm_en
+		    , menu_nm_ja
+		    , menu_nm_zh_cn
+		    , menu_nm_zh_tw
+		    , menu_lvl
+		    , url
+		    , menu_color
+		    , menu_icon
+		    , sort_order
+		    , use_flag
+            , manual_flag
+            , dashboard_flag
+		)
+		 VALUES (
+		    #{sysMenuId}
+		    , #{upMenuId}
+		    , #{menuNm}
+		    , #{menuNmEn}
+		    , #{menuNmJa}
+		    , #{menuNmZhCn}
+		    , #{menuNmZhTw}
+		    , #{menuLvl}
+		    , #{url}
+		    , #{menuColor}
+		    , #{menuIcon}
+		    , #{sortOrder}
+		    , #{useFlag}
+		    , #{manualFlag}
+            , #{dashboardFlag}
+		)
+	</insert>
+  
+	<update id="updateMenu" parameterType="com.psm.boot.sys.model.MenuModel">
+		/* SysMenuMapper.updateMenu */
+		UPDATE sys_menu
+		   SET up_menu_id = #{upMenuId}
+    		  ,menu_nm = #{menuNm}
+    		  ,menu_nm_en = #{menuNmEn}
+    		  ,menu_nm_ja = #{menuNmJa}
+    		  ,menu_nm_zh_cn = #{menuNmZhCn}
+    		  ,menu_nm_zh_tw = #{menuNmZhTw}
+    		  ,menu_lvl = #{menuLvl}
+    		  ,url = #{url}
+    		  ,menu_color = #{menuColor}
+    		  ,menu_icon = #{menuIcon}
+    		  ,sort_order = #{sortOrder}
+    		  ,use_flag = #{useFlag}
+    		  ,manual_flag = #{manualFlag}
+              ,dashboard_flag = #{dashboardFlag}
+		 WHERE sys_menu_id = #{sysMenuId}
+	</update>
+	<delete id="deleteMenu">
+		/* SysMenuMapper.deleteMenu */
+		DELETE FROM sys_menu
+	 	 WHERE sys_menu_id = #{sysMenuId}
+	</delete>
+	
+  
+	<select id="getMenuManual" resultType="com.psm.boot.sys.model.MenuManualModel">
+		/* SysMenuMapper.getMenuManual */
+		select
+		    sm.sys_menu_id
+		    , sm.menu_nm
+		    , smm.content
+		    , case when smm.sys_menu_id is null then 'N' else 'Y' end as exist_manual
+		    , sm.use_flag
+		  from sys_menu sm left outer join sys_menu_manual smm
+		    on sm.sys_menu_id = smm.sys_menu_id
+         where sm.sys_menu_id = #{sysMenuId}
+           and sm.use_flag = 'Y'
+	</select>
+	<insert id="insertMenuManual" parameterType="com.psm.boot.sys.model.MenuManualModel">
+		/* SysMenuMapper.insertMenuManual */
+		insert into sys_menu_manual
+		(
+		    sys_menu_id
+		    , content
+		    , use_flag
+		)
+		 values (
+		    #{sysMenuId}
+		    , #{content}
+		    , #{useFlag}
+		)
+	</insert>
+  
+	<update id="updateMenuManual" parameterType="com.psm.boot.sys.model.MenuManualModel">
+		/* SysMenuMapper.updateMenuManual */
+		update sys_menu_manual
+		   set content = #{content}
+		    , use_flag = #{useFlag}
+		 where sys_menu_id = #{sysMenuId}
+	</update>
+</mapper>

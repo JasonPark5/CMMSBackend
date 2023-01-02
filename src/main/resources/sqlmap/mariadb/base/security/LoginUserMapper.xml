@@ -1,0 +1,63 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.base.security.mapper.LoginUserMapper">
+	<select id= "getUserByLoginId" resultType= "com.psm.boot.base.security.model.LoginUserModel">
+        /* LoginUserMapper.getUserByLoginId */
+        select login_id, user_id, user_name, login_pwd
+          from mdm_user
+        where login_id = #{loginId}
+    </select>
+	<select id= "getUserByUserId" resultType= "com.psm.boot.base.security.model.LoginUserModel">
+        /* LoginUserMapper.getUserByUserId */
+        select login_id, user_id, user_name, login_pwd
+          from mdm_user
+        where user_id = #{userId}
+    </select>
+    
+    <select id= "getUserInfoDepts" resultType= "com.psm.boot.base.security.model.UserInfoDeptModel">
+        /* LoginUserMapper.getUserInfoDepts */
+        SELECT md.plant_cd
+              ,plant.code_name as plant_name
+              ,md.dept_cd
+              ,md.dept_name
+              ,md.up_dept_cd
+              ,md.dept_lvl
+              ,md.use_flag
+              ,md.sort_order
+          FROM mdm_dept md
+         INNER JOIN sys_code_mst plant 
+            ON md.plant_cd = plant.code 
+           AND plant.code_grp_cd = 'PLANT_CD'
+    </select>
+    <select id= "getUserInfoUsers" resultType= "com.psm.boot.base.security.model.UserInfoUserModel">
+        /* LoginUserMapper.getUserInfoUsers */
+        SELECT mu.user_id
+              ,mu.emp_no
+              ,mu.user_name
+              ,mu.dept_cd
+              ,md.dept_name
+              ,md.plant_cd
+              ,plant.code_name as plant_name
+              ,mu.job_cd
+              ,mu.spot_cd
+              ,fn_GetCommCdNm('JOB_CD',mu.job_cd,#{lang})  as jobName
+              ,fn_GetCommCdNm('SPOT_CD',mu.spot_cd,#{lang})  as spotName
+              ,mu.retire_flag
+          FROM mdm_user mu
+         INNER JOIN mdm_dept md ON mu.dept_cd = md.dept_cd
+         INNER JOIN sys_code_mst plant ON md.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+    </select>
+    <select id= "getUserInfoVendors" resultType= "com.psm.boot.base.security.model.UserInfoVendorModel">
+        /* LoginUserMapper.getUserInfoVendors */
+    SELECT vendor_cd
+              ,vendor_name
+              ,vendor_class_cd
+              ,fn_GetCommCdNm('VENDOR_CLASS_CD',vendor_class_cd,#{lang}) as vendor_class_name
+              ,vendor_type_cd
+              ,fn_GetCommCdNm('VENDOR_TYPE_CD',vendor_type_cd,#{lang}) as vendor_type_name
+              ,use_flag
+              ,plant_cds
+              ,fn_GetSplitName('RELATED_PLANT',plant_cds) as plant_names
+      FROM mdm_vendor
+    </select>
+</mapper>

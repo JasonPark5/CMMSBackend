@@ -1,0 +1,16 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.base.security.mapper.PartnerLoginUserMapper">
+	<select id= "getUserByPortalId" resultType= "com.psm.boot.base.security.model.PartnerLoginUserModel">
+        /* PartnerLoginUserMapper.getUserByLoginId */
+        select portal_id, vendor_cd, vendor_name, portal_pw, portal_conn_flag
+          from mdm_vendor
+        where portal_id = #{portalId}
+    </select>
+	<select id= "getUserByVendorCd" resultType= "com.psm.boot.base.security.model.PartnerLoginUserModel">
+        /* PartnerLoginUserMapper.getUserByVendorCd */
+        select portal_id, vendor_cd, vendor_name, portal_pw, portal_conn_flag
+          from mdm_vendor
+        where vendor_cd = #{vendorCd}
+    </select>
+</mapper>

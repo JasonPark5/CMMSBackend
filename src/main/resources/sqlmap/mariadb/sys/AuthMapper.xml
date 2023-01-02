@@ -1,0 +1,531 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sys.mapper.AuthMapper">
+	<select id="getAuthGrps" resultType="com.psm.boot.sys.model.AuthGrpModel">
+		/* AuthMapper.getAuthGrps */
+		select
+		    sag.sys_auth_grp_id
+		    , sag.sys_auth_grp_name
+		    , sag.remark
+		    , sag.use_flag
+		    , sag.default_flag
+		    , sag.dashboard_id
+		    , sm.menu_nm as dashboard_name
+		    , sag.dashboard_order
+		  from sys_auth_grp sag left outer join sys_menu sm 
+		    on sag.dashboard_id = sm.sys_menu_id 
+		<where>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+           and sag.use_flag = #{useFlag}
+        </if>
+        <if test='defaultFlag != null and !"".equals(defaultFlag)'>
+           and sag.default_flag = #{defaultFlag}
+        </if>
+        </where>
+		  order by sag.sys_auth_grp_id
+	</select>
+	<select id="getAuthGrp" resultType="com.psm.boot.sys.model.AuthGrpModel">
+		/* AuthMapper.getAuthGrp */
+		select
+		    sys_auth_grp_id
+		    , sys_auth_grp_name
+		    , remark
+		    , use_flag
+		    , default_flag
+		    , dashboard_id
+		    , dashboard_order
+		  from sys_auth_grp
+		 where sys_auth_grp_id = #{sysAuthGrpId}
+	</select>
+	<insert id="insertAuthGrp">
+		/* AuthMapper.insertAuthGrp */
+        <selectKey keyProperty="sysAuthGrpId" resultType="String" order="BEFORE">
+            select seq_nextval('SYS_AUTH_GRP_ID')
+        </selectKey>
+		insert into sys_auth_grp
+		(
+		    sys_auth_grp_id
+		    , sys_auth_grp_name
+		    , remark
+		    , use_flag
+		    , default_flag
+		    , dashboard_id
+		    , dashboard_order
+		)
+		 values (
+		    #{sysAuthGrpId}
+		    , #{sysAuthGrpName}
+		    , #{remark}
+		    , #{useFlag}
+		    , #{defaultFlag}
+		    , #{dashboardId}
+		    , #{dashboardOrder}
+		)
+	</insert>
+	<update id="updateAuthGrp">
+		/* AuthMapper.updateAuthGrp */
+		update sys_auth_grp
+		   set sys_auth_grp_name = #{sysAuthGrpName}
+		    , remark = #{remark}
+		    , use_flag = #{useFlag}
+		    , default_flag = #{defaultFlag}
+		    , dashboard_id = #{dashboardId}
+		    , dashboard_order = #{dashboardOrder}
+		 where sys_auth_grp_id = #{sysAuthGrpId}
+	</update>
+	<delete id="deleteAuthGrp">
+		/* AuthMapper.deleteAuthGrp */
+		delete from sys_auth_grp
+		 where sys_auth_grp_id = #{sysAuthGrpId}
+	</delete>
+	
+	<select id="getAuthMenus" resultType="com.psm.boot.sys.model.AuthMenuModel">
+		/*  AuthMapper.getAuthMenus  */
+		select
+			mm.sys_menu_id 
+			, case when mm.up_menu_id is null or mm.up_menu_id = '' then '0000000000' else mm.up_menu_id end as up_menu_id
+        <if test='"N".equals(loginFlag)'>
+            <![CDATA[
+            , concat(lpad('&nbsp;&nbsp;&nbsp;', 30 * (mm.menu_lvl), '&nbsp;'), mm.menu_nm) as pad_menu_nm
+            ]]>
+        </if>
+        <choose>
+            <when test= "lang != null and lang.equals('kr')">
+            , mm.menu_nm 
+            </when>
+            <when test= "lang != null and lang.equals('en')">
+            , case when mm.menu_nm_en is null or mm.menu_nm_en = '' then mm.menu_nm else mm.menu_nm_en end as menu_nm
+            </when>
+            <when test= "lang != null and lang.equals('ja')">
+            , case when mm.menu_nm_ja is null or mm.menu_nm_ja = '' then mm.menu_nm else mm.menu_nm_ja end as menu_nm
+            </when>
+            <when test= "lang != null and lang.equals('zh_cn')">
+            , case when mm.menu_nm_zh_cn is null or mm.menu_nm_zh_cn = '' then mm.menu_nm else mm.menu_nm_zh_cn end as menu_nm
+            </when>
+            <when test= "lang != null and lang.equals('zh_tw')">
+            , case when mm.menu_nm_zh_tw is null or mm.menu_nm_zh_tw = '' then mm.menu_nm else mm.menu_nm_zh_tw end as menu_nm
+            </when>
+            <otherwise>
+            , mm.menu_nm 
+            </otherwise>
+        </choose>
+			, mm.menu_lvl 
+			, mm.url 
+			, mm.menu_icon 
+			, mm.sort_order 
+			, mm.use_flag 
+			, mm.manual_flag 
+        <if test='"N".equals(loginFlag)'>
+			, sm.sys_auth_grp_id
+			, case when sm.sys_auth_grp_id is null then true else false end as editable_flag
+			, case when sm.sys_auth_grp_id is null then 'N' else sm.user_write_flag end as user_write_flag
+			, case when sm.sys_auth_grp_id is null then 'N' else sm.dept_write_flag end as dept_write_flag
+        </if>
+        <if test='"Y".equals(loginFlag)'>
+			, case when MAX(sm.sys_auth_grp_id) is null then true else false end as editable_flag
+			, case when MAX(sm.user_write_flag) is null then 'N' else MAX(sm.user_write_flag) end as user_write_flag
+			, case when MAX(sm.dept_write_flag) is null then 'N' else MAX(sm.dept_write_flag) end as dept_write_flag
+        </if>
+		  from sys_menu mm
+		  inner join (
+		  	select
+		  	  	sys_menu_id
+		  	  	, MAX(sys_auth_grp_id) as sys_auth_grp_id
+		  	  	, MAX(user_write_flag) as user_write_flag
+		  	  	, MAX(dept_write_flag) as dept_write_flag
+		  	  from (
+				select
+				    sam.sys_menu_id 
+	        		<if test='"N".equals(loginFlag)'>
+				    , sam.sys_auth_grp_id
+				    </if>
+	        		<if test='"Y".equals(loginFlag)'>
+				    , null as sys_auth_grp_id
+				    </if>
+				    , sam.user_write_flag 
+				    , sam.dept_write_flag 
+				  from sys_auth_menu sam inner join sys_menu sm 
+				    on sam.sys_menu_id = sm.sys_menu_id 
+				 where sm.use_flag = 'Y'
+			   	   and sam.sys_auth_grp_id in
+				<foreach item="item" index="index" collection="sysAuthGrpIds" open="(" separator="," close=")">
+				 #{item}
+				 </foreach>
+			 
+			 	union
+			 
+				select
+				    sm.up_menu_id as sys_menu_id
+				    , null as sys_auth_grp_id
+				    , null as user_write_flag 
+				    , null as dept_write_flag 
+				  from sys_auth_menu sam inner join sys_menu sm 
+				    on sam.sys_menu_id = sm.sys_menu_id 
+				 where sm.use_flag = 'Y'
+			   	   and sam.sys_auth_grp_id in
+				<foreach item="item" index="index" collection="sysAuthGrpIds" open="(" separator="," close=")">
+				 #{item}
+				 </foreach>
+			 
+			 	union
+			 	
+				select
+				    sm2.up_menu_id as sys_menu_id
+				    , null as sys_auth_grp_id
+				    , null as user_write_flag 
+				    , null as dept_write_flag 
+				  from sys_menu sm2 inner join (
+					select
+					    sm.up_menu_id as sys_menu_id
+					  from sys_auth_menu sam inner join sys_menu sm 
+					    on sam.sys_menu_id = sm.sys_menu_id 
+					 where sm.use_flag = 'Y'
+				   	   and sam.sys_auth_grp_id in
+				<foreach item="item" index="index" collection="sysAuthGrpIds" open="(" separator="," close=")">
+				 #{item}
+				 </foreach>
+			   	 ) sm1
+				 on sm2.sys_menu_id = sm1.sys_menu_id 
+			    where sm2.up_menu_id is not null
+			 
+			 	union
+			 	
+				select
+				    sm2.up_menu_id as sys_menu_id
+				    , null as sys_auth_grp_id
+				    , null as user_write_flag 
+				    , null as dept_write_flag 
+				  from sys_menu sm2 inner join (
+					select
+					    sm2.up_menu_id as sys_menu_id
+					  from sys_menu sm2 inner join (
+						select
+						    sm.up_menu_id as sys_menu_id
+						  from sys_auth_menu sam inner join sys_menu sm 
+						    on sam.sys_menu_id = sm.sys_menu_id 
+						 where sm.use_flag = 'Y'
+					   	   and sam.sys_auth_grp_id in
+							<foreach item="item" index="index" collection="sysAuthGrpIds" open="(" separator="," close=")">
+							 #{item}
+							 </foreach>
+				   	 ) sm1
+					 on sm2.sys_menu_id = sm1.sys_menu_id 
+				    where sm2.up_menu_id is not null
+				 ) sm1
+				 on sm2.sys_menu_id = sm1.sys_menu_id 
+			 
+			 	union
+			 	
+				select
+				    sm3.up_menu_id as sys_menu_id
+				    , null as sys_auth_grp_id
+				    , null as user_write_flag 
+				    , null as dept_write_flag 
+				  from sys_menu sm3 inner join (
+					select
+					    sm2.up_menu_id as sys_menu_id
+					  from sys_menu sm2 inner join (
+						select
+						    sm2.up_menu_id as sys_menu_id
+						  from sys_menu sm2 inner join (
+							select
+							    sm.up_menu_id as sys_menu_id
+							  from sys_auth_menu sam inner join sys_menu sm 
+							    on sam.sys_menu_id = sm.sys_menu_id 
+							 where sm.use_flag = 'Y'
+						   	   and sam.sys_auth_grp_id in
+							<foreach item="item" index="index" collection="sysAuthGrpIds" open="(" separator="," close=")">
+							 #{item}
+							 </foreach>
+					   	 ) sm1
+						 on sm2.sys_menu_id = sm1.sys_menu_id 
+					    where sm2.up_menu_id is not null
+					 ) sm1
+					 on sm2.sys_menu_id = sm1.sys_menu_id 
+				 ) sm4
+				 on sm3.sys_menu_id = sm4.sys_menu_id 
+			  ) x
+			  group by sys_menu_id
+		  ) sm
+		    on mm.sys_menu_id = sm.sys_menu_id
+		 where mm.use_flag = 'Y'
+           and IFNULL(mm.partner_flag, '') != 'Y'
+		 
+        <if test='"Y".equals(loginFlag)'>
+         group by mm.sys_menu_id, mm.up_menu_id, mm.menu_lvl, mm.menu_nm, mm.url, mm.menu_icon, mm.sort_order, mm.use_flag
+        </if>
+		 order by mm.menu_lvl, mm.sort_order
+	</select>
+	
+	<insert id="insertAuthMenu">
+		/* AuthMapper.insertAuthMenu */
+		insert into sys_auth_menu
+		(
+		    sys_auth_grp_id
+		    , sys_menu_id
+		    , user_write_flag
+		    , dept_write_flag
+		)
+		 values (
+		    #{sysAuthGrpId}
+		    , #{sysMenuId}
+		    , #{userWriteFlag}
+		    , #{deptWriteFlag}
+		)
+	</insert>
+	<update id="updateAuthMenu">
+		/* AuthMapper.updateAuthMenu */
+		update sys_auth_menu
+		   set user_write_flag = #{userWriteFlag}
+		    , dept_write_flag = #{deptWriteFlag}
+		 where sys_auth_grp_id = #{sysAuthGrpId}
+		   and sys_menu_id = #{sysMenuId}
+	</update>
+	<delete id="deleteAuthMenu">
+		/* AuthMapper.deleteAuthMenu */
+		delete from sys_auth_menu
+		 where sys_auth_grp_id = #{sysAuthGrpId}
+		   and sys_menu_id = #{sysMenuId}
+	</delete>
+	<delete id="deleteAuthMenuByAuthGrpId">
+		/* AuthMapper.deleteAuthMenuByAuthGrpId */
+		delete from sys_auth_menu
+		 where sys_auth_grp_id = #{sysAuthGrpId}
+	</delete>
+	<delete id="deleteAuthMenuByNotExist">
+		/* AuthMapper.deleteAuthMenuByNotExist */
+		delete from sys_auth_menu
+		 where sys_auth_grp_id = #{sysAuthGrpId}
+		   and sys_menu_id not in
+		<foreach item="item" index="index" collection="sysAuthMenus" open="(" separator="," close=")">
+		 #{item}
+		 </foreach>
+	</delete>
+	
+	<select id="getAuthDepts" resultType="com.psm.boot.sys.model.AuthDeptModel">
+		/* AuthMapper.getAuthDepts */
+		select
+			sad.sys_auth_grp_id 
+			, md.plant_cd 
+			, plant.code_name as plant_name
+			, sad.dept_cd 
+			, md.dept_name 
+		  from sys_auth_dept sad inner join mdm_dept md 
+		    on sad.dept_cd = md.dept_cd 
+		 inner join sys_code_mst plant 
+		    on md.plant_cd = plant.code 
+		   and plant.code_grp_cd = 'PLANT_CD'
+		 where sad.sys_auth_grp_id = #{sysAuthGrpId}
+	</select>
+	<insert id="insertAuthDept">
+		/* AuthMapper.insertAuthDept */
+		insert into sys_auth_dept
+		(
+		    sys_auth_grp_id
+		    , dept_cd
+		)
+		 values (
+		    #{sysAuthGrpId}
+		    , #{deptCd}
+		)
+	</insert>
+	<delete id="deleteAuthDept">
+		/* AuthMapper.deleteAuthDept */
+		delete from sys_auth_dept
+		 where sys_auth_grp_id = #{sysAuthGrpId}
+		   and dept_cd = #{deptCd}
+	</delete>
+	
+	<select id="getAuthUsers" resultType="com.psm.boot.sys.model.AuthUserModel">
+		/* AuthMapper.getAuthUsers */
+		select
+			sau.sys_auth_grp_id 
+			, md.plant_cd 
+			, plant.code_name as plant_name
+			, md.dept_name 
+			, sau.user_id 
+			, mu.emp_no 
+			, mu.user_name 
+		  from sys_auth_user sau inner join mdm_user mu 
+		    on sau.user_id = mu.user_id 
+		 inner join mdm_dept md 
+		    on mu.dept_cd = md.dept_cd 
+		 inner join sys_code_mst plant 
+		    on md.plant_cd = plant.code 
+		   and plant.code_grp_cd = 'PLANT_CD'
+		 where sau.sys_auth_grp_id = #{sysAuthGrpId}
+	</select>
+	<insert id="insertAuthUser">
+		/* AuthMapper.insertAuthUser */
+		insert into sys_auth_user
+		(
+		    sys_auth_grp_id
+		    , user_id
+		)
+		 values (
+		    #{sysAuthGrpId}
+		    , #{userId}
+		)
+	</insert>
+	<delete id="deleteAuthUser">
+		/* AuthMapper.deleteAuthUser */
+		delete from sys_auth_user
+		 where sys_auth_grp_id = #{sysAuthGrpId}
+		   and user_id = #{userId}
+	</delete>
+	
+	<select id="getDeptAuths" resultType="com.psm.boot.sys.model.AuthDeptModel">
+		/* AuthMapper.getDeptAuths */
+		select
+			md.dept_cd 
+			, md.dept_name 
+			, md.plant_cd 
+			, plant.code_name as plant_name
+			, GROUP_CONCAT(case when sad.sys_auth_grp_id is null then '' else sad.sys_auth_grp_id end) as sys_auth_grp_id
+		  from mdm_dept md left outer join sys_auth_dept sad 
+		    on md.dept_cd = sad.dept_cd 
+		 inner join sys_code_mst plant 
+		    on md.plant_cd = plant.code 
+		   and plant.code_grp_cd = 'PLANT_CD'
+		<where>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+           and md.use_flag = #{useFlag}
+        </if>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           and md.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='deptCd != null and !"".equals(deptCd)'>
+           and md.dept_cd = #{deptCd}
+        </if>
+        </where>
+		 group by md.dept_cd, md.dept_name, md.plant_cd, plant.code_name
+	</select>
+	<delete id="deleteDeptAuth">
+		/* AuthMapper.deleteDeptAuth */
+		delete from sys_auth_dept
+		 where dept_cd = #{deptCd}
+	</delete>
+	
+	<select id="getUserAuths" resultType="com.psm.boot.sys.model.AuthUserModel">
+		/* AuthMapper.getUserAuths */
+		select
+			md.plant_cd 
+			, plant.code_name as plant_name
+			, md.dept_cd 
+			, md.dept_name 
+			, mu.user_id 
+			, mu.emp_no 
+			, mu.user_name 
+			, GROUP_CONCAT(case when sau.sys_auth_grp_id is null then '' else sau.sys_auth_grp_id end) as sys_auth_grp_id
+		  from mdm_user mu left outer join sys_auth_user sau
+		    on mu.user_id = sau.user_id
+		 inner join mdm_dept md 
+		    on mu.dept_cd = md.dept_cd 
+		 inner join sys_code_mst plant 
+		    on md.plant_cd = plant.code 
+		   and plant.code_grp_cd = 'PLANT_CD'
+		<where>
+        <if test='retireFlag != null and !"".equals(retireFlag)'>
+           and mu.retire_flag = #{retireFlag}
+        </if>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           and md.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='deptCd != null and !"".equals(deptCd)'>
+           and md.dept_cd = #{deptCd}
+        </if>
+        </where>
+		 group by md.plant_cd, plant.code_name, md.dept_cd, md.dept_name, mu.user_id, mu.emp_no, mu.user_name
+	</select>
+	<delete id="deleteUserAuth">
+		/* AuthMapper.deleteUserAuth */
+		delete from sys_auth_user
+		 where user_id = #{userId}
+	</delete>
+	
+	<select id="getUserPlants" resultType="com.psm.boot.sys.model.AuthPlantModel">
+		/* AuthMapper.getUserPlants */
+		select
+			md.plant_cd 
+			, plant.code_name as plant_name
+			, md.dept_cd 
+			, md.dept_name 
+			, mu.user_id as auth_id 
+			, mu.emp_no
+			, mu.user_name 
+			, 'U' as auth_type
+			, GROUP_CONCAT(case when sap.plant_cd is null then '' else sap.plant_cd end) as plant_cds
+		  from mdm_user mu left outer join sys_auth_plant sap
+		    on mu.user_id = sap.auth_id 
+		   and sap.auth_type = 'U'
+		 inner join mdm_dept md 
+		    on mu.dept_cd = md.dept_cd 
+		 inner join sys_code_mst plant 
+		    on md.plant_cd = plant.code 
+		   and plant.code_grp_cd = 'PLANT_CD'
+         where mu.retire_flag = 'N'
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           and md.plant_cd  in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='deptCd != null and !"".equals(deptCd)'>
+           and md.dept_cd = #{deptCd}
+        </if>
+	     group by md.plant_cd, plant.code_name, md.dept_cd, md.dept_name, mu.user_id, mu.user_name  
+	</select>
+	<select id="getDeptPlants" resultType="com.psm.boot.sys.model.AuthPlantModel">
+		/* AuthMapper.getDeptPlants */
+		select
+			md.plant_cd 
+			, plant.code_name as plant_name
+			, md.dept_cd as auth_id  
+			, md.dept_name 
+			, 'D' as auth_type
+			, GROUP_CONCAT(case when sap.plant_cd is null then '' else sap.plant_cd end) as plant_cds
+		  from mdm_dept md left outer join sys_auth_plant sap
+		    on md.dept_cd = sap.auth_id 
+		   and sap.auth_type = 'D'
+		 inner join sys_code_mst plant 
+		    on md.plant_cd = plant.code 
+		   and plant.code_grp_cd = 'PLANT_CD'
+		 where md.use_flag = 'Y'
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           and md.plant_cd  in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='deptCd != null and !"".equals(deptCd)'>
+           and md.dept_cd = #{deptCd}
+        </if>
+	     group by md.plant_cd, plant.code_name, md.dept_cd, md.dept_name
+	</select>
+	<insert id="insertAuthPlant">
+		/* AuthMapper.insertAuthPlant */
+		insert into sys_auth_plant
+		(
+		    auth_type
+		    , auth_id
+		    , plant_cd
+		)
+		 values (
+		    #{authType}
+		    , #{authId}
+		    , #{plantCd}
+		)
+	</insert>
+	<delete id="deleteAuthPlant">
+		/* AuthMapper.deleteAuthPlant */
+		delete from sys_auth_plant
+		 where auth_type = #{authType}
+		   and auth_id = #{authId}
+	</delete>
+</mapper>

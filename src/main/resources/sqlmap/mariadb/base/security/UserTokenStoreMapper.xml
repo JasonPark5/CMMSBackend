@@ -1,0 +1,72 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.base.security.mapper.UserTokenStoreMapper">
+    <!-- 사용자토큰정보 조회 -->
+    <select id= "getUserTokenStore" resultType= "com.psm.boot.base.security.model.token.UserTokenStore">
+    /* UserTokenStoreMapper.getUserTokenStore */
+        select t.sys_user_token_store_id
+        , t.user_id
+        , t.refresh_token
+        , t.access_token
+        , t.update_dt
+        , t.ip_addr
+        , t.expired_time
+        from sys_user_token_store t
+        where t.user_id = #{userId}
+    </select>
+
+    <!-- 사용자토큰정보 등록 -->
+    <insert id= "createUserTokenStore" parameterType= "com.psm.boot.base.security.model.token.UserTokenStore">
+    /* UserTokenStoreMapper.createUserTokenStore */
+        <selectKey keyProperty= "sysUserTokenStoreId" resultType= "String" order= "BEFORE">
+            SELECT seq_nextval('SYS_USER_TOKEN_STORE_ID')
+        </selectKey>
+        INSERT INTO sys_user_token_store
+        (sys_user_token_store_id
+        ,user_id
+        ,refresh_token
+        ,access_token
+        ,ip_addr
+        ,expired_time
+        ,update_dt)
+        VALUES
+        (#{sysUserTokenStoreId}
+        , #{userId}
+        , #{refreshToken}
+        , #{accessToken}
+        , #{ipAddr}
+        , #{expiredTime}
+        , now())
+    </insert>
+
+    <!-- 사용자토큰정보 수정 -->
+    <update id= "updateUserTokenStore" parameterType= "com.psm.boot.base.security.model.token.UserTokenStore">
+    /* UserTokenStoreMapper.updateUserTokenStore */
+        update sys_user_token_store
+        set refresh_token = #{refreshToken}
+            , access_token = #{accessToken}
+            , ip_addr = #{ipAddr}
+            , expired_time = #{expiredTime}
+            , update_dt = now()
+        where sys_user_token_store_id = #{sysUserTokenStoreId}
+    </update>
+
+    <!-- 사용자토큰정보 삭제 -->
+    <delete id= "removeUserTokenStore" parameterType= "String">
+    /* UserTokenStoreMapper.removeUserTokenStore */
+        delete from sys_user_token_store
+        where user_id = #{userId}
+    </delete>
+
+    <!-- 사용자토큰정보 초기화 -->
+    <update id= "clearUserTokenStore" parameterType= "String">
+    /* UserTokenStoreMapper.clearUserTokenStore */
+        update sys_user_token_store
+        set refresh_token = ''
+        , access_token = ''
+        , ip_addr = ''
+        , expired_time = ''
+        , update_dt = now()
+        where user_id = #{userId}
+    </update>
+</mapper>

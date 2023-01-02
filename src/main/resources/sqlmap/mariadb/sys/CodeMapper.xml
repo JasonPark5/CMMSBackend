@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sys.mapper.CodeMapper">
+	<select id="selectCodeDomainList" resultType="com.psm.boot.sys.model.CodeDomainModel">
+		/* CodeMapper.selectCodeDomainList */
+		select
+		    domain_cd
+		    , domain_nm
+		    , description
+		    , use_flag
+		  from sys_code_domain
+		  order by domain_cd
+	</select>
+	<select id="selectCodeDomain" resultType="com.psm.boot.sys.model.CodeDomainModel">
+		/* CodeMapper.selectCodeDomain */
+		select
+		    domain_cd
+		    , domain_nm
+		    , desc
+		    , use_flag
+		  from sys_code_domain
+		 where domain_cd = #{srchDomainCd}
+	</select>
+	<insert id="insertCodeDomain">
+		/* CodeMapper.insertCodeDomain */
+		insert into sys_code_domain
+		(
+		    domain_cd
+		    , domain_nm
+		    , description
+		    , use_flag
+		)
+		 values (
+		    #{domainCd}
+		    , #{domainNm}
+		    , #{description}
+		    , #{useFlag}
+		)
+	</insert>
+	<update id="updateCodeDomain">
+		/* CodeMapper.updateCodeDomain */
+		update sys_code_domain
+		   set domain_nm = #{domainNm}
+		    , description = #{description}
+		    , use_flag = #{useFlag}
+		 where domain_cd = #{domainCd}
+	</update>
+	<delete id="deleteCodeDomain">
+		/* CodeMapper.deleteCodeDomain */
+		delete from sys_code_domain
+		where domain_cd = #{domainCd}
+	</delete>
+	
+	<select id="selectCodeGrpList" resultType="com.psm.boot.sys.model.CodeGrpModel">
+		/* CodeMapper.selectCodeGrpList */
+		select
+		    domain_cd
+		    , code_grp_cd
+		    , code_grp_nm
+		    , system_flag
+		  from sys_code_grp
+		<where>
+		<if test='srchDomainCd != null and !"".equals(srchDomainCd) and !"null".equals(srchDomainCd) and !"NULL".equals(srchDomainCd)'>
+           AND domain_cd = #{srchDomainCd}
+        </if>
+		<if test='srchSystemYn != null and !"".equals(srchSystemYn)'>
+           AND system_flag = #{srchSystemYn}
+        </if>
+
+        </where>
+		 order by code_grp_cd
+	</select>
+	<select id="selectCodeGrp" resultType="com.psm.boot.sys.model.CodeGrpModel">
+		/* CodeMapper.selectCodeGrp */
+		select
+		    domain_cd
+		    , code_grp_cd
+		    , code_grp_nm
+		    , system_flag
+		  from sys_code_grp
+		 where code_grp_cd = #{srchCodeGrpCd}
+	</select>
+	<insert id="insertCodeGrp">
+		/* CodeMapper.insertCodeGrp */
+		insert into sys_code_grp
+		(
+		    domain_cd
+		    , code_grp_cd
+		    , code_grp_nm
+		    , system_flag
+		)
+		 values (
+		    #{domainCd}
+		    , #{codeGrpCd}
+		    , #{codeGrpNm}
+		    , #{systemFlag}
+		)
+	</insert>
+	<update id="updateCodeGrp">
+		/* CodeMapper.updateCodeGrp */
+		update sys_code_grp
+		   set code_grp_nm = #{codeGrpNm}
+		    , system_flag = #{systemFlag}
+		    , domain_cd = #{domainCd}
+		 where code_grp_cd = #{codeGrpCd}
+	</update>
+	<delete id="deleteCodeGrp">
+		/* CodeMapper.deleteCodeGrp */
+		delete from sys_code_grp
+		where code_grp_cd = #{codeGrpCd}
+	</delete>
+	
+	<select id="selectCodeMstList" resultType="com.psm.boot.sys.model.CodeMstModel">
+		/* CodeMapper.selectCodeMstList */
+		select
+		    code_grp_cd
+		    , code
+		    , code_name as code_name_kr
+        <choose>
+            <when test= "lang != null and lang.equals('kr')">
+            , code_name as code_name
+            </when>
+            <when test= "lang != null and lang.equals('en')">
+            , case when code_name_en is null or code_name_en = '' then code_name else code_name_en end as code_name
+            </when>
+            <when test= "lang != null and lang.equals('ja')">
+            , case when code_name_ja is null or code_name_ja = '' then code_name else code_name_ja end as code_name
+            </when>
+            <when test= "lang != null and lang.equals('zh_cn')">
+            , case when code_name_zh_cn is null or code_name_zh_cn = '' then code_name else code_name_zh_cn end as code_name
+            </when>
+            <when test= "lang != null and lang.equals('zh_tw')">
+            , case when code_name_zh_tw is null or code_name_zh_tw = '' then code_name else code_name_zh_tw end as code_name
+            </when>
+            <otherwise>
+            , code_name as code_name
+            </otherwise>
+        </choose>
+		    , code_name_en
+		    , code_name_ja
+		    , code_name_zh_cn
+		    , code_name_zh_tw
+		    , attr_val1
+		    , attr_val2
+		    , attr_val3
+		    , attr_val4
+		    , sort_order
+		    , use_flag
+		    , description
+		  from sys_code_mst
+        <where>
+		 
+		<if test='srchCodeGrpCd != null and !"".equals(srchCodeGrpCd)'>
+           and code_grp_cd = #{srchCodeGrpCd}
+        </if>
+		<if test='attrVal1 != null and !"".equals(attrVal1)'>
+           and attr_val1 = #{attrVal1}
+        </if>
+		<if test='attrVal2 != null and !"".equals(attrVal2)'>
+           and attr_val2 = #{attrVal2}
+        </if>
+		<if test='attrVal3 != null and !"".equals(attrVal3)'>
+           and attr_val3 = #{attrVal3}
+        </if>
+		<if test='srchUseFlag != null and !"".equals(srchUseFlag)'>
+           and use_flag = #{srchUseFlag}
+        </if>
+		<if test='codeGroupCds != null and codeGroupCds.length > 0'>
+           and code_grp_cd in
+          <foreach item="item" index="index" collection="codeGroupCds" open="(" separator="," close=")">
+           #{item}
+           </foreach>
+        </if>
+        </where>
+		 order by sort_order 
+	</select>
+	<select id="selectCodeMst" resultType="com.psm.boot.sys.model.CodeMstModel">
+		/* CodeMapper.selectCodeMst */
+		select
+		    code_grp_cd
+		    , code
+		    , code_name as code_name_kr
+        <choose>
+            <when test= "lang != null and lang.equals('kr')">
+            , code_name as code_name
+            </when>
+            <when test= "lang != null and lang.equals('en')">
+            , case when code_name_en is null or code_name_en = '' then code_name else code_name_en end as code_name
+            </when>
+            <when test= "lang != null and lang.equals('ja')">
+            , case when code_name_ja is null or code_name_ja = '' then code_name else code_name_ja end as code_name
+            </when>
+            <when test= "lang != null and lang.equals('zh_cn')">
+            , case when code_name_zh_cn is null or code_name_zh_cn = '' then code_name else code_name_zh_cn end as code_name
+            </when>
+            <when test= "lang != null and lang.equals('zh_tw')">
+            , case when code_name_zh_tw is null or code_name_zh_tw = '' then code_name else code_name_zh_tw end as code_name
+            </when>
+            <otherwise>
+            , code_name as code_name
+            </otherwise>
+        </choose>
+		    , attr_val1
+		    , attr_val2
+		    , attr_val3
+		    , attr_val4
+		    , sort_order
+		    , use_flag
+		    , description
+		  from sys_code_mst
+		 where code_grp_cd = #{srchCodeGrpCd}
+		   and code = #{srchCode}
+	</select>
+	<insert id="insertCodeMst">
+		/* CodeMapper.insertCodeMst */
+		insert into sys_code_mst
+		(
+		    code_grp_cd
+		    , code
+		    , code_name
+		    , code_name_en
+		    , code_name_ja
+		    , code_name_zh_cn
+		    , code_name_zh_tw
+		    , attr_val1
+		    , attr_val2
+		    , attr_val3
+		    , attr_val4
+		    , sort_order
+		    , use_flag
+		    , description
+		)
+		 values (
+		    #{codeGrpCd}
+		    , #{code}
+		    , #{codeNameKr}
+		    , #{codeNameEn}
+		    , #{codeNameJa}
+		    , #{codeNameZhCn}
+		    , #{codeNameZhTw}
+		    , #{attrVal1}
+		    , #{attrVal2}
+		    , #{attrVal3}
+		    , #{attrVal4}
+		    , #{sortOrder}
+		    , #{useFlag}
+		    , #{description}
+		)
+	</insert>
+	<update id="updateCodeMst">
+		/* CodeMapper.updateCodeMst */
+		update sys_code_mst
+		   set code_name = #{codeNameKr}
+		    , code_name_en = #{codeNameEn}
+		    , code_name_ja = #{codeNameJa}
+		    , code_name_zh_cn = #{codeNameZhCn}
+		    , code_name_zh_tw = #{codeNameZhTw}
+		    , attr_val1 = #{attrVal1}
+		    , attr_val2 = #{attrVal2}
+		    , attr_val3 = #{attrVal3}
+		    , attr_val4 = #{attrVal4}
+		    , sort_order = #{sortOrder}
+		    , use_flag = #{useFlag}
+		    , description = #{description}
+	     where code_grp_cd = #{codeGrpCd}
+	       and code = #{code}
+	</update>
+	<delete id="deleteCodeMst">
+		/* CodeMapper.deleteCodeMst */
+		delete from sys_code_mst
+	     where code_grp_cd = #{codeGrpCd}
+	     and code = #{code}
+	</delete>
+</mapper>

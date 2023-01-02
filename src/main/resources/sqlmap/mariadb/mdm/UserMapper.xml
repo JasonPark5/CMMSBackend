@@ -1,0 +1,305 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace= "com.psm.boot.mdm.mapper.UserMapper">
+    
+    <select id="getUsers" resultType="com.psm.boot.mdm.model.UserModel">
+        /* UserMapper.getUsers [UserMapper.xml] */
+        SELECT mu.user_id as id
+              ,mu.user_id
+              ,mu.emp_no
+              ,mu.user_name
+              ,mu.login_id
+              ,mu.dept_cd
+              ,md.dept_name
+              ,md.plant_cd
+              ,plant.code_name as plant_name
+              ,mu.sex_cd
+              ,fn_GetCommCdNm('SEX_CD',mu.sex_cd,#{lang})  as sex_name
+              ,mu.mobile_no
+              ,mu.birth_date
+              ,mu.email
+              ,mu.job_cd
+              ,mu.spot_cd
+              ,mu.job_kind_cd
+              ,mu.job_kind_grade_cd
+              ,fn_GetCommCdNm('JOB_KIND_CD',mu.job_kind_cd,#{lang})  as job_kind_name
+              ,fn_GetCommCdNm('JOB_KIND_GRADE_CD',mu.job_kind_grade_cd,#{lang})  as job_kind_grade_name
+              ,fn_GetCommCdNm('JOB_CD',mu.job_cd,#{lang})  as jobName
+              ,fn_GetCommCdNm('SPOT_CD',mu.spot_cd,#{lang})  as spotName
+              ,mu.retire_flag
+              ,mu.retire_date
+              ,mu.checkup_cycle_cd
+              ,mu.reg_user_id
+              ,mu.reg_dt
+              ,mu.chg_user_id
+              ,mu.chg_dt
+          FROM mdm_user mu
+         INNER JOIN mdm_dept md ON mu.dept_cd = md.dept_cd
+         INNER JOIN sys_code_mst plant ON md.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+        <where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           and md.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='deptCd != null and !"".equals(deptCd)'>
+           and md.dept_cd = #{deptCd}
+        </if>
+        <if test='userName != null and !"".equals(userName)'>
+            and mu.user_name like concat('%',#{userName},'%')
+        </if>
+        <if test='retireFlag != null and !"".equals(retireFlag)'>
+            and mu.retire_flag = #{retireFlag}
+        </if>
+        <if test='jobKindCds != null and jobKindCds.length > 0'>
+           and mu.job_kind_cd in 
+           <foreach collection="jobKindCds" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        </where>
+        order by md.plant_cd, mu.dept_cd, mu.user_name
+    </select>
+    
+    <select id="getUser" resultType="com.psm.boot.mdm.model.UserModel">
+        /* UserMapper.getUser [UserMapper.xml] */
+        SELECT mu.user_id
+              ,mu.emp_no
+              ,mu.user_name
+              ,mu.login_id
+              ,mu.dept_cd
+              ,md.dept_name 
+              ,md.plant_cd 
+              ,mu.sex_cd
+              ,mu.mobile_no
+              ,mu.birth_date
+              ,mu.email
+              ,mu.job_cd
+              ,mu.spot_cd
+              ,mu.retire_flag
+              ,mu.checkup_cycle_cd
+              ,mu.retire_date
+              ,mu.job_kind_cd
+              ,mu.job_kind_grade_cd
+              ,mu.reg_user_id
+              ,mu.reg_dt
+              ,mu.chg_user_id
+              ,mu.chg_dt
+              ,fn_GetAuthPlant(mu.user_id) as plant_cds
+              ,dass.dashboard_id
+              ,dass.url
+              ,dass.menu_nm
+          FROM mdm_user mu
+         INNER JOIN mdm_dept md ON mu.dept_cd = md.dept_cd
+         left outer join (
+			select
+				#{userId} as user_id
+				, das.dashboard_id
+				, sm.url 
+				, sm.menu_nm 
+			from sys_menu sm 
+			inner join
+			(
+				select
+				    dashboard_id
+				  from sys_auth_grp
+				 where sys_auth_grp_id in (
+					select
+						sau.sys_auth_grp_id 
+					  from sys_auth_user sau inner join mdm_user mu 
+					    on sau.user_id = mu.user_id 
+					   and sau.user_id = #{userId}
+					 
+					 UNION 
+					 
+					select
+						sad.sys_auth_grp_id 
+					  from sys_auth_dept sad inner join mdm_dept md
+					    on sad.dept_cd = md.dept_cd 
+					 inner join mdm_user mu 
+					    on md.dept_cd = mu.dept_cd 
+					   and mu.user_id = #{userId}
+					 
+					 UNION 
+					 
+					select 
+						sys_auth_grp_id
+					  from sys_auth_grp
+					 where default_flag = 'Y'
+					   and use_flag = 'Y'
+				 )
+				 order by dashboard_order asc
+				 limit 1
+			 ) das 
+			 on sm.sys_menu_id = das.dashboard_id
+         ) dass
+         on mu.user_id = dass.user_id
+         WHERE mu.user_id = #{userId}
+    </select>
+    <select id="getFindUserId" resultType="String">
+        /* UserMapper.getFindUserId [UserMapper.xml] */
+        SELECT mu.user_id
+        FROM mdm_user mu
+        WHERE mu.user_name = #{userName}
+          and mu.birth_date = date_format(#{birthDate}, '%Y-%m-%d')
+    </select>
+
+    <select id="getFindUser" resultType="com.psm.boot.mdm.model.UserModel">
+        /* UserMapper.getFindUser [UserMapper.xml] */
+        SELECT mu.user_id
+             ,mu.emp_no
+             ,mu.user_name
+             ,mu.login_id
+             ,mu.dept_cd
+             ,md.dept_name
+             ,md.plant_cd
+             ,mu.sex_cd
+             ,fn_GetCommCdNm('SEX_CD',mu.sex_cd,'kr')  as sex_name
+             ,mu.mobile_no
+             ,mu.birth_date
+             ,mu.email
+             ,mu.job_cd
+             ,mu.spot_cd
+             ,fn_GetCommCdNm('JOB_CD',mu.job_cd,'kr')  as jobName
+             ,fn_GetCommCdNm('SPOT_CD',mu.spot_cd,'kr')  as spotName
+             ,mu.job_kind_cd
+             ,mu.job_kind_grade_cd
+             ,fn_GetCommCdNm('JOB_KIND_CD',mu.job_kind_cd,#{lang})  as job_kind_name
+             ,fn_GetCommCdNm('JOB_KIND_GRADE_CD',mu.job_kind_grade_cd,#{lang})  as job_kind_grade_name
+             ,mu.retire_flag
+             ,mu.retire_date
+             ,mu.checkup_cycle_cd
+             ,group_concat(senior.senior_name) as senior_name
+        FROM mdm_user mu
+                 INNER JOIN mdm_dept md ON mu.dept_cd = md.dept_cd
+                 LEFT OUTER JOIN (select msd.senior_name, msds.senior_user_id, msd.senior_id, msds.dismissal_flag, msd.use_flag
+                                  from mdm_senior_dismissal_status msds
+                                           inner JOIN mdm_senior_dismissal msd on msds.senior_id = msd.senior_id
+                                      and msds.dismissal_flag = 'N'
+                                      and msd.use_flag = 'Y'
+        ) senior on mu.user_id = senior.senior_user_id
+        WHERE mu.emp_no = #{empNo}
+            limit 1;
+    </select>
+    <select id="checkLoginId" resultType="int">
+        /* UserMapper.checkLoginId */
+        SELECT count(*) as cnt
+        FROM mdm_user
+        WHERE login_id = #{loginId} or emp_no = #{empNo}
+    </select>
+	<insert id="insertUser">
+        /* UserMapper.insertUser */
+        <selectKey keyProperty="userId" resultType="String" order="BEFORE">
+            select seq_nextval('USER_ID')
+        </selectKey>
+		insert into mdm_user
+		(
+		    user_id
+		    , emp_no
+		    , user_name
+		    , login_id
+		    , login_pwd
+		    , dept_cd
+		    , sex_cd
+		    , mobile_no
+		    , birth_date
+		    , email
+		    , job_cd
+		    , spot_cd
+            , job_kind_cd
+            , job_kind_grade_cd
+		    , retire_flag
+		    , retire_date
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{userId}
+		    , #{empNo}
+		    , #{userName}
+		    , #{loginId}
+		    , #{loginPwd}
+		    , #{deptCd}
+		    , #{sexCd}
+		    , #{mobileNo}
+		    , #{birthDate}
+		    , #{email}
+		    , #{jobCd}
+            , #{jobKindCd}
+            , #{jobKindGradeCd}
+		    , #{spotCd}
+		    , #{retireFlag}
+		    , #{retireDate}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateUser">
+        /* UserMapper.updateUser */
+		update mdm_user
+		   set emp_no = #{empNo}
+		    , user_name = #{userName}
+		    , login_id = #{loginId}
+        <if test='loginPwd != null and !"".equals(loginPwd)'>
+            , llogin_pwd = #{loginPwd}
+        </if>
+		    , dept_cd = #{deptCd}
+		    , sex_cd = #{sexCd}
+		    , mobile_no = #{mobileNo}
+		    , birth_date = #{birthDate}
+		    , email = #{email}
+		    , job_cd = #{jobCd}
+		    , spot_cd = #{spotCd}
+            , job_kind_cd = #{jobKindCd}
+            , job_kind_grade_cd = #{jobKindGradeCd}
+		    , retire_flag = #{retireFlag}
+		    , retire_date = #{retireDate}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where user_id = #{userId}
+	</update>
+    <update id="updateCycleUser">
+        /* UserMapper.updateCycleUser */
+        update mdm_user
+        set checkup_cycle_cd = #{checkupCycleCd}
+          , chg_user_id = #{chgUserId}
+          , chg_dt = #{chgDt}
+        where user_id = #{userId}
+    </update>
+	<delete id="deleteUser">
+        /* UserMapper.deleteUser */
+		delete from mdm_user
+		 where user_id = #{userId}
+	</delete>
+	
+    <select id="checkLoginPw" resultType="com.psm.boot.mdm.model.UserModel">
+        /* UserMapper.checkLoginPw */
+        SELECT login_pwd
+        FROM mdm_user
+        WHERE user_id = #{userId}
+    </select>
+    <select id="checkLoginPwInit" resultType="com.psm.boot.mdm.model.UserModel">
+        /* UserMapper.checkLoginPwInit */
+        SELECT user_id, login_pwd
+        FROM mdm_user
+        WHERE login_id = #{loginId}
+    </select>
+	<update id="updateUserPw">
+        /* UserMapper.updateUserPw */
+		update mdm_user
+		   set login_pwd = #{loginPwd}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where user_id = #{userId}
+	</update>
+	<update id="updateUserPwdReset">
+		/* UserMapper.updateUserPwdReset */
+		update mdm_user
+		   set login_pwd = #{password}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where user_id = #{userId}
+	</update>
+</mapper>

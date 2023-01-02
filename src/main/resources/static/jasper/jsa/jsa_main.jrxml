@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="jsa_main" pageWidth="840" pageHeight="842" columnWidth="820" leftMargin="10" rightMargin="10" topMargin="10" bottomMargin="10" uuid="9bb9f344-01c4-4eff-931f-b325b7f78c3b">
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
+	<parameter name="subreport_dir" class="java.lang.String"/>
+	<parameter name="regUserName" class="java.lang.String"/>
+	<parameter name="regDt" class="java.lang.String"/>
+	<parameter name="assessmentManageUserName" class="java.lang.String"/>
+	<parameter name="assessDeptName" class="java.lang.String"/>
+	<parameter name="assessUserName" class="java.lang.String"/>
+	<parameter name="processName" class="java.lang.String"/>
+	<parameter name="assessTypes" class="net.sf.jasperreports.engine.JRDataSource"/>
+	<parameter name="scenarios" class="net.sf.jasperreports.engine.JRDataSource"/>
+	<parameter name="workerCount" class="java.lang.String"/>
+	<parameter name="jobName" class="java.lang.String"/>
+	<parameter name="assessmentDate" class="java.lang.String"/>
+	<parameter name="sheetIndex" class="java.lang.String"/>
+	<parameter name="assessmentName" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[]]>
+	</queryString>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="40" splitType="Stretch">
+			<textField>
+				<reportElement x="160" y="0" width="500" height="40" uuid="f34441a3-2c4a-4c15-b327-e8621b4d3189"/>
+				<box>
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="19" isBold="true" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["위 험 성 평 가 표"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement positionType="Float" mode="Opaque" x="0" y="0" width="80" height="20" forecolor="#FFFFFF" backcolor="#574848" uuid="153aef96-1b1d-407c-a668-a9843a4bba93"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" isBold="true" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[번호]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="20" width="80" height="20" forecolor="#FFFFFF" backcolor="#574848" uuid="8c833978-e238-42e7-b2a5-9c5fbaa736ac"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" isBold="true" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[작성일]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="80" y="0" width="80" height="20" uuid="48e987bf-ebc6-4df3-9f59-d7cd5dbd4e39"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{sheetIndex}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="80" y="20" width="80" height="20" uuid="fffc358f-316f-41c2-b48b-bc03fd06468c"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{regDt}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="660" y="0" width="80" height="20" forecolor="#FFFFFF" backcolor="#574848" uuid="d9a17fff-bdd5-4cf0-a348-f53f732cd28f"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" isBold="true" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[작성자]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="740" y="0" width="80" height="20" uuid="8ff1f009-00ce-4ab5-a25e-c9aec9c601fa"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{regUserName}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="660" y="20" width="80" height="20" forecolor="#FFFFFF" backcolor="#574848" uuid="4c1ac7d3-2417-4295-a08e-9a90c07ea4a9"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" isBold="true" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[주관자]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="740" y="20" width="80" height="20" uuid="5ce43104-710e-4246-babf-85de43bf6162"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{assessmentManageUserName}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<detail>
+		<band height="40" splitType="Stretch">
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="0" width="80" height="20" forecolor="#FFFFFF" backcolor="#574848" uuid="72aeebb3-cf12-4159-a7b5-87ef9f2a0bd6"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" isBold="true" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[평가부서]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="280" y="0" width="80" height="20" forecolor="#FFFFFF" backcolor="#574848" uuid="0eb78cf6-00c7-4e85-aa7f-0f2c2ffa21ad"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" isBold="true" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[대상공정]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="555" y="0" width="80" height="20" forecolor="#FFFFFF" backcolor="#574848" uuid="21b3f681-da03-4184-8b86-2452df1e5c56"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" isBold="true" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[작업명]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="80" y="0" width="200" height="20" uuid="b4f2593b-8baf-4e7c-af72-7b1e3f350448"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{assessDeptName}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="360" y="0" width="195" height="20" uuid="fb98a3f3-2ee0-4f9d-9795-846bff85162d">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{processName}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="635" y="0" width="185" height="20" uuid="bf4bb082-ab4c-4991-81b5-dcb07daf990d">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{jobName}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="280" y="20" width="80" height="20" forecolor="#FFFFFF" backcolor="#574848" uuid="348c1530-cc9c-420d-9456-5f96096544e5"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" isBold="true" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[평가담당자]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="360" y="20" width="195" height="20" uuid="fa124ac5-ff2e-4721-bffd-6a0d09bd4d47">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{assessUserName}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="20" width="80" height="20" forecolor="#FFFFFF" backcolor="#574848" uuid="010c9179-ae6f-4fd3-87cf-1216641a91f6"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" isBold="true" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[평가기간]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="80" y="20" width="200" height="20" uuid="03dc31b1-5857-40dd-a96b-1cef25196a72">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{assessmentDate}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="555" y="20" width="80" height="20" forecolor="#FFFFFF" backcolor="#574848" uuid="f9a6dd62-d3ab-4f71-b786-6a9aeba59aa4"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" isBold="true" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[작업인원]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="635" y="20" width="185" height="20" uuid="7839c2a2-923f-49ed-a707-efbcddc77361">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{workerCount}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="20" splitType="Stretch">
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="555" y="0" width="80" height="20" forecolor="#FFFFFF" backcolor="#574848" uuid="0bb86683-6c56-4065-a5b8-c83f1922cc62"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" isBold="true" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[평가 구분]]></text>
+			</staticText>
+			<frame>
+				<reportElement x="635" y="0" width="185" height="20" uuid="24f7b484-2c7c-463a-8081-1415ce6c0810"/>
+				<box>
+					<pen lineWidth="0.25"/>
+				</box>
+				<subreport>
+					<reportElement stretchType="ElementGroupBottom" x="0" y="0" width="185" height="20" uuid="781f1591-39d0-4532-b4a6-a1e7ebf595d9">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<dataSourceExpression><![CDATA[$P{assessTypes}]]></dataSourceExpression>
+					<subreportExpression><![CDATA[$P{subreport_dir}+"jsa_assess_type.jasper"]]></subreportExpression>
+				</subreport>
+			</frame>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="80" height="20" forecolor="#FFFFFF" backcolor="#574848" uuid="e53f7e5d-076d-475b-a768-9d4f29f55022"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" isBold="true" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<text><![CDATA[평가명]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="80" y="0" width="475" height="20" uuid="f1515370-c606-44c3-9705-fccdb623c895">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="NanumGothic" size="8" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{assessmentName}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="30">
+			<frame>
+				<reportElement x="0" y="10" width="820" height="20" uuid="b33dd559-4fc8-4097-ad59-5c895403740c"/>
+				<box>
+					<pen lineWidth="0.25"/>
+				</box>
+				<subreport>
+					<reportElement stretchType="ElementGroupHeight" x="0" y="0" width="820" height="20" uuid="0b78a8dd-709c-4da5-9efa-9a1fca31ef19"/>
+					<dataSourceExpression><![CDATA[$P{scenarios}]]></dataSourceExpression>
+					<subreportExpression><![CDATA[$P{subreport_dir}+"jsa_scenario.jasper"]]></subreportExpression>
+				</subreport>
+			</frame>
+		</band>
+	</detail>
+</jasperReport>

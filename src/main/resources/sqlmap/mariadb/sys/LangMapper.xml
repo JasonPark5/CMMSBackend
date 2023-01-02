@@ -1,0 +1,46 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace= "com.psm.boot.sys.mapper.LangMapper">
+    
+<!--     <select id="getLangInfoLabel" resultType="com.psm.boot.sys.model.LblDtlModel"> -->
+    <select id="getLangInfoLabel" resultType="HashMap">
+        /* UserLangMapper.getLangInfoLabel [UserLang.xml] */
+        SELECT mst_cd as mstCd
+              ,lbl_cd as lblCd
+              ,case when 'kr' = #{lang} then lbl_val
+                    when 'en' = #{lang} then lbl_val_en
+                    when 'ja' = #{lang} then lbl_val_ja
+                    when 'zh_cn' = #{lang} then lbl_val_zh_cn
+                    when 'zh_tw' = #{lang} then lbl_val_zh_tw
+                    else ''
+               end as lblConversionVal
+          FROM sys_lbl_dtl
+        <where>
+        <if test= 'divide != null and !"".equals(divide)'>
+           AND mst_cd = #{divide}
+        </if>
+        </where>
+    </select>
+    
+<!--     <select id="getLangInfoMessage" resultType="com.psm.boot.sys.model.MsgDtlModel"> -->
+    <select id="getLangInfoMessage" resultType="HashMap">
+        /* UserLangMapper.getLangInfoMessage [UserLang.xml] */
+        SELECT mst_cd as mstCd
+              ,msg_cd as msgCd
+              ,case when 'kr' = #{lang} then msg_val
+                    when 'en' = #{lang} then msg_val_en
+                    when 'ja' = #{lang} then msg_val_ja
+                    when 'zh_cn' = #{lang} then msg_val_zh_cn
+                    when 'zh_tw' = #{lang} then msg_val_zh_tw
+                    else ''
+               end as msgConversionVal
+          FROM sys_msg_dtl cmd
+        <where>
+        <if test= 'divide != null and !"".equals(divide)'>
+           AND mst_cd = #{divide}
+        </if>
+        </where>
+    </select>
+
+</mapper>

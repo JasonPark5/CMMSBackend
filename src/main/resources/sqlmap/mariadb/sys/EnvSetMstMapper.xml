@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sys.mapper.EnvSetMstMapper">
+	<select id="getEnvSetMsts" resultType="com.psm.boot.sys.model.EnvSetMstModel">
+		/* EnvSetMstMapper.getEnvSetMsts */
+		select
+		    env_cd
+		    , env_name
+		    , description
+		    , attr_val01
+		    , attr_val02
+		    , attr_val03
+		    , attr_val04
+		    , use_flag
+		  from sys_env_set_mst
+		 <where>
+         <if test='useFlag != null and !"".equals(useFlag)'>
+            and use_flag = #{useFlag}
+         </if>
+         </where>
+		 order by env_cd
+	</select>
+	<select id="getEnvSetMst" resultType="com.psm.boot.sys.model.EnvSetMstModel">
+		/* EnvSetMstMapper.getEnvSetMst */
+		select
+		    env_cd
+		    , env_name
+		    , description
+		    , attr_val01
+		    , attr_val02
+		    , attr_val03
+		    , attr_val04
+		    , use_flag
+		  from sys_env_set_mst
+		 where env_cd = #{envCd}
+	</select>
+	<insert id="insertEnvSetMst">
+		/* EnvSetMstMapper.insertEnvSetMst */
+		insert into sys_env_set_mst
+		(
+		    env_cd
+		    , env_name
+		    , description
+		    , attr_val01
+		    , attr_val02
+		    , attr_val03
+		    , attr_val04
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{envCd}
+		    , #{envName}
+		    , #{description}
+		    , #{attrVal01}
+		    , #{attrVal02}
+		    , #{attrVal03}
+		    , #{attrVal04}
+		    , #{useFlag}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateEnvSetMst">
+		/* EnvSetMstMapper.updateEnvSetMst */
+		update sys_env_set_mst
+		   set env_name = #{envName}
+		    , description = #{description}
+		    , attr_val01 = #{attrVal01}
+		    , attr_val02 = #{attrVal02}
+		    , attr_val03 = #{attrVal03}
+		    , attr_val04 = #{attrVal04}
+		    , use_flag = #{useFlag}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where env_cd = #{envCd}
+	</update>
+	<delete id="deleteEnvSetMst">
+		/* EnvSetMstMapper.deleteEnvSetMst */
+		delete from sys_env_set_mst
+		 where env_cd = #{envCd}
+	</delete>
+</mapper>

@@ -1,0 +1,246 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.wod.mapper.WorkRequestMapper">
+    <select id="getWorkRequests" resultType="com.psm.boot.wod.model.WorkRequestModel">
+        /* WorkRequestMapper.getWorkRequests */
+		select
+		    wwr.plant_cd
+            , plant.code_name as plant_name
+		    , wwr.wo_request_id
+		    , wwr.wo_request_name
+		    , fn_GetCommCdNm('WO_WORK_TYPE_CD',wwr.wo_work_type_cd,#{lang}) as wo_work_type_name
+		    , wwr.dept_cd
+		    , md.dept_name
+		    , depts.dept_cds
+		    , depts.dept_names
+		    , wwr.wo_work_type_cd
+		    , wwr.equipment_cd
+		    , me.equipment_name
+		    , wwr.func_location_cd
+		    , fn_GetCommCdNm('WO_WORK_REQ_STEP_CD',wwr.wo_work_req_step_cd,#{lang}) as wo_work_req_step_name
+		    , wwr.wo_work_req_step_cd
+		    , mfl.func_location_name
+		    , wwr.remark
+		    , wwr.user_id
+		    , mu.user_name
+		    , wwr.wo_request_dt
+	        -- [S]결재현황확인용 값
+	        ,appr.sys_approval_request_id
+	        ,appr.approval_type_cd
+	        ,appr.approval_status_cd
+	        ,fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,'kr') as approval_status_name
+	        -- [E]결재현황확인용 값
+		  from wod_work_request wwr
+         inner join sys_code_mst plant 
+            on wwr.plant_cd = plant.code 
+           and plant.code_grp_cd = 'PLANT_CD'
+         inner join mdm_user mu
+            on wwr.user_id = mu.user_id
+         inner join mdm_dept md
+            on wwr.dept_cd = md.dept_cd
+         left outer join mdm_func_location mfl 
+            on wwr.func_location_cd = mfl.func_location_cd
+         left outer join mdm_equipment me 
+            on wwr.equipment_cd = me.equipment_cd
+		-- [S]결재현황확인용 join
+		left outer join (
+			select
+			sac.approval_conn_id
+			, sac.approval_type_cd
+			, sar.approval_status_cd
+			, sac.sys_approval_request_id
+			from sys_approval_connect sac inner join sys_approval_request sar
+			on sac.sys_approval_request_id = sar.sys_approval_request_id
+			and sac.approval_type_cd = 'APTC000004'
+		) appr
+		on wwr.wo_request_id = appr.approval_conn_id
+		-- [E]결재현황확인용 join
+         left outer join (
+         	select 
+         		wo_request_id 
+         		, GROUP_CONCAT(wwri.dept_cd) as dept_cds
+         		, GROUP_CONCAT(md.dept_name) as dept_names
+         	from wod_work_request_dept wwri 
+           inner join mdm_dept md 
+              on wwri.dept_cd = md.dept_cd 
+         	group by wo_request_id
+         ) depts
+            on wwr.wo_request_id = depts.wo_request_id
+        <where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and wwr.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='workDeptCd != null and !"".equals(workDeptCd)'>
+            and depts.dept_cds like concat('%',#{workDeptCd},'%')
+        </if>
+        <if test='reqDeptCd != null and !"".equals(reqDeptCd)'>
+            and wwr.dept_cd = #{reqDeptCd}
+        </if>
+        <if test='woWorkReqStepCd != null and !"".equals(woWorkReqStepCd)'>
+        	and wwr.wo_work_req_step_cd = #{woWorkReqStepCd}
+        </if>
+        <if test='requestDts != null and requestDts.length > 0 and requestDts[0] != null and requestDts[1] != null'>
+          and wwr.wo_request_dt between 
+          <foreach collection="requestDts" item="requestDt" index= "index">
+            <if test='0 eq index'>
+              #{requestDt}
+            </if>
+            <if test='1 eq index'>
+              and #{requestDt}
+            </if>
+          </foreach>
+        </if>
+        </where>
+		 order by wwr.reg_dt desc
+    </select>
+    <select id="getWorkRequest" resultType="com.psm.boot.wod.model.WorkRequestModel">
+        /* WorkRequestMapper.getWorkRequest */
+		select
+		    wwr.plant_cd
+		    , wwr.wo_request_id
+		    , wwr.wo_request_name
+		    , wwr.dept_cd
+		    , wwr.user_id
+		    , wwr.wo_request_dt
+		    , wwr.wo_work_type_cd
+		    , wwr.equipment_cd
+		    , wwr.func_location_cd
+		    , wwr.remark
+		    , wwr.wo_work_req_step_cd
+			-- [S]결재현황확인용 값
+			, appr.sys_approval_request_id
+			, appr.approval_type_cd
+			, appr.approval_status_cd
+	        , fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,'kr') as approval_status_name
+			-- [E]결재현황확인용 값
+			, md.user_name as chg_user_name
+			, wwr.chg_dt as chg_dt_str
+		  from wod_work_request wwr
+		-- [S]결재현황확인용 join
+		left outer join (
+			select
+			sac.approval_conn_id
+			, sac.approval_type_cd
+			, sar.approval_status_cd
+			, sac.sys_approval_request_id
+			from sys_approval_connect sac inner join sys_approval_request sar
+			on sac.sys_approval_request_id = sar.sys_approval_request_id
+			and sac.approval_type_cd = 'APTC000004'
+		) appr
+		on wwr.wo_request_id = appr.approval_conn_id
+		left outer join mdm_user md
+		  on wwr.chg_user_id = md.user_id
+		-- [E]결재현황확인용 join
+         where wo_request_id = #{woRequestId}
+    </select>
+	<insert id="insertWorkRequest">
+		/* WorkRequestMapper.insertWorkRequest */
+        <selectKey keyProperty="woRequestId" resultType="String" order="BEFORE">
+            select seq_nextval('WO_REQUEST_ID')
+        </selectKey>
+		insert into wod_work_request
+		(
+		    plant_cd
+		    , wo_request_id
+		    , wo_request_name
+		    , dept_cd
+		    , user_id
+		    , wo_request_dt
+		    , wo_work_type_cd
+		    , equipment_cd
+		    , func_location_cd
+		    , remark
+		    , wo_work_req_step_cd
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{plantCd}
+		    , #{woRequestId}
+		    , #{woRequestName}
+		    , #{deptCd}
+		    , #{userId}
+		    , #{woRequestDt}
+		    , #{woWorkTypeCd}
+		    , #{equipmentCd}
+		    , #{funcLocationCd}
+		    , #{remark}
+		    , #{woWorkReqStepCd}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateWorkRequest">
+		/* WorkRequestMapper.updateWorkRequest */
+		update wod_work_request
+		   set wo_request_name = #{woRequestName}
+		    , dept_cd = #{deptCd}
+		    , user_id = #{userId}
+		    , wo_request_dt = #{woRequestDt}
+		    , wo_work_type_cd = #{woWorkTypeCd}
+		    , equipment_cd = #{equipmentCd}
+		    , func_location_cd = #{funcLocationCd}
+		    , remark = #{remark}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where wo_request_id = #{woRequestId}
+	</update>
+	<update id="updateWorkRequestStep">
+		/* WorkRequestMapper.updateWorkRequestStep */
+		update wod_work_request
+		   set wo_work_req_step_cd = #{woWorkReqStepCd}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where wo_request_id = #{woRequestId}
+	</update>
+	<delete id="deleteWorkRequest">
+		/* WorkRequestMapper.deleteWorkRequest */
+		delete from wod_work_request
+		 where wo_request_id = #{woRequestId};
+		delete from wod_work_request_dept
+		 where wo_request_id = #{woRequestId};
+	</delete>
+	
+    <select id="getWorkRequestDepts" resultType="com.psm.boot.wod.model.WorkRequestDeptModel">
+        /* WorkRequestMapper.getWorkRequestDepts */
+		select
+		    md.plant_cd
+            , plant.code_name as plant_name
+		    , wwrd.wo_request_id
+		    , wwrd.dept_cd
+		    , md.dept_name
+		  from wod_work_request_dept wwrd
+         inner join mdm_dept md
+            on wwrd.dept_cd = md.dept_cd
+         inner join sys_code_mst plant 
+            on md.plant_cd = plant.code 
+           and plant.code_grp_cd = 'PLANT_CD'
+		 where wwrd.wo_request_id = #{woRequestId}
+		 order by wwrd.dept_cd
+    </select>
+	<insert id="insertWorkRequestDept">
+		/* WorkRequestMapper.insertWorkRequestDept */
+		insert into wod_work_request_dept
+		(
+		    wo_request_id
+		    , dept_cd
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{woRequestId}
+		    , #{deptCd}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<delete id="deleteWorkRequestDept">
+		/* WorkRequestMapper.deleteWorkRequestDept */
+		delete from wod_work_request_dept
+		 where wo_request_id = #{woRequestId}
+		   and dept_cd = #{deptCd}
+	</delete>
+</mapper>

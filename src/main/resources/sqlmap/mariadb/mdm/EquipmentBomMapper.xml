@@ -1,0 +1,90 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.mdm.mapper.EquipmentBomMapper">
+    <select id="getEquipmentBoms" resultType="com.psm.boot.mdm.model.EquipmentBomModel">
+        /* EquipmentBomMapper.getEquipmentBoms */
+		select
+		    plant_cd
+		    , equipment_bom_cd
+		    , equipment_cd
+		    , equipment_bom_type_cd
+		    , fn_GetCommCdNm('EQUIPMENT_BOM_TYPE_CD',equipment_bom_type_cd,#{lang}) as equipment_bom_type_name
+		    , equipment_bom_name
+		    , equipment_bom_conn_cd
+		    , up_equipment_bom_cd
+		    , use_flag
+		    , sort_order
+		  from mdm_equipment_bom
+        where equipment_cd = #{equipmentCd}
+          and use_flag = 'Y'
+         order by sort_order
+    </select>
+    <select id="getEquipmentBom" resultType="com.psm.boot.mdm.model.EquipmentBomModel">
+        /* EquipmentBomMapper.getEquipmentBom */
+		select
+		    plant_cd
+		    , equipment_bom_cd
+		    , equipment_cd
+		    , equipment_bom_type_cd
+		    , equipment_bom_name
+		    , equipment_bom_conn_cd
+		    , up_equipment_bom_cd
+		    , use_flag
+		    , sort_order
+		  from mdm_equipment_bom
+         where equipment_bom_cd = #{equipmentBomCd}
+    </select>
+	<insert id="insertEquipmentBom">
+		/* EquipmentBomMapper.insertEquipmentBom */
+        <selectKey keyProperty="equipmentBomCd" resultType="String" order="BEFORE">
+            select seq_nextval('EQUIPMENT_BOM_CD')
+        </selectKey>
+		insert into mdm_equipment_bom
+		(
+		    plant_cd
+		    , equipment_bom_cd
+		    , equipment_cd
+		    , equipment_bom_type_cd
+		    , equipment_bom_name
+		    , equipment_bom_conn_cd
+		    , up_equipment_bom_cd
+		    , use_flag
+		    , sort_order
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{plantCd}
+		    , #{equipmentBomCd}
+		    , #{equipmentCd}
+		    , #{equipmentBomTypeCd}
+		    , #{equipmentBomName}
+		    , #{equipmentBomConnCd}
+		    , #{upEquipmentBomCd}
+		    , 'Y'
+		    , #{sortOrder}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateEquipmentBom">
+		/* EquipmentBomMapper.updateEquipmentBom */
+		update mdm_equipment_bom
+		   set equipment_bom_type_cd = #{equipmentBomTypeCd}
+		    , equipment_bom_name = #{equipmentBomName}
+		    , equipment_bom_conn_cd = #{equipmentBomConnCd}
+		    , up_equipment_bom_cd = #{upEquipmentBomCd}
+		    , sort_order = #{sortOrder}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where equipment_bom_cd = #{equipmentBomCd}
+	</update>
+	<delete id="deleteEquipmentBom">
+		/* EquipmentBomMapper.deleteEquipmentBom */
+		update mdm_equipment_bom
+		   set use_flag = 'N'
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where equipment_bom_cd = #{equipmentBomCd}
+	</delete>
+</mapper>
