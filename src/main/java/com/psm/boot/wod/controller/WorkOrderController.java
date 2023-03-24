@@ -279,4 +279,13 @@ public class WorkOrderController {
 	public ResponseEntity<Integer> deleteWorkOrderPlanSwp(@RequestBody List<WorkOrderPlanSwpModel> model) throws Exception {
 		return ResponseEntity.ok(workOrderService.deleteWorkOrderPlanSwp(model));
 	}
+	/**
+	 * 기존 작업계획 가져오기
+	 * @param 
+	 * @return
+	 */
+	@PostMapping(value="/plan/all/othercopy")
+	public ResponseEntity<Integer> saveWorkOrderPlanAllOther(@RequestBody WorkOrderPlanModel model) throws Exception {
+		return ResponseEntity.ok(workOrderService.saveWorkOrderPlanAllOther(model));
+	}
 }

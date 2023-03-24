@@ -242,9 +242,6 @@
 		   set emp_no = #{empNo}
 		    , user_name = #{userName}
 		    , login_id = #{loginId}
-        <if test='loginPwd != null and !"".equals(loginPwd)'>
-            , llogin_pwd = #{loginPwd}
-        </if>
 		    , dept_cd = #{deptCd}
 		    , sex_cd = #{sexCd}
 		    , mobile_no = #{mobileNo}

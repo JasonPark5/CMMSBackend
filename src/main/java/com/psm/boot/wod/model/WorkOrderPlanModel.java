@@ -61,6 +61,7 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String woWorkPlanStepCd;
 	private String woWorkPlanStepName;
 
+	private String planDtm;
 	// 목표 시작일
 	private String planStartDtm;
 	private String planStartDt;
@@ -81,4 +82,6 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String mdmSwsId;
 
 	private String copyFlag;
+	
+	private String otherWorkPlanId;
 }

@@ -445,4 +445,58 @@ public class WorkOrderService {
 		workOrderMapper.saveWorkOrderPlanWorkerByCopy(model);
 		workOrderMapper.saveWorkOrderPlanToolByCopy(model);
 	}
+	@Transactional
+	public int saveWorkOrderPlanAllOther(WorkOrderPlanModel model) throws Exception {
+		int result = 0;
+		workOrderMapper.deleteWorkOrderPlanAll(model);
+		// 작업단계 저장
+		WorkOrderCriteria defaultParamStep = new WorkOrderCriteria();
+		defaultParamStep.setWorkPlanId(model.getOtherWorkPlanId());
+	    List<WorkOrderPlanStepModel> _modelStep = workOrderMapper.getWorkOrderPlanSteps(defaultParamStep);
+		for (WorkOrderPlanStepModel _domStep : _modelStep) {
+			_domStep.setWorkPlanId(model.getWorkPlanId());
+			_domStep.setMdmSwsStepName(_domStep.getMdmSwsStepName());
+			_domStep.setTermTm(_domStep.getTermTm());
+			_domStep.setSortOrder(_domStep.getSortOrder());
+			_domStep.setRegUserId(model.getRegUserId());
+			result += workOrderMapper.insertWorkOrderPlanStep(_domStep);
+		}
+		// 작업자재 저장
+		WorkOrderCriteria defaultParamMaterial = new WorkOrderCriteria();
+		defaultParamMaterial.setWorkPlanId(model.getOtherWorkPlanId());
+	    List<WorkOrderPlanMaterialModel> _modelMaterial = workOrderMapper.getWorkOrderPlanMaterials(defaultParamMaterial);
+		for (WorkOrderPlanMaterialModel _domMaterial : _modelMaterial) {
+			_domMaterial.setWorkPlanId(model.getWorkPlanId());
+			_domMaterial.setRegUserId(model.getRegUserId());
+			result += workOrderMapper.insertWorkOrderPlanMaterial(_domMaterial);
+		}
+		// 작업용역 저장
+		WorkOrderCriteria defaultParamService = new WorkOrderCriteria();
+		defaultParamService.setWorkPlanId(model.getOtherWorkPlanId());
+	    List<WorkOrderPlanServiceModel> _modelService = workOrderMapper.getWorkOrderPlanServices(defaultParamService);
+		for (WorkOrderPlanServiceModel _domService : _modelService) {
+			_domService.setWorkPlanId(model.getWorkPlanId());
+			_domService.setRegUserId(model.getRegUserId());
+			result += workOrderMapper.insertWorkOrderPlanService(_domService);
+		}
+		// 작업공구 저장
+		WorkOrderCriteria defaultParamTool = new WorkOrderCriteria();
+		defaultParamTool.setWorkPlanId(model.getOtherWorkPlanId());
+	    List<WorkOrderPlanToolModel> _modelTool = workOrderMapper.getWorkOrderPlanTools(defaultParamTool);
+		for (WorkOrderPlanToolModel _domTool : _modelTool) {
+			_domTool.setWorkPlanId(model.getWorkPlanId());
+			_domTool.setRegUserId(model.getRegUserId());
+			result += workOrderMapper.insertWorkOrderPlanTool(_domTool);
+		}
+		// 작업자 자격
+		WorkOrderCriteria defaultParamWorker = new WorkOrderCriteria();
+		defaultParamWorker.setWorkPlanId(model.getOtherWorkPlanId());
+	    List<WorkOrderPlanWorkerModel> _modelWorker = workOrderMapper.getWorkOrderPlanWorkers(defaultParamWorker);
+		for (WorkOrderPlanWorkerModel _domWorker : _modelWorker) {
+			_domWorker.setWorkPlanId(model.getWorkPlanId());
+			_domWorker.setRegUserId(model.getRegUserId());
+			result += workOrderMapper.insertWorkOrderPlanWorker(_domWorker);
+		}
+		return result;
+	}	
 }

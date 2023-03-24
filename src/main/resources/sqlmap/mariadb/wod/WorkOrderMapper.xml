@@ -55,6 +55,7 @@
 		    , wwpm.plan_start_dt
 		    , wwpm.plan_start_time
 		    , CONCAT_WS(' ', wwpm.plan_start_dt, wwpm.plan_start_time) as plan_start_dtm
+		    , CONCAT_WS('~', wwpm.plan_start_time, wwpm.plan_start_time) as plan_dtm
 		    , wwpm.plan_end_dt
 		    , wwpm.plan_end_time
 		    , CONCAT_WS(' ', wwpm.plan_end_dt, wwpm.plan_end_time) as plan_end_dtm
@@ -105,6 +106,18 @@
               and #{requestDt}
             </if>
           </foreach>
+        </if>
+        <if test='plantDts != null and plantDts.length > 0 and plantDts[0] != null and plantDts[1] != null'>
+          and (wwpm.plan_start_dt between 
+          <foreach collection="plantDts" item="plantDt" index= "index">
+            <if test='0 eq index'>
+              #{plantDt}
+            </if>
+            <if test='1 eq index'>
+              and #{plantDt}
+            </if>
+          </foreach> or wwpm.plan_start_dt is null)
+          
         </if>
         </where>
 		 order by wwpm.work_plan_id desc
@@ -1038,12 +1051,12 @@
 		    plant_cd
 		    , #{workPlanId}
 		    , #{workOrderNo}
-		    , work_plan_name
+		    , concat('[작업계획복사]',work_plan_name)
 		    , work_dept_cd
-		    , wo_request_id
+		    , null
 		    , req_dept_cd
 		    , req_user_id
-		    , req_dt
+		    , null
 		    , wo_work_type_cd
 		    , equipment_cd
 		    , func_location_cd
@@ -1051,7 +1064,7 @@
 		    , swp_flag
 		    , #{woWorkPlanStepCd}
 		    , #{regUserId}
-		    , mdm_sws_id
+		    , null
 		    , #{regUserId}
 		    , #{regDt}
 		    , 'Y'

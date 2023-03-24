@@ -36,16 +36,16 @@ public class EquipmentDailyItemModel extends BaseModel {
     private String checkItemCycleCd;
 
 	// 경고 상한값
-	private Long gaugeWarnUcl;
+	private float gaugeWarnUcl;
 	
 	// 경고 하한값
-	private Long gaugeWarnLcl;
+	private float gaugeWarnLcl;
 	
 	// 실행 상한값
-	private Long gaugeExecUcl;
+	private float gaugeExecUcl;
 	
 	// 실행 하한값
-	private Long gaugeExecLcl;
+	private float gaugeExecLcl;
 
     // 순번
     private int sortOrder;
