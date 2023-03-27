@@ -16,6 +16,7 @@ import com.psm.boot.mdm.model.SwsWorkerModel;
 import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.mapper.WorkOrderMapper;
 import com.psm.boot.wod.model.WorkOrderPlanAllModel;
+import com.psm.boot.wod.model.WorkOrderPlanCalendarModel;
 import com.psm.boot.wod.model.WorkOrderPlanCopyModel;
 import com.psm.boot.wod.model.WorkOrderPlanMaterialModel;
 import com.psm.boot.wod.model.WorkOrderPlanModel;
@@ -58,6 +59,9 @@ public class WorkOrderService {
 	// 작업계획
     public List<WorkOrderPlanModel> getWorkOrderPlans(WorkOrderCriteria defaultParam) throws Exception {
 		return workOrderMapper.getWorkOrderPlans(defaultParam);
+    }
+    public List<WorkOrderPlanCalendarModel> getWorkOrderPlansCalendar(WorkOrderCriteria defaultParam) throws Exception {
+		return workOrderMapper.getWorkOrderPlansCalendar(defaultParam);
     }
     public WorkOrderPlanModel getWorkOrderPlan(WorkOrderCriteria defaultParam) throws Exception {
 		return workOrderMapper.getWorkOrderPlan(defaultParam);

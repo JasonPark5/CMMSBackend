@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.psm.boot.wod.model.WorkOrderPlanAllModel;
+import com.psm.boot.wod.model.WorkOrderPlanCalendarModel;
 import com.psm.boot.wod.model.WorkOrderPlanCopyModel;
 import com.psm.boot.wod.model.WorkOrderPlanMaterialModel;
 import com.psm.boot.wod.model.WorkOrderPlanModel;
@@ -75,6 +76,10 @@ public class WorkOrderController {
     @GetMapping(value = "/plans")
 	public ResponseEntity<List<WorkOrderPlanModel>> getWorkOrderPlans(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(workOrderService.getWorkOrderPlans(defaultParam));
+	}
+    @GetMapping(value = "/plans/calendar")
+	public ResponseEntity<List<WorkOrderPlanCalendarModel>> getWorkOrderPlansCalendar(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderPlansCalendar(defaultParam));
 	}
     
     /**

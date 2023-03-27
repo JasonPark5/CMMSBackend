@@ -4,9 +4,10 @@ import java.util.List;
 
 import com.psm.boot.base.database.annotation.DefaultConnMapper;
 import com.psm.boot.wod.controller.WorkOrderCriteria;
+import com.psm.boot.wod.model.WorkOrderPlanCalendarModel;
+import com.psm.boot.wod.model.WorkOrderPlanCopyModel;
 import com.psm.boot.wod.model.WorkOrderPlanMaterialModel;
 import com.psm.boot.wod.model.WorkOrderPlanModel;
-import com.psm.boot.wod.model.WorkOrderPlanCopyModel;
 import com.psm.boot.wod.model.WorkOrderPlanServiceModel;
 import com.psm.boot.wod.model.WorkOrderPlanStepModel;
 import com.psm.boot.wod.model.WorkOrderPlanSwpModel;
@@ -30,6 +31,7 @@ public interface WorkOrderMapper {
 	
 	// 작업계획
 	List<WorkOrderPlanModel> getWorkOrderPlans(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderPlanCalendarModel> getWorkOrderPlansCalendar(WorkOrderCriteria defaultParam) throws Exception;
 	WorkOrderPlanModel getWorkOrderPlan(WorkOrderCriteria defaultParam) throws Exception;
 	int insertWorkOrderPlan(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlan(WorkOrderPlanModel model) throws Exception;

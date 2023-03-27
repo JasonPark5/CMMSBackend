@@ -122,6 +122,64 @@
         </where>
 		 order by wwpm.work_plan_id desc
     </select>
+    <select id="getWorkOrderPlansCalendar" resultType="com.psm.boot.wod.model.WorkOrderPlanCalendarModel">
+        /* WorkOrderMapper.getWorkOrderPlansCalendar */
+		select
+		    wwpm.plant_cd
+		    , plant.code_name as plant_name
+		    , wwpm.work_plan_id
+		    , wwpm.work_order_no
+		    , wwpm.work_plan_name as title
+		    , wwpm.work_dept_cd
+		    , md2.dept_name as work_dept_name
+		    , wwpm.wo_request_id
+		    , wwpm.wo_work_type_cd
+		    , fn_GetCommCdNm('WO_WORK_TYPE_CD',wwpm.wo_work_type_cd,'kr') as wo_work_type_name
+		    , wwpm.equipment_cd
+		    , me.equipment_name
+		    , wwpm.func_location_cd
+		    , mfl.func_location_name
+		    , wwpm.wo_work_plan_step_cd
+		    , fn_GetCommCdNm('WO_WORK_PLAN_STEP_CD',wwpm.wo_work_plan_step_cd,'kr') as wo_work_plan_step_name
+		    , wwpm.plan_start_dt
+		    , wwpm.plan_start_dt as start
+		    , wwpm.plan_start_dt as end
+		    , wwpm.copy_flag
+		  from wod_work_plan_mst wwpm 
+		 inner join sys_code_mst plant 
+		    on wwpm.plant_cd = plant.code 
+		   and plant.code_grp_cd = 'PLANT_CD'
+		 left outer join wod_work_result_mst wwrm 
+		 	on wwpm.work_plan_id  = wwrm.work_plan_id
+		 left outer join mdm_func_location mfl 
+		    on wwpm.func_location_cd = mfl.func_location_cd
+		 left outer join mdm_equipment me 
+		    on wwpm.equipment_cd = me.equipment_cd
+		 left outer join mdm_dept md2
+		    on wwpm.work_dept_cd = md2.dept_cd
+        where wwpm.plan_start_dt is not null
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and wwpm.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='workDeptCd != null and !"".equals(workDeptCd)'>
+            and wwpm.work_dept_cd = #{workDeptCd}
+        </if>
+        <if test='plantDts != null and plantDts.length > 0 and plantDts[0] != null and plantDts[1] != null'>
+          and (wwpm.plan_start_dt between 
+          <foreach collection="plantDts" item="plantDt" index= "index">
+            <if test='0 eq index'>
+              #{plantDt}
+            </if>
+            <if test='1 eq index'>
+              and #{plantDt}
+            </if>
+          </foreach>) 
+        </if>
+		 order by wwpm.plan_start_dt
+    </select>
     <select id="getWorkOrderPlan" resultType="com.psm.boot.wod.model.WorkOrderPlanModel">
         /* WorkOrderMapper.getWorkOrderPlan */
 		select
