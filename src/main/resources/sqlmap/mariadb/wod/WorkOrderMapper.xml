@@ -90,6 +90,9 @@
         <if test='workDeptCd != null and !"".equals(workDeptCd)'>
             and wwpm.work_dept_cd = #{workDeptCd}
         </if>
+        <if test='equipmentCd != null and !"".equals(equipmentCd)'>
+            and wwpm.equipment_cd = #{equipmentCd}
+        </if>
         <if test='reqDeptCd != null and !"".equals(reqDeptCd)'>
             and wwpm.req_dept_cd = #{reqDeptCd}
         </if>
