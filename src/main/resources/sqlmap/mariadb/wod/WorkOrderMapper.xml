@@ -43,7 +43,7 @@
 		    , mu1.user_name as req_user_name
 		    , wwpm.req_dt
 		    , wwpm.wo_work_type_cd
-		    , fn_GetCommCdNm('WO_WORK_TYPE_CD',wwpm.wo_work_type_cd,#{lang}) as wo_work_type_name
+		    , code1.code_name as wo_work_type_name
 		    , wwpm.equipment_cd
 		    , me.equipment_name
 		    , wwpm.func_location_cd
@@ -51,15 +51,9 @@
 		    , wwpm.remark
 		    , wwpm.swp_flag
 		    , wwpm.wo_work_plan_step_cd
-		    , fn_GetCommCdNm('WO_WORK_PLAN_STEP_CD',wwpm.wo_work_plan_step_cd,#{lang}) as wo_work_plan_step_name
-		    , wwpm.plan_start_dt
-		    , wwpm.plan_start_time
-		    , CONCAT_WS(' ', wwpm.plan_start_dt, wwpm.plan_start_time) as plan_start_dtm
-		    , CONCAT_WS('~', wwpm.plan_start_time, wwpm.plan_start_time) as plan_dtm
-		    , wwpm.plan_end_dt
-		    , wwpm.plan_end_time
-		    , CONCAT_WS(' ', wwpm.plan_end_dt, wwpm.plan_end_time) as plan_end_dtm
-		    , wwrm.result_start_dt 
+		    , code2.code_name as wo_work_plan_step_name
+		    , case when wwpm.plan_start_dt = wwpm.plan_end_dt then wwpm.plan_start_dt else CONCAT_WS('~', wwpm.plan_start_dt, wwpm.plan_end_dt) end as plan_dts
+		    , case when wwrm.result_start_dt = wwrm.result_end_dt then wwrm.result_start_dt else CONCAT_WS('~', wwrm.result_start_dt, wwrm.result_end_dt) end as result_dts
 		    , wwpm.mdm_sws_id
 		    , wwpm.copy_flag
 		  from wod_work_plan_mst wwpm 
@@ -80,6 +74,12 @@
 		    on wwpm.req_dept_cd = md1.dept_cd
 		 left outer join mdm_dept md2
 		    on wwpm.work_dept_cd = md2.dept_cd
+		 inner join sys_code_mst code1 
+		    on wwpm.wo_work_type_cd = code1.code 
+		   and code1.code_grp_cd = 'WO_WORK_TYPE_CD'
+		 inner join sys_code_mst code2 
+		    on wwpm.wo_work_plan_step_cd = code2.code 
+		   and code2.code_grp_cd = 'WO_WORK_PLAN_STEP_CD'
         <where>
         <if test='plantCd != null and !"".equals(plantCd)'>
             and wwpm.plant_cd in 
@@ -751,6 +751,22 @@
 		 where plant_cd = #{plantCd}
 		   and work_plan_id = #{workPlanId}
 	</update>
+	<update id="updateWorkOrderResultEquipStatus">
+		/* WorkOrderMapper.updateWorkOrderResultEquipStatus */
+		update mdm_equipment me
+		    join (
+				select 
+					equipment_cd 
+				from wod_work_plan_mst wwpm 
+				inner join wod_work_result_mst wwrm 
+				on wwpm.work_plan_id = wwrm.work_plan_id
+				where wwpm.work_plan_id = #{workPlanId}
+		    ) mq
+		    on me.equipment_cd = mq.equipment_cd
+		set me.discard_flag = #{woTroubleTypeCd}
+	</update>
+	
+	
 	<delete id="deleteWorkOrderResult">
 		/* WorkOrderMapper.deleteWorkOrderResult */
 		delete from wod_work_result_mst
@@ -993,11 +1009,15 @@
 	
 	<insert id="saveWorkOrderResultMstByPlan">
 		/* WorkOrderMapper.saveWorkOrderResultMstByPlan */
-		insert into wod_work_result_mst (plant_cd, work_plan_id, wo_work_type_cd, reg_user_id, reg_dt)
+		insert into wod_work_result_mst (plant_cd, work_plan_id, wo_work_type_cd, result_start_dt, result_start_time, result_end_dt, result_end_time, reg_user_id, reg_dt)
 		select
 			plant_cd
 			, work_plan_id
 			, wo_work_type_cd
+			, plan_start_dt
+			, plan_start_time
+			, plan_end_dt
+			, plan_end_time
 			, #{regUserId}
 			, #{regDt}
 		  from wod_work_plan_mst

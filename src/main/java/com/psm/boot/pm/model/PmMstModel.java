@@ -39,7 +39,8 @@ public class PmMstModel extends BaseModel {
 	private String pmCycleUnitName;
 
 	// 대상설비
-	private String equipmentNames;
+	private String equipmentCd;
+	private String equipmentName;
 
 	// PM최초 시작일
 	private String pmFirstDt;

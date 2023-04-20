@@ -14,9 +14,15 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.psm.boot.pm.model.PmMstAllModel;
 import com.psm.boot.pm.model.PmMstEquipModel;
+import com.psm.boot.pm.model.PmMstMaterialModel;
 import com.psm.boot.pm.model.PmMstModel;
 import com.psm.boot.pm.model.PmMstRecomModel;
+import com.psm.boot.pm.model.PmMstServiceModel;
+import com.psm.boot.pm.model.PmMstStepModel;
+import com.psm.boot.pm.model.PmMstToolModel;
+import com.psm.boot.pm.model.PmMstWorkerModel;
 import com.psm.boot.pm.service.PmMstService;
 
 @RestController
@@ -41,7 +47,7 @@ public class PmMstController {
      * @return
      */
     @GetMapping(value = "/mst")
-    public ResponseEntity<PmMstModel> getPmMst(@ModelAttribute PmMstCriteria defaultParam) throws Exception {
+    public ResponseEntity<PmMstAllModel> getPmMst(@ModelAttribute PmMstCriteria defaultParam) throws Exception {
     	return ResponseEntity.ok().body(pmMstService.getPmMst(defaultParam));
     }
 	
@@ -51,7 +57,7 @@ public class PmMstController {
 	 * @return
 	 */
     @PostMapping(value="/mst")
-	public ResponseEntity<PmMstModel> insertPmMst(@RequestBody PmMstModel model) throws Exception {
+	public ResponseEntity<PmMstAllModel> insertPmMst(@RequestBody PmMstAllModel model) throws Exception {
     	pmMstService.insertPmMst(model);
 		return ResponseEntity.ok(model);
 	}
@@ -62,7 +68,7 @@ public class PmMstController {
 	 * @return
 	 */
     @PutMapping(value="/mst")
-	public ResponseEntity<PmMstModel> updatePmMst(@RequestBody PmMstModel model) throws Exception {
+	public ResponseEntity<PmMstAllModel> updatePmMst(@RequestBody PmMstAllModel model) throws Exception {
     	pmMstService.updatePmMst(model);
 		return ResponseEntity.ok(model);
 	}
@@ -114,5 +120,50 @@ public class PmMstController {
     @GetMapping(value = "/mst/recommands")
 	public ResponseEntity<List<PmMstRecomModel>> getPmMstRecommends(@ModelAttribute PmMstCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(pmMstService.getPmMstRecommends(defaultParam));
+	}
+	/**
+	 * 작업계획 작업단계 삭제
+	 * @param 
+	 * @return
+	 */
+	@DeleteMapping(value="/mst/step/del")
+	public ResponseEntity<Integer> deletePmStep(@RequestBody List<PmMstStepModel> model) throws Exception {
+		return ResponseEntity.ok(pmMstService.deletePmMstStep(model));
+	}
+	/**
+	 * 작업계획 작업자재 삭제
+	 * @param 
+	 * @return
+	 */
+	@DeleteMapping(value="/mst/material/del")
+	public ResponseEntity<Integer> deletePmMaterial(@RequestBody List<PmMstMaterialModel> model) throws Exception {
+		return ResponseEntity.ok(pmMstService.deletePmMstMaterial(model));
+	}
+	/**
+	 * 작업계획 서비스 삭제
+	 * @param 
+	 * @return
+	 */
+	@DeleteMapping(value="/mst/service/del")
+	public ResponseEntity<Integer> deletePmService(@RequestBody List<PmMstServiceModel> model) throws Exception {
+		return ResponseEntity.ok(pmMstService.deletePmMstService(model));
+	}
+	/**
+	 * 작업계획 작업자 삭제
+	 * @param 
+	 * @return
+	 */
+	@DeleteMapping(value="/mst/worker/del")
+	public ResponseEntity<Integer> deletePmWorker(@RequestBody List<PmMstWorkerModel> model) throws Exception {
+		return ResponseEntity.ok(pmMstService.deletePmMstWorker(model));
+	}
+	/**
+	 * 작업계획 공구 삭제
+	 * @param 
+	 * @return
+	 */
+	@DeleteMapping(value="/mst/tool/del")
+	public ResponseEntity<Integer> deletePmTool(@RequestBody List<PmMstToolModel> model) throws Exception {
+		return ResponseEntity.ok(pmMstService.deletePmMstTool(model));
 	}
 }

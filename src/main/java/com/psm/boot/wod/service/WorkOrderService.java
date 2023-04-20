@@ -313,6 +313,7 @@ public class WorkOrderService {
 	@Transactional
 	public void updateWorkOrderResult(WorkOrderResultModel model) throws Exception {
 		workOrderMapper.updateWorkOrderResult(model);
+		workOrderMapper.updateWorkOrderResultEquipStatus(model);
 		insertWorkOrderResultMaterial(model.getWorkOrderResultMaterials());
 		insertWorkOrderResultService(model.getWorkOrderResultServices());
 		insertWorkOrderResultWorker(model.getWorkOrderResultWorkers());

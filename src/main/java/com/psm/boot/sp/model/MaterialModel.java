@@ -28,6 +28,9 @@ public class MaterialModel extends BaseModel {
 	// 자재 재질
 	private String materialQuality;
 
+	// 대표단가
+	private int price;
+
 	// 제조사
 	private String vendorCd;
 	private String vendorName;

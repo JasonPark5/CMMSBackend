@@ -79,6 +79,7 @@ public interface WorkOrderMapper {
 	WorkOrderResultModel getWorkOrderResult(WorkOrderCriteria defaultParam) throws Exception;
 	int insertWorkOrderResult(WorkOrderResultModel model) throws Exception;
 	int updateWorkOrderResult(WorkOrderResultModel model) throws Exception;
+	int updateWorkOrderResultEquipStatus(WorkOrderResultModel model) throws Exception;
 	int deleteWorkOrderResult(WorkOrderResultModel model) throws Exception;
 	int deleteWorkOrderResultAll(WorkOrderResultModel model) throws Exception;
 

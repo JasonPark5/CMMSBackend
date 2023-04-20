@@ -13,4 +13,10 @@ public class PmMstCriteria extends ParamModel {
 	public String recommDt;
 	public String recommMonth;
 	public String recommDay;
+	public String pmWorkPlanStepId;
+	public String materialCd;
+	public String vendorCd;
+	public String workerId;
+	public String pmWorkPlanToolId;
+	public String reqDeptCd;
 }

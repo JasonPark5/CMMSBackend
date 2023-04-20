@@ -60,6 +60,7 @@ public class EquipmentModel extends BaseModel {
 
 	// 폐기여부
 	private String discardFlag;
+	private String discardFlagName;
 
 	// 폐기일자
 	private String discardDate;

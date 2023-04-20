@@ -19,6 +19,7 @@
 		    , mm.safety_stock
 		    , mm.real_stock
 		    , mm.del_flag
+		    , mm.price
 		  from mdm_material mm
          inner join sys_code_mst plant 
             on mm.plant_cd = plant.code 
@@ -56,6 +57,7 @@
 		    , safety_stock
 		    , real_stock
 		    , del_flag
+		    , price
 		  from mdm_material
          where material_cd = #{materialCd}
     </select>
@@ -72,6 +74,7 @@
 		    , material_unit_cd
 		    , material_standard
 		    , material_quality
+		    , price
 		    , vendor_cd
 		    , supplant_material_cd
 		    , rop_stock
@@ -88,6 +91,7 @@
 		    , #{materialUnitCd}
 		    , #{materialStandard}
 		    , #{materialQuality}
+		    , #{price}
 		    , #{vendorCd}
 		    , #{supplantMaterialCd}
 		    , #{ropStock}
@@ -105,6 +109,7 @@
 		    , material_unit_cd = #{materialUnitCd}
 		    , material_standard = #{materialStandard}
 		    , material_quality = #{materialQuality}
+		    , price = #{price}
 		    , vendor_cd = #{vendorCd}
 		    , supplant_material_cd = #{supplantMaterialCd}
 		    , rop_stock = #{ropStock}

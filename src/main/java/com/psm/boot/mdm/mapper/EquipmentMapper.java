@@ -35,7 +35,6 @@ public interface EquipmentMapper {
 
 	List<EquipmentMaterialModel> getEquipmentMaterials(EquipmentCriteria defaultParam) throws Exception;
 	int insertEquipmentMaterial(EquipmentMaterialModel model) throws Exception;
-	int updateEquipmentMaterial(EquipmentMaterialModel model) throws Exception;
 	int deleteEquipmentMaterial(EquipmentMaterialModel model) throws Exception;
 
 	List<EquipmentPsmModel> getEquipmentPsm(EquipmentCriteria defaultParam) throws Exception;

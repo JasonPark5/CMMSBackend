@@ -9,34 +9,23 @@
 		    , me.equipment_type_cd
             , eqt.equipment_type_name as equipment_type_name
             , ranks.grade as equip_grade_cd
-		    , fn_GetCommCdNm('MDM_EQUIP_GRADE_CD',ranks.grade,#{lang}) as equip_grade_name
+		    , code1.code_name as equip_grade_name
 		    , me.equipment_cd
 		    , me.equipment_no
 		    , me.equipment_name
-		    , me.sub_process_cd
-		    , fn_GetSplitName('RELATED_PROCESS_UNIT',me.sub_process_cd) as process_name
 		    , me.management_depts
 		    , fn_GetSplitName('RELATED_DEPT',me.management_depts) as management_dept_name
 		    , me.equipment_location
 		    , me.func_location_cd
 		    , mfl.func_location_name
-		    , me.install_date
-		    , me.install_vendor
-		    , me.opertation_date
-		    , me.check_pass_no
-		    , me.check_pass_date
+		    , code2.code_name  as discard_flag_name
 		    , me.discard_flag
-		    , me.discard_date
-		    , me.psm_flag
-		    , me.law_equipment_flag
-		    , me.amount
 		    , me.inspection_cycle_cd
 		    , me.pm_cycle_cd
 		    , me.self_cycle_cd
-		    , fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.pm_cycle_cd,#{lang}) as pm_cycle_name
-			, fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.inspection_cycle_cd,'kr') as inspection_cycle_name
-			, fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.self_cycle_cd,'kr') as self_cycle_name
-			, fn_GetSplitName('RELATED_LAW',me.related_laws) as relatedLawsName
+		    , code3.code_name  as pm_cycle_name
+			, code4.code_name  as inspection_cycle_name
+			, code5.code_name  as self_cycle_name
 			, me.recent_maintain_date
 			, me.related_laws
 		    , me.pm_flag
@@ -54,6 +43,11 @@
        select plant_cd, equipment_cd, max(record_no) record_no from mdm_equipment_rank group by plant_cd, equipment_cd ) rd
        on rk.plant_cd = rd.plant_cd and rk.equipment_cd = rd.equipment_cd and rk.record_no = rd.record_no) ranks ON ranks.equipment_cd = me.equipment_cd and me.plant_cd = ranks.plant_cd
          left outer join mdm_func_location mfl on me.func_location_cd=mfl.func_location_cd
+         left outer JOIN sys_code_mst code1 ON ranks.grade = code1.code AND code1.code_grp_cd = 'MDM_EQUIP_GRADE_CD'
+         left outer JOIN sys_code_mst code2 ON me.discard_flag = code2.code AND code2.code_grp_cd = 'WO_EQUIP_STOP_CD'
+         left outer JOIN sys_code_mst code3 ON me.pm_cycle_cd = code3.code AND code3.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
+         left outer JOIN sys_code_mst code4 ON me.inspection_cycle_cd = code4.code AND code4.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
+         left outer JOIN sys_code_mst code5 ON me.self_cycle_cd = code5.code AND code5.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
         <where>
         <if test='plantCd != null and !"".equals(plantCd)'>
            AND me.plant_cd in 
@@ -449,63 +443,44 @@
 	<select id="getEquipmentMaterials" resultType="com.psm.boot.mdm.model.EquipmentMaterialModel">
 		/* EquipmentMapper.getEquipmentMaterials */
 		select
-			mcme.equipment_material_cd
-			, mcme.equipment_cd
-		    , mcme.process_cd
-		    , mcme.material_cd
+			mem.equipment_cd
+		    , mem.material_cd
 		    , mm.material_name
-		    , mcme.chem_material_flag
-		    , mcme.chem_daily_volume
-		    , mcme.chem_daily_hour
-		  from mdm_chem_material_equipment mcme inner join mdm_material mm
-		    on mcme.material_cd = mm.material_cd 
-		 where equipment_cd = #{equipmentCd}
-	     order by mcme.process_cd, mcme.material_cd
+		    , mm.material_unit_cd
+		    , fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,'kr') as material_unit_name
+		    , mm.material_standard
+		    , mm.material_quality
+		    , mm.vendor_cd
+		    , mv.vendor_name
+		    , mm.price
+		  from mdm_equipment_material mem inner join mdm_material mm
+		    on mem.material_cd = mm.material_cd 
+          left outer join mdm_vendor mv
+            on mm.vendor_cd = mv.vendor_cd
+		 where mem.equipment_cd = #{equipmentCd}
+		 order by mem.material_cd
 	</select>
 	<insert id="insertEquipmentMaterial">
 		/* EquipmentMapper.insertEquipmentMaterial */
-        <selectKey keyProperty="equipmentMaterialCd" resultType="String" order="BEFORE">
-            select seq_nextval('EQUIPMENT_MATERIAL_CD')
-        </selectKey>
-		insert into mdm_chem_material_equipment
+		insert into mdm_equipment_material
 		(
-		    equipment_material_cd
-		    , equipment_cd
-		    , process_cd
+		    equipment_cd
 		    , material_cd
-		    , chem_material_flag
-		    , chem_daily_volume
-		    , chem_daily_hour
 		    , reg_user_id
 		    , reg_dt
 		)
 		 values (
-		    #{equipmentMaterialCd}
-		    , #{equipmentCd}
-		    , #{processCd}
+		    #{equipmentCd}
 		    , #{materialCd}
-		    , #{chemMaterialFlag}
-		    , #{chemDailyVolume}
-		    , #{chemDailyHour}
 		    , #{regUserId}
 		    , #{regDt}
 		)
 	</insert>
-	<update id="updateEquipmentMaterial">
-		/* EquipmentMapper.updateEquipmentMaterial */
-		update mdm_chem_material_equipment
-		   set process_cd = #{processCd}
-		    , chem_material_flag = #{chemMaterialFlag}
-		    , chem_daily_volume = #{chemDailyVolume}
-		    , chem_daily_hour = #{chemDailyHour}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where equipment_material_cd = #{equipmentMaterialCd}
-	</update>
 	<delete id="deleteEquipmentMaterial">
 		/* EquipmentMapper.deleteEquipmentMaterial */
-		delete from mdm_chem_material_equipment
-		 where equipment_material_cd = #{equipmentMaterialCd}
+		delete from mdm_equipment_material
+		 where equipment_cd = #{equipmentCd}
+		   and material_cd = #{materialCd}
 	</delete>
 	
 	<select id="getEquipmentPsm" resultType="com.psm.boot.mdm.model.EquipmentPsmModel">

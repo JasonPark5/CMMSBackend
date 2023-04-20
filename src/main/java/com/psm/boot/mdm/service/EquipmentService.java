@@ -123,11 +123,7 @@ public class EquipmentService {
 	public int saveEquipmentMaterial(List<EquipmentMaterialModel> model) throws Exception {
 		int result = 0;
 		for (EquipmentMaterialModel dom : model) {
-			if (dom.getEditFlag().equals("C")) {
-				result += equipmentMapper.insertEquipmentMaterial(dom);
-			} else if (dom.getEditFlag().equals("U")) {
-				result += equipmentMapper.updateEquipmentMaterial(dom);
-			}
+			result += equipmentMapper.insertEquipmentMaterial(dom);
 		}
 		return result;
 	}	
