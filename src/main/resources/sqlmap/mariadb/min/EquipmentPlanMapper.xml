@@ -407,6 +407,20 @@
                     #{item}
                 </foreach>
             </if>
+	        <if test='workDeptCd != null and !"".equals(workDeptCd)'>
+	            and mec.check_dept_cd = #{workDeptCd}
+	        </if>
+	        <if test='plantDts != null and plantDts.length > 0 and plantDts[0] != null and plantDts[1] != null'>
+	          and (mec.check_schedule_date between 
+	          <foreach collection="plantDts" item="plantDt" index= "index">
+	            <if test='0 eq index'>
+	              #{plantDt}
+	            </if>
+	            <if test='1 eq index'>
+	              and #{plantDt}
+	            </if>
+	          </foreach>) 
+	        </if>
             <if test='checkStatusCd != null and !"".equals(checkStatusCd)'>
                 <choose>
                     <when test='checkStatusCd.equals("MCSC000020")'>

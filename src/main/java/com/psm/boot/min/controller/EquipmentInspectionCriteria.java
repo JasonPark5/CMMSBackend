@@ -34,4 +34,7 @@ public class EquipmentInspectionCriteria extends ParamModel {
 	private String recentEndSelfDate;
 	private String selfCycleCd;
 
+	private String workDeptCd;
+	private String[] plantDts;
+
 }
