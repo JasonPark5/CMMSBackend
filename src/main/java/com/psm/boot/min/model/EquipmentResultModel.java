@@ -1,6 +1,7 @@
 package com.psm.boot.min.model;
 
 import com.psm.boot.base.model.BaseModel;
+
 import lombok.Data;
 
 @Data
@@ -31,5 +32,18 @@ public class EquipmentResultModel extends BaseModel {
     // 적합/부적합
     private String decisionBasis;
     private String mergeSet;
+
+
+    // 개선번호(,구분자)
+    private String sopImprovementIds;
+
+    // 개선구분(,구분자)
+    private String ibmClassCds;
+
+    // 개선진행상태(,구분자)
+    private String ibmStepNames;
+
+    // 개선툴팁
+    private String ibmTooltip;
 
 }

@@ -21,7 +21,6 @@ import com.psm.boot.base.config.JasperSettings;
 import com.psm.boot.base.utils.CodeVal;
 import com.psm.boot.base.utils.Methods;
 import com.psm.boot.min.controller.DailyCriteria;
-import com.psm.boot.min.controller.EquipmentCausePreventionCriteria;
 import com.psm.boot.min.controller.EquipmentInspectionCriteria;
 import com.psm.boot.min.controller.EquipmentResultItemCriteria;
 import com.psm.boot.min.mapper.EquipmentPlanMapper;
@@ -208,6 +207,10 @@ public class EquipmentPlanService {
 
     // 결과
 
+    public List<EquipmentResultModel> getResults(EquipmentResultItemCriteria defaultParam) throws Exception {
+        return equipmentPlanMapper.getResults(defaultParam);
+    }
+
     public List<EquipmentResultModel> getResultItems(EquipmentResultItemCriteria defaultParam, String equipmentTypeCd, String equipmentCheckKindCd) throws Exception {
         defaultParam.setEquipmentTypeCd(equipmentTypeCd);
         defaultParam.setEquipmentCheckKindCd(equipmentCheckKindCd);
@@ -355,6 +358,7 @@ public class EquipmentPlanService {
         defaultParam.setDailyCheckId(dailyCheckId);
         DailyModel dailyModel = equipmentPlanMapper.getDailyPlan(defaultParam);
         dailyModel.setDailyResultModelList(equipmentPlanMapper.getDailyResults(defaultParam));
+        dailyModel.setDailyImproveModelList(equipmentPlanMapper.getDailyImproves(defaultParam));
         return dailyModel;
     }
 

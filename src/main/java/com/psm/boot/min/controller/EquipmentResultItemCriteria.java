@@ -11,6 +11,7 @@ public class EquipmentResultItemCriteria extends ParamModel {
 	private String equipmentCheckKindCd;
 	private String equipmentTypeCd;
 	private String minEquipmentCheckId;
+	private String imprFlag;
 
 	public EquipmentResultItemCriteria(String equipmentCheckKindCd, String equipmentTypeCd) {
 		super();

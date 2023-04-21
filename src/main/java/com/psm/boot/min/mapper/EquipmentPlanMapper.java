@@ -10,6 +10,7 @@ import com.psm.boot.min.controller.DailyCriteria;
 import com.psm.boot.min.controller.EquipmentInspectionCriteria;
 import com.psm.boot.min.controller.EquipmentResultItemCriteria;
 import com.psm.boot.min.model.AnnualInspectionModel;
+import com.psm.boot.min.model.DailyImproveModel;
 import com.psm.boot.min.model.DailyModel;
 import com.psm.boot.min.model.DailyResultModel;
 import com.psm.boot.min.model.EquipmentImportantCycleModel;
@@ -54,4 +55,8 @@ public interface EquipmentPlanMapper {
 
     DailyModel getFindDailyPlan(DailyCriteria defaultParam) throws Exception;
     List<EquipmentModel> getMobileDailyEquipments(DailyCriteria defaultParam) throws Exception;
+
+    List<DailyImproveModel> getDailyImproves(DailyCriteria defaultParam) throws Exception;
+    List<DailyImproveModel> getDeleteDailyImproves(@Param("dailyCheckId") String dailyCheckId) throws Exception;
+    int deleteInspectionImprove(@Param("sopImprovementId") String sopImprovementId) throws Exception;
 }

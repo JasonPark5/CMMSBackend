@@ -1,8 +1,8 @@
 package com.psm.boot.min.model;
 
-import lombok.Data;
-
 import java.util.List;
+
+import lombok.Data;
 
 @Data
 public class EquipmentMaintainYearModel {

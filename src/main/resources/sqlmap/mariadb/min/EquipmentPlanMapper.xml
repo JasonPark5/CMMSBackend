@@ -620,21 +620,43 @@
     <select id="getResults" resultType="com.psm.boot.min.model.EquipmentResultModel">
         /* EquipmentPlanMapper.getResults */
         select
-            min_equipment_check_id
-             ,concat_ws(' - ', min_equipment_check_id, check_item_name) as merge_set
-             , min_equipment_type_check_item_id
-            , check_item_name
-            , check_way_name
-            , check_result
-            , judgment_result_type_cd
-            , kind.code_name judgmentResultTypeName
-            , check_caution
-            , decision_basis
-        from min_equipment_check_item_result
+            mecir.min_equipment_check_id
+             ,concat_ws(' - ', mecir.min_equipment_check_id, mecir.check_item_name) as merge_set
+             , mecir.min_equipment_type_check_item_id
+             , mecir.check_item_name
+             , mecir.check_way_name
+             , mecir.check_result
+             , mecir.judgment_result_type_cd
+             , kind.code_name judgmentResultTypeName
+             , mecir.check_caution
+             , mecir.decision_basis
+             ,(SELECT GROUP_CONCAT(si.sop_improvement_id ORDER BY si.sop_improvement_id)
+               FROM sop_improvement si
+               WHERE mecir.min_equipment_type_check_item_id = si.relation_table_key
+                 AND si.ibm_task_type_cd = 'ITT0000055') as sop_improvement_ids
+             ,(SELECT GROUP_CONCAT(ibmStep.stepper_mst_nm order by si.sop_improvement_id)
+               FROM sop_improvement si
+               INNER JOIN sys_stepper_mst ibmStep ON si.ibm_step_cd = ibmStep.stepper_mst_cd
+                 AND ibmStep.stepper_grp_cd = 'IBM_STEP_CD'
+               WHERE mecir.min_equipment_type_check_item_id = si.relation_table_key
+                 AND si.ibm_task_type_cd = 'ITT0000055') as ibm_step_names
+             ,(SELECT GROUP_CONCAT(si.ibm_class_cd order by si.sop_improvement_id)
+               FROM sop_improvement si
+               WHERE mecir.min_equipment_type_check_item_id = si.relation_table_key
+                 AND si.ibm_task_type_cd = 'ITT0000055') as ibm_class_cds
+             , fn_GetImprTooltipContents(mecir.min_equipment_type_check_item_id, 'ITT0000055') as ibm_tooltip
+        from min_equipment_check_item_result mecir
         LEFT OUTER JOIN sys_code_mst kind
             ON judgment_result_type_cd = kind.code
             AND kind.code_grp_cd = 'MIM_CHECK_RESULT_CD'
         WHERE min_equipment_check_id = #{minEquipmentCheckId}
+        <if test='imprFlag != null and !"".equals(imprFlag)'>
+            AND EXISTS (SELECT 1
+                        FROM sop_improvement si
+                       WHERE mecir.min_equipment_type_check_item_id = si.relation_table_key
+                        AND si.ibm_task_type_cd = 'ITT0000055'
+                      )
+        </if>
         ORDER BY check_item_name, min_equipment_type_check_item_id
     </select>
 
@@ -1502,4 +1524,68 @@
         </where>
         order by medc.check_date desc, medc.daily_check_id desc limit 1;
     </select>
+    <select id="getDailyImproves" resultType="com.psm.boot.min.model.DailyImproveModel">
+        /* EquipmentPlanMapper.getDailyImproves */
+        select
+        me.equipment_cd
+        , me.equipment_no
+        , me.equipment_name
+        ,(SELECT GROUP_CONCAT(si.sop_improvement_id)
+        FROM sop_improvement si
+        WHERE me.equipment_cd = substring_index(si.relation_table_key, '/', 1)
+        and medc.daily_check_id = substring_index(si.relation_table_key, '/', -1)
+        AND si.ibm_task_type_cd = 'ITT0000070') as sop_improvement_ids
+        ,(SELECT GROUP_CONCAT(ibmStep.stepper_mst_nm)
+        FROM sop_improvement si
+        INNER JOIN sys_stepper_mst ibmStep ON si.ibm_step_cd = ibmStep.stepper_mst_cd
+        AND ibmStep.stepper_grp_cd = 'IBM_STEP_CD'
+        WHERE me.equipment_cd = substring_index(si.relation_table_key, '/', 1)
+        and medc.daily_check_id = substring_index(si.relation_table_key, '/', -1)
+        AND si.ibm_task_type_cd = 'ITT0000070') as ibm_step_names
+        , (SELECT GROUP_CONCAT(si.ibm_class_cd)
+        FROM sop_improvement si
+        WHERE me.equipment_cd = substring_index(si.relation_table_key, '/', 1)
+        and medc.daily_check_id = substring_index(si.relation_table_key, '/', -1)
+        AND si.ibm_task_type_cd = 'ITT0000070') as ibm_class_cds
+        ,fn_GetImprTooltipContents(concat(me.equipment_cd, '/',medc.daily_check_id), 'ITT0000070') as ibmTooltip
+        from min_equipment_daily_check_result medcr
+        inner join mdm_equipment me
+        on me.equipment_cd = medcr.equipment_cd
+        inner join min_equipment_daily_check medc
+        on medc.daily_check_id = medcr.daily_check_id
+        <where>
+            <if test='dailyCheckId != null and !"".equals(dailyCheckId)'>
+                AND medcr.daily_check_id = #{dailyCheckId}
+            </if>
+            <if test='equipmentCd != null and !"".equals(equipmentCd)'>
+                AND me.equipment_cd = #{equipmentCd}
+            </if>
+        </where>
+        group by me.equipment_cd
+    </select>
+
+    <select id="getDeleteDailyImproves" resultType="com.psm.boot.min.model.DailyImproveModel">
+        /* EquipmentPlanMapper.getDeleteDailyImproves */
+        select
+        me.equipment_cd
+        , me.equipment_no
+        , si.sop_improvement_id
+        from mdm_equipment me
+        inner join min_equipment_daily_check_result medcr on medcr.equipment_cd = me.equipment_cd
+        inner join min_equipment_daily_check medc on medc.daily_check_id = medcr.daily_check_id
+        inner join sop_improvement si on substring_index(si.relation_table_key, '/', 1) = me.equipment_cd
+        and medc.daily_check_id = substring_index(si.relation_table_key, '/', -1)
+        <where>
+            <if test='dailyCheckId != null and !"".equals(dailyCheckId)'>
+                AND medcr.daily_check_id = #{dailyCheckId}
+            </if>
+        </where>
+        group by me.equipment_cd, si.sop_improvement_id
+    </select>
+
+    <delete id="deleteInspectionImprove">
+        /* EquipmentPlanMapper.deleteInspectionImprove */
+        DELETE FROM sop_improvement
+        where sop_improvement_id = #{sopImprovementId}
+    </delete>
 </mapper>

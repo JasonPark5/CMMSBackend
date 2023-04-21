@@ -139,6 +139,16 @@ public class EquipmentPlanController {
 
     /**
      * 설비점검결과 항목 조회
+     * @param EquipmentResultItemCriteria
+     * @return
+     */
+    @GetMapping(value="/results")
+    public ResponseEntity<List<EquipmentResultModel>> getResults(@ModelAttribute EquipmentResultItemCriteria defaultParam) throws Exception {
+        return ResponseEntity.ok(equipmentPlanService.getResults(defaultParam));
+    }
+
+    /**
+     * 설비점검결과 항목 조회
      * @param equipmentTypeCd
      * @return
      */

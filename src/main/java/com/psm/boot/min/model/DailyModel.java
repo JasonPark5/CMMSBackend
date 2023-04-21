@@ -5,6 +5,7 @@ import java.util.List;
 import com.psm.boot.base.model.BaseModel;
 import com.psm.boot.mdm.model.EquipmentClassModel;
 import com.psm.boot.mdm.model.EquipmentModel;
+import com.psm.boot.sop.model.ImprovementModel;
 
 import lombok.Data;
 
@@ -60,4 +61,8 @@ public class DailyModel extends BaseModel {
     private List<EquipmentModel> equipList;
     // 점검항목별 결과
     private List<DailyResultModel> dailyResultModelList;
+    // 점검항목별 결과
+    private List<DailyImproveModel> dailyImproveModelList;
+    // 모바일용 점검 개선리스트
+    private List<ImprovementModel> mobileImproveModelList;
 }

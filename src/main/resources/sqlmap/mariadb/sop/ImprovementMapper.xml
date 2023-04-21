@@ -1,0 +1,1402 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sop.mapper.ImprovementMapper">
+	<select id="getImprovements" resultType="com.psm.boot.sop.model.ImprovementModel">
+		/* ImprovementMapper.getImprovements */
+		SELECT si.sop_improvement_id
+              ,si.plant_cd
+        	  ,plant.code_name as plant_name
+              ,si.ibm_class_cd
+              ,ibmClass.code_name as ibm_class_name
+              ,si.ibm_task_type_cd
+        	  ,taskType.code_name as ibm_task_type_name
+              ,si.ibm_title
+              ,si.improve_request_dept_cd
+              ,fn_GetDeptName(si.improve_request_dept_cd, 'Y') as improve_request_dept_name
+              ,si.improve_request_user_id
+              ,fn_GetUserName(si.improve_request_user_id) as improve_request_user_name
+              ,case when si.ibm_class_cd='IC00000005' then '즉시조치' else si.improve_request_contents end as improve_request_contents
+              ,si.ibm_step_cd
+        	  ,ibmStep.stepper_mst_nm as ibm_step_name
+              ,ibmStep.color_class as step_color_class
+              ,si.relation_table_key
+              ,si.relation_vendor
+              ,si.action_schedule_date
+              ,si.action_complete_request_date
+              ,si.review_complete_request_date
+              ,si.action_complete_date
+              ,si.action_flag
+              ,si.action_vendor_cd
+              ,actionVendor.vendor_name as action_vendor_name
+              ,si.action_dept_cd
+        	  ,actionDept.dept_name as action_dept_name
+              ,IFNULL(actionDept.dept_name, actionVendor.vendor_name) AS action_name
+              ,(SELECT GROUP_CONCAT(siau.action_user_name)
+                  FROM sop_improvement_action_user siau
+                 WHERE si.sop_improvement_id = siau.sop_improvement_id) as action_user_names
+              ,si.action_contents
+              ,si.review_contents
+              ,si.action_complete_check_user_id
+        	  ,checkUser.user_name as action_complete_check_user_name
+              ,si.action_complete_check_flag
+              ,si.request_reject_reason
+              ,CASE 
+                    WHEN IFNULL(si.action_complete_date, '') = '' || IFNULL(si.target_date, '') != '' then DATEDIFF(NOW(), si.action_complete_request_date)
+                    ELSE 0
+                END as complete_date_over
+              ,date_format(si.reg_dt, '%Y-%m-%d') as reg_dt
+              ,fn_GetImprTooltipContents(si.relation_table_key, si.ibm_task_type_cd) as ibm_tooltip
+              ,si.target_date
+              ,si.delay_reason
+              ,si.delay_vendor_flag
+              ,si.supple_flag
+              ,si.ibm_supple_step_cd
+              ,ibmSuppleStep.stepper_mst_nm as ibm_supple_step_name
+              ,si.supple_request
+              ,si.supple_schedule_date
+              ,si.supple_action_contents
+              ,si.supple_complete_date
+              ,si.supple_review_contents
+              ,CASE WHEN si.ibm_step_cd = 'IS00000020' AND DATEDIFF(NOW(), si.action_complete_date) &gt;= (SELECT attr_val01 FROM sys_env_set_mst WHERE env_cd = 'IMPR_SUPPLE_DATE')
+                         THEN 'Y'
+                         ELSE 'N'
+                END as supple_check_flag
+              -- [S]결재현황확인용 값
+              ,appr.sys_approval_request_id
+              ,appr.approval_type_cd
+              ,CASE WHEN si.delay_vendor_flag = 'Y' 
+                    THEN 'ASC9999999'
+                    ELSE appr.approval_status_cd
+                END as approval_status_cd
+              ,fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,#{lang}) as approval_status_name
+              -- [E]결재현황확인용 값
+          FROM sop_improvement si
+         INNER JOIN sys_code_mst plant ON si.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+         INNER JOIN sys_code_mst ibmClass ON si.ibm_class_cd = ibmClass.code AND ibmClass.code_grp_cd = 'IBM_CLASS_CD'
+         INNER JOIN sys_code_mst taskType ON si.ibm_task_type_cd = taskType.code AND taskType.code_grp_cd = 'IBM_TASK_TYPE_CD'
+         <!-- INNER JOIN mdm_dept requestDept ON si.improve_request_dept_cd = requestDept.dept_cd
+         INNER JOIN mdm_user requestUser ON si.improve_request_user_id = requestUser.user_id -->
+          LEFT OUTER JOIN mdm_dept actionDept ON si.action_dept_cd = actionDept.dept_cd
+          LEFT OUTER JOIN mdm_vendor actionVendor ON si.action_vendor_cd = actionVendor.vendor_cd
+         INNER JOIN sys_stepper_mst ibmStep ON si.ibm_step_cd = ibmStep.stepper_mst_cd AND ibmStep.stepper_grp_cd = 'IBM_STEP_CD'
+          LEFT OUTER JOIN mdm_user checkUser ON si.action_complete_check_user_id = checkUser.user_id
+          LEFT OUTER JOIN sys_stepper_mst ibmSuppleStep ON si.ibm_supple_step_cd = ibmSuppleStep.stepper_mst_cd 
+                                                       AND ibmSuppleStep.stepper_grp_cd = 'IBM_SUPPLE_STEP_CD'
+          -- [S]결재현황확인용 join
+          LEFT OUTER JOIN (
+            SELECT 
+              sac.approval_conn_id 
+              , sac.approval_type_cd 
+              , sar.approval_status_cd 
+              , sac.sys_approval_request_id
+            FROM sys_approval_connect sac INNER JOIN sys_approval_request sar 
+              ON sac.sys_approval_request_id = sar.sys_approval_request_id
+             AND sac.approval_type_cd = 'APTC000007'
+          ) appr
+             ON si.sop_improvement_id = appr.approval_conn_id 
+          -- [E]결재현황확인용 join
+         WHERE 1=1
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           AND si.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+             #{item}
+           </foreach>
+        </if>
+        <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+          <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+            <if test='0 eq index'>
+              AND si.action_complete_request_date &gt;= #{actionCompleteRequestDate}
+            </if>
+            <if test='1 eq index'>
+              AND si.action_complete_request_date &lt;= #{actionCompleteRequestDate}
+            </if>
+          </foreach>
+        </if>
+        <if test='ibmTaskTypeCd != null and !"".equals(ibmTaskTypeCd)'>
+           AND si.ibm_task_type_cd = #{ibmTaskTypeCd}
+        </if>
+        <if test='relationTableKey != null and !"".equals(relationTableKey)'>
+           AND si.relation_table_key = #{relationTableKey}
+        </if>
+        <if test='ibmStepCd != null and !"".equals(ibmStepCd)'>
+           AND si.ibm_step_cd = #{ibmStepCd}
+        </if>
+        <if test='ibmStepVendorFlag != null and !"".equals(ibmStepVendorFlag)'>
+           AND si.ibm_step_cd != 'IS00000001'
+        </if>
+        <if test='improveRequestDeptCd != null and !"".equals(improveRequestDeptCd)'>
+           AND si.improve_request_dept_cd = #{improveRequestDeptCd}
+        </if>
+        <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+           AND si.action_dept_cd = #{actionDeptCd}
+        </if>
+        <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+           AND si.action_vendor_cd = #{actionVendorCd}
+        </if>
+        <if test='actionFlag != null and !"".equals(actionFlag)'>
+           AND si.action_flag = #{actionFlag}
+        </if>
+        <if test='overFlag != null and !"".equals(overFlag)'>
+          <choose>
+              <when test='"Y".equals(overFlag)'>
+           AND IFNULL(si.action_complete_date, '') = ''
+           AND DATEDIFF(NOW(), si.action_complete_request_date) &gt; 0
+              </when>
+              <otherwise>
+              </otherwise>
+          </choose>
+        </if>
+        <if test='tempTaskFlag != null and !"".equals(tempTaskFlag)'>
+          <choose>
+              <when test='"Y".equals(tempTaskFlag)'>
+           AND si.sop_countermeasure_cd = 'SCM0000005'
+              </when>
+              <otherwise>
+              </otherwise>
+          </choose>
+        </if>
+        <if test='ibmSuppleStepCd != null and !"".equals(ibmSuppleStepCd)'>
+           AND si.ibm_supple_step_cd = #{ibmSuppleStepCd}
+        </if>
+        <if test='ibmClassCd != null and !"".equals(ibmClassCd)'>
+           AND si.ibm_class_cd = #{ibmClassCd}
+        </if>
+        <if test='actionCompleteDates != null and actionCompleteDates.length > 0'>
+          <foreach collection="actionCompleteDates" item="actionCompleteDate" index= "index">
+            <if test='0 eq index'>
+              AND si.action_complete_date &gt;= #{"actionCompleteDate"}
+            </if>
+            <if test='1 eq index'>
+              AND si.action_complete_date &lt;= #{"actionCompleteDate"}
+            </if>
+          </foreach>
+        </if>
+        <if test='suppleFlag != null and !"".equals(suppleFlag)'>
+          <choose>
+              <when test='"Y".equals(suppleFlag)'>
+           AND si.supple_flag = 'Y'
+              </when>
+              <otherwise>
+              </otherwise>
+          </choose>
+        </if>
+		 ORDER BY si.action_complete_request_date desc, si.sop_improvement_id
+	</select>
+  
+    <select id="getSuppleImprovements" resultType="com.psm.boot.sop.model.ImprovementModel">
+        /* ImprovementMapper.getSuppleImprovements */
+        SELECT si.sop_improvement_id
+              ,si.plant_cd
+              ,plant.code_name as plant_name
+              ,si.ibm_class_cd
+              ,ibmClass.code_name as ibm_class_name
+              ,si.ibm_task_type_cd
+              ,taskType.code_name as ibm_task_type_name
+              ,si.ibm_title
+              ,si.improve_request_dept_cd
+              ,fn_GetDeptName(si.improve_request_dept_cd, 'Y') as improve_request_dept_name
+              ,si.improve_request_user_id
+              ,fn_GetUserName(si.improve_request_user_id) as improve_request_user_name
+              ,si.improve_request_contents
+              ,si.ibm_step_cd
+              ,si.relation_table_key
+              ,si.action_complete_date
+              ,si.action_flag
+              ,si.action_vendor_cd
+              ,actionVendor.vendor_name as action_vendor_name
+              ,si.action_dept_cd
+              ,actionDept.dept_name as action_dept_name
+              ,IFNULL(actionDept.dept_name, actionVendor.vendor_name) AS action_name
+              ,si.action_contents
+              ,si.supple_flag
+              ,CASE WHEN si.supple_flag = 'Y' THEN '보완'
+                    WHEN si.supple_flag = 'N' THEN '적합'
+                    ELSE ''
+                END as supple_flag_name
+              ,si.ibm_supple_step_cd
+              ,ibmSuppleStep.stepper_mst_nm as ibm_supple_step_name
+              ,si.supple_request
+              ,si.supple_schedule_date
+              ,si.supple_action_contents
+              ,si.supple_complete_date
+              ,si.supple_review_contents
+              ,'Y' as supple_check_flag
+          FROM sop_improvement si
+         INNER JOIN sys_code_mst plant ON si.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+         INNER JOIN sys_code_mst ibmClass ON si.ibm_class_cd = ibmClass.code AND ibmClass.code_grp_cd = 'IBM_CLASS_CD'
+         INNER JOIN sys_code_mst taskType ON si.ibm_task_type_cd = taskType.code AND taskType.code_grp_cd = 'IBM_TASK_TYPE_CD'
+         <!-- INNER JOIN mdm_dept requestDept ON si.improve_request_dept_cd = requestDept.dept_cd
+         INNER JOIN mdm_user requestUser ON si.improve_request_user_id = requestUser.user_id -->
+          LEFT OUTER JOIN mdm_dept actionDept ON si.action_dept_cd = actionDept.dept_cd
+          LEFT OUTER JOIN mdm_vendor actionVendor ON si.action_vendor_cd = actionVendor.vendor_cd
+          LEFT OUTER JOIN sys_stepper_mst ibmSuppleStep ON si.ibm_supple_step_cd = ibmSuppleStep.stepper_mst_cd 
+                                                       AND ibmSuppleStep.stepper_grp_cd = 'IBM_SUPPLE_STEP_CD'
+         WHERE si.ibm_step_cd = 'IS00000020'
+           AND DATEDIFF(NOW(), si.action_complete_date) &gt;= (SELECT attr_val01 FROM sys_env_set_mst WHERE env_cd = 'IMPR_SUPPLE_DATE')
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           AND si.plant_cd in
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+             #{item}
+           </foreach>
+        </if>
+        <if test='ibmTaskTypeCd != null and !"".equals(ibmTaskTypeCd)'>
+           AND si.ibm_task_type_cd = #{ibmTaskTypeCd}
+        </if>
+        <if test='improveRequestDeptCd != null and !"".equals(improveRequestDeptCd)'>
+           AND si.improve_request_dept_cd = #{improveRequestDeptCd}
+        </if>
+        <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+           AND si.action_dept_cd = #{actionDeptCd}
+        </if>
+        <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+           AND si.action_vendor_cd = #{actionVendorCd}
+        </if>
+        <if test='actionFlag != null and !"".equals(actionFlag)'>
+           AND si.action_flag = #{actionFlag}
+        </if>
+        <if test='ibmSuppleStepCd != null and !"".equals(ibmSuppleStepCd)'>
+           AND si.ibm_supple_step_cd = #{ibmSuppleStepCd}
+        </if>
+        <if test='actionCompleteDates != null and actionCompleteDates.length > 0'>
+          <foreach collection="actionCompleteDates" item="actionCompleteDate" index= "index">
+            <if test='0 eq index'>
+              AND si.action_complete_date &gt;= #{actionCompleteDate}
+            </if>
+            <if test='1 eq index'>
+              AND si.action_complete_date &lt;= #{actionCompleteDate}
+            </if>
+          </foreach>
+        </if>
+        <if test='suppleFlag != null and !"".equals(suppleFlag)'>
+          <choose>
+              <when test='"Y".equals(suppleFlag)'>
+           AND si.supple_flag = 'Y'
+              </when>
+              <otherwise>
+              </otherwise>
+          </choose>
+        </if>
+        ORDER BY si.action_complete_date desc, si.sop_improvement_id
+    </select>
+  
+	<select id="getImprovement" resultType="com.psm.boot.sop.model.ImprovementModel">
+		/* ImprovementMapper.getImprovement */
+		SELECT si.sop_improvement_id
+              ,si.plant_cd
+        	  ,plant.code_name as plant_name
+              ,si.ibm_class_cd
+              ,ibmClass.code_name as ibm_class_name
+              ,si.ibm_task_type_cd
+        	  ,taskType.code_name as ibm_task_type_name
+              ,si.ibm_title
+              ,si.improve_request_dept_cd
+              ,fn_GetDeptName(si.improve_request_dept_cd, 'Y') as improve_request_dept_name
+              ,si.improve_request_user_id
+              ,fn_GetUserName(si.improve_request_user_id) as improve_request_user_name
+              ,si.improve_request_contents
+              ,si.ibm_step_cd
+        	  ,ibmStep.stepper_mst_nm as ibm_step_name
+              ,ibmStep.color_class as step_color_class
+              ,si.relation_table_key
+              ,si.relation_vendor
+              ,si.action_schedule_date
+              ,si.action_complete_request_date
+              ,si.review_complete_request_date
+              ,si.action_complete_date
+              ,si.action_flag
+              ,si.action_vendor_cd
+              ,actionVendor.vendor_name as action_vendor_name
+              ,si.action_dept_cd
+        	  ,actionDept.dept_name as action_dept_name
+              ,si.action_contents
+              ,si.review_contents
+              ,si.action_complete_check_user_id
+        	  ,checkUser.user_name as action_complete_check_user_name
+              ,si.action_complete_check_flag
+              ,si.request_reject_reason
+              ,si.target_date
+              ,si.delay_reason
+              ,si.delay_vendor_flag
+              ,CASE 
+                    WHEN IFNULL(si.action_complete_date, '') = '' || IFNULL(si.target_date, '') != '' then DATEDIFF(NOW(), si.action_complete_request_date)
+                    ELSE 0
+                END as complete_date_over
+              ,si.supple_flag
+              ,si.ibm_supple_step_cd
+              ,si.supple_request
+              ,si.supple_schedule_date
+              ,si.supple_action_contents
+              ,si.supple_complete_date
+              ,si.supple_review_contents
+              ,CASE WHEN si.ibm_step_cd = 'IS00000020' AND DATEDIFF(NOW(), si.action_complete_date) &gt;= (SELECT attr_val01 FROM sys_env_set_mst WHERE env_cd = 'IMPR_SUPPLE_DATE')
+                         THEN 'Y'
+                         ELSE 'N'
+                END as supple_check_flag
+              -- [S]결재현황확인용 값
+              ,appr.sys_approval_request_id
+              ,appr.approval_type_cd
+              ,CASE WHEN si.delay_vendor_flag = 'Y' 
+                    THEN 'ASC9999999'
+                    ELSE appr.approval_status_cd
+                END as approval_status_cd
+              <!-- ,appr.approval_status_cd -->
+              ,fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,#{lang}) as approval_status_name
+              -- [E]결재현황확인용 값
+              ,DATE_FORMAT(si.reg_dt, '%Y-%m-%d') as reg_dt_str
+          FROM sop_improvement si
+         INNER JOIN sys_code_mst plant ON si.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+         INNER JOIN sys_code_mst ibmClass ON si.ibm_class_cd = ibmClass.code AND ibmClass.code_grp_cd = 'IBM_CLASS_CD'
+         INNER JOIN sys_code_mst taskType ON si.ibm_task_type_cd = taskType.code AND taskType.code_grp_cd = 'IBM_TASK_TYPE_CD'
+         <!-- INNER JOIN mdm_dept requestDept ON si.improve_request_dept_cd = requestDept.dept_cd
+         INNER JOIN mdm_user requestUser ON si.improve_request_user_id = requestUser.user_id -->
+          LEFT OUTER JOIN mdm_dept actionDept ON si.action_dept_cd = actionDept.dept_cd
+          LEFT OUTER JOIN mdm_vendor actionVendor ON si.action_vendor_cd = actionVendor.vendor_cd
+          LEFT OUTER JOIN sys_stepper_mst ibmStep ON si.ibm_step_cd = ibmStep.stepper_mst_cd AND ibmStep.stepper_grp_cd = 'IBM_STEP_CD'
+          LEFT OUTER JOIN mdm_user checkUser ON si.action_complete_check_user_id = checkUser.user_id
+           -- [S]결재현황확인용 join
+          LEFT OUTER JOIN (
+            SELECT 
+              sac.approval_conn_id 
+              , sac.approval_type_cd 
+              , sar.approval_status_cd 
+              , sac.sys_approval_request_id
+            FROM sys_approval_connect sac INNER JOIN sys_approval_request sar 
+              ON sac.sys_approval_request_id = sar.sys_approval_request_id
+             AND sac.approval_type_cd = 'APTC000007'
+          ) appr
+             ON si.sop_improvement_id = appr.approval_conn_id 
+          -- [E]결재현황확인용 join
+         WHERE si.sop_improvement_id = #{sopImprovementId}
+	</select>
+  
+	<insert id="insertImprovement" parameterType="com.psm.boot.sop.model.ImprovementModel">
+		/* ImprovementMapper.insertImprovement */
+        <selectKey keyProperty="sopImprovementId" resultType="String" order="BEFORE">
+            select seq_nextval('SOP_IMPROVEMENT_ID')
+        </selectKey>
+		INSERT INTO sop_improvement
+        (
+            sop_improvement_id
+            , plant_cd
+            , ibm_class_cd
+            , ibm_task_type_cd
+            , ibm_title
+            , improve_request_dept_cd
+            , improve_request_user_id
+            , improve_request_contents
+            , ibm_step_cd
+            , relation_table_key
+            , relation_vendor
+            , action_schedule_date
+            , action_complete_request_date
+            , review_complete_request_date
+            , action_complete_date
+            , action_flag
+            , action_vendor_cd
+            , action_dept_cd
+            , action_contents
+            , review_contents
+            , action_complete_check_user_id
+            , action_complete_check_flag
+            , target_date
+            , delay_reason
+            , delay_vendor_flag
+            , supple_flag
+            , ibm_supple_step_cd
+            , supple_request
+            , supple_schedule_date
+            , supple_action_contents
+            , supple_complete_date
+            , supple_review_contents
+            , reg_user_id
+            , reg_dt
+        )
+         VALUES (
+            #{sopImprovementId}
+            , #{plantCd}
+            , #{ibmClassCd}
+            , #{ibmTaskTypeCd}
+            , #{ibmTitle}
+            , #{improveRequestDeptCd}
+            , #{improveRequestUserId}
+            , #{improveRequestContents}
+            , #{ibmStepCd}
+            , #{relationTableKey}
+            , #{relationVendor}
+            , #{actionScheduleDate}
+            , #{actionCompleteRequestDate}
+            , #{reviewCompleteRequestDate}
+            , #{actionCompleteDate}
+            , #{actionFlag}
+            , #{actionVendorCd}
+            , #{actionDeptCd}
+            , #{actionContents}
+            , #{reviewContents}
+            , #{actionCompleteCheckUserId}
+            , #{actionCompleteCheckFlag}
+            , #{targetDate}
+            , #{delayReason}
+            , #{delayVendorFlag}
+            , #{suppleFlag}
+            , #{ibmSuppleStepCd}
+            , #{suppleRequest}
+            , #{suppleScheduleDate}
+            , #{suppleActionContents}
+            , #{suppleCompleteDate}
+            , #{suppleReviewContents}
+            , #{regUserId}
+            , #{regDt}
+        )
+	</insert>
+  
+	<update id="updateImprovement" parameterType="com.psm.boot.sop.model.ImprovementModel">
+		/* ImprovementMapper.updateImprovement */
+		UPDATE sop_improvement
+           SET plant_cd = #{plantCd}
+              ,ibm_class_cd = #{ibmClassCd}
+              ,ibm_task_type_cd = #{ibmTaskTypeCd}
+              ,ibm_title = #{ibmTitle}
+              ,improve_request_contents = #{improveRequestContents}
+              ,ibm_step_cd = #{ibmStepCd}
+              ,relation_vendor = #{relationVendor}
+              ,action_schedule_date = #{actionScheduleDate}
+              ,action_complete_request_date = #{actionCompleteRequestDate}
+              ,review_complete_request_date = #{reviewCompleteRequestDate}
+              ,action_complete_date = #{actionCompleteDate}
+              ,action_flag = #{actionFlag}
+              ,action_vendor_cd = #{actionVendorCd}
+              ,action_dept_cd = #{actionDeptCd}
+              ,action_contents = #{actionContents}
+              ,review_contents = #{reviewContents}
+              ,action_complete_check_user_id = #{actionCompleteCheckUserId}
+              ,action_complete_check_flag = #{actionCompleteCheckFlag}
+              ,request_reject_reason = #{requestRejectReason}
+              ,target_date = #{targetDate}
+              ,delay_reason = #{delayReason}
+              ,delay_vendor_flag = #{delayVendorFlag}
+              ,supple_flag = #{suppleFlag}
+              ,ibm_supple_step_cd = #{ibmSuppleStepCd}
+              ,supple_request = #{suppleRequest}
+              ,supple_schedule_date = #{suppleScheduleDate}
+              ,supple_action_contents = #{suppleActionContents}
+              ,supple_complete_date = #{suppleCompleteDate}
+              ,supple_review_contents = #{suppleReviewContents}
+              ,chg_user_id = #{chgUserId}
+              ,chg_dt = #{chgDt}
+         WHERE sop_improvement_id = #{sopImprovementId}
+	</update>
+  
+    <delete id="deleteImprovement">
+        /* ImprovementMapper.deleteImprovement */
+        DELETE FROM sop_improvement
+         WHERE relation_table_key = #{relationTableKey}
+           AND ibm_task_type_cd = #{ibmTaskTypeCd}
+    </delete>
+  
+    <delete id="deleteImprovementByKey">
+        /* ImprovementMapper.deleteImprovementByKey */
+        DELETE FROM sop_improvement
+         WHERE sop_improvement_id = #{sopImprovementId}
+    </delete>
+    
+    <select id="getImprovementActionUsers" resultType="com.psm.boot.sop.model.ImprovementActionUserModel">
+        /* ImprovementMapper.getImprovementActionUsers */
+        SELECT siau.sop_improvement_id
+              ,siau.action_dept_cd
+              ,siau.action_dept_name
+              ,siau.action_user_id
+              ,siau.action_user_name
+              ,CONCAT_WS(' / ', siau.action_dept_name, siau.action_user_name) as action_dept_user_name
+          FROM sop_improvement_action_user siau
+         WHERE siau.sop_improvement_id = #{sopImprovementId}
+    </select>
+    
+    <insert id="insertImprovementActionUser" parameterType="com.psm.boot.sop.model.ImprovementActionUserModel">
+        /* ImprovementMapper.insertImprovementActionUser */
+        INSERT INTO sop_improvement_action_user
+        (
+            sop_improvement_id
+            , action_dept_cd
+            , action_dept_name
+            , action_user_id
+            , action_user_name
+        )
+         VALUES (
+            #{sopImprovementId}
+            , #{actionDeptCd}
+            , #{actionDeptName}
+            , #{actionUserId}
+            , #{actionUserName}
+        )
+    </insert>
+    
+    <delete id="deleteImprovementActionUser">
+        /* ImprovementMapper.deleteImprovementActionUser */
+        DELETE FROM sop_improvement_action_user
+         WHERE sop_improvement_id = #{sopImprovementId}
+    </delete>
+    
+    <delete id="deleteImprovementActionUserTableKey">
+        /* ImprovementMapper.deleteImprovementActionUser */
+        DELETE a from sop_improvement_action_user a, sop_improvement b
+         WHERE a.sop_improvement_id = b.sop_improvement_id
+           AND a.sop_improvement_id = #{sopImprovementId}
+           AND b.ibm_task_type_cd = #{ibmTaskTypeCd}
+           AND b.relation_table_key = #{relationTableKey}
+    </delete>
+  
+    <select id="getImprovementTaskStatus" resultType="com.psm.boot.sop.model.ImprovementRateModel">
+		/* ImprovementMapper.getImprovementTaskStatus */
+        SELECT scm.code as ibm_task_type_cd
+              ,scm.code_name as ibm_task_type_name
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE scm.code = si.ibm_task_type_cd AND si.ibm_step_cd = 'IS00000001' AND si.ibm_class_cd = 'IC00000001'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as requesting
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE scm.code = si.ibm_task_type_cd AND si.ibm_step_cd = 'IS00000005' AND si.ibm_class_cd = 'IC00000001'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as receipting
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE scm.code = si.ibm_task_type_cd AND si.ibm_step_cd = 'IS00000010' AND si.ibm_class_cd = 'IC00000001'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as actioning
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE scm.code = si.ibm_task_type_cd AND si.ibm_step_cd = 'IS00000015' AND si.ibm_class_cd = 'IC00000001'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as confirming
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE scm.code = si.ibm_task_type_cd AND si.ibm_step_cd = 'IS00000020' AND si.ibm_class_cd = 'IC00000001'
+                   AND si.supple_flag = 'Y'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as supple
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE scm.code = si.ibm_task_type_cd AND si.ibm_step_cd = 'IS00000020' AND si.ibm_class_cd = 'IC00000001'
+                   AND si.supple_flag = 'N'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as fit
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE scm.code = si.ibm_task_type_cd AND si.ibm_step_cd = 'IS00000020' AND si.ibm_class_cd = 'IC00000001'
+                   AND ifnull(si.supple_flag, '') = '' AND DATEDIFF(NOW(), si.action_complete_date) &gt;= (SELECT attr_val01 FROM sys_env_set_mst WHERE env_cd = 'IMPR_SUPPLE_DATE')
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as noAction
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE scm.code = si.ibm_task_type_cd AND si.ibm_step_cd = 'IS00000020' AND si.ibm_class_cd = 'IC00000001'
+                   AND DATEDIFF(NOW(), si.action_complete_date) &lt; (SELECT attr_val01 FROM sys_env_set_mst WHERE env_cd = 'IMPR_SUPPLE_DATE')
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as notYet
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE scm.code = si.ibm_task_type_cd AND si.ibm_step_cd = 'IS00000020' AND si.ibm_class_cd = 'IC00000001'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as complete
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE scm.code = si.ibm_task_type_cd AND si.ibm_class_cd = 'IC00000001'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as requestTotal
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE scm.code = si.ibm_task_type_cd
+		           AND IFNULL(si.action_complete_date, '') = ''
+		           AND DATEDIFF(NOW(), si.action_complete_request_date) &gt; 0
+                   AND IFNULL(si.target_date, '') = ''
+                   AND si.ibm_step_cd != 'IS00000001'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as overAction
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE scm.code = si.ibm_task_type_cd AND si.ibm_class_cd = 'IC00000005'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as immTotal
+          FROM sys_code_mst scm
+         WHERE scm.code_grp_cd = 'IBM_TASK_TYPE_CD'
+           AND scm.use_flag='Y'
+    </select>
+  
+    <select id="getImprovementRequestDeptStatus" resultType="com.psm.boot.sop.model.ImprovementRateModel">
+		/* ImprovementMapper.getImprovementRequestDeptStatus */
+        SELECT md.dept_cd as improve_request_dept_cd 
+              ,md.dept_name as improve_request_dept_name
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE md.dept_cd = si.improve_request_dept_cd AND si.ibm_step_cd = 'IS00000001' AND si.ibm_class_cd = 'IC00000001'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as requesting
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE md.dept_cd = si.improve_request_dept_cd AND si.ibm_step_cd = 'IS00000005' AND si.ibm_class_cd = 'IC00000001'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as receipting
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE md.dept_cd = si.improve_request_dept_cd AND si.ibm_step_cd = 'IS00000010' AND si.ibm_class_cd = 'IC00000001'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as actioning
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE md.dept_cd = si.improve_request_dept_cd AND si.ibm_step_cd = 'IS00000015' AND si.ibm_class_cd = 'IC00000001'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as confirming
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE md.dept_cd = si.improve_request_dept_cd AND si.ibm_step_cd = 'IS00000020' AND si.ibm_class_cd = 'IC00000001'
+                   AND si.supple_flag = 'Y'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as supple
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE md.dept_cd = si.improve_request_dept_cd AND si.ibm_step_cd = 'IS00000020' AND si.ibm_class_cd = 'IC00000001'
+                   AND si.supple_flag = 'N'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as fit
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE md.dept_cd = si.improve_request_dept_cd AND si.ibm_step_cd = 'IS00000020' AND si.ibm_class_cd = 'IC00000001'
+                   AND ifnull(si.supple_flag, '') = '' AND DATEDIFF(NOW(), si.action_complete_date) &gt;= (SELECT attr_val01 FROM sys_env_set_mst WHERE env_cd = 'IMPR_SUPPLE_DATE')
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as noAction
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE md.dept_cd = si.improve_request_dept_cd AND si.ibm_step_cd = 'IS00000020' AND si.ibm_class_cd = 'IC00000001'
+                   AND DATEDIFF(NOW(), si.action_complete_date) &lt; (SELECT attr_val01 FROM sys_env_set_mst WHERE env_cd = 'IMPR_SUPPLE_DATE')
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as notYet
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE md.dept_cd = si.improve_request_dept_cd AND si.ibm_step_cd = 'IS00000020' AND si.ibm_class_cd = 'IC00000001'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as complete
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE md.dept_cd = si.improve_request_dept_cd AND si.ibm_class_cd = 'IC00000001'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as requestTotal
+              
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE md.dept_cd = si.improve_request_dept_cd
+                   AND IFNULL(si.action_complete_date, '') = ''
+                   AND DATEDIFF(NOW(), si.action_complete_request_date) &gt; 0
+                   AND IFNULL(si.target_date, '') = ''
+                   AND si.ibm_step_cd != 'IS00000001'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                   AND si.plant_cd in 
+		           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		             #{item}
+		           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as overAction
+              
+              ,(SELECT COUNT(*) FROM sop_improvement si 
+                 WHERE md.dept_cd = si.improve_request_dept_cd AND si.ibm_class_cd = 'IC00000005'
+              <if test='plantCd != null and !"".equals(plantCd)'>
+                 AND si.plant_cd in 
+	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+	             #{item}
+	           </foreach>
+              </if>
+              <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+                <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+                  <if test='0 eq index'>
+                    AND STR_TO_DATE(si.action_complete_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                  <if test='1 eq index'>
+                    AND STR_TO_DATE(si.action_complete_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+                  </if>
+                </foreach>
+              </if>
+              <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+                 AND si.action_dept_cd = #{actionDeptCd}
+              </if>
+              <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+                 AND si.action_vendor_cd = #{actionVendorCd}
+              </if>
+              <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+              </if>)  as immTotal
+          FROM (
+            SELECT dept_cd, dept_name FROM mdm_dept
+             UNION ALL
+            SELECT vendor_cd, vendor_name FROM mdm_vendor
+          ) md
+         WHERE EXISTS(SELECT 1
+                        FROM sop_improvement si 
+                       WHERE md.dept_cd = si.improve_request_dept_cd)
+    </select>
+    
+    <select id="getImprovementStatus" resultType="com.psm.boot.sop.model.ImprovementModel">
+        /* ImprovementMapper.getImprovementStatus */
+        SELECT si.sop_improvement_id
+              ,plant.code_name as plant_name
+              ,si.ibm_class_cd
+              ,si.ibm_task_type_cd
+              ,taskType.code_name as ibm_task_type_name
+              ,si.ibm_title
+              ,concat_ws(' / ', 
+                fn_GetDeptName(si.improve_request_dept_cd, 'Y'), 
+                fn_GetUserName(si.improve_request_user_id), 
+                DATE_FORMAT(si.reg_dt, '%Y-%m-%d')
+              ) as improve_request
+              ,si.improve_request_contents
+              ,si.ibm_step_cd
+              ,si.action_complete_request_date 
+              ,si.action_complete_date
+              ,si.action_flag
+              ,si.action_vendor_cd
+              ,actionVendor.vendor_name as action_vendor_name
+              ,si.action_dept_cd
+        	  ,actionDept.dept_name as action_dept_name
+              ,IFNULL(actionDept.dept_name, actionVendor.vendor_name) AS action_name
+              ,si.action_contents
+              ,CASE 
+                    WHEN IFNULL(si.action_complete_date, '') = '' then DATEDIFF(NOW(), si.action_complete_request_date)
+                    ELSE 0
+                END as complete_date_over
+              ,(SELECT GROUP_CONCAT(siau.action_user_name)
+                  FROM sop_improvement_action_user siau
+                 WHERE si.sop_improvement_id = siau.sop_improvement_id) as action_user_names
+              ,si.target_date
+              ,si.delay_reason
+              ,si.supple_flag
+              ,CASE WHEN si.supple_flag = 'Y' THEN '보완'
+                    WHEN si.supple_flag = 'N' THEN '적합'
+                    ELSE ''
+                END as supple_flag_name
+              ,si.ibm_supple_step_cd
+              ,ibmSuppleStep.stepper_mst_nm as ibm_supple_step_name
+              ,si.supple_request
+              ,si.supple_schedule_date
+              ,si.supple_action_contents
+              ,si.supple_complete_date
+              ,si.supple_review_contents
+              ,CASE WHEN si.ibm_step_cd = 'IS00000020' AND DATEDIFF(NOW(), si.action_complete_date) &gt;= (SELECT attr_val01 FROM sys_env_set_mst WHERE env_cd = 'IMPR_SUPPLE_DATE')
+                         THEN 'Y'
+                         ELSE 'N'
+                END as supple_check_flag
+              -- [S]결재현황확인용 값
+              ,appr.sys_approval_request_id
+              ,appr.approval_type_cd
+              ,appr.approval_status_cd
+              ,fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,#{lang}) as approval_status_name
+              -- [E]결재현황확인용 값
+          FROM sop_improvement si
+         INNER JOIN sys_code_mst plant ON si.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+         INNER JOIN sys_code_mst taskType ON si.ibm_task_type_cd = taskType.code AND taskType.code_grp_cd = 'IBM_TASK_TYPE_CD'
+         <!-- INNER JOIN mdm_dept requestDept ON si.improve_request_dept_cd = requestDept.dept_cd
+         INNER JOIN mdm_user requestUser ON si.improve_request_user_id = requestUser.user_id -->
+          LEFT OUTER JOIN mdm_dept actionDept ON si.action_dept_cd = actionDept.dept_cd
+          LEFT OUTER JOIN mdm_vendor actionVendor ON si.action_vendor_cd = actionVendor.vendor_cd
+          LEFT OUTER JOIN sys_stepper_mst ibmSuppleStep ON si.ibm_supple_step_cd = ibmSuppleStep.stepper_mst_cd 
+                                                       AND ibmSuppleStep.stepper_grp_cd = 'IBM_SUPPLE_STEP_CD'
+          -- [S]결재현황확인용 join
+          LEFT OUTER JOIN (
+            SELECT 
+              sac.approval_conn_id 
+              , sac.approval_type_cd 
+              , sar.approval_status_cd 
+              , sac.sys_approval_request_id
+            FROM sys_approval_connect sac INNER JOIN sys_approval_request sar 
+              ON sac.sys_approval_request_id = sar.sys_approval_request_id
+             AND sac.approval_type_cd = 'APTC000007'
+          ) appr
+             ON si.sop_improvement_id = appr.approval_conn_id 
+          -- [E]결재현황확인용 join
+         WHERE 1=1
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           AND si.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+             #{item}
+           </foreach>
+        </if>
+        <if test='actionCompleteRequestDates != null and actionCompleteRequestDates.length > 0'>
+          AND (
+          <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+            <if test='0 eq index'>
+              (STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+            </if>
+            <if test='1 eq index'>
+              AND STR_TO_DATE(si.action_complete_request_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m'))
+            </if>
+          </foreach>
+          OR
+          <foreach collection="actionCompleteRequestDates" item="actionCompleteRequestDate" index= "index">
+            <if test='0 eq index'>
+              (STR_TO_DATE(si.action_complete_date, '%Y-%m-%d') &gt; STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m')
+            </if>
+            <if test='1 eq index'>
+              AND STR_TO_DATE(si.action_complete_date, '%Y-%m-%d') &lt;= STR_TO_DATE(#{actionCompleteRequestDate}, '%Y-%m'))
+            </if>
+          </foreach>
+          )
+        </if>
+        <if test='actionDeptCd != null and !"".equals(actionDeptCd)'>
+           AND si.action_dept_cd = #{actionDeptCd}
+        </if>
+        <if test='actionVendorCd != null and !"".equals(actionVendorCd)'>
+           AND si.action_vendor_cd = #{actionVendorCd}
+        </if>
+        <if test='actionFlag != null and !"".equals(actionFlag)'>
+                 AND (si.ibm_task_type_cd = 'ITT0000145' OR si.action_flag = #{actionFlag})
+        </if>
+        <if test='ibmTaskTypeCd != null and !"".equals(ibmTaskTypeCd)'>
+           AND si.ibm_task_type_cd = #{ibmTaskTypeCd}
+        </if>
+        <if test='improveRequestDeptCd != null and !"".equals(improveRequestDeptCd)'>
+           AND si.improve_request_dept_cd = #{improveRequestDeptCd}
+        </if>
+    </select>
+
+    
+    <select id="getOtherImprovements" resultType="com.psm.boot.sop.model.ImprovementOtherModel">
+        /* ImprovementMapper.getOtherImprovements */ 
+        SELECT si.sop_improvement_id
+        	  ,si.plant_cd
+        	  ,plant.code_name as plant_name
+              ,si.ibm_class_cd
+              ,ibmClass.code_name as ibm_class_name
+              ,si.ibm_title
+              ,si.improve_request_dept_cd
+              ,fn_GetDeptName(si.improve_request_dept_cd, 'Y') as improve_request_dept_name
+              ,si.improve_request_user_id
+              ,fn_GetUserName(si.improve_request_user_id) as improve_request_user_name
+              ,si.improve_request_contents
+              ,concat_ws(' / ', fn_GetDeptName(si.improve_request_dept_cd, 'Y'), fn_GetUserName(si.improve_request_user_id), DATE_FORMAT(si.reg_dt, '%Y-%m-%d')) as improve_request
+              ,si.ibm_step_cd
+              ,ibmStep.stepper_mst_nm as ibm_step_name
+              ,ibmStep.color_class as step_color_class
+              ,si.relation_vendor
+              ,si.action_schedule_date
+              ,si.action_complete_request_date
+              ,si.review_complete_request_date
+              ,si.action_complete_date
+              ,si.action_flag
+              ,si.action_vendor_cd
+              ,actionVendor.vendor_name as action_vendor_name
+              ,si.action_dept_cd
+              ,actionDept.dept_name as action_dept_name
+              ,IFNULL(actionDept.dept_name, actionVendor.vendor_name) AS action_name
+              ,si.action_contents
+              ,si.review_contents
+          FROM sop_improvement si
+         inner join sys_code_mst plant on si.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
+         INNER JOIN sys_code_mst ibmClass ON si.ibm_class_cd = ibmClass.code 
+                                         AND ibmClass.code_grp_cd = 'IBM_CLASS_CD'
+         INNER JOIN sys_stepper_mst ibmStep ON si.ibm_step_cd = ibmStep.stepper_mst_cd 
+                                           AND ibmStep.stepper_grp_cd = 'IBM_STEP_CD'
+          LEFT OUTER JOIN mdm_dept actionDept ON si.action_dept_cd = actionDept.dept_cd
+          LEFT OUTER JOIN mdm_vendor actionVendor ON si.action_vendor_cd = actionVendor.vendor_cd
+         where si.relation_table_key = #{relationTableKey}
+           and si.ibm_task_type_cd = #{ibmTaskTypeCd}
+         ORDER BY si.ibm_class_cd, si.sop_improvement_id
+    </select>
+</mapper>

@@ -1,6 +1,7 @@
 package com.psm.boot.min.model;
 
 import com.psm.boot.base.model.BaseModel;
+
 import lombok.Data;
 
 @Data
