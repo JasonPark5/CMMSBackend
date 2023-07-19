@@ -473,7 +473,7 @@
 		    #{item}
 		   </foreach>
         </if>
-        <if test='inoutDts != null and inoutDts.length > 0 and inoutDts[0] != null and inoutDts[1] != null'>
+        <if test='inoutDts != null and inoutDts.length > 1'>
           and ios.inout_dt between 
           <foreach collection="inoutDts" item="inoutDt" index= "index">
             <if test='0 eq index'>
