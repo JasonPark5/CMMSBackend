@@ -28,6 +28,9 @@
 		  from sys_auth_user sau inner join mdm_user mu 
 		    on sau.user_id = mu.user_id 
 		   and mu.emp_no = #{empNo}
+		 inner join sys_auth_grp sag
+		    on sau.sys_auth_grp_id = sag.sys_auth_grp_id
+		   and sag.device_type_cd = #{deviceTypeCd}
 		 
 		 UNION 
 		 
@@ -38,6 +41,9 @@
 		 inner join mdm_user mu 
 		    on md.dept_cd = mu.dept_cd 
 		   and mu.emp_no = #{empNo}
+		 inner join sys_auth_grp sag
+		    on sad.sys_auth_grp_id = sag.sys_auth_grp_id
+		   and sag.device_type_cd = #{deviceTypeCd}
 		 
 		 UNION 
 		 
@@ -46,6 +52,7 @@
 		  from sys_auth_grp
 		 where default_flag = 'Y'
 		   and use_flag = 'Y'
+		   and device_type_cd = #{deviceTypeCd}
     </select>
     
     <select id= "getDefaultUserMenus" resultType= "com.psm.boot.sys.model.UserMenuModel">

@@ -48,10 +48,17 @@ public class AuthService {
 	// 권한그룹별 메뉴
     public List<AuthMenuModel> getAuthMenus(AuthCriteria defaultParam, String loginFlag) throws Exception {
     	Map<String, Object> criteria = new HashMap<String, Object>();
-    	criteria.put("sysAuthGrpIds", defaultParam.getSysAuthGrpIds());
-    	criteria.put("loginFlag", loginFlag);
     	criteria.put("lang", defaultParam.getLang());
-		return treeConvertMenu(mapper.getAuthMenus(criteria));
+    	criteria.put("empNo", defaultParam.getEmpNo());
+    	if (!StringUtil.isEmpty(defaultParam.getDeviceTypeCd())) {
+        	criteria.put("sysAuthGrpIds", defaultParam.getSysAuthGrpIds());
+        	criteria.put("loginFlag", loginFlag);
+    		return treeConvertMenu(mapper.getAuthMenus(criteria));
+    	} else {
+        	criteria.put("sysAuthGrpIds", defaultParam.getSysAuthGrpIds());
+        	criteria.put("loginFlag", loginFlag);
+    		return treeConvertMenu(mapper.getAuthMenus(criteria));
+    	}
     }  
     private List<AuthMenuModel> treeConvertMenu(List<AuthMenuModel> menuList) {
     	if (menuList.size() > 0) {

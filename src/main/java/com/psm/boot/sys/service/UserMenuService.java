@@ -20,8 +20,12 @@ public class UserMenuService {
     public List<AuthMenuModel> getUserMenus(String empNo, UserMenuCriteria defaultParam) throws Exception {
     	defaultParam.setEmpNo(empNo);
     	AuthCriteria _cre = new AuthCriteria();
-    	_cre.setSysAuthGrpIds(userMenuMapper.getUserAuths(defaultParam));
+    	_cre.setDeviceTypeCd(defaultParam.getDeviceTypeCd());
+    	if (!defaultParam.getDeviceTypeCd().equals("V")) {
+    		_cre.setSysAuthGrpIds(userMenuMapper.getUserAuths(defaultParam));
+    	}
     	_cre.setLang(defaultParam.getLang());
+    	_cre.setEmpNo(empNo);
         return authService.getAuthMenus(_cre, "Y");
     }
 }

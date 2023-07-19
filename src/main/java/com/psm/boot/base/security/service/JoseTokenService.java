@@ -10,8 +10,6 @@ import java.util.stream.Collectors;
 
 import javax.xml.bind.ValidationException;
 
-import com.psm.boot.base.fcm.model.FcmTokenModel;
-import com.psm.boot.base.fcm.service.FcmTokenService;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -27,6 +25,8 @@ import org.springframework.stereotype.Service;
 
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.psm.boot.base.config.JwtSettings;
+import com.psm.boot.base.fcm.model.FcmTokenModel;
+import com.psm.boot.base.fcm.service.FcmTokenService;
 import com.psm.boot.base.security.auth.UserContext;
 import com.psm.boot.base.security.auth.jwt.extractor.TokenExtractor;
 import com.psm.boot.base.security.exception.ExceptionCode;
@@ -45,6 +45,7 @@ import com.psm.boot.base.security.model.token.UserTokenStore;
 import com.psm.boot.base.security.util.DateFormat;
 import com.psm.boot.base.security.util.DateFormatConverter;
 import com.psm.boot.base.security.util.UserContextName;
+import com.psm.boot.base.utils.AES256Util;
 import com.psm.boot.sys.model.EnvSetMstModel;
 import com.psm.boot.sys.service.EnvSetMstService;
 
@@ -87,11 +88,12 @@ public class JoseTokenService {
      * @return
      * @throws RestAuthException
      */
-    public JwtJoseToken makeToken(String userId, String userPwd, String fcmToken, AuthRequestInfoParam reqInfo) throws RestAuthException {
-        return makeToken(userId, userPwd, fcmToken, "", reqInfo);
+    public JwtJoseToken makeToken(String userId, String userPwd, String fcmToken, String deviceType, AuthRequestInfoParam reqInfo) throws RestAuthException, Exception {
+        AES256Util aes256Util = new AES256Util();
+        return makeToken(userId, aes256Util.fullDecode(userPwd), fcmToken, "", deviceType, reqInfo);
     }
 
-    public JwtJoseToken makeToken(String loginId, String loginPwd, String fcmToken, String userOtpPwd, AuthRequestInfoParam reqInfo) throws RestAuthException {
+    public JwtJoseToken makeToken(String loginId, String loginPwd, String fcmToken, String userOtpPwd, String deviceType, AuthRequestInfoParam reqInfo) throws RestAuthException {
     	boolean isFirstLoginInitPwd = false;
     	boolean isUnderContruction = false;
     	String underMsg = "";
@@ -143,6 +145,9 @@ public class JoseTokenService {
         if (isFirstLoginInitPwd) {
             throw new RestAuthException(HttpStatus.UNAUTHORIZED, "초기비밀번호로 접속하셨습니다. 비밀번호를 변경하시기 바랍니다.", "INIT_PASSWORD");
         }
+        if (user.getIsPassChange() > 0) {
+        	throw new RestAuthException(HttpStatus.UNAUTHORIZED, "비밀번호 변경하신 지 " + user.getPassDatePassword() + "일이 경과되었습니다.", "PASS_PASSWORD");
+        }
         if (isUnderContruction && !user.getLoginId().equals("admin")) {
             throw new RestAuthException(HttpStatus.UNAUTHORIZED, underMsg, "UNDER_CONSTRUCTION");
         }
@@ -192,7 +197,7 @@ public class JoseTokenService {
         }
 
         // 로그인로그
-        this.writeLoginLog(new LoginLog(LoginLogType.IN.name(), userContext.getUsername(), userContext.getDispname(), accessToken.getToken(), false, "", reqInfo.getClientIP()));
+        this.writeLoginLog(new LoginLog(LoginLogType.IN.name(), userContext.getUsername(), userContext.getDispname(), accessToken.getToken(), false, "", reqInfo.getClientIP(), "", deviceType));
 
         /* Firebase Cloud Messaging(Push) */
         // 모바일 로그인 했을때만 로직 타기
@@ -317,7 +322,7 @@ public class JoseTokenService {
         // 로그인 토큰 정보를 Clear한다.
         userTokenStoreService.clearLoginInfo(res.getUserid());
 
-        this.writeLoginLog(new LoginLog(LoginLogType.OU.name(), res.getUserid(), res.getDispname(), tokenPayload, false, "", reqInfo.getClientIP()));
+        this.writeLoginLog(new LoginLog(LoginLogType.OU.name(), res.getUserid(), res.getDispname(), tokenPayload, false, "", reqInfo.getClientIP(), "", ""));
 
         return true;
     }

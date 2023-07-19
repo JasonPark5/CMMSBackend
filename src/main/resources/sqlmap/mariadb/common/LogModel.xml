@@ -33,4 +33,68 @@
             </choose>
             )
     </insert>
+
+    <select id= "getLogLogins" resultType="com.psm.boot.sys.model.LoginLogModel">
+        /* LogMapper.getLogLogins */
+        select
+            sll.sys_login_log_id
+             , sll.login_type
+             , case when login_type = 'IN' then '로그인' else '로그아웃' end as login_type_name
+             , case when device_type = 'P' then '내부포털' else case when device_type = 'M' then '모바일' else '협력업체포털' end end as device_type
+             , conn_user_id
+              ,plant.code_name as plant_name
+             , mu.emp_no 
+             , md.dept_name 
+             , conn_user_nm
+             , conn_user_token
+             , conn_error_yn
+             , conn_error_msg
+             , conn_ip
+             , insert_dt
+             , logout_dt
+        from sys_log_login sll left outer join mdm_user mu
+          on sll.conn_user_id = mu.user_id 
+        left outer join mdm_dept md 
+          on mu.dept_cd = md.dept_cd 
+        left outer JOIN sys_code_mst plant ON md.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+         <where>
+         <if test='adminFlag != null and !"".equals(adminFlag)'>
+           and conn_user_id not in (#{adminFlag})
+         </if>
+         <if test='loginType != null and !"".equals(loginType)'>
+             AND login_type = #{loginType}
+         </if>
+         <if test='deviceType != null and !"".equals(deviceType)'>
+             AND sll.device_type = #{deviceType}
+         </if>
+         <if test= "startYmd != null and !startYmd.equals('') and endYmd != null and !endYmd.equals('')">
+             AND DATE_FORMAT(insert_dt, '%Y-%m-%d') BETWEEN
+             DATE_FORMAT(#{startYmd}, '%Y-%m-%d') and
+             DATE_FORMAT(#{endYmd}, '%Y-%m-%d')
+         </if>
+         </where>
+        order by sys_login_log_id desc
+    </select>
+
+    <select id= "getLogBatches" resultType="com.psm.boot.sys.model.BatchLogModel">
+        /* LogMapper.getLogBatches */
+        select
+        batch_his_id
+        , batch_class_name
+        , batch_name
+        , success_yn
+        , result_cnt
+        , exceptions
+        , start_dt
+        , end_dt
+        from sys_batch_his
+        <where>
+            <if test= "startYmd != null and !startYmd.equals('') and endYmd != null and !endYmd.equals('')">
+                AND DATE_FORMAT(start_dt, '%Y-%m-%d') BETWEEN
+                DATE_FORMAT(#{startYmd}, '%Y-%m-%d') and
+                DATE_FORMAT(#{endYmd}, '%Y-%m-%d')
+            </if>
+        </where>
+        order by batch_his_id desc
+    </select>
 </mapper>

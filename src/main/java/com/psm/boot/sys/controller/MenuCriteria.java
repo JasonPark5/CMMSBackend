@@ -12,4 +12,6 @@ public class MenuCriteria extends ParamModel {
 	private String useFlag;
 
 	private String sysMenuId;
+	
+	private String deviceTypeCd;
 }

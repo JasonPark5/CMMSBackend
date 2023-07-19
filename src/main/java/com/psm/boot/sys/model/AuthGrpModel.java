@@ -29,4 +29,6 @@ public class AuthGrpModel extends BaseModel {
 	private String dashboardId;
 	private String dashboardName;
 	private int dashboardOrder;
+
+	private String deviceTypeCd;
 }

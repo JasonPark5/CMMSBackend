@@ -49,9 +49,9 @@ public class LoginUserService {
         return this.loginUserMapper.getUserByUserId(userId);
     }
 
-    public UserInfoModel getUserByToken(String token) throws Exception {
+    public UserInfoModel getUserByToken(String token, String deviceTypeCd) throws Exception {
         String userId = token;
-        UserModel user = userService.getUser(new UserCriteria(), userId);
+        UserModel user = userService.getUserInfo(new UserCriteria(), userId, deviceTypeCd);
         UserInfoModel userInfoModel = null;
         if (user != null && user.getUserId() != null && !user.getUserId().equals("")) {
         	userInfoModel = new UserInfoModel();

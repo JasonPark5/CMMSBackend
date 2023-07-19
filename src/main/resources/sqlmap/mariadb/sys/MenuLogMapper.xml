@@ -27,8 +27,39 @@
             </if>
           </foreach>
         </if>
+        <if test= 'deviceType != null and !"".equals(deviceType)'>
+           AND slm.device_type = #{deviceType}
+        </if>
         </where>
         ORDER BY slm.reg_dt desc
+    </select>
+    
+    <select id="getMenuLogStatus" resultType="com.psm.boot.sys.model.MenuLogModel">
+        /* MenuLogMapper.getMenuLogStatus [MenuLogMapper.xml] */
+		select
+		    slm.sys_menu_id 
+		    , slm.menu_path
+		    , sm.menu_nm
+		    , count(*) as cnt
+		  from sys_log_menu slm
+		 inner join sys_menu sm 
+		    on slm.sys_menu_id = sm.sys_menu_id 
+		 where sm.dashboard_flag = 'N'
+        <if test='period != null and period.length > 0'>
+          <foreach collection="period" item="date" index= "index">
+            <if test='0 eq index and !"".equals(date)'>
+              AND slm.reg_dt <![CDATA[>=]]> cast(#{date} as datetime)
+            </if>
+            <if test='1 eq index and !"".equals(date)'>
+              AND slm.reg_dt <![CDATA[<=]]> DATE_ADD(cast(#{date} as datetime), INTERVAL 1 DAY)
+            </if>
+          </foreach>
+        </if>
+        <if test= 'deviceType != null and !"".equals(deviceType)'>
+           AND slm.device_type = #{deviceType}
+        </if>
+		 group by slm.sys_menu_id, slm.menu_path 
+		 order by count(*) desc
     </select>
     
     <insert id="insertMenuLog" parameterType="com.psm.boot.sys.model.MenuLogModel">
@@ -64,6 +95,7 @@
             , user_id
             , user_name
             , reg_dt
+            , device_type
         )
          VALUES (
             #{sysLogMenuId}
@@ -74,6 +106,7 @@
             , #{userId}
             , #{userName}
             , #{regDt}
+            , #{deviceType}
         )
     </insert>
 

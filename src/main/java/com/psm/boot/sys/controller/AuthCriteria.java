@@ -8,6 +8,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper=false)
 public class AuthCriteria extends ParamModel {
+	private String empNo;
 	private String plantCd;
 	private String sysAuthGrpId;
 	private String deptCd;
@@ -17,4 +18,5 @@ public class AuthCriteria extends ParamModel {
 	private String authType;
 	private String authId;
 	private String[] sysAuthGrpIds;
+	private String deviceTypeCd;
 }

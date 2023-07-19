@@ -212,6 +212,7 @@
             , job_kind_grade_cd
 		    , retire_flag
 		    , retire_date
+            , change_pwd_date
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -232,6 +233,7 @@
 		    , #{spotCd}
 		    , #{retireFlag}
 		    , #{retireDate}
+            , DATE_FORMAT(NOW(), '%Y-%m-%d') 
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -287,9 +289,18 @@
         /* UserMapper.updateUserPw */
 		update mdm_user
 		   set login_pwd = #{loginPwd}
+            , change_pwd_date = DATE_FORMAT(NOW(), '%Y-%m-%d') 
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where user_id = #{userId}
+	</update>
+	<update id="updateUserPwDate">
+        /* UserMapper.updateUserPwDate */
+        UPDATE mdm_user
+           SET change_pwd_date = DATE_FORMAT(NOW(), '%Y-%m-%d') 
+              ,chg_user_id = #{chgUserId}
+              ,chg_dt = #{chgDt}
+         WHERE login_id = #{loginId}
 	</update>
 	<update id="updateUserPwdReset">
 		/* UserMapper.updateUserPwdReset */

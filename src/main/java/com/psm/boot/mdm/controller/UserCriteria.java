@@ -23,6 +23,7 @@ public class UserCriteria extends ParamModel {
     public String checkupCycleCd;
     public String birthDate;
     public String[] jobKindCds;
+    public String deviceTypeCd;
 
     public UserCriteria() {
     }

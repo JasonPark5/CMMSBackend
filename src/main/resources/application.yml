@@ -115,3 +115,9 @@ file:
   upload-dir: ./uploads
   zip-dir: ./zips
   
+  
+## Front - Back 암호화 처리(AES 256)
+aes:
+  iv: vcmcfuwerkczxvot
+  sk: 49058195125672156889317646787120
+  

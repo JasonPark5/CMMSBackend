@@ -21,6 +21,7 @@ public class LoginLog implements java.io.Serializable {
     private String logoutDt;
     private String plantNm;
     private String deptNm;
+    private String deviceType;
 
     public LoginLog() {
     }
@@ -42,7 +43,7 @@ public class LoginLog implements java.io.Serializable {
         this.insertDt = insertDt;
     }
 
-    public LoginLog(String loginType, String connUserId, String connUserNm, String connUserToken, boolean connErrorYn, String connErrorMsg, String connIp) {
+    public LoginLog(String loginType, String connUserId, String connUserNm, String connUserToken, boolean connErrorYn, String connErrorMsg, String connIp, String insertDt, String deviceType) {
         this.loginType = loginType;
         this.connUserId = connUserId;
         this.connUserNm = connUserNm;
@@ -50,6 +51,7 @@ public class LoginLog implements java.io.Serializable {
         this.connErrorYn = connErrorYn;
         this.connErrorMsg = connErrorMsg;
         this.connIp = connIp;
+        this.deviceType = deviceType;
         this.insertDt = DateUtil.currentTimeStamp().toString();
     }
 }

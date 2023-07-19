@@ -3,9 +3,14 @@
 <mapper namespace= "com.psm.boot.base.security.mapper.LoginUserMapper">
 	<select id= "getUserByLoginId" resultType= "com.psm.boot.base.security.model.LoginUserModel">
         /* LoginUserMapper.getUserByLoginId */
-        select login_id, user_id, user_name, login_pwd
-          from mdm_user
-        where login_id = #{loginId}
+        SELECT login_id, user_id, user_name, login_pwd
+              ,(SELECT attr_val01 FROM sys_env_set_mst
+                 WHERE env_cd = 'PASS_DATE_PASSWORD') as pass_date_password
+              ,(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), change_pwd_date) >= (SELECT attr_val01 FROM sys_env_set_mst
+                                                                               WHERE env_cd = 'PASS_DATE_PASSWORD')
+               ) as is_pass_change
+          FROM mdm_user
+         WHERE login_id = #{loginId}
     </select>
 	<select id= "getUserByUserId" resultType= "com.psm.boot.base.security.model.LoginUserModel">
         /* LoginUserMapper.getUserByUserId */

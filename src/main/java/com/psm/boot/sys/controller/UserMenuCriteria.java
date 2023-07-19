@@ -9,4 +9,5 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper=false)
 public class UserMenuCriteria extends ParamModel {	
 	private String empNo;
+	private String deviceTypeCd;
 }

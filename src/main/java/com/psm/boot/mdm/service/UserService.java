@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.psm.boot.base.security.util.StringUtil;
+import com.psm.boot.base.utils.AES256Util;
 import com.psm.boot.mdm.controller.UserCriteria;
 import com.psm.boot.mdm.mapper.UserMapper;
 import com.psm.boot.mdm.model.UserModel;
@@ -27,6 +28,12 @@ public class UserService {
     
     public UserModel getUser(UserCriteria userCriteria, String userId) throws Exception {
     	userCriteria.setUserId(userId);
+    	return userMapper.getUser(userCriteria);
+    }
+    
+    public UserModel getUserInfo(UserCriteria userCriteria, String userId, String deviceTypeCd) throws Exception {
+    	userCriteria.setUserId(userId);
+    	userCriteria.setDeviceTypeCd(deviceTypeCd);
     	return userMapper.getUser(userCriteria);
     }
 
@@ -52,32 +59,40 @@ public class UserService {
 
 	public String changeUserPw(UserModel model) throws Exception {
 		String result = "";
+        AES256Util aes256Util = new AES256Util();
+        model.setUserId(model.getUserId());
 		UserCriteria _param = new UserCriteria();
 		_param.setUserId(model.getUserId());
 		UserModel _result = userMapper.checkLoginPw(_param);
-		
-        String sha256hex = DigestUtils.sha256Hex(model.getOripassword());
+
+        String sha256hex = DigestUtils.sha256Hex(aes256Util.fullDecode(model.getOripassword()));
         if (!sha256hex.equalsIgnoreCase(_result.getLoginPwd())) {
         	result = "W";
         } else {
-    		model.setLoginPwd(DigestUtils.sha256Hex(model.getPassword()));
+    		model.setLoginPwd(DigestUtils.sha256Hex(aes256Util.fullDecode(model.getPassword())));
         	userMapper.updateUserPw(model);
         	result = "S";
         }
 		return result;
 	}
+	
+	public int nextChangeUserPw(UserModel model) throws Exception {
+		return userMapper.updateUserPwDate(model);
+	}
 
 	public String changeUserPwInit(UserModel model) throws Exception {
 		String result = "";
+        AES256Util aes256Util = new AES256Util();
+        model.setLoginId(model.getLoginId());
 		UserCriteria _param = new UserCriteria();
 		_param.setLoginId(model.getLoginId());
 		UserModel _result = userMapper.checkLoginPwInit(_param);
-		
-        String sha256hex = DigestUtils.sha256Hex(model.getOripassword());
+
+        String sha256hex = DigestUtils.sha256Hex(aes256Util.fullDecode(model.getOripassword()));
         if (!sha256hex.equalsIgnoreCase(_result.getLoginPwd())) {
         	result = "W";
         } else {
-    		model.setLoginPwd(DigestUtils.sha256Hex(model.getPassword()));
+    		model.setLoginPwd(DigestUtils.sha256Hex(aes256Util.fullDecode(model.getPassword())));
     		model.setUserId(_result.getUserId());
         	userMapper.updateUserPw(model);
         	result = "S";

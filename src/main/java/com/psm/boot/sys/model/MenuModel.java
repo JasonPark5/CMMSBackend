@@ -45,6 +45,8 @@ public class MenuModel {
 	private String manualFlag;
 
 	private String dashboardFlag;
+
+	private String deviceTypeCd;
 	
 	public MenuModel() {
 		super();

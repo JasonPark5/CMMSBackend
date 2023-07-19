@@ -8,4 +8,6 @@ public class LoginUserModel {
 	private String loginId;
 	private String loginPwd;
 	private String userName;
+	private String passDatePassword;
+	private int isPassChange;
 }

@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -61,7 +62,7 @@ public class AuthenticationController {
 	private UserService userService;
 
     @PostMapping("/login")
-    public ResponseEntity<JwtJoseToken> login(@RequestBody RequestAuthentication account, HttpServletRequest request, HttpServletResponse response) throws RestAuthException {
+    public ResponseEntity<JwtJoseToken> login(@RequestBody RequestAuthentication account, HttpServletRequest request, HttpServletResponse response) throws RestAuthException, Exception {
         if (account.getLoginId() == null || account.getLoginPwd() == null) {
             // 사용자 아이디와 암호를 입력하세요.
             throw new RestAuthException(HttpStatus.UNAUTHORIZED, "사용자 아이디와 암호를 입력하세요.", ExceptionCode.UNAUTHORIZED.name());
@@ -72,7 +73,7 @@ public class AuthenticationController {
         // Google OTP
         // JwtJoseToken token = joseTokenService.makeToken(account.getUserId(),
         // account.getPassword(), account.getUserOtpPass(), authParam);
-        return ResponseEntity.ok().body(joseTokenService.makeToken(account.getLoginId(), account.getLoginPwd(), account.getFcmToken(), authParam));
+        return ResponseEntity.ok().body(joseTokenService.makeToken(account.getLoginId(), account.getLoginPwd(), account.getFcmToken(), account.getDeviceType(), authParam));
     }
 
     @PostMapping(value = "/logout", headers = "Accept=application/json;charset=UTF-8")
@@ -117,7 +118,7 @@ public class AuthenticationController {
     @GetMapping("/user/info")
     public ResponseEntity<UserInfoModel> getUserByToken(HttpServletRequest request) throws Exception {
         String userId = authenticationFacade.getUserName("");
-        UserInfoModel loginUserInfo = this.loginUserService.getUserByToken(userId);
+        UserInfoModel loginUserInfo = this.loginUserService.getUserByToken(userId, request.getParameter("deviceTypeCd")+"");
         return ResponseEntity.ok().body(loginUserInfo);
     }
     
@@ -145,4 +146,14 @@ public class AuthenticationController {
 	public ResponseEntity<String> changeUserPwInit(@RequestBody UserModel model) throws Exception {
 		return ResponseEntity.ok(userService.changeUserPwInit(model));
 	}
+    
+    /**
+     * 비밀번호 다음에 변경
+     * @param 
+     * @return
+     */
+    @PutMapping(value="/user/nextChangePw")
+    public ResponseEntity<Integer> nextChangeUserPw(@RequestBody UserModel model) throws Exception {
+    	return ResponseEntity.ok(userService.nextChangeUserPw(model));
+    }
 }

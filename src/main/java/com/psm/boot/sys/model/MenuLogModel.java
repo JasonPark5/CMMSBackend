@@ -21,9 +21,13 @@ public class MenuLogModel extends BaseModel {
 	// 메뉴URL
 	private String url;
 
+	private int cnt;
+
 	// 메뉴 접근자id
 	private String userId;
 
 	// 메뉴 접근자
 	private String userName;
+
+	private String deviceType;
 }

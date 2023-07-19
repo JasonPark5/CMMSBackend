@@ -12,6 +12,7 @@
 		    , sag.dashboard_id
 		    , sm.menu_nm as dashboard_name
 		    , sag.dashboard_order
+		    , sag.device_type_cd
 		  from sys_auth_grp sag left outer join sys_menu sm 
 		    on sag.dashboard_id = sm.sys_menu_id 
 		<where>
@@ -20,6 +21,9 @@
         </if>
         <if test='defaultFlag != null and !"".equals(defaultFlag)'>
            and sag.default_flag = #{defaultFlag}
+        </if>
+        <if test='deviceTypeCd != null and !"".equals(deviceTypeCd)'>
+           and sag.device_type_cd = #{deviceTypeCd}
         </if>
         </where>
 		  order by sag.sys_auth_grp_id
@@ -34,6 +38,7 @@
 		    , default_flag
 		    , dashboard_id
 		    , dashboard_order
+		    , device_type_cd
 		  from sys_auth_grp
 		 where sys_auth_grp_id = #{sysAuthGrpId}
 	</select>
@@ -51,6 +56,7 @@
 		    , default_flag
 		    , dashboard_id
 		    , dashboard_order
+		    , device_type_cd
 		)
 		 values (
 		    #{sysAuthGrpId}
@@ -60,6 +66,7 @@
 		    , #{defaultFlag}
 		    , #{dashboardId}
 		    , #{dashboardOrder}
+		    , #{deviceTypeCd}
 		)
 	</insert>
 	<update id="updateAuthGrp">
@@ -71,6 +78,7 @@
 		    , default_flag = #{defaultFlag}
 		    , dashboard_id = #{dashboardId}
 		    , dashboard_order = #{dashboardOrder}
+		    , device_type_cd = #{deviceTypeCd}
 		 where sys_auth_grp_id = #{sysAuthGrpId}
 	</update>
 	<delete id="deleteAuthGrp">

@@ -132,7 +132,7 @@ public class PartnerJoseTokenService {
         }
 
         // 로그인로그
-        this.writeLoginLog(new LoginLog(LoginLogType.IN.name(), userContext.getUsername(), userContext.getDispname(), accessToken.getToken(), false, "", reqInfo.getClientIP()));
+        this.writeLoginLog(new LoginLog(LoginLogType.IN.name(), userContext.getUsername(), userContext.getDispname(), accessToken.getToken(), false, "", reqInfo.getClientIP(), "", ""));
 
         return new JwtJoseToken(user.getVendorCd(), accessToken.getToken(), refreshToken.getToken());
     }
@@ -153,7 +153,7 @@ public class PartnerJoseTokenService {
         // 로그인 토큰 정보를 Clear한다.
         userTokenStoreService.clearLoginInfo(res.getUserid());
 
-        this.writeLoginLog(new LoginLog(LoginLogType.OU.name(), res.getUserid(), res.getDispname(), tokenPayload, false, "", reqInfo.getClientIP()));
+        this.writeLoginLog(new LoginLog(LoginLogType.OU.name(), res.getUserid(), res.getDispname(), tokenPayload, false, "", reqInfo.getClientIP(), "", ""));
 
         return true;
     }

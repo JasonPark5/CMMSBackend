@@ -3,7 +3,6 @@ package com.psm.boot.base.utils;
 import java.io.UnsupportedEncodingException;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
-import java.security.Key;
 import java.security.NoSuchAlgorithmException;
 
 import javax.crypto.BadPaddingException;
@@ -17,36 +16,55 @@ import org.apache.commons.codec.DecoderException;
 import org.apache.commons.codec.EncoderException;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.codec.net.URLCodec;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+@Component
 public class AES256Util {
+    @Value("${aes.iv}")
     private String iv;
-    private Key keySpec;
+    private static String ACTIVE_IV;
+    @Value("${aes.iv}")
+    public void setActiveIv(String iv){
+    	AES256Util.ACTIVE_IV = iv;
+    }
+    @Value("${aes.sk}")
+    private String secretKey;
+    private static String ACTIVE_SK;
+    @Value("${aes.sk}")
+    public void setActiveSk(String sk){
+    	AES256Util.ACTIVE_SK = sk;
+    }
+//    private Key keySpec;
 
     /**
-     * 생성자
+     * 생성자 당분간 사용 X
      * 
      * @param key
      * @throws UnsupportedEncodingException
      */
-    public AES256Util(String baseKey) throws UnsupportedEncodingException {
-        int length = 16;
-        String key = baseKey;
-        if (key.length() <= length) {
-            key = Methods.leftPad(key, length, '0');
-        }
-        this.iv = key.substring(0, length);
-
-        byte[] keyBytes = new byte[length];
-        byte[] b = key.getBytes("UTF-8");
-        int len = b.length;
-        if (len > keyBytes.length) {
-            len = keyBytes.length;
-        }
-        System.arraycopy(b, 0, keyBytes, 0, len);
-        SecretKeySpec keySpec = new SecretKeySpec(keyBytes, "AES");
-
-        this.keySpec = keySpec;
-    }
+//    public AES256Util(String baseKey) throws UnsupportedEncodingException {
+//        int length = 16;
+//        String key = baseKey;
+//        if (key.length() <= length) {
+//            key = Methods.leftPad(key, length, '0');
+//        }
+//        this.iv = key.substring(0, length);
+//
+//        byte[] keyBytes = new byte[length];
+//        byte[] b = key.getBytes("UTF-8");
+//        int len = b.length;
+//        if (len > keyBytes.length) {
+//            len = keyBytes.length;
+//        }
+//        System.arraycopy(b, 0, keyBytes, 0, len);
+//        SecretKeySpec keySpec = new SecretKeySpec(keyBytes, "AES");
+//
+//        this.keySpec = keySpec;
+//    }
 
     /**
      * AES256 바이너리 암호화
@@ -63,7 +81,9 @@ public class AES256Util {
      */
     public byte[] aesEncode(byte[] bytes) throws java.io.UnsupportedEncodingException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException, IllegalBlockSizeException, BadPaddingException {
         Cipher c = Cipher.getInstance("AES/CBC/PKCS5Padding");
-        c.init(Cipher.ENCRYPT_MODE, keySpec, new IvParameterSpec(iv.getBytes()));
+        c.init(Cipher.ENCRYPT_MODE, 
+        		new SecretKeySpec(ACTIVE_SK.getBytes(), "AES"), 
+        		new IvParameterSpec(ACTIVE_IV.getBytes()));
 
         byte[] encrypted = c.doFinal(bytes);
 
@@ -85,7 +105,9 @@ public class AES256Util {
      */
     public byte[] aesDecode(byte[] bytes) throws java.io.UnsupportedEncodingException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException, IllegalBlockSizeException, BadPaddingException {
         Cipher c = Cipher.getInstance("AES/CBC/PKCS5Padding");
-        c.init(Cipher.DECRYPT_MODE, keySpec, new IvParameterSpec(iv.getBytes("UTF-8")));
+        c.init(Cipher.DECRYPT_MODE, 
+        		new SecretKeySpec(ACTIVE_SK.getBytes(), "AES"),
+        		new IvParameterSpec(ACTIVE_IV.getBytes("UTF-8")));
 
         byte[] decrypted = c.doFinal(bytes);
 
@@ -107,7 +129,9 @@ public class AES256Util {
      */
     public String aesEncode(String str) throws java.io.UnsupportedEncodingException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException, IllegalBlockSizeException, BadPaddingException {
         Cipher c = Cipher.getInstance("AES/CBC/PKCS5Padding");
-        c.init(Cipher.ENCRYPT_MODE, keySpec, new IvParameterSpec(iv.getBytes()));
+        c.init(Cipher.ENCRYPT_MODE, 
+        		new SecretKeySpec(ACTIVE_SK.getBytes(), "AES"),
+        		new IvParameterSpec(ACTIVE_IV.getBytes()));
 
         byte[] encrypted = c.doFinal(str.getBytes("UTF-8"));
         String enStr = new String(Base64.encodeBase64(encrypted));
@@ -130,7 +154,9 @@ public class AES256Util {
      */
     public String aesDecode(String str) throws java.io.UnsupportedEncodingException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException, IllegalBlockSizeException, BadPaddingException {
         Cipher c = Cipher.getInstance("AES/CBC/PKCS5Padding");
-        c.init(Cipher.DECRYPT_MODE, keySpec, new IvParameterSpec(iv.getBytes("UTF-8")));
+        c.init(Cipher.DECRYPT_MODE, 
+        		new SecretKeySpec(ACTIVE_SK.getBytes(), "AES"),
+        		new IvParameterSpec(ACTIVE_IV.getBytes())); // "UTF-8"
 
         byte[] byteStr = Base64.decodeBase64(str.getBytes());
 

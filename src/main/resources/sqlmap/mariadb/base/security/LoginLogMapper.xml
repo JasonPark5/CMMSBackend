@@ -5,6 +5,7 @@
     <select id= "getLoginLogs" parameterType= "com.psm.boot.base.security.model.SearchCond" resultType= "com.psm.boot.base.security.model.token.UserTokenStore">
         /* LoginLogMapper.getLoginLogs */
         select log_no_login
+        , device_type
         , login_type
         , conn_user_id
         , conn_user_nm
@@ -23,6 +24,7 @@
         </selectKey>
         INSERT INTO sys_log_login
         (sys_login_log_id
+        , device_type
         , login_type
         , conn_user_id
         , conn_user_nm
@@ -33,6 +35,7 @@
         , insert_dt)
         VALUES
         (#{sysLoginLogId}
+        , #{deviceType}
         , #{loginType}
         , #{connUserId}
         , #{connUserNm}

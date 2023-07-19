@@ -18,6 +18,7 @@
               ,use_flag
               ,manual_flag
               ,dashboard_flag
+              ,device_type_cd
 		  FROM sys_menu
          WHERE dashboard_flag = 'Y'
            and use_flag = 'Y'
@@ -39,11 +40,15 @@
               ,use_flag
               ,manual_flag
               ,dashboard_flag
+              ,device_type_cd
 		  FROM sys_menu
         <where>
           IFNULL(partner_flag, '') != 'Y'
         <if test='useFlag != null and !"".equals(useFlag)'>
            AND use_flag = #{useFlag}
+        </if>
+        <if test='deviceTypeCd != null and !"".equals(deviceTypeCd)'>
+           AND device_type_cd = #{deviceTypeCd}
         </if>
         </where>
 		 ORDER BY sort_order
@@ -66,6 +71,7 @@
               ,use_flag
               ,manual_flag
               ,dashboard_flag
+              ,device_type_cd
 		  FROM sys_menu
          WHERE sys_menu_id = #{sysMenuId}
 	</select>
@@ -92,6 +98,7 @@
 		    , use_flag
             , manual_flag
             , dashboard_flag
+            , device_type_cd
 		)
 		 VALUES (
 		    #{sysMenuId}
@@ -109,6 +116,7 @@
 		    , #{useFlag}
 		    , #{manualFlag}
             , #{dashboardFlag}
+            , #{deviceTypeCd}
 		)
 	</insert>
   
@@ -129,6 +137,7 @@
     		  ,use_flag = #{useFlag}
     		  ,manual_flag = #{manualFlag}
               ,dashboard_flag = #{dashboardFlag}
+              ,device_type_cd = #{deviceTypeCd}
 		 WHERE sys_menu_id = #{sysMenuId}
 	</update>
 	<delete id="deleteMenu">

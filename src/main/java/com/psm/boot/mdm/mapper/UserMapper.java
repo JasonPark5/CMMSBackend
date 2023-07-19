@@ -23,6 +23,8 @@ public interface UserMapper {
 	
 	int updateUserPw(UserModel model) throws Exception;
 	
+	int updateUserPwDate(UserModel model) throws Exception;
+	
 	int updateUserPwdReset(UserModel model) throws Exception;
 
 	int updateCycleUser(UserModel model) throws Exception;
