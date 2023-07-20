@@ -27,6 +27,7 @@ public class WorkRequestModel extends BaseModel {
 	// 대상 설비
 	private String equipmentCd;
 	private String equipmentName;
+	private String equipmentNo;
 
 	// 기능위치
 	private String funcLocationCd;

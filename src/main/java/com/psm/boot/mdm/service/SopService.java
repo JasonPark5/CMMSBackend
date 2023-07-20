@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.psm.boot.base.security.util.StringUtil;
 import com.psm.boot.common.model.UploadModel;
@@ -72,6 +73,7 @@ public class SopService {
     	defaultParam.setSopNo(sopNo);
         return sopMapper.checkSop(defaultParam);
     }
+	@Transactional
 	public void insertSop(SopModel model) throws Exception {
 		if (model.getSysRevision() == 1) {
 			model.setRevisionNum(commService.getRevisoinNum(""));
@@ -130,9 +132,11 @@ public class SopService {
 			}
 		}
 	}	
+	@Transactional
 	public void updateSop(SopModel model) throws Exception {
 		sopMapper.updateSop(model);
 	}	
+	@Transactional
 	public int deleteSop(String mdmSopId) throws Exception {
 		SopModel model = new SopModel();
 		model.setMdmSopId(mdmSopId);
@@ -149,6 +153,7 @@ public class SopService {
     	defaultParam.setJobStepNo(jobStepNo);
 		return sopMapper.getSopStep(defaultParam);
     }
+	@Transactional
 	public int saveSopStep(List<SopStepModel> model) throws Exception {
 		int result = 0;
 		for (SopStepModel dom : model) {
@@ -163,12 +168,15 @@ public class SopService {
 		}
 		return result;
 	}	
+	@Transactional
 	public void insertSopStep(SopStepModel model) throws Exception {
 		sopMapper.insertSopStep(model);
 	}	
+	@Transactional
 	public void updateSopStep(SopStepModel model) throws Exception {
 		sopMapper.updateSopStep(model);
 	}	
+	@Transactional
 	public int deleteSopStep(List<SopStepModel> model) throws Exception {
 		int result = 0;
 		for (SopStepModel dom : model) {
@@ -181,6 +189,7 @@ public class SopService {
     public List<SopMmModel> getSopMms(SopCriteria defaultParam) throws Exception {
 		return sopMapper.getSopMms(defaultParam);
     }
+	@Transactional
 	public int insertSopMm(List<SopMmModel> model) throws Exception {
 		int result = 0;
 		for (SopMmModel dom : model) {
@@ -190,6 +199,7 @@ public class SopService {
 		}
 		return result;
 	}	
+	@Transactional
 	public int deleteSopMm(List<SopMmModel> model) throws Exception {
 		int result = 0;
 		for (SopMmModel dom : model) {
@@ -202,6 +212,7 @@ public class SopService {
     public List<SopChemModel> getSopChems(SopCriteria defaultParam) throws Exception {
 		return sopMapper.getSopChems(defaultParam);
     }
+	@Transactional
 	public int insertSopChem(List<SopChemModel> model) throws Exception {
 		int result = 0;
 		for (SopChemModel dom : model) {
@@ -211,6 +222,7 @@ public class SopService {
 		}
 		return result;
 	}	
+	@Transactional
 	public int deleteSopChem(List<SopChemModel> model) throws Exception {
 		int result = 0;
 		for (SopChemModel dom : model) {
@@ -225,6 +237,7 @@ public class SopService {
     	defaultParam.setJobStepNo(jobStepNo);
 		return sopMapper.getSopStepHazardFactors(defaultParam);
     }
+	@Transactional
 	public int saveSopStepHazardFactor(List<SopStepHazardFactorModel> model) throws Exception {
 		int result = 0;
 		for (SopStepHazardFactorModel dom : model) {
@@ -236,12 +249,15 @@ public class SopService {
 		}
 		return result;
 	}	
+	@Transactional
 	public void insertSopStepHazardFactor(SopStepHazardFactorModel model) throws Exception {
 		sopMapper.insertSopStepHazardFactor(model);
 	}	
+	@Transactional
 	public void updateSopStepHazardFactor(SopStepHazardFactorModel model) throws Exception {
 		sopMapper.updateSopStepHazardFactor(model);
 	}	
+	@Transactional
 	public int deleteSopStepHazardFactor(List<SopStepHazardFactorModel> model) throws Exception {
 		int result = 0;
 		for (SopStepHazardFactorModel dom : model) {

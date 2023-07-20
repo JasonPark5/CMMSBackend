@@ -1,0 +1,96 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.mdm.mapper.CostCenterMapper">
+    <select id="getCostCenters" resultType="com.psm.boot.mdm.model.CostCenterModel">
+        /* CostCenterMapper.getCostCenters */
+		select
+		    mcc.plant_cd
+		    , scm.code_name as plant_name
+		    , mcc.cost_center_cd
+		    , mcc.cost_center_name
+		    , mcc.maintenance_flag
+		    , mcc.purchase_flag
+		    , mcc.use_flag
+		  from mdm_cost_center mcc 
+		 inner join sys_code_mst scm
+		    on mcc.plant_cd = scm.code
+		   and scm.code_grp_cd = 'PLANT_CD'
+		<where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and mcc.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='maintenanceFlag != null and !"".equals(maintenanceFlag)'>
+            and mcc.maintenance_flag = #{mdmSopId}
+        </if>
+        <if test='purchaseFlag != null and !"".equals(purchaseFlag)'>
+            and mcc.purchase_flag = #{subProcessCd}
+        </if>
+        <if test='useFlag != null and !"".equals(useFlag)'>
+		    and mcc.use_flag = #{useFlag}
+        </if>
+        <if test='costCenterCd != null and !"".equals(costCenterCd)'>
+		    and mcc.cost_center_cd = #{costCenterCd}
+        </if>
+        </where>
+        order by mcc.plant_cd, mcc.cost_center_cd
+    </select>
+    <select id="getCostCenter" resultType="com.psm.boot.mdm.model.CostCenterModel">
+        /* CostCenterMapper.getCostCenter */
+		select
+		    plant_cd
+		    , cost_center_cd
+		    , cost_center_name
+		    , maintenance_flag
+		    , purchase_flag
+		    , use_flag
+		  from mdm_cost_center
+		where cost_center_cd = #{costCenterCd}
+    </select>
+	<insert id="insertCostCenter">
+        /* CostCenterMapper.insertCostCenter */
+        <selectKey keyProperty="costCenterCd" resultType="String" order="BEFORE">
+            select seq_nextval('COST_CENTER_CD')
+        </selectKey>
+		insert into mdm_cost_center
+		(
+		    plant_cd
+		    , cost_center_cd
+		    , cost_center_name
+		    , maintenance_flag
+		    , purchase_flag
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{plantCd}
+		    , #{costCenterCd}
+		    , #{costCenterName}
+		    , #{maintenanceFlag}
+		    , #{purchaseFlag}
+		    , #{useFlag}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateCostCenter">
+        /* CostCenterMapper.updateCostCenter */
+		update mdm_cost_center
+		   set cost_center_name = #{costCenterName}
+		    , maintenance_flag = #{maintenanceFlag}
+		    , purchase_flag = #{purchaseFlag}
+		    , plant_cd = #{plantCd}
+		    , use_flag = #{useFlag}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where cost_center_cd = #{costCenterCd}
+	</update>
+	<delete id="deleteCostCenter">
+        /* CostCenterMapper.deleteCostCenter */
+		delete from mdm_cost_center
+		 where cost_center_cd = #{costCenterCd}
+	</delete>
+</mapper>

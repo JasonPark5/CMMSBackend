@@ -45,6 +45,7 @@ public class WorkOrderPlanModel extends BaseModel {
 
 	// 대상 설비
 	private String equipmentCd;
+	private String equipmentNo;
 	private String equipmentName;
 
 	// 기능위치

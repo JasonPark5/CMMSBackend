@@ -15,6 +15,7 @@
 		    , depts.dept_names
 		    , wwr.wo_work_type_cd
 		    , wwr.equipment_cd
+		    , me.equipment_no
 		    , me.equipment_name
 		    , wwr.func_location_cd
 		    , fn_GetCommCdNm('WO_WORK_REQ_STEP_CD',wwr.wo_work_req_step_cd,#{lang}) as wo_work_req_step_name

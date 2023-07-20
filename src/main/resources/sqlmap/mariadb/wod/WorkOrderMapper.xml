@@ -45,6 +45,7 @@
 		    , wwpm.wo_work_type_cd
 		    , code1.code_name as wo_work_type_name
 		    , wwpm.equipment_cd
+		    , me.equipment_no
 		    , me.equipment_name
 		    , wwpm.func_location_cd
 		    , mfl.func_location_name
