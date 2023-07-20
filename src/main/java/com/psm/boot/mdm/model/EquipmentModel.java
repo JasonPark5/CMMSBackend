@@ -27,6 +27,10 @@ public class EquipmentModel extends BaseModel {
 	// 설비명
 	private String equipmentName;
 
+	// 코스트센터
+	private String costCenterCd;
+	private String costCenterName;
+
 	// 단위공정
 	private String subProcessCd;
 	private String processName;

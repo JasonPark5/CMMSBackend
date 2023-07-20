@@ -36,6 +36,8 @@
 		    , me.recent_inspection_date
 			, me.recent_self_date
 		    , me.outsourcing_vendor
+		    , me.cost_center_cd
+		    , mcc.cost_center_name
           FROM mdm_equipment me
          INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
          INNER JOIN mdm_equipment_type eqt ON eqt.equipment_type_cd = me.equipment_type_cd
@@ -48,6 +50,7 @@
          left outer JOIN sys_code_mst code3 ON me.pm_cycle_cd = code3.code AND code3.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
          left outer JOIN sys_code_mst code4 ON me.inspection_cycle_cd = code4.code AND code4.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
          left outer JOIN sys_code_mst code5 ON me.self_cycle_cd = code5.code AND code5.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
+         left outer JOIN mdm_cost_center mcc ON me.cost_center_cd = mcc.cost_center_cd
         <where>
         <if test='plantCd != null and !"".equals(plantCd)'>
            AND me.plant_cd in 
@@ -146,6 +149,7 @@
 		    , me.oper_flag
 		    , me.recent_inspection_date
 		    , me.outsourcing_vendor
+		    , me.cost_center_cd
           FROM mdm_equipment me
          INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
          INNER JOIN mdm_equipment_type eqt ON eqt.equipment_type_cd = me.equipment_type_cd
@@ -204,6 +208,7 @@
 		    , hazardous_flag
 		    , recent_inspection_date
 		    , outsourcing_vendor
+		    , cost_center_cd
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -238,6 +243,7 @@
 		    , #{hazardousFlag}
 		    , #{recentInspectionDate}
 		    , #{outsourcingVendor}
+		    , #{costCenterCd}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -273,6 +279,7 @@
 		    , hazardous_flag = #{hazardousFlag}
 		    , recent_inspection_date = #{recentInspectionDate}
 		    , outsourcing_vendor = #{outsourcingVendor}
+		    , cost_center_cd = #{costCenterCd}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where plant_cd = #{plantCd}
