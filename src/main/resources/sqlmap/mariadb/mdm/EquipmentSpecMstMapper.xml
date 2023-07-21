@@ -1,0 +1,82 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.mdm.mapper.EquipmentSpecMstMapper">
+    <select id="getMstEquipmentSpecMsts" resultType="com.psm.boot.mdm.model.EquipmentSpecMstModel">
+        /* EquipmentBomMapper.getMstEquipmentSpecMsts */
+		select
+			mesm.equipment_spec_master_id
+		    , mesm.plant_cd
+		    , plant.code_name as plant_name
+		    , mesm.item
+		    , mesm.item_desc
+		    , mesm.item_value
+		    , mesm.item_unit
+		    , mesm.use_flag
+		    , mesm.sort_order
+		  from mdm_equipment_spec_master mesm
+		  inner join sys_code_mst plant on plant.code = mesm.plant_cd
+		                                and plant.code_grp_cd = 'PLANT_CD'
+		<where>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+			  AND mesm.plant_cd in
+			  <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				 #{item}
+			  </foreach>
+		   </if>
+		  <if test='useFlag != null and !"".equals(useFlag)'>
+			 AND mesm.use_flag = #{useFlag}
+		  </if>
+	  </where>
+         order by mesm.plant_cd, mesm.equipment_spec_master_id
+    </select>
+	<insert id="insertMstEquipmentSpecMst">
+		/* EquipmentBomMapper.insertMstEquipmentSpecMst */
+        <selectKey keyProperty="equipmentSpecMasterId" resultType="String" order="BEFORE">
+            select seq_nextval('EQUIPMENT_SPEC_MASTER_ID')
+        </selectKey>
+		insert into mdm_equipment_spec_master
+		(
+		    equipment_spec_master_id
+		    , plant_cd
+		    , item
+		    , item_desc
+		    , item_value
+		    , item_unit
+		    , use_flag
+		    , sort_order
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{equipmentSpecMasterId}
+		    , #{plantCd}
+		    , #{item}
+		    , #{itemDesc}
+		    , #{itemValue}
+		    , #{itemUnit}
+		    , 'Y'
+		    , #{sortOrder}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateMstEquipmentSpecMst">
+		/* EquipmentBomMapper.updateMstEquipmentSpecMst */
+		update mdm_equipment_spec_master
+		   set plant_cd = #{plantCd}
+		    , item = #{item}
+		    , item_desc = #{itemDesc}
+		    , item_value = #{itemValue}
+		    , item_unit = #{itemUnit}
+		    , use_flag = #{useFlag}
+		    , sort_order = #{sortOrder}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where equipment_spec_master_id = #{equipmentSpecMasterId}
+	</update>
+	<delete id="deleteMstEquipmentSpecMst">
+		/* EquipmentBomMapper.deleteMstEquipmentSpecMst */
+		delete from mdm_equipment_spec_master
+		 where equipment_spec_master_id = #{equipmentSpecMasterId}
+	</delete>
+</mapper>

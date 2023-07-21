@@ -199,25 +199,45 @@
     <select id="getEquipmentClassItems" resultType="com.psm.boot.mdm.model.EquipmentClassItemModel">
         /* EquipmentClassItemMapper.getEquipmentClassItems */
         SELECT   mqts.equipment_type_cd
+                ,eqt.equipment_type_name
+                ,mqts.equipment_type_spec_id
                 ,mqts.plant_cd
+                ,plant.code_name as plant_name
                 ,mqts.sort_order
                 ,mqts.item
                 ,mqts.item_desc
                 ,mqts.item_value
                 ,mqts.item_unit
         FROM mdm_equipment_type_spec mqts
-        WHERE equipment_type_cd = #{equipmentTypeCd} and plant_cd = #{plantCd}
-        ORDER BY sort_order
+        inner join sys_code_mst plant on plant.code = mqts.plant_cd
+                                        and plant.code_grp_cd = 'PLANT_CD'
+        inner join mdm_equipment_type eqt on eqt.equipment_type_cd = mqts.equipment_type_cd
+        <where>
+            <if test='plantCd != null and !"".equals(plantCd)'>
+                AND mqts.plant_cd in
+                <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test='equipmentTypeCd != null and !"".equals(equipmentTypeCd)'>
+       	        and mqts.equipment_type_cd = #{equipmentTypeCd}
+       	    </if>
+            <if test='equipmentCd != null and !"".equals(equipmentCd)'>
+       	        and mqts.equipment_type_cd = (select equipment_type_cd from mdm_equipment where equipment_cd = #{equipmentCd})
+       	    </if>
+        </where>
+        ORDER BY mqts.equipment_type_cd, mqts.equipment_type_spec_id
     </select>
 
     <insert id="insertEquipmentClassItem" parameterType="com.psm.boot.mdm.model.EquipmentClassItemModel">
         /* EquipmentClassItemMapper.insertEquipmentClassItem */
-        <selectKey keyProperty="sortOrder" resultType="String" order="BEFORE">
+        <selectKey keyProperty="equipmentTypeSpecId" resultType="String" order="BEFORE">
             select seq_nextval('EQUIP_CLASS_ITEM_ORDER_NO')
         </selectKey>
             INSERT INTO mdm_equipment_type_spec
                 (
-                  equipment_type_cd
+                  equipment_type_spec_id
+                , equipment_type_cd
                 , plant_cd
                 , sort_order
                 , item
@@ -225,8 +245,9 @@
                 , item_value
                 , item_unit
                 )
-        VALUES (
-                   #{equipmentTypeCd}
+            VALUES (
+                   #{equipmentTypeSpecId}
+               , #{equipmentTypeCd}
                , #{plantCd}
                , #{sortOrder}
                , #{item}
@@ -243,9 +264,7 @@
           , item_desc = #{itemDesc}
           , item_value = #{itemValue}
           , item_unit = #{itemUnit}
-        where plant_cd = #{plantCd}
-          and equipment_type_cd = #{equipmentTypeCd}
-          and sort_order = #{sortOrder}
+        where equipment_type_spec_id = #{equipmentTypeSpecId}
     </update>
 
     <delete id="deleteEquipmentClassItem">

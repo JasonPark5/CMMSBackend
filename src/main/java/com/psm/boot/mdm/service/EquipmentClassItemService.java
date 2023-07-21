@@ -75,14 +75,12 @@ public class EquipmentClassItemService {
         return result;
     }
 
-    public List<EquipmentClassItemModel> getEquipmentClassItems(EquipmentClassItemCriteria defaultParam, String equipmentTypeCd, String plantCd) throws Exception {
-        defaultParam.setEquipmentTypeCd(equipmentTypeCd);
-        defaultParam.setPlantCd(plantCd);
+    public List<EquipmentClassItemModel> getEquipmentClassItems(EquipmentClassItemCriteria defaultParam) throws Exception {
         return equipmentClassItemMapper.getEquipmentClassItems(defaultParam);
     }
 
 	@Transactional
-    public EquipmentClassItemModel insertEquipmentClassItem(List<EquipmentClassItemModel> equipmentClassItems) throws Exception {
+    public EquipmentClassItemModel saveEquipmentClassItem(List<EquipmentClassItemModel> equipmentClassItems) throws Exception {
         if (equipmentClassItems != null && equipmentClassItems.size() > 0) {
             for(EquipmentClassItemModel equipmentClassItem : equipmentClassItems) {
                 if (equipmentClassItem.getEditFlag() != null && equipmentClassItem.getEditFlag().equals("C")) {

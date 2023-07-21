@@ -300,7 +300,7 @@
         select
             plant_cd
             , #{equipmentCd} as equipment_cd
-            , '' as equipment_spec_id
+            , equipment_type_spec_id as equipment_spec_id
             , sort_order 
             , item 
             , item_desc 

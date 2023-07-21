@@ -85,11 +85,10 @@ public class EquipmentClassItemController {
      * @param defaultParam
      * @return
      */
-    @GetMapping(value="/class/items/{equipmentTypeCd}/{plantCd}")
-    public ResponseEntity<List<EquipmentClassItemModel>> getEquipmentClassItems(@ModelAttribute EquipmentClassItemCriteria defaultParam, @PathVariable String equipmentTypeCd, @PathVariable String plantCd) throws Exception {
-        return ResponseEntity.ok(equipmentClassItemService.getEquipmentClassItems(defaultParam, equipmentTypeCd, plantCd));
+    @GetMapping(value="/class/items")
+    public ResponseEntity<List<EquipmentClassItemModel>> getEquipmentClassItems(@ModelAttribute EquipmentClassItemCriteria defaultParam) throws Exception {
+        return ResponseEntity.ok(equipmentClassItemService.getEquipmentClassItems(defaultParam));
     }
-
 
     /**
      * 설비유형별 세부항목 등록
@@ -97,8 +96,8 @@ public class EquipmentClassItemController {
      * @return
      */
     @PostMapping(value="/class/item")
-    public ResponseEntity<EquipmentClassItemModel> insertEquipmentClassItem(@RequestBody List<EquipmentClassItemModel> equipmentClassItems) throws Exception {
-        return ResponseEntity.ok(equipmentClassItemService.insertEquipmentClassItem(equipmentClassItems));
+    public ResponseEntity<EquipmentClassItemModel> saveEquipmentClassItem(@RequestBody List<EquipmentClassItemModel> equipmentClassItems) throws Exception {
+        return ResponseEntity.ok(equipmentClassItemService.saveEquipmentClassItem(equipmentClassItems));
     }
 
     /**
