@@ -270,10 +270,7 @@
     <delete id="deleteEquipmentClassItem">
         /* EquipmentClassItemMapper.deleteEquipmentClassItem */
         DELETE FROM mdm_equipment_type_spec
-        WHERE equipment_type_cd = #{equipmentTypeCd} and plant_cd = #{plantCd}
-        <if test='sortOrder != null and !"".equals(sortOrder)'>
-            and sort_order = #{sortOrder}
-        </if>
+        where equipment_type_spec_id = #{equipmentTypeSpecId}
     </delete>
 
     <select id="getEquipmentClassInsItems" resultType="com.psm.boot.mdm.model.EquipmentClassInsItemModel">

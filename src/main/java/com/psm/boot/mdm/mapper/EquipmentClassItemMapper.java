@@ -26,7 +26,7 @@ public interface EquipmentClassItemMapper {
     List<EquipmentClassItemModel> getEquipmentClassItems(EquipmentClassItemCriteria defaultParam) throws Exception;
     int insertEquipmentClassItem(EquipmentClassItemModel equipmentClassItem) throws Exception;
     int updateEquipmentClassItem(EquipmentClassItemModel equipmentClassItem) throws Exception;
-    int deleteEquipmentClassItem(@Param("equipmentTypeCd") String equipmentTypeCd, @Param("plantCd") String plantCd, @Param("sortOrder") String sortOrder) throws Exception;
+    int deleteEquipmentClassItem(EquipmentClassItemModel equipmentClassItem) throws Exception;
 
     List<EquipmentClassInsItemModel> getEquipmentClassInsItems(EquipmentClassInsItemCriteria defaultParam) throws Exception;
     int getEquipmentClassInsItemsExist(EquipmentClassInsItemModel equipmentClassInsItem) throws Exception;

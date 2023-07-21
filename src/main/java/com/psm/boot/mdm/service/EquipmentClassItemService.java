@@ -97,7 +97,7 @@ public class EquipmentClassItemService {
     public int deleteEquipmentClassItem(List<EquipmentClassItemModel> equipmentClassItems) throws Exception {
         int result = 0;
         for (EquipmentClassItemModel equipmentClassItem : equipmentClassItems) {
-            result += equipmentClassItemMapper.deleteEquipmentClassItem(equipmentClassItem.getEquipmentTypeCd(), equipmentClassItem.getPlantCd(), equipmentClassItem.getSortOrder());
+            result += equipmentClassItemMapper.deleteEquipmentClassItem(equipmentClassItem);
         }
         return result;
     }
