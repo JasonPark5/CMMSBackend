@@ -1,4 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.psm.boot.main.mapper.MainMapper">
+
+    <select id="getMobileCount" resultType="com.psm.boot.main.model.MainMobileModel">
+        /* MainMapper.getMobileCount */
+        select
+        (
+            select count(*) as cnt
+             FROM sop_work_permit swp
+            INNER JOIN mdm_equipment me ON swp.equipment_cd = me.equipment_cd
+            WHERE  swp.plant_cd = #{plantCd}
+             AND swp.permit_date <![CDATA[>=]]> #{startDate}
+             AND swp.permit_date <![CDATA[<=]]> #{endDate}
+             AND swp.application_dept_cd = #{deptCd}
+        ) as work_permit_cnt
+        from sys_code_mst scm
+        where scm.code_grp_cd ='PLANT_CD'
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            AND scm.code = #{plantCd}
+        </if>
+    </select>
+
+    <select id="getMobileNoticeList" resultType="com.psm.boot.main.model.MainMobileNoticeModel">
+        /* MainMapper.getMobileNoticeList */
+        select
+            sys_notice_id
+             , fn_GetCommCdNm('NOTICE_CLASS_CD',notice_class_cd,#{lang}) as notice_class_name
+             , notice_title
+             , date_format(reg_dt, '%Y-%m-%d') as reg_dt_str
+        from sys_notice
+        order by reg_dt desc
+        limit 5;
+    </select>
+
 </mapper>
