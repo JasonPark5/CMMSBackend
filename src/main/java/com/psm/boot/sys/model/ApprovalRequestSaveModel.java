@@ -20,4 +20,5 @@ public class ApprovalRequestSaveModel extends BaseModel {
 	private ApprovalLineModel approvalUser;
 	private ApprovalLineModel approvalNext;
 	private String electronSignature;
+	private ApprovalExistModel approvalExistModel;
 }
