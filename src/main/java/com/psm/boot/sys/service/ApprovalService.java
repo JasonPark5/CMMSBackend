@@ -18,6 +18,7 @@ import com.psm.boot.sys.controller.ApprovalCriteria;
 import com.psm.boot.sys.mapper.ApprovalMapper;
 import com.psm.boot.sys.model.ApprovalConnectModel;
 import com.psm.boot.sys.model.ApprovalCountModel;
+import com.psm.boot.sys.model.ApprovalExistModel;
 import com.psm.boot.sys.model.ApprovalLineModel;
 import com.psm.boot.sys.model.ApprovalListModel;
 import com.psm.boot.sys.model.ApprovalRequestModel;
@@ -104,36 +105,44 @@ public class ApprovalService {
     @Transactional
 	public String insertApprovalRequest(ApprovalRequestSaveModel model) throws Exception {
     	ApprovalRequestModel _model = model.getApprovalRequestModel();
-    	String dt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
-		_model.setRequestDt(dt);
-		approvalMapper.insertApprovalRequest(_model);
-		insertApprovalLine(model.getApprovalLineModel(), _model.getSysApprovalRequestId(), dt, model.getElectronSignature());
-		
-		ApprovalConnectModel _result = new ApprovalConnectModel();
-		_result.setSysApprovalRequestId(_model.getSysApprovalRequestId());
-		_result.setApprovalTypeCd(_model.getApprovalTypeCd());
-		_result.setApprovalConnId(_model.getApprovalConnId());
-		approvalMapper.insertApprovalConnect(_result);
+    	String result = "";
+		ApprovalExistModel _exist = approvalMapper.getApprovalExist(_model.getApprovalTypeCd(), _model.getApprovalConnId());
+			if (_exist == null) {
+	    	String dt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
+			_model.setRequestDt(dt);
+			approvalMapper.insertApprovalRequest(_model);
+			insertApprovalLine(model.getApprovalLineModel(), _model.getSysApprovalRequestId(), dt, model.getElectronSignature());
+			
+			ApprovalConnectModel _result = new ApprovalConnectModel();
+			_result.setSysApprovalRequestId(_model.getSysApprovalRequestId());
+			_result.setApprovalTypeCd(_model.getApprovalTypeCd());
+			_result.setApprovalConnId(_model.getApprovalConnId());
+			approvalMapper.insertApprovalConnect(_result);
+	    	
+	    	// 업무별 상태변경 (결재업무 추가시 상태변경 호출)
+	    	switch(_model.getApprovalTypeCd()) {
+	    		case "APTC000004": // 작업요청 승인요청
+	    			WorkRequestModel _step = new WorkRequestModel();
+	    			_step.setWoRequestId(_model.getApprovalConnId());
+	    			_step.setWoWorkReqStepCd("WWRSC00002"); // 승인요청 중
+	    			_step.setChgUserId(model.getRegUserId());
+	    			workRequestMapper.updateWorkRequestStep(_step);
+	    			break;
+	    		case "APTC000005": // 작업계획 승인요청
+	    			WorkOrderPlanModel _step2 = new WorkOrderPlanModel();
+	    			_step2.setWorkPlanId(_model.getApprovalConnId());
+	    			_step2.setWoWorkPlanStepCd("WWPSC00002"); // 승인요청 중
+	    			_step2.setChgUserId(model.getRegUserId());
+	    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step2);
+	    			break;
+	    	}
+    		result = _model.getSysApprovalRequestId();
+		} else {
+    		result = "DUPLICATE";
+    		model.setApprovalExistModel(_exist);
+		}
     	
-    	// 업무별 상태변경 (결재업무 추가시 상태변경 호출)
-    	switch(_model.getApprovalTypeCd()) {
-    		case "APTC000004": // 작업요청 승인요청
-    			WorkRequestModel _step = new WorkRequestModel();
-    			_step.setWoRequestId(_model.getApprovalConnId());
-    			_step.setWoWorkReqStepCd("WWRSC00002"); // 승인요청 중
-    			_step.setChgUserId(model.getRegUserId());
-    			workRequestMapper.updateWorkRequestStep(_step);
-    			break;
-    		case "APTC000005": // 작업계획 승인요청
-    			WorkOrderPlanModel _step2 = new WorkOrderPlanModel();
-    			_step2.setWorkPlanId(_model.getApprovalConnId());
-    			_step2.setWoWorkPlanStepCd("WWPSC00002"); // 승인요청 중
-    			_step2.setChgUserId(model.getRegUserId());
-    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step2);
-    			break;
-    	}
-    	
-		return _model.getSysApprovalRequestId();
+		return result;
 	}
 	// 결재요청 저장(재상신)
     @Transactional

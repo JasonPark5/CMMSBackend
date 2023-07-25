@@ -25,6 +25,10 @@
 		    , wwr.user_id
 		    , mu.user_name
 		    , wwr.wo_request_dt
+		    , wwr.emergency_flag
+		    , wwr.moc_id
+		    , wwr.moc_name
+		    , case when wwr.emergency_flag = 'Y' then '긴급' else '' end as emergency_flag_name
 	        -- [S]결재현황확인용 값
 	        ,appr.sys_approval_request_id
 	        ,appr.approval_type_cd
@@ -111,6 +115,10 @@
 		    , wwr.func_location_cd
 		    , wwr.remark
 		    , wwr.wo_work_req_step_cd
+		    , emergency_flag
+		    , emergency_reason
+		    , moc_id
+		    , moc_name
 			-- [S]결재현황확인용 값
 			, appr.sys_approval_request_id
 			, appr.approval_type_cd
@@ -155,6 +163,10 @@
 		    , func_location_cd
 		    , remark
 		    , wo_work_req_step_cd
+		    , emergency_flag
+		    , emergency_reason
+		    , moc_id
+		    , moc_name
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -170,6 +182,10 @@
 		    , #{funcLocationCd}
 		    , #{remark}
 		    , #{woWorkReqStepCd}
+		    , #{emergencyFlag}
+		    , #{emergencyReason}
+		    , #{mocId}
+		    , #{mocName}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -185,6 +201,10 @@
 		    , equipment_cd = #{equipmentCd}
 		    , func_location_cd = #{funcLocationCd}
 		    , remark = #{remark}
+		    , emergency_flag = #{emergencyFlag}
+		    , emergency_reason = #{emergencyReason}
+		    , moc_id = #{mocId}
+		    , moc_name = #{mocName}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where wo_request_id = #{woRequestId}

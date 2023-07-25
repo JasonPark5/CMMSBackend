@@ -2,15 +2,17 @@ package com.psm.boot.sys.mapper;
 
 import java.util.List;
 
+import org.apache.ibatis.annotations.Param;
+
 import com.psm.boot.base.database.annotation.DefaultConnMapper;
 import com.psm.boot.sys.controller.ApprovalCriteria;
 import com.psm.boot.sys.model.ApprovalConnectModel;
 import com.psm.boot.sys.model.ApprovalCountModel;
+import com.psm.boot.sys.model.ApprovalExistModel;
 import com.psm.boot.sys.model.ApprovalLineModel;
 import com.psm.boot.sys.model.ApprovalListModel;
 import com.psm.boot.sys.model.ApprovalRequestModel;
 import com.psm.boot.sys.model.ApprovalTypeModel;
-import org.apache.ibatis.annotations.Param;
 
 @DefaultConnMapper
 public interface ApprovalMapper {
@@ -53,4 +55,6 @@ public interface ApprovalMapper {
 	int deleteApprovalLine(@Param("sysApprovalRequestId") String sysApprovalRequestId) throws Exception;
 
 	String getApprovalSignature(@Param("userId") String userId) throws Exception;
+	
+	ApprovalExistModel getApprovalExist(@Param("approvalTypeCd") String approvalTypeCd, @Param("approvalConnId") String approvalConnId) throws Exception;
 }

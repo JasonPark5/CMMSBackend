@@ -339,4 +339,25 @@
 		 order by approval_dt desc
 		 limit 1
 	</select>
+	
+	<select id="getApprovalExist" resultType="com.psm.boot.sys.model.ApprovalExistModel">
+		/* ApprovalMapper.getApprovalExist */
+		select 
+			sac.sys_approval_request_id
+			, sal.approval_user_id
+			, mu.user_name 
+		    , fn_GetCommCdNm('SPOT_CD',mu.spot_cd,'kr') as spot_name
+		    , md.dept_name 
+		  from sys_approval_connect sac 
+		 inner join sys_approval_request sar 
+		    on sac.sys_approval_request_id = sar.sys_approval_request_id 
+		 left outer join (select * from sys_approval_line where approval_kind_cd='AKC0000001')  sal 
+		    on sar.sys_approval_request_id = sal.sys_approval_request_id
+		 left outer join mdm_user mu
+		    on sal.approval_user_id = mu.user_id
+		 left outer join mdm_dept md 
+		    on md.dept_cd = mu.dept_cd 
+		 where sac.approval_type_cd = #{approvalTypeCd}
+		   and sac.approval_conn_id = #{approvalConnId}
+	</select>
 </mapper>
