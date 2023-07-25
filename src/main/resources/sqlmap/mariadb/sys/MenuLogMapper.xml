@@ -61,7 +61,29 @@
 		 group by slm.sys_menu_id, slm.menu_path 
 		 order by count(*) desc
     </select>
-    
+
+    <select id="getMenuLogDataStatus" resultType="com.psm.boot.sys.model.MenuLogModel">
+        /* MenuLogMapper.getMenuLogDataStatus [MenuLogMapper.xml] */
+		select
+		   btype as menu_nm
+		   , count(*) as cnt
+		from vw_data_status
+		<where>
+        <if test='period != null and period.length > 0'>
+          <foreach collection="period" item="date" index= "index">
+            <if test='0 eq index and !"".equals(date)'>
+              AND reg_dt <![CDATA[>=]]> cast(#{date} as datetime)
+            </if>
+            <if test='1 eq index and !"".equals(date)'>
+              AND reg_dt <![CDATA[<=]]> DATE_ADD(cast(#{date} as datetime), INTERVAL 1 DAY)
+            </if>
+          </foreach>
+        </if>
+        </where>
+		group by btype
+		order by count(*) desc
+    </select>
+
     <insert id="insertMenuLog" parameterType="com.psm.boot.sys.model.MenuLogModel">
         /* MenuLogMapper.insertMenuLog [MenuLogMapper.xml] */
         <selectKey keyColumn="sysLogMenuId,menuNm,menuPath" keyProperty="sysLogMenuId,menuNm,menuPath" resultType="com.psm.boot.sys.model.MenuLogModel" order="BEFORE">
