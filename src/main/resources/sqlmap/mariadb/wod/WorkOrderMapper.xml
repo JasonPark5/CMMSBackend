@@ -551,7 +551,7 @@
 	</delete>
 	
     <select id="getWorkOrderPlanMaterials" resultType="com.psm.boot.wod.model.WorkOrderPlanMaterialModel">
-        /* WorkOrderOldMapper.getWorkOrderPlanMaterials */
+        /* WorkOrderMapper.getWorkOrderPlanMaterials */
 		select
 		    wwpm.work_plan_id
 		    , wwpm.work_plan_work_id
@@ -569,7 +569,7 @@
 		 order by wwpm.reg_dt asc
     </select>
 	<insert id="insertWorkOrderPlanMaterial">
-		/* WorkOrderOldMapper.insertWorkOrderPlanMaterial */
+		/* WorkOrderMapper.insertWorkOrderPlanMaterial */
 		insert into wod_work_plan_material
 		(
 		    work_plan_id
@@ -595,7 +595,7 @@
 		)
 	</insert>
 	<update id="updateWorkOrderPlanMaterial">
-		/* WorkOrderOldMapper.updateWorkOrderPlanMaterial */
+		/* WorkOrderMapper.updateWorkOrderPlanMaterial */
 		update wod_work_plan_material
 		   set material_desc = #{materialDesc}
 		    , unit_price = #{unitPrice}
@@ -608,7 +608,7 @@
 		   and material_cd = #{materialCd}
 	</update>
 	<delete id="deleteWorkOrderPlanMaterial">
-		/* WorkOrderOldMapper.deleteWorkOrderPlanMaterial */
+		/* WorkOrderMapper.deleteWorkOrderPlanMaterial */
 		delete from wod_work_plan_material
 		 where work_plan_id = #{workPlanId}
 		   and work_plan_work_id = #{workPlanWorkId}
@@ -616,7 +616,7 @@
 	</delete>
 	
     <select id="getWorkOrderPlanServices" resultType="com.psm.boot.wod.model.WorkOrderPlanServiceModel">
-        /* WorkOrderOldMapper.getWorkOrderPlanServices */
+        /* WorkOrderMapper.getWorkOrderPlanServices */
 		select
 		    wwps.work_plan_id
 		    , wwps.work_plan_work_id
@@ -639,7 +639,7 @@
 		 order by wwps.reg_dt asc
     </select>
 	<insert id="insertWorkOrderPlanService">
-		/* WorkOrderOldMapper.insertWorkOrderPlanService */
+		/* WorkOrderMapper.insertWorkOrderPlanService */
 		insert into wod_work_plan_service
 		(
 		    work_plan_id
@@ -673,7 +673,7 @@
 		)
 	</insert>
 	<update id="updateWorkOrderPlanService">
-		/* WorkOrderOldMapper.updateWorkOrderPlanService */
+		/* WorkOrderMapper.updateWorkOrderPlanService */
 		update wod_work_plan_service
 		   set work_contents = #{workContents}
 		    , work_dt = #{workDt}
@@ -692,7 +692,7 @@
 		   and vendor_cd = #{vendorCd}
 	</update>
 	<delete id="deleteWorkOrderPlanService">
-		/* WorkOrderOldMapper.deleteWorkOrderPlanService */
+		/* WorkOrderMapper.deleteWorkOrderPlanService */
 		delete from wod_work_plan_service
 		 where work_plan_id = #{workPlanId}
 		   and work_plan_work_id = #{workPlanWorkId}

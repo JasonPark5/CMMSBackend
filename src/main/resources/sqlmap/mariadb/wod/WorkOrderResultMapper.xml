@@ -1,0 +1,566 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.wod.mapper.WorkOrderResultMapper">
+    <select id="getWorkOrderResult" resultType="com.psm.boot.wod.model.WorkOrderResultModel">
+        /* WorkOrderMapper.getWorkOrderResult */
+		select
+		    wwr.plant_cd
+		    , wwr.work_result_id
+		    , wwr.work_order_no
+		    , wwr.work_result_name
+		    , wwr.plan_user_id
+		    , wwr.work_dept_cd
+		    , wwr.wo_request_id
+		    , wwr.req_dept_cd
+		    , wwr.req_user_id
+		    , wwr.req_dt
+		    , wwr.wo_work_type_cd
+		    , wwr.equipment_cd
+		    , wwr.func_location_cd
+		    , wwr.remark
+		    , wwr.plan_start_dt
+		    , wwr.plan_start_time
+		    , wwr.plan_end_dt
+		    , wwr.plan_end_time
+		    , wwr.result_start_dt
+		    , wwr.result_end_dt
+			-- [S]결재현황확인용 값
+			, appr.sys_approval_request_id
+			, appr.approval_type_cd
+			, appr.approval_status_cd
+	        , fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,'kr') as approval_status_name
+			-- [E]결재현황확인용 값
+			, md.user_name as chg_user_name
+			, wwr.chg_dt as chg_dt_str
+		  from wod_work_result_mst wwr
+		-- [S]결재현황확인용 join
+		left outer join (
+			select
+			sac.approval_conn_id
+			, sac.approval_type_cd
+			, sar.approval_status_cd
+			, sac.sys_approval_request_id
+			from sys_approval_connect sac inner join sys_approval_request sar
+			on sac.sys_approval_request_id = sar.sys_approval_request_id
+			and sac.approval_type_cd = 'APTC000005'
+		) appr
+		on wwr.work_result_id = appr.approval_conn_id
+		left outer join mdm_user md
+		  on wwr.chg_user_id = md.user_id
+		 where wwr.work_plan_id = #{workPlanId}
+    </select>
+	<insert id="insertWorkOrderResult">
+		/* WorkOrderMapper.insertWorkOrderResult */
+        <selectKey keyProperty="workResultId" resultType="String" order="BEFORE">
+            select seq_nextval('WORK_RESULT_ID')
+        </selectKey>
+        insert into wod_work_result_mst
+		(
+		    plant_cd
+		    , work_result_id
+		    , work_plan_id
+		    , work_order_no
+		    , work_plan_name
+		    , work_dept_cd
+		    , wo_request_id
+		    , req_dept_cd
+		    , req_user_id
+		    , req_dt
+		    , wo_work_type_cd
+		    , equipment_cd
+		    , func_location_cd
+		    , remark
+		    , swp_flag
+		    , wo_work_plan_step_cd
+		    , plan_start_dt
+		    , plan_start_time
+		    , plan_end_dt
+		    , plan_end_time
+		    , result_start_dt
+		    , result_end_dt
+		    , plan_user_id
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{plantCd}
+		    , #{workResultId}
+		    , #{workPlanId}
+		    , #{workOrderNo}
+		    , #{workPlanName}
+		    , #{workDeptCd}
+		    , #{woRequestId}
+		    , #{reqDeptCd}
+		    , #{reqUserId}
+		    , #{reqDt}
+		    , #{woWorkTypeCd}
+		    , #{equipmentCd}
+		    , #{funcLocationCd}
+		    , #{remark}
+		    , #{swpFlag}
+		    , #{woWorkPlanStepCd}
+		    , #{planStartDt}
+		    , #{planStartTime}
+		    , #{planEndDt}
+		    , #{planEndTime}
+		    , #{resultStartDt}
+		    , #{resultEndDt}
+		    , #{planUserId}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateWorkOrderResult">
+		/* WorkOrderMapper.updateWorkOrderResult */
+		update wod_work_result_mst
+		   set work_plan_name = #{workPlanName}
+		    , work_dept_cd = #{workDeptCd}
+		    , wo_work_type_cd = #{woWorkTypeCd}
+		    , equipment_cd = #{equipmentCd}
+		    , func_location_cd = #{funcLocationCd}
+		    , remark = #{remark}
+		    , result_start_dt = #{resultStartDt}
+		    , result_end_dt = #{resultEndDt}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where work_result_id = #{workResultId}
+	</update>
+	
+    <select id="getWorkOrderResultEquips" resultType="com.psm.boot.wod.model.WorkOrderResultEquipModel">
+        /* WorkOrderMapper.getWorkOrderResultEquips */
+		select
+		    wwpe.work_result_id
+		    , wwpe.equipment_cd
+		    , me.equipment_no
+		    , me.equipment_name
+		    , me.func_location_cd
+		    , mfl.func_location_name
+		    , wwpe.main_equip_flag
+		    , case when wwpe.main_equip_flag = 'Y' then true else false end as disable
+		  from wod_work_result_equip wwpe inner join mdm_equipment me
+		    on wwpe.equipment_cd = me.equipment_cd
+		  left outer join mdm_func_location mfl
+		    on me.func_location_cd = mfl.func_location_cd
+		 where wwpe.work_result_id = #{workResultId}
+		 order by wwpe.main_equip_flag desc, wwpe.equipment_cd
+    </select>
+	<insert id="insertWorkOrderResultEquip">
+		/* WorkOrderMapper.insertWorkOrderResultEquip */
+		insert into wod_work_result_equip
+		(
+		    work_result_id
+		    , equipment_cd
+		    , main_equip_flag
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{workResultId}
+		    , #{equipmentCd}
+		    , #{mainEquipFlag}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<delete id="deleteWorkOrderResultEquip">
+		/* WorkOrderMapper.deleteWorkOrderResultEquip */
+		delete from wod_work_result_equip
+		 where work_result_id = #{workResultId}
+		   and equipment_cd = #{equipmentCd}
+	</delete>
+	<delete id="deleteWorkOrderResultEquipByMain">
+		/* WorkOrderMapper.deleteWorkOrderResultEquipByMain */
+		delete from wod_work_result_equip
+		 where work_result_id = #{workResultId}
+		   and main_equip_flag = 'Y'
+	</delete>
+	
+    <select id="getWorkOrderResultWorks" resultType="com.psm.boot.wod.model.WorkOrderResultWorkModel">
+        /* WorkOrderMapper.getWorkOrderResultWorks */
+		select
+		    wwpw.work_result_id
+		    , wwpw.work_result_work_id
+		    , wwpw.work_result_work_name
+		    , wwpw.sort_order
+		    , wwpw.work_opr_type_cd
+		    , scm.code_name as work_opr_type_name
+		    , wwpw.work_start_dt
+		    , wwpw.work_end_dt
+		    , case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
+		    , wwpw.workpermit_types
+		    , wwpw.sop_work_permit_id
+		    , wwpw.work_risk_factors
+		    , wwpw.vendor_cd
+		    , wwpw.vendor_worker_cnt
+		  from wod_work_result_work wwpw
+		 inner join sys_code_mst scm
+		    on wwpw.work_opr_type_cd = scm.code
+		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		 where wwpw.work_result_id = #{workResultId}
+		 order by wwpw.work_result_work_id
+    </select>
+    <select id="getWorkOrderResultWork" resultType="com.psm.boot.wod.model.WorkOrderResultWorkModel">
+        /* WorkOrderMapper.getWorkOrderResultWork */
+		select
+		    work_result_id
+		    , work_result_work_id
+		    , work_result_work_name
+		    , sort_order
+		    , work_opr_type_cd
+		    , work_start_dt
+		    , work_end_dt
+		    , workpermit_types
+		    , sop_work_permit_id
+		    , work_risk_factors
+		    , vendor_cd
+		    , vendor_worker_cnt
+		  from wod_work_result_work
+		 where work_result_id = #{workResultId}
+		   and work_result_work_id = #{workResultWorkId}
+    </select>
+	<insert id="insertWorkOrderResultWork">
+		/* WorkOrderMapper.insertWorkOrderResultWork */
+        <selectKey keyProperty="workResultWorkId" resultType="String" order="BEFORE">
+            select seq_nextval('WO_WORK_RESULT_WORK_ID')
+        </selectKey>
+		insert into wod_work_result_work
+		(
+		    work_result_id
+		    , work_result_work_id
+		    , work_result_work_name
+		    , sort_order
+		    , work_opr_type_cd
+		    , work_start_dt
+		    , work_end_dt
+		    , workpermit_types
+		    , sop_work_permit_id
+		    , work_risk_factors
+		    , vendor_cd
+		    , vendor_worker_cnt
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{workResultId}
+		    , #{workResultWorkId}
+		    , #{workResultWorkName}
+		    , #{sortOrder}
+		    , #{workOprTypeCd}
+		    , #{workStartDt}
+		    , #{workEndDt}
+		    , #{workpermitTypes}
+		    , #{sopWorkPermitId}
+		    , #{workRiskFactors}
+		    , #{vendorCd}
+		    , #{vendorWorkerCnt}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateWorkOrderResultWork">
+		/* WorkOrderMapper.updateWorkOrderResultWork */
+		update wod_work_result_work
+		   set work_result_work_name = #{workResultWorkName}
+		    , sort_order = #{sortOrder}
+		    , work_opr_type_cd = #{workOprTypeCd}
+		    , work_start_dt = #{workStartDt}
+		    , work_end_dt = #{workEndDt}
+		    , workpermit_types = #{workpermitTypes}
+		    , sop_work_permit_id = #{sopWorkPermitId}
+		    , work_risk_factors = #{workRiskFactors}
+		    , vendor_cd = #{vendorCd}
+		    , vendor_worker_cnt = #{vendorWorkerCnt}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where work_result_id = #{workResultId}
+		   and work_result_work_id = #{workResultWorkId}
+	</update>
+	
+	<delete id="deleteWorkOrderResultWork">
+		/* WorkOrderMapper.deleteWorkOrderResultWork */
+		delete from wod_work_result_inner_worker
+		 where work_result_work_id = #{workResultWorkId};
+		delete from wod_work_result_work
+		 where work_result_work_id = #{workResultWorkId};
+	</delete>
+    <select id="getWorkOrderResultInnerWorkers" resultType="com.psm.boot.wod.model.WorkOrderResultInnerWorkerModel">
+        /* WorkOrderMapper.getWorkOrderResultInnerWorkers */
+		select
+		    wwpiw.work_result_work_id
+		    , wwpiw.user_id as work_user_id
+		    , mu.user_name as work_user_name
+		    , mu.dept_cd as work_dept_cd
+		    , md.dept_name as work_dept_name
+		  from wod_work_result_inner_worker wwpiw
+		 inner join mdm_user mu
+		    on wwpiw.user_id = mu.user_id
+		 inner join mdm_dept md
+		    on mu.dept_cd = md.dept_cd
+		 where wwpiw.work_result_work_id = #{workResultWorkId}
+		 order by wwpiw.user_id
+    </select>
+	<insert id="saveWorkOrderResultInnerWork">
+		/* WorkOrderMapper.saveWorkOrderResultInnerWork */
+		insert into wod_work_result_inner_worker
+		(
+		    work_result_work_id
+		    , user_id
+		)
+		 values (
+		    #{workResultWorkId}
+		    , #{workUserId}
+		)
+	</insert>
+	<delete id="deleteWorkOrderResultInnerWork">
+		/* WorkOrderMapper.deleteWorkOrderResultInnerWork */
+		delete from wod_work_result_inner_worker
+		 where work_result_work_id = #{workResultWorkId}
+	</delete>
+	
+    <select id="getWorkOrderResultMaterials" resultType="com.psm.boot.wod.model.WorkOrderResultMaterialModel">
+        /* WorkOrderResultMapper.getWorkOrderResultMaterials */
+		select
+		    wwpm.work_result_id
+		    , wwpm.work_result_work_id
+		    , wwpm.material_cd
+		    , mm.material_name
+		    , wwpm.material_desc
+		    , wwpm.unit_price
+		    , wwpm.unit_ea
+		    , wwpm.price_cost
+		  from wod_work_result_material wwpm
+		 inner join mdm_material mm
+		    on wwpm.material_cd = mm.material_cd
+		 where wwpm.work_result_id = #{workResultId}
+		   and wwpm.work_result_work_id = #{workResultWorkId}
+		 order by wwpm.reg_dt asc
+    </select>
+	<insert id="insertWorkOrderResultMaterial">
+		/* WorkOrderResultMapper.insertWorkOrderResultMaterial */
+		insert into wod_work_result_material
+		(
+		    work_result_id
+		    , work_result_work_id
+		    , material_cd
+		    , material_desc
+		    , unit_price
+		    , unit_ea
+		    , price_cost
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{workResultId}
+		    , #{workResultWorkId}
+		    , #{materialCd}
+		    , #{materialDesc}
+		    , #{unitPrice}
+		    , #{unitEa}
+		    , #{priceCost}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateWorkOrderResultMaterial">
+		/* WorkOrderResultMapper.updateWorkOrderResultMaterial */
+		update wod_work_result_material
+		   set material_desc = #{materialDesc}
+		    , unit_price = #{unitPrice}
+		    , unit_ea = #{unitEa}
+		    , price_cost = #{priceCost}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where work_result_id = #{workResultId}
+		   and work_result_work_id = #{workResultWorkId}
+		   and material_cd = #{materialCd}
+	</update>
+	<delete id="deleteWorkOrderResultMaterial">
+		/* WorkOrderResultMapper.deleteWorkOrderResultMaterial */
+		delete from wod_work_result_material
+		 where work_result_id = #{workResultId}
+		   and work_result_work_id = #{workResultWorkId}
+		   and material_cd = #{materialCd}
+	</delete>
+	
+    <select id="getWorkOrderResultServices" resultType="com.psm.boot.wod.model.WorkOrderResultServiceModel">
+        /* WorkOrderResultMapper.getWorkOrderResultServices */
+		select
+		    wwps.work_result_id
+		    , wwps.work_result_work_id
+		    , wwps.vendor_cd
+		    , mv.vendor_name
+		    , wwps.work_contents
+		    , wwps.work_contents
+		    , wwps.work_dt
+		    , wwps.man_cnt
+		    , wwps.price_cost
+		    , wwps.cost_factor_cd
+		    , wwps.man_cost
+		    , wwps.material_cost
+		    , wwps.sum_cost
+		  from wod_work_result_service wwps
+		 inner join mdm_vendor mv
+		    on wwps.vendor_cd = mv.vendor_cd
+		 where wwps.work_result_id = #{workResultId}
+		   and wwps.work_result_work_id = #{workResultWorkId}
+		 order by wwps.reg_dt asc
+    </select>
+	<insert id="insertWorkOrderResultService">
+		/* WorkOrderResultMapper.insertWorkOrderResultService */
+		insert into wod_work_result_service
+		(
+		    work_result_id
+		    , work_result_work_id
+		    , vendor_cd
+		    , work_contents
+		    , work_dt
+		    , man_cnt
+		    , price_cost
+		    , cost_factor_cd
+		    , man_cost
+		    , material_cost
+		    , sum_cost
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{workResultId}
+		    , #{workResultWorkId}
+		    , #{vendorCd}
+		    , #{workContents}
+		    , #{workDt}
+		    , #{manCnt}
+		    , #{priceCost}
+		    , #{costFactorCd}
+		    , #{manCost}
+		    , #{materialCost}
+		    , #{sumCost}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateWorkOrderResultService">
+		/* WorkOrderResultMapper.updateWorkOrderResultService */
+		update wod_work_result_service
+		   set work_contents = #{workContents}
+		    , work_dt = #{workDt}
+		    , man_cnt = #{manCnt}
+		    , price_cost = #{priceCost}
+		    , cost_factor_cd = #{costFactorCd}
+		    , man_cost = #{manCost}
+		    , material_cost = #{materialCost}
+		    , sum_cost = #{sumCost}
+		    , reg_user_id = #{regUserId}
+		    , reg_dt = #{regDt}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where work_result_id = #{workResultId}
+		   and work_result_work_id = #{workResultWorkId}
+		   and vendor_cd = #{vendorCd}
+	</update>
+	<delete id="deleteWorkOrderResultService">
+		/* WorkOrderResultMapper.deleteWorkOrderResultService */
+		delete from wod_work_result_service
+		 where work_result_id = #{workResultId}
+		   and work_result_work_id = #{workResultWorkId}
+		   and vendor_cd = #{vendorCd}
+	</delete>
+	
+    <select id="getWorkOrderResultBreakdown" resultType="com.psm.boot.wod.model.WorkOrderResultBreakdownModel">
+        /* WorkOrderResultMapper.getWorkOrderResultBreakdown */
+		select
+		    work_result_breakdown_id
+		    , work_result_id
+		    , equipment_cd
+		    , breakdown_flag
+		    , breakdown_start_dt
+		    , breakdown_start_time
+		    , breakdown_end_dt
+		    , breakdown_end_time
+		    , breakdown_time
+		    , remark
+		  from wod_work_result_breakdown
+		 where work_result_id = #{workResultId}
+		   and equipment_cd = #{equipmentCd}
+    </select>
+	
+    <select id="getWorkOrderResultBreakdownCodes" resultType="com.psm.boot.wod.model.WorkOrderResultBreakdownCodeModel">
+        /* WorkOrderResultMapper.getWorkOrderResultBreakdownCodes */
+		select
+		    work_result_breakdown_id
+		    , breakdown_result_type_cd
+		    , result_type_cd
+		  from wod_work_result_breakdown_code
+		 where work_result_breakdown_id = #{workResultBreakdownId}
+		   and breakdown_result_type_cd = #{breakdownResultTypeCd}
+    </select>
+	<insert id="insertWorkOrderResultBreakdown">
+		/* WorkOrderResultMapper.insertWorkOrderResultBreakdown */
+        <selectKey keyProperty="workResultBreakdownId" resultType="String" order="BEFORE">
+            select seq_nextval('WO_WORK_RESULT_BREAKDOWN_ID')
+        </selectKey>
+		insert into wod_work_result_breakdown
+		(
+		    work_result_breakdown_id
+		    , work_result_id
+		    , equipment_cd
+		    , breakdown_flag
+		    , breakdown_start_dt
+		    , breakdown_start_time
+		    , breakdown_end_dt
+		    , breakdown_end_time
+		    , breakdown_time
+		    , remark
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{workResultBreakdownId}
+		    , #{workResultId}
+		    , #{equipmentCd}
+		    , #{breakdownFlag}
+		    , #{breakdownStartDt}
+		    , #{breakdownStartTime}
+		    , #{breakdownEndDt}
+		    , #{breakdownEndTime}
+		    , #{breakdownTime}
+		    , #{remark}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateWorkOrderResultBreakdown">
+		/* WorkOrderResultMapper.updateWorkOrderResultBreakdown */
+		update wod_work_result_breakdown
+		   set breakdown_flag = #{breakdownFlag}
+		    , breakdown_start_dt = #{breakdownStartDt}
+		    , breakdown_start_time = #{breakdownStartTime}
+		    , breakdown_end_dt = #{breakdownEndDt}
+		    , breakdown_end_time = #{breakdownEndTime}
+		    , breakdown_time = #{breakdownTime}
+		    , remark = #{remark}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where work_result_breakdown_id = #{workResultBreakdownId}
+		   and equipment_cd = #{equipmentCd}
+	</update>
+	<delete id="deleteWorkOrderResultBreakdownCode">
+		/* WorkOrderResultMapper.deleteWorkOrderResultBreakdownCode */
+		delete from wod_work_result_breakdown_code
+		 where work_result_breakdown_id = #{workResultBreakdownId}
+		   and equipment_cd = #{equipmentCd}
+	</delete>
+	<insert id="insertWorkOrderResultBreakdownCode">
+		insert into wod_work_result_breakdown_code
+		(
+		    work_result_breakdown_id
+		    , breakdown_result_type_cd
+		    , result_type_cd
+		)
+		 values (
+		    #{workResultBreakdownId}
+		    , #{breakdownResultTypeCd}
+		    , #{resultTypeCd}
+		)
+	</insert>
+</mapper>

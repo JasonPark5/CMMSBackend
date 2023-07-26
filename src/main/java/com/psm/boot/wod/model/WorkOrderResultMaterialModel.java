@@ -6,8 +6,11 @@ import lombok.Data;
 
 @Data
 public class WorkOrderResultMaterialModel extends BaseModel {
-	// 작업지시번호
-	private String workPlanId;
+	// 작업결과번호
+	private String workResultId;
+
+	// 작업결과 작업계획일련번호
+	private String workResultWorkId;
 
 	// 작업자재 일련번호
 	private String materialCd;

@@ -1,0 +1,51 @@
+package com.psm.boot.wod.model;
+
+import com.psm.boot.base.model.BaseModel;
+
+import lombok.Data;
+
+@Data
+public class WorkOrderResultWorkModel extends BaseModel {
+	// 작업결과번호
+	private String workResultId;
+
+	// 작업결과 작업계획일련번호
+	private String workResultWorkId;
+
+	// 작업내용
+	private String workPlanWorkName;
+
+	// 순번
+	private int sortOrder;
+
+	// 작업제어구분
+	private String workOprTypeCd;
+	private String workOprTypeName;
+
+	// 작업 시작일
+	private String workStartDt;
+
+	// 작업 종료일
+	private String workEndDt;
+	
+	private String[] workDts;
+	
+	private String workDtsStr;
+
+	// 작업허가서 종류
+	private String workpermitTypes;
+
+	// 작업허가서 일련번호
+	private String sopWorkPermitId;
+
+	// 위험요인
+	private String workRiskFactors;
+
+	// 협력업체
+	private String vendorCd;
+
+	// 협력업체 작업인원
+	private int vendorWorkerCnt;
+	
+	private String[] workUsers;
+}

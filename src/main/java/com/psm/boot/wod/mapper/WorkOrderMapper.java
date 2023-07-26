@@ -7,11 +7,10 @@ import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.model.WorkOrderPlanCalendarModel;
 import com.psm.boot.wod.model.WorkOrderPlanEquipModel;
 import com.psm.boot.wod.model.WorkOrderPlanInnerWorkerModel;
-import com.psm.boot.wod.model.WorkOrderPlanModel;
-import com.psm.boot.wod.model.WorkOrderPlanWorkModel;
-import com.psm.boot.wod.model.WorkOrderResultModel;
 import com.psm.boot.wod.model.WorkOrderPlanMaterialModel;
+import com.psm.boot.wod.model.WorkOrderPlanModel;
 import com.psm.boot.wod.model.WorkOrderPlanServiceModel;
+import com.psm.boot.wod.model.WorkOrderPlanWorkModel;
 
 @DefaultConnMapper
 public interface WorkOrderMapper {

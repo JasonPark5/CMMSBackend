@@ -6,19 +6,36 @@ import lombok.Data;
 
 @Data
 public class WorkOrderResultServiceModel extends BaseModel {
-	// 작업지시번호
-	private String workPlanId;
+	// 작업결과번호
+	private String workResultId;
+
+	// 작업결과 작업계획일련번호
+	private String workResultWorkId;
 
 	// 용역업체 일련번호
 	private String vendorCd;
-	private String vendorName;
 
 	// 작업내용
 	private String workContents;
 
-	// 예상 투입인원
+	// 작업일
+	private String workDt;
+
+	// 수량
 	private int manCnt;
 
-	// 용역비용
+	// 단가
 	private int priceCost;
+
+	// 원가요소
+	private String costFactorCd;
+
+	// 인건비
+	private int manCost;
+
+	// 자재비
+	private int materialCost;
+
+	// 합계
+	private int sumCost;
 }

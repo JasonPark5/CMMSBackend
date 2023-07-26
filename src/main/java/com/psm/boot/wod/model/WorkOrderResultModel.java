@@ -1,7 +1,5 @@
 package com.psm.boot.wod.model;
 
-import java.util.List;
-
 import com.psm.boot.base.model.BaseModel;
 
 import lombok.Data;
@@ -10,39 +8,91 @@ import lombok.Data;
 public class WorkOrderResultModel extends BaseModel {
 	// 사업장코드
 	private String plantCd;
+	private String plantName;
+
+	// 작업결과 일련번호
+	private String workResultId;
+
+	// 작업계획 일련번호
+	private String workPlanId;
 
 	// 작업지시번호
-	private String workPlanId;
+	private String workOrderNo;
+
+	// 작업명
+	private String workPlanName;
+
+	// 작업부서
+	private String workDeptCd;
+	private String workDeptName;
+
+	// 작업요청 일련번호
+	private String woRequestId;
+
+	// 요청부서
+	private String reqDeptCd;
+	private String reqDeptName;
+
+	// 요청인
+	private String reqUserId;
+	private String reqUserName;
+
+	// 요청서 발행일
+	private String reqDt;
 
 	// 작업 유형코드
 	private String woWorkTypeCd;
 	private String woWorkTypeName;
 
-	// 고장분류코드
-	private String woTroubleTypeCd;
-	private String woTroubleTypeName;
+	// 대상 설비
+	private String equipmentCd;
+	private String equipmentNo;
+	private String equipmentName;
 
-	// 고장코드
-	private String woTroubleCd;
-	private String woTroubleName;
+	// 기능위치
+	private String funcLocationCd;
+	private String funcLocationName;
 
-	// 작업내용
+	// 작업요청 세부사항
 	private String remark;
 
+	// 안전작업허가서 발행여부
+	private String swpFlag;
+
+	// 작업진행 상태
+	private String woWorkPlanStepCd;
+	private String woWorkPlanStepName;
+
+	private String planDtm;
+	
+	private String[] planDts;
+	private String planDtsStr;
+
+	// 목표 시작일
+	private String planStartDt;
+
+	// 목표 시작시간
+	private String planStartTime;
+
+	// 목표 완료일
+	private String planEndDt;
+
+	// 목표 종료시간
+	private String planEndTime;
+
+
+	private String resultDtm;
+	
+	private String[] resultDts;
+	private String resultDtsStr;
+	
 	// 실제 시작일
 	private String resultStartDt;
-
-	// 실제 시작시간
-	private String resultStartTime;
 
 	// 실제 완료일
 	private String resultEndDt;
 
-	// 실제 종료시간
-	private String resultEndTime;
-	
-	private List<WorkOrderResultMaterialModel> workOrderResultMaterials;
-	private List<WorkOrderResultServiceModel> workOrderResultServices;
-	private List<WorkOrderResultToolModel> workOrderResultTools;
-	private List<WorkOrderResultWorkerModel> workOrderResultWorkers;
+	// 작업지시자
+	private String planUserId;
+	private String planUserName;
 }
