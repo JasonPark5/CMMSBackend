@@ -10,6 +10,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+import com.psm.boot.min.controller.EquipmentCausePreventionCriteria;
+import com.psm.boot.min.model.*;
+import com.psm.boot.sop.controller.ImprovementCriteria;
+import com.psm.boot.sop.mapper.ImprovementMapper;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,12 +28,6 @@ import com.psm.boot.min.controller.DailyCriteria;
 import com.psm.boot.min.controller.EquipmentInspectionCriteria;
 import com.psm.boot.min.controller.EquipmentResultItemCriteria;
 import com.psm.boot.min.mapper.EquipmentPlanMapper;
-import com.psm.boot.min.model.AnnualInspectionModel;
-import com.psm.boot.min.model.DailyModel;
-import com.psm.boot.min.model.DailyResultModel;
-import com.psm.boot.min.model.EquipmentImportantCycleModel;
-import com.psm.boot.min.model.EquipmentPlanModel;
-import com.psm.boot.min.model.EquipmentResultModel;
 
 import net.sf.jasperreports.engine.JRDataSource;
 import net.sf.jasperreports.engine.JasperCompileManager;
@@ -50,7 +48,10 @@ public class EquipmentPlanService {
 
     @Autowired
     private JasperSettings jasperSettings;
-    
+
+    @Autowired
+    private ImprovementMapper improvementMapper;
+
     public List<EquipmentImportantCycleModel> getCheckCycles(EquipmentInspectionCriteria defaultParam) throws Exception {
         return equipmentPlanMapper.getCheckCycles(defaultParam);
     }
@@ -350,6 +351,34 @@ public class EquipmentPlanService {
         return result;
     }
 
+    public List<EquipmentImproveModel> getEquipmentCheckImproves(EquipmentCausePreventionCriteria defaultParam) throws Exception {
+        return equipmentPlanMapper.getEquipmentCheckImproves(defaultParam);
+    }
+
+    @Transactional
+    public int saveEquipmentCheckImprove(List<EquipmentImproveModel> defaultParam) throws Exception {
+        int result = 0;
+        if (CollectionUtils.isNotEmpty(defaultParam)) {
+            for(EquipmentImproveModel equipmentImproveModel : defaultParam) {
+                if ("C".equals(equipmentImproveModel.getEditFlag())) {
+                    result += equipmentPlanMapper.insertEquipmentCheckImprove(equipmentImproveModel);
+                } else if ("U".equals(equipmentImproveModel.getEditFlag())){
+                    result += equipmentPlanMapper.updateEquipmentCheckImprove(equipmentImproveModel);
+                }
+            }
+        }
+        return result;
+    }
+
+    @Transactional
+    public int deleteEquipmentCheckImprove(List<EquipmentImproveModel> defaultParam) throws Exception {
+        int result = 0;
+        for (EquipmentImproveModel equipmentImproveModel : defaultParam) {
+            result += equipmentPlanMapper.deleteEquipmentCheckImprove(equipmentImproveModel.getEquipImproveId());
+        }
+        return result;
+    }
+
     public List<DailyModel> getDailyPlans(DailyCriteria defaultParam) throws Exception {
         return equipmentPlanMapper.getDailyPlans(defaultParam);
     }
@@ -366,7 +395,11 @@ public class EquipmentPlanService {
     public DailyModel getMobileDailyPlan(DailyCriteria defaultParam) throws Exception {
         DailyModel dailyModel = equipmentPlanMapper.getDailyPlan(defaultParam);
         dailyModel.setDailyResultModelList(equipmentPlanMapper.getDailyResults(defaultParam));
-
+        if (CollectionUtils.isNotEmpty(dailyModel.getDailyResultModelList())) {
+            dailyModel.setMobileImproveModelList(improvementMapper.getImprovements(
+                    new ImprovementCriteria("ITT0000070",
+                            dailyModel.getDailyResultModelList().get(0).getEquipmentCd()+"/"+defaultParam.getDailyCheckId())));
+        }
         return dailyModel;
     }
 

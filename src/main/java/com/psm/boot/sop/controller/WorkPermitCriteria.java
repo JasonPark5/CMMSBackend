@@ -70,4 +70,6 @@ public class WorkPermitCriteria extends ParamModel {
 	
 	// 작업계획 일련번호
 	private String workPlanId;
+
+	private String regUserId;
 }

@@ -240,7 +240,71 @@
           -- [E]결재현황확인용 join
          WHERE swp.sop_work_permit_id = #{sopWorkPermitId}
 	</select>
-  
+
+    <select id="getWorkPermitRecent" resultType="com.psm.boot.sop.model.WorkPermitModel">
+          /* WorkPermitMapper.getWorkPermitRecent */
+          select '' as sop_work_permit_id
+                ,swp.plant_cd
+                ,swp.mdm_sop_id
+                ,swp.sop_name
+                ,'' as permit_no
+                ,'' as swp_step_cd
+                ,swp.application_dept_cd
+                ,fn_GetDeptName(swp.application_dept_cd, 'Y') as application_dept_name
+                ,swp.application_user_id
+                ,fn_GetUserName(swp.application_user_id) as application_user_name
+                ,swp.permit_type_cd
+                ,DATE_FORMAT(now(), '%Y-%m-%d') as permit_date
+                ,swp.work_start_time
+                ,swp.work_end_time
+                ,swp.process_cd
+                ,swp.work_location
+                ,swp.work_manager_id
+                ,swp.equipment_cd
+                ,'' as work_summary
+                ,swp.special_requirements
+                ,'' as cancel_remark
+                ,'' as action_remark
+                ,swp.maintenance_dept_check_user_id
+                ,swp.maintenance_dept_entry_user_id
+                ,'' as work_complete_time
+                ,'' as work_complete_entry_user_id
+                ,'' as work_complete_work_user_id
+                ,swp.issued_dept_cd
+                ,swp.issued_user_id
+                ,swp.approval_dept_cd
+                ,swp.approval_user_id
+                ,swp.relation_cooperation1_dept_cd
+                ,swp.relation_cooperation1_user_id
+                ,swp.relation_cooperation2_dept_cd
+                ,swp.relation_cooperation2_user_id
+                ,swp.vendor_cd
+                ,'' as over_work_flag
+                ,swp.psm_flag
+                ,'' as sop_moc_id
+                ,swp.assess_write_user_id
+                ,swp.assess_approval_user_id
+                ,swp.swp_work_request_cd
+                ,CASE WHEN EXISTS(SELECT 1 FROM mdm_vendor mv
+                                   WHERE swp.application_user_id = mv.vendor_cd)
+                           THEN 1
+                           ELSE 0
+                  END as vendor_flag
+                ,'' as return_remark
+                -- [S]결재현황확인용 값
+                ,'' as sys_approval_request_id
+                ,'' as approval_type_cd
+                ,'' as approval_status_cd
+                ,'' as approval_status_name
+                -- [E]결재현황확인용 값
+            FROM sop_work_permit swp
+            LEFT OUTER JOIN mdm_sop ms ON swp.mdm_sop_id = ms.mdm_sop_id
+           WHERE swp.permit_type_cd = #{permitTypeCd}
+             AND swp.reg_user_id = #{regUserId}
+           ORDER BY swp.sop_work_permit_id desc
+           LIMIT 1
+    </select>
+
 	<insert id="insertWorkPermit" parameterType="com.psm.boot.sop.model.WorkPermitModel">
 		/* WorkPermitMapper.insertWorkPermit */
         <selectKey keyColumn="sopWorkPermitId,permitNo" keyProperty="sopWorkPermitId,permitNo" resultType="com.psm.boot.sop.model.WorkPermitModel" order="BEFORE">
@@ -620,7 +684,30 @@
             </otherwise>
         </choose>
     </select>
-    
+
+    <select id="getWorkCheckResultRecents" resultType="com.psm.boot.sop.model.WorkCheckResultModel">
+        /* WorkPermitMapper.getWorkCheckResultRecents */
+        SELECT '' as sop_work_permit_id
+              ,scr.supplement_work_type_cd
+              ,scr.sop_check_item_id
+              ,sci.check_item_name
+              ,sci.sop_check_item_kind_cd
+              ,scr.necessary_flag
+              ,scr.confirm_flag
+              ,scr.confirm_user_id
+              ,fn_GetUserName(scr.confirm_user_id) as confirm_user_name
+              ,'C' as editFlag
+          FROM sop_check_result scr
+         INNER JOIN sop_check_item sci ON scr.sop_check_item_id = sci.sop_check_item_id
+                                      AND sci.sop_work_type_cd = #{sopWorkTypeCd}
+         WHERE scr.sop_work_permit_id = (SELECT sop_work_permit_id FROM sop_work_permit
+                                          WHERE permit_type_cd = #{permitTypeCd}
+                                            AND reg_user_id = #{regUserId}
+                                          ORDER BY sop_work_permit_id desc
+                                          LIMIT 1)
+           AND IFNULL(scr.supplement_work_type_cd, '') = ''
+    </select>
+
     <insert id="insertWorkCheckResult" parameterType="com.psm.boot.sop.model.WorkCheckResultModel">
         /* WorkPermitMapper.insertWorkCheckResult */
         INSERT INTO sop_check_result
@@ -724,7 +811,45 @@
             </otherwise>
         </choose>
     </select>
-    
+
+    <select id="getGasCheckRecents" resultType="Map">
+        /* WorkPermitMapper.getGasCheckRecents */
+        SELECT '' as sopGasCheckId
+              ,'' as sopWorkPermitId
+              ,'' as supplementWorkTypeCd
+              ,sgc.check_time as checkTime
+              ,sgc.gas_check_machine as gasCheckMachine
+              ,sgc.gas_check_user_id as gasCheckUserId
+              ,fn_GetUserName(sgc.gas_check_user_id) as gasCheckUserName
+              ,sgc.gas_confirm_user_id as gasConfirmUserId
+              ,fn_GetUserName(sgc.gas_confirm_user_id) as gasConfirmUserName
+              ,'C' as editFlag
+              ,t_val.*
+          FROM sop_gas_check sgc
+         INNER JOIN (
+         	SELECT t_val.sop_gas_check_id as t_val_sop_gas_check_id
+                  ,
+                  <foreach collection= "gases" item= "gas" index= "index" separator= ",">
+                  MAX(IF(t_val.sop_gas_id = #{gas.sopGasId}, IFNULL(t_val.measurement, 0), '-')) as ${gas.sopGasId}
+                  </foreach>
+			  FROM (
+			  	SELECT sgcv.sop_gas_check_id
+					  ,sgcv.sop_gas_id
+					  ,sg.gas_name
+					  ,sgcv.measurement
+			      FROM sop_gas_check_value sgcv
+			     INNER JOIN sop_gas sg ON sgcv.sop_gas_id = sg.sop_gas_id
+			  ) t_val
+			  GROUP BY t_val.sop_gas_check_id
+         ) AS t_val ON sgc.sop_gas_check_id = t_val.t_val_sop_gas_check_id
+         WHERE sgc.sop_work_permit_id = (SELECT sop_work_permit_id FROM sop_work_permit
+                                          WHERE permit_type_cd = #{permitTypeCd}
+                                            AND reg_user_id = #{regUserId}
+                                          ORDER BY sop_work_permit_id desc
+                                          LIMIT 1)
+           AND IFNULL(supplement_work_type_cd, '') = ''
+    </select>
+
     <insert id="insertWorkGasCheck" parameterType="com.psm.boot.sop.model.GasCheckModel">
         /* WorkPermitMapper.insertWorkGasCheck */
         <selectKey keyProperty="sopGasCheckId" resultType="String" order="BEFORE">
@@ -1168,7 +1293,19 @@
           FROM sop_work_protective_gear swpg
          WHERE swpg.sop_work_permit_id = #{sopWorkPermitId}
     </select>
-    
+
+    <select id="getWorkProtectiveGearRecents" resultType="com.psm.boot.sop.model.WorkProtectiveGearModel">
+        /* WorkPermitMapper.getWorkProtectiveGearRecents */
+        SELECT swpg.sop_work_permit_id
+              ,swpg.sop_protective_gear_cd
+          FROM sop_work_protective_gear swpg
+         WHERE swpg.sop_work_permit_id = (SELECT sop_work_permit_id FROM sop_work_permit
+                                           WHERE permit_type_cd = #{permitTypeCd}
+                                             AND reg_user_id = #{regUserId}
+                                           ORDER BY sop_work_permit_id desc
+                                           LIMIT 1)
+    </select>
+
     <insert id="insertWorkProtectiveGear" parameterType="com.psm.boot.sop.model.WorkProtectiveGearModel">
         /* WorkPermitMapper.insertWorkProtectiveGear */
         INSERT INTO sop_work_protective_gear

@@ -31,6 +31,7 @@ public interface WorkPermitMapper {
 	// 작업허가서
 	List<WorkPermitModel> getWorkPermits(WorkPermitCriteria defaultParam) throws Exception;
 	WorkPermitModel getWorkPermit(WorkPermitCriteria defaultParam) throws Exception;
+	WorkPermitModel getWorkPermitRecent(WorkPermitCriteria defaultParam) throws Exception;
 	int insertWorkPermit(WorkPermitModel WorkPermitModel) throws Exception;
 	int updateWorkPermit(WorkPermitModel WorkPermitModel) throws Exception;
 	int updateWorkPermitApproval(WorkPermitModel WorkPermitModel) throws Exception;
@@ -45,12 +46,14 @@ public interface WorkPermitMapper {
 	int deleteSupWorkAll(@Param("sopWorkPermitId") String sopWorkPermitId) throws Exception;
 	// 안전조치 결과
 	List<WorkCheckResultModel> getWorkCheckResults(WorkPermitCriteria defaultParam) throws Exception;
+	List<WorkCheckResultModel> getWorkCheckResultRecents(WorkPermitCriteria defaultParam) throws Exception;
 	int insertWorkCheckResult(WorkCheckResultModel checkResult) throws Exception;
 	int updateWorkCheckResult(WorkCheckResultModel checkResult) throws Exception;
 	int deleteWorkCheckResultAll(@Param("sopWorkPermitId") String sopWorkPermitId) throws Exception;
 	int deleteWorkCheckResult(@Param("sopWorkPermitId") String sopWorkPermitId, @Param("sopCheckItemId") String sopCheckItemId) throws Exception;
 	// 가스 측정
 	List<Map<String, Object>> getGasChecks(WorkPermitCriteria defaultParam) throws Exception;
+	List<Map<String, Object>> getGasCheckRecents(WorkPermitCriteria defaultParam) throws Exception;
 	int insertWorkGasCheck(GasCheckModel gasCheckModel) throws Exception;
 	int updateWorkGasCheck(GasCheckModel gasCheckModel) throws Exception;
 	int deleteWorkGasCheck(@Param("sopGasCheckId") String sopGasCheckId) throws Exception;
@@ -91,6 +94,7 @@ public interface WorkPermitMapper {
 	int deleteWorkOverResultAll(@Param("sopWorkPermitId") String sopWorkPermitId) throws Exception;
 	// 보호구
 	List<WorkProtectiveGearModel> getWorkProtectiveGears(WorkPermitCriteria defaultParam) throws Exception;
+	List<WorkProtectiveGearModel> getWorkProtectiveGearRecents(WorkPermitCriteria defaultParam) throws Exception;
 	int insertWorkProtectiveGear(WorkProtectiveGearModel workProtectiveGear) throws Exception;
 	int deleteWorkProtectiveGearAll(@Param("sopWorkPermitId") String sopWorkPermitId) throws Exception;
 	/* 출력물 관련 */

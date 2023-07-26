@@ -9,6 +9,13 @@
 		  from sys_stepper_grp
 		 order by stepper_grp_cd
 	</select>
+	<select id="getStepperGrp" resultType="com.psm.boot.sys.model.StepperGrpModel">
+     /* StepperMapper.getStepperGrp */
+     SELECT stepper_grp_cd
+           ,stepper_grp_nm
+       FROM sys_stepper_grp
+      WHERE stepper_grp_cd = #{stepperGrpCd}
+ </select>
 	<insert id="insertStepperGrp">
 		/* StepperMapper.insertStepperGrp */
 		insert into sys_stepper_grp

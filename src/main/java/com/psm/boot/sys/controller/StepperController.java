@@ -35,7 +35,17 @@ public class StepperController {
 	public ResponseEntity<List<StepperGrpModel>> getStepperGrps(@ModelAttribute StepperCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(stepperService.getStepperGrps(defaultParam));
 	}
-	
+
+	/**
+	 * 스탭퍼 그룹 상세조회
+	 * @param
+	 * @return
+	 */
+    @GetMapping(value = "/grp/{stepperGrpCd}")
+	public ResponseEntity<StepperGrpModel> getStepperGrp(@ModelAttribute StepperCriteria defaultParam, @PathVariable String stepperGrpCd) throws Exception {
+		return ResponseEntity.ok().body(stepperService.getStepperGrp(defaultParam, stepperGrpCd));
+	}
+
 	/**
 	 * 스탭퍼 그룹 저장
 	 * @param StepperGrpModel

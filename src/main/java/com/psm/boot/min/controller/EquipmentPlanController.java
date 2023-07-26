@@ -2,6 +2,7 @@ package com.psm.boot.min.controller;
 
 import java.util.List;
 
+import com.psm.boot.min.model.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -16,12 +17,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.psm.boot.base.utils.Methods;
-import com.psm.boot.min.model.AnnualInspectionModel;
-import com.psm.boot.min.model.DailyModel;
-import com.psm.boot.min.model.DailyResultModel;
-import com.psm.boot.min.model.EquipmentImportantCycleModel;
-import com.psm.boot.min.model.EquipmentPlanModel;
-import com.psm.boot.min.model.EquipmentResultModel;
 import com.psm.boot.min.service.EquipmentPlanService;
 
 @RestController
@@ -227,6 +222,35 @@ public class EquipmentPlanController {
         return ResponseEntity.ok(equipmentPlanService.deleteResult(equipmentPlans));
     }
 
+    /**
+     *  개선 목록
+     * @param defaultParam
+     * @return
+     */
+    @GetMapping(value="/improve")
+    public ResponseEntity<List<EquipmentImproveModel>> getEquipmentCheckImproves(@ModelAttribute EquipmentCausePreventionCriteria defaultParam) throws Exception {
+        return ResponseEntity.ok(equipmentPlanService.getEquipmentCheckImproves(defaultParam));
+    }
+
+    /**
+     *  개선  저장 (insert, update)
+     * @param defaultParam
+     * @return
+     */
+    @PostMapping(value="/improve")
+    public ResponseEntity<Integer> saveEquipmentCheckImprove(@RequestBody List<EquipmentImproveModel> defaultParam) throws Exception {
+        return ResponseEntity.ok(equipmentPlanService.saveEquipmentCheckImprove(defaultParam));
+    }
+
+    /**
+     *  개선 삭제
+     * @param defaultParam
+     * @return
+     */
+    @DeleteMapping(value="/improve")
+    public ResponseEntity<Integer> deleteEquipmentCheckImprove(@RequestBody List<EquipmentImproveModel> defaultParam) throws Exception {
+        return ResponseEntity.ok(equipmentPlanService.deleteEquipmentCheckImprove(defaultParam));
+    }
 
     /**
      * 일상점검 계획 목록

@@ -19,7 +19,11 @@ public class StepperService {
 
     public List<StepperGrpModel> getStepperGrps(StepperCriteria defaultParam) throws Exception {
     	return stepperMapper.getStepperGrps(defaultParam);
-    }     
+    }
+	public StepperGrpModel getStepperGrp(StepperCriteria defaultParam, String stepperGrpCd) throws Exception {
+		defaultParam.setStepperGrpCd(stepperGrpCd);
+		return stepperMapper.getStepperGrp(defaultParam);
+	}
 	public int saveStepperGrp(List<StepperGrpModel> model) throws Exception {
 		int result = 0;
 		for (StepperGrpModel grp : model) {

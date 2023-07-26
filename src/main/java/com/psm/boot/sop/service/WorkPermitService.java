@@ -163,6 +163,31 @@ public class WorkPermitService {
     	}
     	return workPermit;
     }
+	public WorkPermitModel getWorkPermitRecent(WorkPermitCriteria defaultParam) throws Exception {
+		/**
+		 * 자신이 작성한 최신 작업허가서 정보 setting
+		 *
+		 * 셋팅 항목
+		 *  1. 허가서 (허가일, 허가작업일, 작업개요는 가지고 오지 않음)
+		 *  2. 안전조치 요구사항 (허가서)
+		 *  3. 가스농도 (허가서)
+		 *  4. 보호구
+		 */
+		WorkPermitModel workPermit = workPermitMapper.getWorkPermitRecent(defaultParam);
+		if (workPermit != null) {
+			// 허가서 안전조치 결과 조회
+			defaultParam.setSopWorkTypeCd(CodeVal.SWP_PERMIT_TYPE_1.equals(workPermit.getPermitTypeCd()) ? CodeVal.SWP_WORK_TYPE_1: CodeVal.SWP_WORK_TYPE_2);
+			workPermit.setCheckResults(workPermitMapper.getWorkCheckResultRecents(defaultParam));
+			// 허가서 가스농도 조회
+			defaultParam.setGases(gasMapper.getGases(new GasCriteria(workPermit.getPlantCd())));
+			if (CollectionUtils.isNotEmpty(defaultParam.getGases())) {
+				workPermit.setGases(workPermitMapper.getGasCheckRecents(defaultParam));
+			}
+			// 보호구 조회
+			workPermit.setProtectiveGears(workPermitMapper.getWorkProtectiveGearRecents(defaultParam));
+		}
+		return workPermit;
+	}
 
 	@Transactional
 	public String insertWorkPermit(WorkPermitModel workPermit) throws Exception {

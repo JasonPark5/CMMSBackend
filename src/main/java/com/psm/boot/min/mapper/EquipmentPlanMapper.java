@@ -2,6 +2,8 @@ package com.psm.boot.min.mapper;
 
 import java.util.List;
 
+import com.psm.boot.min.controller.EquipmentCausePreventionCriteria;
+import com.psm.boot.min.model.*;
 import org.apache.ibatis.annotations.Param;
 
 import com.psm.boot.base.database.annotation.DefaultConnMapper;
@@ -9,13 +11,6 @@ import com.psm.boot.mdm.model.EquipmentModel;
 import com.psm.boot.min.controller.DailyCriteria;
 import com.psm.boot.min.controller.EquipmentInspectionCriteria;
 import com.psm.boot.min.controller.EquipmentResultItemCriteria;
-import com.psm.boot.min.model.AnnualInspectionModel;
-import com.psm.boot.min.model.DailyImproveModel;
-import com.psm.boot.min.model.DailyModel;
-import com.psm.boot.min.model.DailyResultModel;
-import com.psm.boot.min.model.EquipmentImportantCycleModel;
-import com.psm.boot.min.model.EquipmentPlanModel;
-import com.psm.boot.min.model.EquipmentResultModel;
 
 @DefaultConnMapper
 public interface EquipmentPlanMapper {
@@ -36,6 +31,10 @@ public interface EquipmentPlanMapper {
     int updateResult(EquipmentResultModel equipmentResult) throws Exception;
     int deleteResult(@Param("minEquipmentCheckId") String minEquipmentCheckId) throws Exception;
 
+    List<EquipmentImproveModel> getEquipmentCheckImproves(EquipmentCausePreventionCriteria defaultParam) throws Exception;
+    List<EquipmentImproveModel> getEquipmentSecCheckImproves(EquipmentCausePreventionCriteria defaultParam) throws Exception;
+    int insertEquipmentCheckImprove(EquipmentImproveModel defaultParam) throws Exception;
+    int updateEquipmentCheckImprove(EquipmentImproveModel defaultParam) throws Exception;
     int deleteEquipmentCheckImprove(@Param("equipImproveId") String equipImproveId) throws Exception;
     int deleteAllEquipmentCheckImprove(@Param("minEquipmentCheckId") String minEquipmentCheckId) throws Exception;
 

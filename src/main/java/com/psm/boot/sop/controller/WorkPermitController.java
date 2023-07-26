@@ -45,6 +45,17 @@ public class WorkPermitController {
     public ResponseEntity<WorkPermitModel> getWorkPermit(@ModelAttribute WorkPermitCriteria defaultParam, @PathVariable String sopWorkPermitId) throws Exception {
     	return ResponseEntity.ok().body(workPermitService.getWorkPermit(defaultParam, sopWorkPermitId));
     }
+
+	/**
+	 * 작업허가서 최신정보 (로그인자 기준)
+	 * @param WorkPermitCriteria
+	 * @return
+	 */
+    @GetMapping(value = "/workPermit/recent")
+	public ResponseEntity<WorkPermitModel> getWorkPermitRecent(@ModelAttribute WorkPermitCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workPermitService.getWorkPermitRecent(defaultParam));
+	}
+
 	
 	/**
 	 * 작업허가서 등록

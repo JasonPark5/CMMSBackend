@@ -10,6 +10,7 @@ import com.psm.boot.sys.model.StepperMstModel;
 @DefaultConnMapper
 public interface StepperMapper {
 	List<StepperGrpModel> getStepperGrps(StepperCriteria defaultParam) throws Exception;
+	StepperGrpModel getStepperGrp(StepperCriteria defaultParam) throws Exception;
 	int insertStepperGrp(StepperGrpModel codedtl) throws Exception;
 	int updateStepperGrp(StepperGrpModel codedtl) throws Exception;
 	int deleteStepperGrp(StepperGrpModel codedtl) throws Exception;
