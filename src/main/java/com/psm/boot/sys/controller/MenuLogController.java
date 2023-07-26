@@ -26,6 +26,16 @@ public class MenuLogController {
     	return ResponseEntity.ok().body(service.getMenuLogs(param));
     }
 
+    @GetMapping("/menulogs/status")
+    public ResponseEntity<List<MenuLogModel>> getMenuLogStatus(@ModelAttribute MenuLogCriteria param) throws Exception {
+    	return ResponseEntity.ok().body(service.getMenuLogStatus(param));
+    }
+
+    @GetMapping("/menulogs/status/data")
+    public ResponseEntity<List<MenuLogModel>> getMenuLogDataStatus(@ModelAttribute MenuLogCriteria param) throws Exception {
+    	return ResponseEntity.ok().body(service.getMenuLogDataStatus(param));
+    }
+
     @PostMapping("/menulog")
     public ResponseEntity<Integer> insertMenuLog(@RequestBody MenuLogModel model) throws Exception {
         return ResponseEntity.ok().body(service.insertMenuLog(model));
