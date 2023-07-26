@@ -63,6 +63,9 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String woWorkPlanStepName;
 
 	private String planDtm;
+	
+	private String[] planDts;
+	private String planDtsStr;
 	// 목표 시작일
 	private String planStartDtm;
 	private String planStartDt;
@@ -74,13 +77,12 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String planEndDtm;
 	private String planEndDt;
 
-	private String planDts;
-
 	// 목표 종료시간
 	private String planEndTime;
 
 	private String resultStartDt;
-	private String resultDts;
+	private String[] resultDts;
+	private String resultDtsStr;
 
 	// 안전작업 표준 일련번호
 	private String mdmSwsId;

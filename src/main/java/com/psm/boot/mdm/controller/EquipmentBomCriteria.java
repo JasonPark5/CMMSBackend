@@ -13,4 +13,5 @@ public class EquipmentBomCriteria extends ParamModel {
 	public String equipmentBomTypeCd;
 	// 사용여부
 	public String useFlag;
+	public String[] equipmentCds;
 }

@@ -8,6 +8,7 @@ import lombok.Data;
 public class WorkOrderCriteria extends ParamModel {
 	public String plantCd;
 	public String workPlanId;
+	public String workPlanWorkId;
 	public String workDeptCd;
 	public String woRequestId;
 	public String equipmentCd;

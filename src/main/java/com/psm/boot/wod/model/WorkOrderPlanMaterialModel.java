@@ -9,6 +9,9 @@ public class WorkOrderPlanMaterialModel extends BaseModel {
 	// 작업지시번호
 	private String workPlanId;
 
+	// 작업계획일련번호
+	private String workPlanWorkId;
+
 	// 작업자재 일련번호
 	private String materialCd;
 	private String materialName;

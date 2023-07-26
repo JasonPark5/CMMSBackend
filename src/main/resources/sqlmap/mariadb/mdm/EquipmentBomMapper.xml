@@ -4,20 +4,33 @@
     <select id="getEquipmentBoms" resultType="com.psm.boot.mdm.model.EquipmentBomModel">
         /* EquipmentBomMapper.getEquipmentBoms */
 		select
-		    plant_cd
-		    , equipment_bom_cd
-		    , equipment_cd
-		    , equipment_bom_type_cd
-		    , fn_GetCommCdNm('EQUIPMENT_BOM_TYPE_CD',equipment_bom_type_cd,#{lang}) as equipment_bom_type_name
-		    , equipment_bom_name
-		    , equipment_bom_conn_cd
-		    , up_equipment_bom_cd
-		    , use_flag
-		    , sort_order
-		  from mdm_equipment_bom
-        where equipment_cd = #{equipmentCd}
-          and use_flag = 'Y'
-         order by sort_order
+		    meb.plant_cd
+		    , me.equipment_no 
+		    , me.equipment_name 
+		    , meb.equipment_bom_cd
+		    , meb.equipment_cd
+		    , meb.equipment_bom_type_cd
+		    , fn_GetCommCdNm('EQUIPMENT_BOM_TYPE_CD',meb.equipment_bom_type_cd,#{lang}) as equipment_bom_type_name
+		    , meb.equipment_bom_name
+		    , meb.equipment_bom_conn_cd
+		    , meb.up_equipment_bom_cd
+		    , meb.use_flag
+		    , meb.sort_order
+		  from mdm_equipment_bom meb
+		 inner join mdm_equipment me 
+		    on meb.equipment_cd = me.equipment_cd 
+        where meb.use_flag = 'Y'
+        <if test='equipmentCd != null and !"".equals(equipmentCd)'>
+          and meb.equipment_cd = #{equipmentCd}
+        </if>
+        <if test='equipmentBomTypeCd != null and !"".equals(equipmentBomTypeCd)'>
+          and meb.equipment_bom_type_cd = #{equipmentBomTypeCd}
+            and meb.equipment_cd in 
+           <foreach collection="equipmentCds" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+         order by meb.sort_order
     </select>
     <select id="getEquipmentBom" resultType="com.psm.boot.mdm.model.EquipmentBomModel">
         /* EquipmentBomMapper.getEquipmentBom */

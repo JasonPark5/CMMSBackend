@@ -14,21 +14,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.psm.boot.wod.model.WorkOrderPlanAllModel;
 import com.psm.boot.wod.model.WorkOrderPlanCalendarModel;
-import com.psm.boot.wod.model.WorkOrderPlanCopyModel;
-import com.psm.boot.wod.model.WorkOrderPlanMaterialModel;
+import com.psm.boot.wod.model.WorkOrderPlanEquipModel;
 import com.psm.boot.wod.model.WorkOrderPlanModel;
+import com.psm.boot.wod.model.WorkOrderPlanWorkModel;
+import com.psm.boot.wod.model.WorkOrderPlanMaterialModel;
 import com.psm.boot.wod.model.WorkOrderPlanServiceModel;
-import com.psm.boot.wod.model.WorkOrderPlanStepModel;
-import com.psm.boot.wod.model.WorkOrderPlanSwpModel;
-import com.psm.boot.wod.model.WorkOrderPlanToolModel;
-import com.psm.boot.wod.model.WorkOrderPlanWorkerModel;
-import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
-import com.psm.boot.wod.model.WorkOrderResultModel;
-import com.psm.boot.wod.model.WorkOrderResultServiceModel;
-import com.psm.boot.wod.model.WorkOrderResultToolModel;
-import com.psm.boot.wod.model.WorkOrderResultWorkerModel;
 import com.psm.boot.wod.service.WorkOrderService;
 
 @RestController
@@ -49,7 +40,7 @@ public class WorkOrderController {
 	}
 	
 	/**
-	 * 작업계획 작성 시작 (작업요청서 있는 경우)
+	 * 정비오더 작성 시작 (작업요청서 있는 경우)
 	 * @param 
 	 * @return
 	 */
@@ -69,7 +60,7 @@ public class WorkOrderController {
 		return ResponseEntity.ok(model);
 	}
 	/**
-	 * 작업계획 목록
+	 * 정비오더 목록
 	 * @param 
 	 * @return
 	 */
@@ -83,7 +74,7 @@ public class WorkOrderController {
 	}
     
     /**
-     * 작업계획 정보
+     * 정비오더 정보
      * @param 
      * @return
      */
@@ -93,7 +84,7 @@ public class WorkOrderController {
     }
 	
 	/**
-	 * 작업계획 저장
+	 * 정비오더 저장
 	 * @param 
 	 * @return
 	 */
@@ -102,20 +93,9 @@ public class WorkOrderController {
     	workOrderService.insertWorkOrderPlan(model);
 		return ResponseEntity.ok(model);
 	}
-
-	/**
-	 * 작업계획 복사
-	 * @param 
-	 * @return
-	 */
-    @PostMapping(value="/plan/copy")
-	public ResponseEntity<WorkOrderPlanCopyModel> saveWorkOrderPlanCopy(@RequestBody WorkOrderPlanCopyModel model) throws Exception {
-    	workOrderService.saveWorkOrderPlanCopy(model);
-		return ResponseEntity.ok(model);
-	}
 	
 	/**
-	 * 작업계획 수정
+	 * 정비오더 수정
 	 * @param 
 	 * @return
 	 */
@@ -126,7 +106,7 @@ public class WorkOrderController {
 	}
 	
 	/**
-	 * 작업계획 삭제
+	 * 정비오더 삭제
 	 * @param 
 	 * @return
 	 */
@@ -134,163 +114,118 @@ public class WorkOrderController {
 	public ResponseEntity<Integer> deleteWorkOrderPlan(@PathVariable String workPlanId) throws Exception {
 		return ResponseEntity.ok(workOrderService.deleteWorkOrderPlan(workPlanId));
 	}
-    
+
 	/**
-	 * 작업계획 그외정보 목록
+	 * 정비오더별 대상설비
 	 * @param 
 	 * @return
 	 */
-    @GetMapping(value = "/plan/all")
-	public ResponseEntity<WorkOrderPlanAllModel> getWorkOrderPlanAlls(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
-		return ResponseEntity.ok().body(workOrderService.getWorkOrderPlanAlls(defaultParam));
+    @GetMapping(value = "/plan/equips")
+	public ResponseEntity<List<WorkOrderPlanEquipModel>> getWorkOrderPlanEquips(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderPlanEquips(defaultParam));
 	}
 	/**
-	 * 작업계획 그외정보 저장
+	 * 정비오더별 대상설비 저장
 	 * @param 
 	 * @return
 	 */
-	@PostMapping(value="/plan/all")
-	public ResponseEntity<Integer> saveWorkOrderPlanAll(@RequestBody WorkOrderPlanAllModel model) throws Exception {
-		return ResponseEntity.ok(workOrderService.saveWorkOrderPlanAll(model));
+	@PostMapping(value="/plan/equip")
+	public ResponseEntity<Integer> insertWorkOrderPlanEquip(@RequestBody List<WorkOrderPlanEquipModel> model) throws Exception {
+		return ResponseEntity.ok(workOrderService.insertWorkOrderPlanEquip(model));
 	}
 	/**
-	 * 작업계획 안전작업표준에서 가져오기
+	 * 정비오더별 대상설비 삭제
 	 * @param 
 	 * @return
 	 */
-	@PostMapping(value="/plan/all/standard")
-	public ResponseEntity<Integer> saveWorkOrderPlanAllStandard(@RequestBody WorkOrderPlanModel model) throws Exception {
-		return ResponseEntity.ok(workOrderService.saveWorkOrderPlanAllStandard(model));
+	@DeleteMapping(value="/plan/equip")
+	public ResponseEntity<Integer> deleteWorkOrderPlanEquip(@RequestBody List<WorkOrderPlanEquipModel> model) throws Exception {
+		return ResponseEntity.ok(workOrderService.deleteWorkOrderPlanEquip(model));
 	}
 	/**
-	 * 작업계획 작업단계 삭제
+	 * 정비오더별 작업계획
 	 * @param 
 	 * @return
 	 */
-	@DeleteMapping(value="/plan/step/del")
-	public ResponseEntity<Integer> deleteWorkOrderPlanStep(@RequestBody List<WorkOrderPlanStepModel> model) throws Exception {
-		return ResponseEntity.ok(workOrderService.deleteWorkOrderPlanStep(model));
+    @GetMapping(value = "/plan/works")
+	public ResponseEntity<List<WorkOrderPlanWorkModel>> getWorkOrderPlanWorks(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderPlanWorks(defaultParam));
+	}
+    @GetMapping(value = "/plan/work")
+	public ResponseEntity<WorkOrderPlanWorkModel> getWorkOrderPlanWork(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderPlanWork(defaultParam));
+	}
+	/**
+	 * 정비오더별 작업계획 저장
+	 * @param 
+	 * @return
+	 */
+	@PostMapping(value="/plan/work")
+	public ResponseEntity<Integer> insertWorkOrderPlanWork(@RequestBody WorkOrderPlanWorkModel model) throws Exception {
+		return ResponseEntity.ok(workOrderService.insertWorkOrderPlanWork(model));
+	}
+	@PutMapping(value="/plan/work")
+	public ResponseEntity<Integer> updateWorkOrderPlanWork(@RequestBody WorkOrderPlanWorkModel model) throws Exception {
+		return ResponseEntity.ok(workOrderService.updateWorkOrderPlanWork(model));
+	}
+	@DeleteMapping(value="/plan/work/{workPlanWorkId}")
+	public ResponseEntity<Integer> deleteWorkOrderPlanWork(@PathVariable String workPlanWorkId) throws Exception {
+		return ResponseEntity.ok(workOrderService.deleteWorkOrderPlanWork(workPlanWorkId));
+	}
+
+	/**
+	 * 작업계획 작업자재
+	 * @param 
+	 * @return
+	 */
+    @GetMapping(value = "/plan/materials")
+	public ResponseEntity<List<WorkOrderPlanMaterialModel>> getWorkOrderPlanMaterials(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderPlanMaterials(defaultParam));
+	}
+	/**
+	 * 작업계획 작업자재 저장
+	 * @param 
+	 * @return
+	 */
+	@PostMapping(value="/plan/material")
+	public ResponseEntity<Integer> saveWorkOrderPlanMaterial(@RequestBody List<WorkOrderPlanMaterialModel> model) throws Exception {
+		return ResponseEntity.ok(workOrderService.saveWorkOrderPlanMaterial(model));
 	}
 	/**
 	 * 작업계획 작업자재 삭제
 	 * @param 
 	 * @return
 	 */
-	@DeleteMapping(value="/plan/material/del")
+	@DeleteMapping(value="/plan/material")
 	public ResponseEntity<Integer> deleteWorkOrderPlanMaterial(@RequestBody List<WorkOrderPlanMaterialModel> model) throws Exception {
 		return ResponseEntity.ok(workOrderService.deleteWorkOrderPlanMaterial(model));
+	}
+
+	/**
+	 * 작업계획 서비스
+	 * @param 
+	 * @return
+	 */
+    @GetMapping(value = "/plan/services")
+	public ResponseEntity<List<WorkOrderPlanServiceModel>> getWorkOrderPlanServices(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderPlanServices(defaultParam));
+	}
+	/**
+	 * 작업계획 서비스 저장
+	 * @param 
+	 * @return
+	 */
+	@PostMapping(value="/plan/service")
+	public ResponseEntity<Integer> saveWorkOrderPlanService(@RequestBody List<WorkOrderPlanServiceModel> model) throws Exception {
+		return ResponseEntity.ok(workOrderService.saveWorkOrderPlanService(model));
 	}
 	/**
 	 * 작업계획 서비스 삭제
 	 * @param 
 	 * @return
 	 */
-	@DeleteMapping(value="/plan/service/del")
+	@DeleteMapping(value="/plan/service")
 	public ResponseEntity<Integer> deleteWorkOrderPlanService(@RequestBody List<WorkOrderPlanServiceModel> model) throws Exception {
 		return ResponseEntity.ok(workOrderService.deleteWorkOrderPlanService(model));
-	}
-	/**
-	 * 작업계획 작업자 삭제
-	 * @param 
-	 * @return
-	 */
-	@DeleteMapping(value="/plan/worker/del")
-	public ResponseEntity<Integer> deleteWorkOrderPlanWorker(@RequestBody List<WorkOrderPlanWorkerModel> model) throws Exception {
-		return ResponseEntity.ok(workOrderService.deleteWorkOrderPlanWorker(model));
-	}
-	/**
-	 * 작업계획 공구 삭제
-	 * @param 
-	 * @return
-	 */
-	@DeleteMapping(value="/plan/tool/del")
-	public ResponseEntity<Integer> deleteWorkOrderPlanTool(@RequestBody List<WorkOrderPlanToolModel> model) throws Exception {
-		return ResponseEntity.ok(workOrderService.deleteWorkOrderPlanTool(model));
-	}
-    
-    /**
-     * 작업결과 정보
-     * @param 
-     * @return
-     */
-    @GetMapping(value = "/result")
-    public ResponseEntity<WorkOrderResultModel> getWorkOrderResult(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
-    	return ResponseEntity.ok().body(workOrderService.getWorkOrderResult(defaultParam));
-    }
-	
-	/**
-	 * 작업결과 수정
-	 * @param 
-	 * @return
-	 */
-    @PutMapping(value="/result")
-	public ResponseEntity<WorkOrderResultModel> updateWorkOrderResult(@RequestBody WorkOrderResultModel model) throws Exception {
-    	workOrderService.updateWorkOrderResult(model);
-		return ResponseEntity.ok(model);
-	}
-	/**
-	 * 작업결과 작업자재 삭제
-	 * @param 
-	 * @return
-	 */
-	@DeleteMapping(value="/result/material/del")
-	public ResponseEntity<Integer> deleteWorkOrderResultMaterial(@RequestBody List<WorkOrderResultMaterialModel> model) throws Exception {
-		return ResponseEntity.ok(workOrderService.deleteWorkOrderResultMaterial(model));
-	}
-	/**
-	 * 작업결과 서비스 삭제
-	 * @param 
-	 * @return
-	 */
-	@DeleteMapping(value="/result/service/del")
-	public ResponseEntity<Integer> deleteWorkOrderResultService(@RequestBody List<WorkOrderResultServiceModel> model) throws Exception {
-		return ResponseEntity.ok(workOrderService.deleteWorkOrderResultService(model));
-	}
-	/**
-	 * 작업결과 작업자 삭제
-	 * @param 
-	 * @return
-	 */
-	@DeleteMapping(value="/result/worker/del")
-	public ResponseEntity<Integer> deleteWorkOrderResultWorker(@RequestBody List<WorkOrderResultWorkerModel> model) throws Exception {
-		return ResponseEntity.ok(workOrderService.deleteWorkOrderResultWorker(model));
-	}
-	/**
-	 * 작업결과 공구 삭제
-	 * @param 
-	 * @return
-	 */
-	@DeleteMapping(value="/result/tool/del")
-	public ResponseEntity<Integer> deleteWorkOrderResultTool(@RequestBody List<WorkOrderResultToolModel> model) throws Exception {
-		return ResponseEntity.ok(workOrderService.deleteWorkOrderResultTool(model));
-	}
-	
-
-	/**
-	 * 작업결과연결작업허가서 저장
-	 * @param 
-	 * @return
-	 */
-	@PostMapping(value="/result/swp")
-	public ResponseEntity<Integer> insertWorkOrderPlanSwp(@RequestBody List<WorkOrderPlanSwpModel> model) throws Exception {
-		return ResponseEntity.ok(workOrderService.insertWorkOrderPlanSwp(model));
-	}
-	/**
-	 * 작업결과연결작업허가서 삭제
-	 * @param 
-	 * @return
-	 */
-	@DeleteMapping(value="/result/swp")
-	public ResponseEntity<Integer> deleteWorkOrderPlanSwp(@RequestBody List<WorkOrderPlanSwpModel> model) throws Exception {
-		return ResponseEntity.ok(workOrderService.deleteWorkOrderPlanSwp(model));
-	}
-	/**
-	 * 기존 작업계획 가져오기
-	 * @param 
-	 * @return
-	 */
-	@PostMapping(value="/plan/all/othercopy")
-	public ResponseEntity<Integer> saveWorkOrderPlanAllOther(@RequestBody WorkOrderPlanModel model) throws Exception {
-		return ResponseEntity.ok(workOrderService.saveWorkOrderPlanAllOther(model));
 	}
 }
