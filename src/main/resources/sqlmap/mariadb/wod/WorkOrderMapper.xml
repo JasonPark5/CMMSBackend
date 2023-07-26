@@ -53,8 +53,8 @@
 		    , wwpm.swp_flag
 		    , wwpm.wo_work_plan_step_cd
 		    , code2.code_name as wo_work_plan_step_name
-		    , case when wwpm.plan_start_dt = wwpm.plan_end_dt then wwpm.plan_start_dt else CONCAT_WS('~', wwpm.plan_start_dt, wwpm.plan_end_dt) end as plan_dts
-		    , case when wwrm.result_start_dt = wwrm.result_end_dt then wwrm.result_start_dt else CONCAT_WS('~', wwrm.result_start_dt, wwrm.result_end_dt) end as result_dts
+		    , case when wwpm.plan_start_dt = wwpm.plan_end_dt then wwpm.plan_start_dt else CONCAT_WS('~', wwpm.plan_start_dt, wwpm.plan_end_dt) end as plan_dts_str
+		    , case when wwrm.result_start_dt = wwrm.result_end_dt then wwrm.result_start_dt else CONCAT_WS('~', wwrm.result_start_dt, wwrm.result_end_dt) end as result_dts_str
 		    , wwpm.mdm_sws_id
 		    , wwpm.copy_flag
 		  from wod_work_plan_mst wwpm 
@@ -358,83 +358,203 @@
 		delete from wod_work_plan_mst
 		 where work_plan_id = #{workPlanId}
 	</delete>
-	<delete id="deleteWorkOrderPlanAll">
-		/* WorkOrderMapper.deleteWorkOrderPlanAll */
-		delete from wod_work_plan_step
-		 where work_plan_id = #{workPlanId};
-		delete from wod_work_plan_worker
-		 where work_plan_id = #{workPlanId};
-		delete from wod_work_plan_material
-		 where work_plan_id = #{workPlanId};
-		delete from wod_work_plan_service
-		 where work_plan_id = #{workPlanId};
-		delete from wod_work_plan_tool
-		 where work_plan_id = #{workPlanId};
-		delete from wod_work_plan_worker_sws
-		 where work_plan_id = #{workPlanId};
-	</delete>
 	
-    <select id="getWorkOrderPlanSteps" resultType="com.psm.boot.wod.model.WorkOrderPlanStepModel">
-        /* WorkOrderMapper.getWorkOrderPlanSteps */
+    <select id="getWorkOrderPlanEquips" resultType="com.psm.boot.wod.model.WorkOrderPlanEquipModel">
+        /* WorkOrderMapper.getWorkOrderPlanEquips */
 		select
-		    work_plan_id
-		    , wod_work_plan_step_id
-		    , mdm_sws_step_name
-		    , contents
-		    , term_tm
-		    , sort_order
-		  from wod_work_plan_step
-		 where work_plan_id = #{workPlanId}
-		 order by sort_order
+		    wwpe.work_plan_id
+		    , wwpe.equipment_cd
+		    , me.equipment_no
+		    , me.equipment_name
+		    , me.func_location_cd
+		    , mfl.func_location_name
+		    , wwpe.main_equip_flag
+		    , case when wwpe.main_equip_flag = 'Y' then true else false end as disable
+		  from wod_work_plan_equip wwpe inner join mdm_equipment me
+		    on wwpe.equipment_cd = me.equipment_cd
+		  left outer join mdm_func_location mfl
+		    on me.func_location_cd = mfl.func_location_cd
+		 where wwpe.work_plan_id = #{workPlanId}
+		 order by wwpe.main_equip_flag desc, wwpe.equipment_cd
     </select>
-	<insert id="insertWorkOrderPlanStep">
-		/* WorkOrderMapper.insertWorkOrderPlanStep */
-        <selectKey keyProperty="wodWorkPlanStepId" resultType="String" order="BEFORE">
-            select seq_nextval('WO_WORK_PLAN_STEP_ID')
-        </selectKey>
-		insert into wod_work_plan_step
+	<insert id="insertWorkOrderPlanEquip">
+		/* WorkOrderMapper.insertWorkOrderPlanEquip */
+		insert into wod_work_plan_equip
 		(
 		    work_plan_id
-		    , wod_work_plan_step_id
-		    , mdm_sws_step_name
-		    , contents
-		    , term_tm
-		    , sort_order
+		    , equipment_cd
+		    , main_equip_flag
 		    , reg_user_id
 		    , reg_dt
 		)
 		 values (
 		    #{workPlanId}
-		    , #{wodWorkPlanStepId}
-		    , #{mdmSwsStepName}
-		    , #{contents}
-		    , #{termTm}
-		    , #{sortOrder}
+		    , #{equipmentCd}
+		    , #{mainEquipFlag}
 		    , #{regUserId}
 		    , #{regDt}
 		)
 	</insert>
-	<update id="updateWorkOrderPlanStep">
-		/* WorkOrderMapper.updateWorkOrderPlanStep */
-		update wod_work_plan_step
-		   set mdm_sws_step_name = #{mdmSwsStepName}
-		    , contents = #{contents}
-		    , term_tm = #{termTm}
+	<delete id="deleteWorkOrderPlanEquip">
+		/* WorkOrderMapper.deleteWorkOrderPlanEquip */
+		delete from wod_work_plan_equip
+		 where work_plan_id = #{workPlanId}
+		   and equipment_cd = #{equipmentCd}
+	</delete>
+	<delete id="deleteWorkOrderPlanEquipByMain">
+		/* WorkOrderMapper.deleteWorkOrderPlanEquipByMain */
+		delete from wod_work_plan_equip
+		 where work_plan_id = #{workPlanId}
+		   and main_equip_flag = 'Y'
+	</delete>
+	
+    <select id="getWorkOrderPlanWorks" resultType="com.psm.boot.wod.model.WorkOrderPlanWorkModel">
+        /* WorkOrderMapper.getWorkOrderPlanWorks */
+		select
+		    wwpw.work_plan_id
+		    , wwpw.work_plan_work_id
+		    , wwpw.work_plan_work_name
+		    , wwpw.sort_order
+		    , wwpw.work_opr_type_cd
+		    , scm.code_name as work_opr_type_name
+		    , wwpw.work_start_dt
+		    , wwpw.work_end_dt
+		    , case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
+		    , wwpw.workpermit_types
+		    , wwpw.sop_work_permit_id
+		    , wwpw.work_risk_factors
+		    , wwpw.vendor_cd
+		    , wwpw.vendor_worker_cnt
+		  from wod_work_plan_work wwpw
+		 inner join sys_code_mst scm
+		    on wwpw.work_opr_type_cd = scm.code
+		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		 where wwpw.work_plan_id = #{workPlanId}
+		 order by wwpw.work_plan_work_id
+    </select>
+    <select id="getWorkOrderPlanWork" resultType="com.psm.boot.wod.model.WorkOrderPlanWorkModel">
+        /* WorkOrderMapper.getWorkOrderPlanWork */
+		select
+		    work_plan_id
+		    , work_plan_work_id
+		    , work_plan_work_name
+		    , sort_order
+		    , work_opr_type_cd
+		    , work_start_dt
+		    , work_end_dt
+		    , workpermit_types
+		    , sop_work_permit_id
+		    , work_risk_factors
+		    , vendor_cd
+		    , vendor_worker_cnt
+		  from wod_work_plan_work
+		 where work_plan_id = #{workPlanId}
+		   and work_plan_work_id = #{workPlanWorkId}
+    </select>
+	<insert id="insertWorkOrderPlanWork">
+		/* WorkOrderMapper.insertWorkOrderPlanWork */
+        <selectKey keyProperty="workPlanWorkId" resultType="String" order="BEFORE">
+            select seq_nextval('WO_WORK_PLAN_WORK_ID')
+        </selectKey>
+		insert into wod_work_plan_work
+		(
+		    work_plan_id
+		    , work_plan_work_id
+		    , work_plan_work_name
+		    , sort_order
+		    , work_opr_type_cd
+		    , work_start_dt
+		    , work_end_dt
+		    , workpermit_types
+		    , sop_work_permit_id
+		    , work_risk_factors
+		    , vendor_cd
+		    , vendor_worker_cnt
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{workPlanId}
+		    , #{workPlanWorkId}
+		    , #{workPlanWorkName}
+		    , #{sortOrder}
+		    , #{workOprTypeCd}
+		    , #{workStartDt}
+		    , #{workEndDt}
+		    , #{workpermitTypes}
+		    , #{sopWorkPermitId}
+		    , #{workRiskFactors}
+		    , #{vendorCd}
+		    , #{vendorWorkerCnt}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateWorkOrderPlanWork">
+		/* WorkOrderMapper.updateWorkOrderPlanWork */
+		update wod_work_plan_work
+		   set work_plan_work_name = #{workPlanWorkName}
 		    , sort_order = #{sortOrder}
+		    , work_opr_type_cd = #{workOprTypeCd}
+		    , work_start_dt = #{workStartDt}
+		    , work_end_dt = #{workEndDt}
+		    , workpermit_types = #{workpermitTypes}
+		    , sop_work_permit_id = #{sopWorkPermitId}
+		    , work_risk_factors = #{workRiskFactors}
+		    , vendor_cd = #{vendorCd}
+		    , vendor_worker_cnt = #{vendorWorkerCnt}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
-		 where wod_work_plan_step_id = #{wodWorkPlanStepId}
+		 where work_plan_id = #{workPlanId}
+		   and work_plan_work_id = #{workPlanWorkId}
 	</update>
-	<delete id="deleteWorkOrderPlanStep">
-		/* WorkOrderMapper.deleteWorkOrderPlanStep */
-		delete from wod_work_plan_step
-		 where wod_work_plan_step_id = #{wodWorkPlanStepId}
+	
+	<delete id="deleteWorkOrderPlanWork">
+		/* WorkOrderMapper.deleteWorkOrderPlanWork */
+		delete from wod_work_plan_inner_worker
+		 where work_plan_work_id = #{workPlanWorkId};
+		delete from wod_work_plan_work
+		 where work_plan_work_id = #{workPlanWorkId};
+	</delete>
+    <select id="getWorkOrderPlanInnerWorkers" resultType="com.psm.boot.wod.model.WorkOrderPlanInnerWorkerModel">
+        /* WorkOrderMapper.getWorkOrderPlanInnerWorkers */
+		select
+		    wwpiw.work_plan_work_id
+		    , wwpiw.user_id as work_user_id
+		    , mu.user_name as work_user_name
+		    , mu.dept_cd as work_dept_cd
+		    , md.dept_name as work_dept_name
+		  from wod_work_plan_inner_worker wwpiw
+		 inner join mdm_user mu
+		    on wwpiw.user_id = mu.user_id
+		 inner join mdm_dept md
+		    on mu.dept_cd = md.dept_cd
+		 where wwpiw.work_plan_work_id = #{workPlanWorkId}
+		 order by wwpiw.user_id
+    </select>
+	<insert id="saveWorkOrderPlanInnerWork">
+		/* WorkOrderMapper.saveWorkOrderPlanInnerWork */
+		insert into wod_work_plan_inner_worker
+		(
+		    work_plan_work_id
+		    , user_id
+		)
+		 values (
+		    #{workPlanWorkId}
+		    , #{workUserId}
+		)
+	</insert>
+	<delete id="deleteWorkOrderPlanInnerWork">
+		/* WorkOrderMapper.deleteWorkOrderPlanInnerWork */
+		delete from wod_work_plan_inner_worker
+		 where work_plan_work_id = #{workPlanWorkId}
 	</delete>
 	
     <select id="getWorkOrderPlanMaterials" resultType="com.psm.boot.wod.model.WorkOrderPlanMaterialModel">
-        /* WorkOrderMapper.getWorkOrderPlanMaterials */
+        /* WorkOrderOldMapper.getWorkOrderPlanMaterials */
 		select
 		    wwpm.work_plan_id
+		    , wwpm.work_plan_work_id
 		    , wwpm.material_cd
 		    , mm.material_name
 		    , wwpm.material_desc
@@ -445,13 +565,15 @@
 		 inner join mdm_material mm
 		    on wwpm.material_cd = mm.material_cd
 		 where wwpm.work_plan_id = #{workPlanId}
+		   and wwpm.work_plan_work_id = #{workPlanWorkId}
 		 order by wwpm.reg_dt asc
     </select>
 	<insert id="insertWorkOrderPlanMaterial">
-		/* WorkOrderMapper.insertWorkOrderPlanMaterial */
+		/* WorkOrderOldMapper.insertWorkOrderPlanMaterial */
 		insert into wod_work_plan_material
 		(
 		    work_plan_id
+		    , work_plan_work_id
 		    , material_cd
 		    , material_desc
 		    , unit_price
@@ -462,6 +584,7 @@
 		)
 		 values (
 		    #{workPlanId}
+		    , #{workPlanWorkId}
 		    , #{materialCd}
 		    , #{materialDesc}
 		    , #{unitPrice}
@@ -472,7 +595,7 @@
 		)
 	</insert>
 	<update id="updateWorkOrderPlanMaterial">
-		/* WorkOrderMapper.updateWorkOrderPlanMaterial */
+		/* WorkOrderOldMapper.updateWorkOrderPlanMaterial */
 		update wod_work_plan_material
 		   set material_desc = #{materialDesc}
 		    , unit_price = #{unitPrice}
@@ -481,793 +604,98 @@
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where work_plan_id = #{workPlanId}
+		   and work_plan_work_id = #{workPlanWorkId}
 		   and material_cd = #{materialCd}
 	</update>
 	<delete id="deleteWorkOrderPlanMaterial">
-		/* WorkOrderMapper.deleteWorkOrderPlanMaterial */
+		/* WorkOrderOldMapper.deleteWorkOrderPlanMaterial */
 		delete from wod_work_plan_material
 		 where work_plan_id = #{workPlanId}
+		   and work_plan_work_id = #{workPlanWorkId}
 		   and material_cd = #{materialCd}
 	</delete>
 	
     <select id="getWorkOrderPlanServices" resultType="com.psm.boot.wod.model.WorkOrderPlanServiceModel">
-        /* WorkOrderMapper.getWorkOrderPlanServices */
+        /* WorkOrderOldMapper.getWorkOrderPlanServices */
 		select
 		    wwps.work_plan_id
+		    , wwps.work_plan_work_id
 		    , wwps.vendor_cd
 		    , mv.vendor_name
 		    , wwps.work_contents
+		    , wwps.work_contents
+		    , wwps.work_dt
 		    , wwps.man_cnt
 		    , wwps.price_cost
+		    , wwps.cost_factor_cd
+		    , wwps.man_cost
+		    , wwps.material_cost
+		    , wwps.sum_cost
 		  from wod_work_plan_service wwps
 		 inner join mdm_vendor mv
 		    on wwps.vendor_cd = mv.vendor_cd
 		 where wwps.work_plan_id = #{workPlanId}
+		   and wwps.work_plan_work_id = #{workPlanWorkId}
 		 order by wwps.reg_dt asc
     </select>
 	<insert id="insertWorkOrderPlanService">
-		/* WorkOrderMapper.insertWorkOrderPlanService */
+		/* WorkOrderOldMapper.insertWorkOrderPlanService */
 		insert into wod_work_plan_service
 		(
 		    work_plan_id
+		    , work_plan_work_id
 		    , vendor_cd
 		    , work_contents
+		    , work_dt
 		    , man_cnt
 		    , price_cost
+		    , cost_factor_cd
+		    , man_cost
+		    , material_cost
+		    , sum_cost
 		    , reg_user_id
 		    , reg_dt
 		)
 		 values (
 		    #{workPlanId}
+		    , #{workPlanWorkId}
 		    , #{vendorCd}
 		    , #{workContents}
+		    , #{workDt}
 		    , #{manCnt}
 		    , #{priceCost}
+		    , #{costFactorCd}
+		    , #{manCost}
+		    , #{materialCost}
+		    , #{sumCost}
 		    , #{regUserId}
 		    , #{regDt}
 		)
 	</insert>
 	<update id="updateWorkOrderPlanService">
-		/* WorkOrderMapper.updateWorkOrderPlanService */
+		/* WorkOrderOldMapper.updateWorkOrderPlanService */
 		update wod_work_plan_service
 		   set work_contents = #{workContents}
+		    , work_dt = #{workDt}
 		    , man_cnt = #{manCnt}
 		    , price_cost = #{priceCost}
+		    , cost_factor_cd = #{costFactorCd}
+		    , man_cost = #{manCost}
+		    , material_cost = #{materialCost}
+		    , sum_cost = #{sumCost}
+		    , reg_user_id = #{regUserId}
+		    , reg_dt = #{regDt}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where work_plan_id = #{workPlanId}
+		   and work_plan_work_id = #{workPlanWorkId}
 		   and vendor_cd = #{vendorCd}
 	</update>
 	<delete id="deleteWorkOrderPlanService">
-		/* WorkOrderMapper.deleteWorkOrderPlanService */
+		/* WorkOrderOldMapper.deleteWorkOrderPlanService */
 		delete from wod_work_plan_service
 		 where work_plan_id = #{workPlanId}
+		   and work_plan_work_id = #{workPlanWorkId}
 		   and vendor_cd = #{vendorCd}
 	</delete>
-	
-    <select id="getWorkOrderPlanWorkers" resultType="com.psm.boot.wod.model.WorkOrderPlanWorkerModel">
-        /* WorkOrderMapper.getWorkOrderPlanWorkers */
-		select
-		    wwp.work_plan_id
-		    , wwp.worker_id
-		    , mu.user_name as worker_name
-		    , md.dept_name
-            , fn_GetCommCdNm('JOB_KIND_CD',mu.job_kind_cd,#{lang})  as job_kind_name
-            , fn_GetCommCdNm('JOB_KIND_GRADE_CD',mu.job_kind_grade_cd,#{lang})  as job_kind_grade_name
-		    , wwp.term_dt
-		    , wwp.term_start_tm
-		    , wwp.term_end_tm
-		  from wod_work_plan_worker wwp
-		 inner join mdm_user mu
-		    on wwp.worker_id = mu.user_id
-		 inner join mdm_dept md
-		    on mu.dept_cd = md.dept_cd
-		 where work_plan_id = #{workPlanId}
-		 order by wwp.reg_dt asc
-    </select>
-	<insert id="insertWorkOrderPlanWorker">
-		/* WorkOrderMapper.insertWorkOrderPlanWorker */
-		insert into wod_work_plan_worker
-		(
-		    work_plan_id
-		    , worker_id
-		    , term_dt
-		    , term_start_tm
-		    , term_end_tm
-		    , reg_user_id
-		    , reg_dt
-		)
-		 values (
-		    #{workPlanId}
-		    , #{workerId}
-		    , #{termDt}
-		    , #{termStartTm}
-		    , #{termEndTm}
-		    , #{regUserId}
-		    , #{regDt}
-		)
-	</insert>
-	<update id="updateWorkOrderPlanWorker">
-		/* WorkOrderMapper.updateWorkOrderPlanWorker */
-		update wod_work_plan_worker
-		   set term_dt = #{termDt}
-		    , term_start_tm = #{termStartTm}
-		    , term_end_tm = #{termEndTm}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where work_plan_id = #{workPlanId}
-		   and worker_id = #{workerId}
-	</update>
-	<delete id="deleteWorkOrderPlanWorker">
-		/* WorkOrderMapper.deleteWorkOrderPlanWorker */
-		delete from wod_work_plan_worker
-		 where work_plan_id = #{workPlanId}
-		   and worker_id = #{workerId}
-	</delete>
-
-    <select id="getWorkOrderPlanWorkerSwss" resultType="com.psm.boot.wod.model.WorkOrderPlanWorkerSwsModel">
-        /* WorkOrderMapper.getWorkOrderPlanWorkerSwss */
-		select
-		    work_plan_id
-		    , job_kind_cd
-		    , job_kind_grade_cd
-            , fn_GetCommCdNm('JOB_KIND_CD',job_kind_cd,#{lang})  as job_kind_name
-            , fn_GetCommCdNm('JOB_KIND_GRADE_CD',job_kind_grade_cd,#{lang})  as job_kind_grade_name
-		    , term_tm
-		  from wod_work_plan_worker_sws
-		 where work_plan_id = #{workPlanId}
-		 order by reg_dt asc
-    </select>
-	<insert id="insertWorkOrderPlanWorkerSws">
-		/* WorkOrderMapper.insertWorkOrderPlanWorkerSws */
-		insert into wod_work_plan_worker_sws
-		(
-		    work_plan_id
-		    , job_kind_cd
-		    , job_kind_grade_cd
-		    , term_tm
-		    , reg_user_id
-		    , reg_dt
-		)
-		 values (
-		    #{workPlanId}
-		    , #{jobKindCd}
-		    , #{jobKindGradeCd}
-		    , #{termTm}
-		    , #{regUserId}
-		    , #{regDt}
-		)
-	</insert>
-	
-    <select id="getWorkOrderPlanTools" resultType="com.psm.boot.wod.model.WorkOrderPlanToolModel">
-        /* WorkOrderMapper.getWorkOrderPlanTools */
-		select
-		    work_plan_id
-		    , wod_work_plan_tool_id
-		    , tool_name
-		    , tool_cnt
-		  from wod_work_plan_tool
-		 where work_plan_id = #{workPlanId}
-		 order by reg_dt asc
-    </select>
-	<insert id="insertWorkOrderPlanTool">
-		/* WorkOrderMapper.insertWorkOrderPlanTool */
-        <selectKey keyProperty="wodWorkPlanToolId" resultType="String" order="BEFORE">
-            select seq_nextval('WO_WORK_PLAN_TOOL_ID')
-        </selectKey>
-		insert into wod_work_plan_tool
-		(
-		    work_plan_id
-		    , wod_work_plan_tool_id
-		    , tool_name
-		    , tool_cnt
-		    , reg_user_id
-		    , reg_dt
-		)
-		 values (
-		    #{workPlanId}
-		    , #{wodWorkPlanToolId}
-		    , #{toolName}
-		    , #{toolCnt}
-		    , #{regUserId}
-		    , #{regDt}
-		)
-	</insert>
-	<update id="updateWorkOrderPlanTool">
-		/* WorkOrderMapper.updateWorkOrderPlanTool */
-		update wod_work_plan_tool
-		   set tool_name = #{toolName}
-		    , tool_cnt = #{toolCnt}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where wod_work_plan_tool_id = #{wodWorkPlanToolId}
-	</update>
-	<delete id="deleteWorkOrderPlanTool">
-		/* WorkOrderMapper.deleteWorkOrderPlanTool */
-		delete from wod_work_plan_tool
-		 where wod_work_plan_tool_id = #{wodWorkPlanToolId}
-	</delete>
-	
-    <select id="getWorkOrderResult" resultType="com.psm.boot.wod.model.WorkOrderResultModel">
-        /* WorkOrderMapper.getWorkOrderResult */
-		select
-		    plant_cd
-		    , work_plan_id
-		    , wo_work_type_cd
-		    , wo_trouble_type_cd
-		    , wo_trouble_cd
-		    , remark
-		    , result_start_dt
-		    , result_start_time
-		    , result_end_dt
-		    , result_end_time
-		  from wod_work_result_mst
-		 where work_plan_id = #{workPlanId}
-    </select>
-	<insert id="insertWorkOrderResult">
-		/* WorkOrderMapper.insertWorkOrderResult */
-		insert into wod_work_result_mst
-		(
-		    plant_cd
-		    , work_plan_id
-		    , wo_work_type_cd
-		    , wo_trouble_type_cd
-		    , wo_trouble_cd
-		    , remark
-		    , result_start_dt
-		    , result_start_time
-		    , result_end_dt
-		    , result_end_time
-		    , reg_user_id
-		    , reg_dt
-		)
-		 values (
-		    #{plantCd}
-		    , #{workPlanId}
-		    , #{woWorkTypeCd}
-		    , #{woTroubleTypeCd}
-		    , #{woTroubleCd}
-		    , #{remark}
-		    , #{resultStartDt}
-		    , #{resultStartTime}
-		    , #{resultEndDt}
-		    , #{resultEndTime}
-		    , #{regUserId}
-		    , #{regDt}
-		)
-	</insert>
-	<update id="updateWorkOrderResult">
-		/* WorkOrderMapper.updateWorkOrderResult */
-		update wod_work_result_mst
-		   set wo_work_type_cd = #{woWorkTypeCd}
-		    , wo_trouble_type_cd = #{woTroubleTypeCd}
-		    , wo_trouble_cd = #{woTroubleCd}
-		    , remark = #{remark}
-		    , result_start_dt = #{resultStartDt}
-		    , result_start_time = #{resultStartTime}
-		    , result_end_dt = #{resultEndDt}
-		    , result_end_time = #{resultEndTime}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where plant_cd = #{plantCd}
-		   and work_plan_id = #{workPlanId}
-	</update>
-	<update id="updateWorkOrderResultEquipStatus">
-		/* WorkOrderMapper.updateWorkOrderResultEquipStatus */
-		update mdm_equipment me
-		    join (
-				select 
-					equipment_cd 
-				from wod_work_plan_mst wwpm 
-				inner join wod_work_result_mst wwrm 
-				on wwpm.work_plan_id = wwrm.work_plan_id
-				where wwpm.work_plan_id = #{workPlanId}
-		    ) mq
-		    on me.equipment_cd = mq.equipment_cd
-		set me.discard_flag = #{woTroubleTypeCd}
-	</update>
-	
-	
-	<delete id="deleteWorkOrderResult">
-		/* WorkOrderMapper.deleteWorkOrderResult */
-		delete from wod_work_result_mst
-		 where work_plan_id = #{workPlanId}
-	</delete>
-	<delete id="deleteWorkOrderResultAll">
-		/* WorkOrderMapper.deleteWorkOrderResultAll */
-		delete from wod_work_result_worker
-		 where work_plan_id = #{workPlanId};
-		delete from wod_work_result_material
-		 where work_plan_id = #{workPlanId};
-		delete from wod_work_result_service
-		 where work_plan_id = #{workPlanId};
-		delete from wod_work_result_tool
-		 where work_plan_id = #{workPlanId};
-	</delete>
-	
-    <select id="getWorkOrderResultMaterials" resultType="com.psm.boot.wod.model.WorkOrderResultMaterialModel">
-        /* WorkOrderMapper.getWorkOrderResultMaterials */
-		select
-		    wwpm.work_plan_id
-		    , wwpm.material_cd
-		    , mm.material_name
-		    , wwpm.material_desc
-		    , wwpm.unit_price
-		    , wwpm.unit_ea
-		    , wwpm.price_cost
-		  from wod_work_result_material wwpm
-		 inner join mdm_material mm
-		    on wwpm.material_cd = mm.material_cd
-		 where wwpm.work_plan_id = #{workPlanId}
-		 order by wwpm.reg_dt asc
-    </select>
-	<insert id="insertWorkOrderResultMaterial">
-		/* WorkOrderMapper.insertWorkOrderResultMaterial */
-		insert into wod_work_result_material
-		(
-		    work_plan_id
-		    , material_cd
-		    , material_desc
-		    , unit_price
-		    , unit_ea
-		    , price_cost
-		    , reg_user_id
-		    , reg_dt
-		)
-		 values (
-		    #{workPlanId}
-		    , #{materialCd}
-		    , #{materialDesc}
-		    , #{unitPrice}
-		    , #{unitEa}
-		    , #{priceCost}
-		    , #{regUserId}
-		    , #{regDt}
-		)
-	</insert>
-	<update id="updateWorkOrderResultMaterial">
-		/* WorkOrderMapper.updateWorkOrderResultMaterial */
-		update wod_work_result_material
-		   set material_desc = #{materialDesc}
-		    , unit_price = #{unitPrice}
-		    , unit_ea = #{unitEa}
-		    , price_cost = #{priceCost}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where work_plan_id = #{workPlanId}
-		   and material_cd = #{materialCd}
-	</update>
-	<delete id="deleteWorkOrderResultMaterial">
-		/* WorkOrderMapper.deleteWorkOrderResultMaterial */
-		delete from wod_work_result_material
-		 where work_plan_id = #{workPlanId}
-		   and material_cd = #{materialCd}
-	</delete>
-	
-    <select id="getWorkOrderResultServices" resultType="com.psm.boot.wod.model.WorkOrderResultServiceModel">
-        /* WorkOrderMapper.getWorkOrderResultServices */
-		select
-		    wwps.work_plan_id
-		    , wwps.vendor_cd
-		    , mv.vendor_name
-		    , wwps.work_contents
-		    , wwps.man_cnt
-		    , wwps.price_cost
-		  from wod_work_result_service wwps
-		 inner join mdm_vendor mv
-		    on wwps.vendor_cd = mv.vendor_cd
-		 where wwps.work_plan_id = #{workPlanId}
-		 order by wwps.reg_dt asc
-    </select>
-	<insert id="insertWorkOrderResultService">
-		/* WorkOrderMapper.insertWorkOrderResultService */
-		insert into wod_work_result_service
-		(
-		    work_plan_id
-		    , vendor_cd
-		    , work_contents
-		    , man_cnt
-		    , price_cost
-		    , reg_user_id
-		    , reg_dt
-		)
-		 values (
-		    #{workPlanId}
-		    , #{vendorCd}
-		    , #{workContents}
-		    , #{manCnt}
-		    , #{priceCost}
-		    , #{regUserId}
-		    , #{regDt}
-		)
-	</insert>
-	<update id="updateWorkOrderResultService">
-		/* WorkOrderMapper.updateWorkOrderResultService */
-		update wod_work_result_service
-		   set work_contents = #{workContents}
-		    , man_cnt = #{manCnt}
-		    , price_cost = #{priceCost}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where work_plan_id = #{workPlanId}
-		   and vendor_cd = #{vendorCd}
-	</update>
-	<delete id="deleteWorkOrderResultService">
-		/* WorkOrderMapper.deleteWorkOrderResultService */
-		delete from wod_work_result_service
-		 where work_plan_id = #{workPlanId}
-		   and vendor_cd = #{vendorCd}
-	</delete>
-	
-    <select id="getWorkOrderResultWorkers" resultType="com.psm.boot.wod.model.WorkOrderResultWorkerModel">
-        /* WorkOrderMapper.getWorkOrderResultWorkers */
-		select
-		    wwp.work_plan_id
-		    , wwp.worker_id
-		    , mu.user_name as worker_name
-		    , md.dept_name
-            , fn_GetCommCdNm('JOB_KIND_CD',mu.job_kind_cd,#{lang})  as job_kind_name
-            , fn_GetCommCdNm('JOB_KIND_GRADE_CD',mu.job_kind_grade_cd,#{lang})  as job_kind_grade_name
-		    , wwp.term_dt
-		    , wwp.term_start_tm
-		    , wwp.term_end_tm
-		  from wod_work_result_worker wwp
-		 inner join mdm_user mu
-		    on wwp.worker_id = mu.user_id
-		 inner join mdm_dept md
-		    on mu.dept_cd = md.dept_cd
-		 where work_plan_id = #{workPlanId}
-		 order by wwp.reg_dt asc
-    </select>
-	<insert id="insertWorkOrderResultWorker">
-		/* WorkOrderMapper.insertWorkOrderResultWorker */
-		insert into wod_work_result_worker
-		(
-		    work_plan_id
-		    , worker_id
-		    , term_dt
-		    , term_start_tm
-		    , term_end_tm
-		    , reg_user_id
-		    , reg_dt
-		)
-		 values (
-		    #{workPlanId}
-		    , #{workerId}
-		    , #{termDt}
-		    , #{termStartTm}
-		    , #{termEndTm}
-		    , #{regUserId}
-		    , #{regDt}
-		)
-	</insert>
-	<update id="updateWorkOrderResultWorker">
-		/* WorkOrderMapper.updateWorkOrderResultWorker */
-		update wod_work_result_worker
-		   set term_dt = #{termDt}
-		    , term_start_tm = #{termStartTm}
-		    , term_end_tm = #{termEndTm}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where work_plan_id = #{workPlanId}
-		   and worker_id = #{workerId}
-	</update>
-	<delete id="deleteWorkOrderResultWorker">
-		/* WorkOrderMapper.deleteWorkOrderResultWorker */
-		delete from wod_work_result_worker
-		 where work_plan_id = #{workPlanId}
-		   and worker_id = #{workerId}
-	</delete>
-	
-    <select id="getWorkOrderResultTools" resultType="com.psm.boot.wod.model.WorkOrderResultToolModel">
-        /* WorkOrderMapper.getWorkOrderResultTools */
-		select
-		    work_plan_id
-		    , wod_work_result_tool_id
-		    , tool_name
-		    , tool_cnt
-		  from wod_work_result_tool
-		 where work_plan_id = #{workPlanId}
-		 order by reg_dt asc
-    </select>
-	<insert id="insertWorkOrderResultTool">
-		/* WorkOrderMapper.insertWorkOrderResultTool */
-        <selectKey keyProperty="wodWorkResultToolId" resultType="String" order="BEFORE">
-            select seq_nextval('WO_WORK_RESULT_TOOL_ID')
-        </selectKey>
-		insert into wod_work_result_tool
-		(
-		    work_plan_id
-		    , wod_work_result_tool_id
-		    , tool_name
-		    , tool_cnt
-		    , reg_user_id
-		    , reg_dt
-		)
-		 values (
-		    #{workPlanId}
-		    , #{wodWorkResultToolId}
-		    , #{toolName}
-		    , #{toolCnt}
-		    , #{regUserId}
-		    , #{regDt}
-		)
-	</insert>
-	<update id="updateWorkOrderResultTool">
-		/* WorkOrderMapper.updateWorkOrderResultTool */
-		update wod_work_result_tool
-		   set tool_name = #{toolName}
-		    , tool_cnt = #{toolCnt}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where wod_work_result_tool_id = #{wodWorkResultToolId}
-	</update>
-	<delete id="deleteWorkOrderResultTool">
-		/* WorkOrderMapper.deleteWorkOrderResultTool */
-		delete from wod_work_result_tool
-		 where wod_work_result_tool_id = #{wodWorkResultToolId}
-	</delete>
-	
-	<insert id="saveWorkOrderResultMstByPlan">
-		/* WorkOrderMapper.saveWorkOrderResultMstByPlan */
-		insert into wod_work_result_mst (plant_cd, work_plan_id, wo_work_type_cd, result_start_dt, result_start_time, result_end_dt, result_end_time, reg_user_id, reg_dt)
-		select
-			plant_cd
-			, work_plan_id
-			, wo_work_type_cd
-			, plan_start_dt
-			, plan_start_time
-			, plan_end_dt
-			, plan_end_time
-			, #{regUserId}
-			, #{regDt}
-		  from wod_work_plan_mst
-		 where work_plan_id = #{workPlanId}
-	</insert>
-	<insert id="saveWorkOrderResultMaterialByPlan">
-		/* WorkOrderMapper.saveWorkOrderResultMaterialByPlan */
-		insert into wod_work_result_material (work_plan_id, material_cd, material_desc,unit_price,unit_ea, price_cost, reg_user_id, reg_dt)
-		select
-			work_plan_id
-			, material_cd
-			, material_desc
-			, unit_price
-			, unit_ea
-			, price_cost
-			, #{regUserId}
-			, #{regDt}
-		  from wod_work_plan_material
-		 where work_plan_id = #{workPlanId}
-	</insert>
-	<insert id="saveWorkOrderResultServiceByPlan">
-		/* WorkOrderMapper.saveWorkOrderResultServiceByPlan */
-		insert into wod_work_result_service (work_plan_id, vendor_cd, work_contents,man_cnt,price_cost, reg_user_id, reg_dt)
-		select
-			work_plan_id
-			, vendor_cd
-			, work_contents
-			, man_cnt
-			, price_cost
-			, #{regUserId}
-			, #{regDt}
-		  from wod_work_plan_service
-		 where work_plan_id = #{workPlanId}
-	</insert>
-	<insert id="saveWorkOrderResultWorkerByPlan">
-		/* WorkOrderMapper.saveWorkOrderResultWorkerByPlan */
-		insert into wod_work_result_worker (work_plan_id, worker_id, term_dt,term_start_tm,term_end_tm, reg_user_id, reg_dt)
-		select
-			work_plan_id
-			, worker_id
-			, term_dt
-			, term_start_tm
-			, term_end_tm
-			, #{regUserId}
-			, #{regDt}
-		  from wod_work_plan_worker
-		 where work_plan_id = #{workPlanId}
-	</insert>
-	<insert id="saveWorkOrderResultToolByPlan">
-		/* WorkOrderMapper.saveWorkOrderResultToolByPlan */
-		insert into wod_work_result_tool (work_plan_id, wod_work_result_tool_id, tool_name,tool_cnt, reg_user_id, reg_dt)
-		select
-			work_plan_id
-			, seq_nextval('WO_WORK_RESULT_TOOL_ID')
-			, tool_name
-			, tool_cnt
-			, #{regUserId}
-			, #{regDt}
-		  from wod_work_plan_tool
-		 where work_plan_id = #{workPlanId}
-	</insert>
-		
-	<insert id="insertWorkOrderPlanSwp">
-		/* WorkOrderMapper.insertWorkOrderPlanSwp */
-		insert into wod_work_plan_swp
-		(
-		    work_plan_id
-		    , sop_work_permit_id
-		)
-		 values (
-		    #{workPlanId}
-		    , #{sopWorkPermitId}
-		)
-	</insert>
-	<delete id="deleteWorkOrderPlanSwp">
-		/* WorkOrderMapper.deleteWorkOrderPlanSwp */
-		delete from wod_work_plan_swp
-		 where work_plan_id = #{workPlanId}
-		   and sop_work_permit_id = #{sopWorkPermitId}
-	</delete>
-	
-	<insert id="saveWorkOrderPlanMstByCopy">
-		/* WorkOrderMapper.saveWorkOrderPlanMstByCopy */
-        <selectKey keyColumn="workPlanId,workOrderNo" keyProperty="workPlanId,workOrderNo" resultType="com.psm.boot.wod.model.WorkOrderPlanModel" order="BEFORE">
-            select seq_nextval('WORK_PLAN_ID') as workPlanId
-                  ,fn_GetEnvSetNo('WORK_ORDER_NO_FORMAT') as workOrderNo
-        </selectKey>
-		insert into wod_work_plan_mst
-		(
-		    plant_cd
-		    , work_plan_id
-		    , work_order_no
-		    , work_plan_name
-		    , work_dept_cd
-		    , wo_request_id
-		    , req_dept_cd
-		    , req_user_id
-		    , req_dt
-		    , wo_work_type_cd
-		    , equipment_cd
-		    , func_location_cd
-		    , remark
-		    , swp_flag
-		    , wo_work_plan_step_cd
-		    , plan_user_id
-		    , mdm_sws_id
-		    , reg_user_id
-		    , reg_dt
-		    , copy_flag
-		)
-		select
-		    plant_cd
-		    , #{workPlanId}
-		    , #{workOrderNo}
-		    , concat('[작업계획복사]',work_plan_name)
-		    , work_dept_cd
-		    , null
-		    , req_dept_cd
-		    , req_user_id
-		    , null
-		    , wo_work_type_cd
-		    , equipment_cd
-		    , func_location_cd
-		    , remark
-		    , swp_flag
-		    , #{woWorkPlanStepCd}
-		    , #{regUserId}
-		    , null
-		    , #{regUserId}
-		    , #{regDt}
-		    , 'Y'
-		  from wod_work_plan_mst
-		 where work_plan_id = #{originalWorkPlanId}
-	</insert>
-	<insert id="saveWorkOrderPlanStepByCopy">
-		/* WorkOrderMapper.saveWorkOrderPlanStepByCopy */
-		insert into wod_work_plan_step
-		(
-		    work_plan_id
-		    , wod_work_plan_step_id
-		    , mdm_sws_step_name
-		    , contents
-		    , term_tm
-		    , sort_order
-		    , reg_user_id
-		    , reg_dt
-		)
-		select
-		    #{workPlanId}
-		    , seq_nextval('WO_WORK_PLAN_STEP_ID')
-		    , mdm_sws_step_name
-		    , contents
-		    , term_tm
-		    , sort_order
-		    , #{regUserId}
-		    , #{regDt}
-		  from wod_work_plan_step
-		 where work_plan_id = #{originalWorkPlanId}
-	</insert>
-	<insert id="saveWorkOrderPlanMaterialByCopy">
-		/* WorkOrderMapper.saveWorkOrderPlanMaterialByCopy */
-		insert into wod_work_plan_material
-		(
-		    work_plan_id
-		    , material_cd
-		    , material_desc
-		    , unit_price
-		    , unit_ea
-		    , price_cost
-		    , reg_user_id
-		    , reg_dt
-		)
-		select
-		    #{workPlanId}
-		    , material_cd
-		    , material_desc
-		    , unit_price
-		    , unit_ea
-		    , price_cost
-		    , #{regUserId}
-		    , #{regDt}
-		  from wod_work_plan_material
-		 where work_plan_id = #{originalWorkPlanId}
-	</insert>
-	<insert id="saveWorkOrderPlanServiceByCopy">
-		/* WorkOrderMapper.saveWorkOrderPlanServiceByCopy */
-		insert into wod_work_plan_service
-		(
-		    work_plan_id
-		    , vendor_cd
-		    , work_contents
-		    , man_cnt
-		    , price_cost
-		    , reg_user_id
-		    , reg_dt
-		)
-		select
-		    #{workPlanId}
-		    , vendor_cd
-		    , work_contents
-		    , man_cnt
-		    , price_cost
-		    , #{regUserId}
-		    , #{regDt}
-		  from wod_work_plan_service
-		 where work_plan_id = #{originalWorkPlanId}
-	</insert>
-	<insert id="saveWorkOrderPlanWorkerByCopy">
-		/* WorkOrderMapper.saveWorkOrderPlanWorkerByCopy */
-		insert into wod_work_plan_worker
-		(
-		    work_plan_id
-		    , worker_id
-		    , term_dt
-		    , term_start_tm
-		    , term_end_tm
-		    , reg_user_id
-		    , reg_dt
-		)
-		select
-		    #{workPlanId}
-		    , worker_id
-		    , term_dt
-		    , term_start_tm
-		    , term_end_tm
-		    , #{regUserId}
-		    , #{regDt}
-		  from wod_work_plan_worker
-		 where work_plan_id = #{originalWorkPlanId}
-	</insert>
-	<insert id="saveWorkOrderPlanToolByCopy">
-		/* WorkOrderMapper.saveWorkOrderPlanToolByCopy */
-		insert into wod_work_plan_tool
-		(
-		    work_plan_id
-		    , wod_work_plan_tool_id
-		    , tool_name
-		    , tool_cnt
-		    , reg_user_id
-		    , reg_dt
-		)
-		select
-		    #{workPlanId}
-		    , seq_nextval('WO_WORK_PLAN_TOOL_ID')
-		    , tool_name
-		    , tool_cnt
-		    , #{regUserId}
-		    , #{regDt}
-		  from wod_work_plan_tool
-		 where work_plan_id = #{originalWorkPlanId}
-	</insert>
 </mapper>

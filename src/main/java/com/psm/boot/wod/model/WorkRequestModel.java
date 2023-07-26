@@ -33,6 +33,9 @@ public class WorkRequestModel extends BaseModel {
 	private String funcLocationCd;
 	private String funcLocationName;
 
+	private String costCenterCd;
+	private String costCenterName;
+
 	// 작업요청 세부사항
 	private String remark;
 

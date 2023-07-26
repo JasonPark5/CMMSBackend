@@ -19,6 +19,8 @@ public class EquipmentBomModel extends BaseModel {
 
 	// 설비번호
 	private String equipmentCd;
+	private String equipmentNo;
+	private String equipmentName;
 
 	// BOM 구분
 	private String equipmentBomTypeCd;

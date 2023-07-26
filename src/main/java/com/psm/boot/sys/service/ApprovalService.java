@@ -28,6 +28,7 @@ import com.psm.boot.sys.model.EnvSetMstModel;
 import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.mapper.WorkOrderMapper;
 import com.psm.boot.wod.mapper.WorkRequestMapper;
+import com.psm.boot.wod.model.WorkOrderPlanEquipModel;
 import com.psm.boot.wod.model.WorkOrderPlanModel;
 import com.psm.boot.wod.model.WorkOrderResultModel;
 import com.psm.boot.wod.model.WorkRequestModel;
@@ -258,6 +259,11 @@ public class ApprovalService {
         				_dom.setRegDt(null);
         				_dom.setRegUserId(null);
         				workOrderMapper.insertWorkOrderPlan(_dom);
+        				WorkOrderPlanEquipModel _equip = new WorkOrderPlanEquipModel();
+        				_equip.setWorkPlanId(_dom.getWorkPlanId());
+        				_equip.setMainEquipFlag("Y");
+        				_equip.setEquipmentCd(_dom.getEquipmentCd());
+        				workOrderMapper.insertWorkOrderPlanEquip(_equip);
         			}
         			break;
         		case "APTC000005": // 작업계획 승인요청
@@ -269,11 +275,6 @@ public class ApprovalService {
         			// 작업계획 정보를 작업결과에 COPY
         			WorkOrderResultModel _resultDom = new WorkOrderResultModel();
         			_resultDom.setWorkPlanId(_modelRequest.getApprovalConnId());
-        			workOrderMapper.saveWorkOrderResultMstByPlan(_resultDom);
-        			workOrderMapper.saveWorkOrderResultMaterialByPlan(_resultDom);
-        			workOrderMapper.saveWorkOrderResultServiceByPlan(_resultDom);
-        			workOrderMapper.saveWorkOrderResultWorkerByPlan(_resultDom);
-        			workOrderMapper.saveWorkOrderResultToolByPlan(_resultDom);
         			break;
         	}
         	

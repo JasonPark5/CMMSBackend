@@ -29,6 +29,8 @@
 		    , wwr.moc_id
 		    , wwr.moc_name
 		    , case when wwr.emergency_flag = 'Y' then '긴급' else '' end as emergency_flag_name
+		    , wwr.cost_center_cd
+		    , mcc.cost_center_name
 	        -- [S]결재현황확인용 값
 	        ,appr.sys_approval_request_id
 	        ,appr.approval_type_cd
@@ -47,6 +49,8 @@
             on wwr.func_location_cd = mfl.func_location_cd
          left outer join mdm_equipment me 
             on wwr.equipment_cd = me.equipment_cd
+         left outer join mdm_cost_center mcc
+            on wwr.cost_center_cd = mcc.cost_center_cd
 		-- [S]결재현황확인용 join
 		left outer join (
 			select
@@ -115,6 +119,7 @@
 		    , wwr.func_location_cd
 		    , wwr.remark
 		    , wwr.wo_work_req_step_cd
+		    , wwr.cost_center_cd
 		    , emergency_flag
 		    , emergency_reason
 		    , moc_id
@@ -167,6 +172,7 @@
 		    , emergency_reason
 		    , moc_id
 		    , moc_name
+		    , cost_center_cd
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -186,6 +192,7 @@
 		    , #{emergencyReason}
 		    , #{mocId}
 		    , #{mocName}
+		    , #{costCenterCd}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -205,6 +212,7 @@
 		    , emergency_reason = #{emergencyReason}
 		    , moc_id = #{mocId}
 		    , moc_name = #{mocName}
+		    , cost_center_cd = #{costCenterCd}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where wo_request_id = #{woRequestId}

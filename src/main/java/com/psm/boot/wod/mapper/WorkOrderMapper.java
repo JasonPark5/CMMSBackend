@@ -5,20 +5,13 @@ import java.util.List;
 import com.psm.boot.base.database.annotation.DefaultConnMapper;
 import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.model.WorkOrderPlanCalendarModel;
-import com.psm.boot.wod.model.WorkOrderPlanCopyModel;
-import com.psm.boot.wod.model.WorkOrderPlanMaterialModel;
+import com.psm.boot.wod.model.WorkOrderPlanEquipModel;
+import com.psm.boot.wod.model.WorkOrderPlanInnerWorkerModel;
 import com.psm.boot.wod.model.WorkOrderPlanModel;
-import com.psm.boot.wod.model.WorkOrderPlanServiceModel;
-import com.psm.boot.wod.model.WorkOrderPlanStepModel;
-import com.psm.boot.wod.model.WorkOrderPlanSwpModel;
-import com.psm.boot.wod.model.WorkOrderPlanToolModel;
-import com.psm.boot.wod.model.WorkOrderPlanWorkerModel;
-import com.psm.boot.wod.model.WorkOrderPlanWorkerSwsModel;
-import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
+import com.psm.boot.wod.model.WorkOrderPlanWorkModel;
 import com.psm.boot.wod.model.WorkOrderResultModel;
-import com.psm.boot.wod.model.WorkOrderResultServiceModel;
-import com.psm.boot.wod.model.WorkOrderResultToolModel;
-import com.psm.boot.wod.model.WorkOrderResultWorkerModel;
+import com.psm.boot.wod.model.WorkOrderPlanMaterialModel;
+import com.psm.boot.wod.model.WorkOrderPlanServiceModel;
 
 @DefaultConnMapper
 public interface WorkOrderMapper {
@@ -39,12 +32,20 @@ public interface WorkOrderMapper {
 	int updateWorkOrderPlanByStepAppr(WorkOrderPlanModel model) throws Exception;
 	int deleteWorkOrderPlan(WorkOrderPlanModel model) throws Exception;
 	int deleteWorkOrderPlanAll(WorkOrderPlanModel model) throws Exception;
-	
 
-	List<WorkOrderPlanStepModel> getWorkOrderPlanSteps(WorkOrderCriteria defaultParam) throws Exception;
-	int insertWorkOrderPlanStep(WorkOrderPlanStepModel model) throws Exception;
-	int updateWorkOrderPlanStep(WorkOrderPlanStepModel model) throws Exception;
-	int deleteWorkOrderPlanStep(WorkOrderPlanStepModel model) throws Exception;
+	List<WorkOrderPlanEquipModel> getWorkOrderPlanEquips(WorkOrderCriteria defaultParam) throws Exception;
+	int deleteWorkOrderPlanEquipByMain(WorkOrderPlanEquipModel model) throws Exception;
+	int insertWorkOrderPlanEquip(WorkOrderPlanEquipModel model) throws Exception;
+	int deleteWorkOrderPlanEquip(WorkOrderPlanEquipModel model) throws Exception;
+
+	List<WorkOrderPlanWorkModel> getWorkOrderPlanWorks(WorkOrderCriteria defaultParam) throws Exception;
+	WorkOrderPlanWorkModel getWorkOrderPlanWork(WorkOrderCriteria defaultParam) throws Exception;
+	int insertWorkOrderPlanWork(WorkOrderPlanWorkModel model) throws Exception;
+	int updateWorkOrderPlanWork(WorkOrderPlanWorkModel model) throws Exception;
+	int deleteWorkOrderPlanWork(WorkOrderPlanWorkModel model) throws Exception;
+	List<WorkOrderPlanInnerWorkerModel> getWorkOrderPlanInnerWorkers(WorkOrderCriteria defaultParam) throws Exception;
+	int saveWorkOrderPlanInnerWork(WorkOrderPlanInnerWorkerModel model) throws Exception;
+	int deleteWorkOrderPlanInnerWork(WorkOrderPlanWorkModel model) throws Exception;
 
 	List<WorkOrderPlanMaterialModel> getWorkOrderPlanMaterials(WorkOrderCriteria defaultParam) throws Exception;
 	int insertWorkOrderPlanMaterial(WorkOrderPlanMaterialModel model) throws Exception;
@@ -55,62 +56,4 @@ public interface WorkOrderMapper {
 	int insertWorkOrderPlanService(WorkOrderPlanServiceModel model) throws Exception;
 	int updateWorkOrderPlanService(WorkOrderPlanServiceModel model) throws Exception;
 	int deleteWorkOrderPlanService(WorkOrderPlanServiceModel model) throws Exception;
-
-	List<WorkOrderPlanWorkerModel> getWorkOrderPlanWorkers(WorkOrderCriteria defaultParam) throws Exception;
-	int insertWorkOrderPlanWorker(WorkOrderPlanWorkerModel model) throws Exception;
-	int updateWorkOrderPlanWorker(WorkOrderPlanWorkerModel model) throws Exception;
-	int deleteWorkOrderPlanWorker(WorkOrderPlanWorkerModel model) throws Exception;
-
-	List<WorkOrderPlanWorkerSwsModel> getWorkOrderPlanWorkerSwss(WorkOrderCriteria defaultParam) throws Exception;
-	int insertWorkOrderPlanWorkerSws(WorkOrderPlanWorkerSwsModel model) throws Exception;
-
-	List<WorkOrderPlanToolModel> getWorkOrderPlanTools(WorkOrderCriteria defaultParam) throws Exception;
-	int insertWorkOrderPlanTool(WorkOrderPlanToolModel model) throws Exception;
-	int updateWorkOrderPlanTool(WorkOrderPlanToolModel model) throws Exception;
-	int deleteWorkOrderPlanTool(WorkOrderPlanToolModel model) throws Exception;
-	
-	// 작업결과
-	int saveWorkOrderResultMstByPlan(WorkOrderResultModel model) throws Exception;
-	int saveWorkOrderResultMaterialByPlan(WorkOrderResultModel model) throws Exception;
-	int saveWorkOrderResultServiceByPlan(WorkOrderResultModel model) throws Exception;
-	int saveWorkOrderResultWorkerByPlan(WorkOrderResultModel model) throws Exception;
-	int saveWorkOrderResultToolByPlan(WorkOrderResultModel model) throws Exception;
-	
-	WorkOrderResultModel getWorkOrderResult(WorkOrderCriteria defaultParam) throws Exception;
-	int insertWorkOrderResult(WorkOrderResultModel model) throws Exception;
-	int updateWorkOrderResult(WorkOrderResultModel model) throws Exception;
-	int updateWorkOrderResultEquipStatus(WorkOrderResultModel model) throws Exception;
-	int deleteWorkOrderResult(WorkOrderResultModel model) throws Exception;
-	int deleteWorkOrderResultAll(WorkOrderResultModel model) throws Exception;
-
-	List<WorkOrderResultMaterialModel> getWorkOrderResultMaterials(WorkOrderCriteria defaultParam) throws Exception;
-	int insertWorkOrderResultMaterial(WorkOrderResultMaterialModel model) throws Exception;
-	int updateWorkOrderResultMaterial(WorkOrderResultMaterialModel model) throws Exception;
-	int deleteWorkOrderResultMaterial(WorkOrderResultMaterialModel model) throws Exception;
-
-	List<WorkOrderResultServiceModel> getWorkOrderResultServices(WorkOrderCriteria defaultParam) throws Exception;
-	int insertWorkOrderResultService(WorkOrderResultServiceModel model) throws Exception;
-	int updateWorkOrderResultService(WorkOrderResultServiceModel model) throws Exception;
-	int deleteWorkOrderResultService(WorkOrderResultServiceModel model) throws Exception;
-
-	List<WorkOrderResultWorkerModel> getWorkOrderResultWorkers(WorkOrderCriteria defaultParam) throws Exception;
-	int insertWorkOrderResultWorker(WorkOrderResultWorkerModel model) throws Exception;
-	int updateWorkOrderResultWorker(WorkOrderResultWorkerModel model) throws Exception;
-	int deleteWorkOrderResultWorker(WorkOrderResultWorkerModel model) throws Exception;
-
-	List<WorkOrderResultToolModel> getWorkOrderResultTools(WorkOrderCriteria defaultParam) throws Exception;
-	int insertWorkOrderResultTool(WorkOrderResultToolModel model) throws Exception;
-	int updateWorkOrderResultTool(WorkOrderResultToolModel model) throws Exception;
-	int deleteWorkOrderResultTool(WorkOrderResultToolModel model) throws Exception;
-
-	int insertWorkOrderPlanSwp(WorkOrderPlanSwpModel model) throws Exception;
-	int deleteWorkOrderPlanSwp(WorkOrderPlanSwpModel model) throws Exception;
-	
-	// 작업계획 복사처리
-	int saveWorkOrderPlanMstByCopy(WorkOrderPlanCopyModel model) throws Exception;
-	int saveWorkOrderPlanStepByCopy(WorkOrderPlanCopyModel model) throws Exception;
-	int saveWorkOrderPlanMaterialByCopy(WorkOrderPlanCopyModel model) throws Exception;
-	int saveWorkOrderPlanServiceByCopy(WorkOrderPlanCopyModel model) throws Exception;
-	int saveWorkOrderPlanWorkerByCopy(WorkOrderPlanCopyModel model) throws Exception;
-	int saveWorkOrderPlanToolByCopy(WorkOrderPlanCopyModel model) throws Exception;
 }
