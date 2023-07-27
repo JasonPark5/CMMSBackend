@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.mapper.WorkOrderMapper;
+import com.psm.boot.wod.model.WorkOrderDailyPlanModel;
 import com.psm.boot.wod.model.WorkOrderPlanCalendarModel;
 import com.psm.boot.wod.model.WorkOrderPlanEquipModel;
 import com.psm.boot.wod.model.WorkOrderPlanInnerWorkerModel;
@@ -22,6 +23,10 @@ public class WorkOrderService {
 	@Autowired
 	private WorkOrderMapper workOrderMapper;
 
+	// 일일작업계획 목록
+    public List<WorkOrderDailyPlanModel> getWorkOrderDailyPlans(WorkOrderCriteria defaultParam) throws Exception {
+		return workOrderMapper.getWorkOrderDailyPlans(defaultParam);
+    }
 
 	// 작업 상태 변경
 	@Transactional
@@ -104,6 +109,7 @@ public class WorkOrderService {
 					WorkOrderPlanInnerWorkerModel dom = new WorkOrderPlanInnerWorkerModel();
 					dom.setWorkUserId(userId);
 					dom.setWorkPlanWorkId(model.getWorkPlanWorkId());
+					dom.setWorkPlanId(model.getWorkPlanId());
 					workOrderMapper.saveWorkOrderPlanInnerWork(dom);
 				}
 			}
@@ -123,6 +129,7 @@ public class WorkOrderService {
 					WorkOrderPlanInnerWorkerModel dom = new WorkOrderPlanInnerWorkerModel();
 					dom.setWorkUserId(userId);
 					dom.setWorkPlanWorkId(model.getWorkPlanWorkId());
+					dom.setWorkPlanId(model.getWorkPlanId());
 					workOrderMapper.saveWorkOrderPlanInnerWork(dom);
 				}
 			}

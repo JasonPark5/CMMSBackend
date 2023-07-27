@@ -1,10 +1,110 @@
 <?xml version= "1.0" encoding= "UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace= "com.psm.boot.wod.mapper.WorkOrderResultMapper">
+	<select id="getWorkOrderResultByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultModel">
+		/* WorkOrderMapper.getWorkOrderResultByPlan */
+		select
+		    plant_cd
+		    , '' as work_result_id
+		    , work_plan_id
+		    , work_order_no
+		    , work_plan_name as work_result_name
+		    , work_dept_cd
+		    , wo_request_id
+		    , req_dept_cd
+		    , req_user_id
+		    , req_dt
+		    , wo_work_type_cd
+		    , equipment_cd
+		    , func_location_cd
+		    , remark
+		    , swp_flag
+		    , wo_work_plan_step_cd
+		    , plan_start_dt
+		    , plan_start_time
+		    , plan_end_dt
+		    , plan_end_time
+		    , '' as result_start_dt
+		    , '' as result_end_dt
+		    , plan_user_id
+		  from wod_work_plan_mst
+		 where work_plan_id = #{workPlanId}
+	</select>
+	<select id="getWorkOrderResultEquipByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultEquipModel">
+		/* WorkOrderMapper.getWorkOrderResultEquipByPlan */
+		select
+			#{workResultId} as work_result_id
+		    , main_equip_flag
+		    , equipment_cd
+		  from wod_work_plan_equip
+		 where work_plan_id = #{workPlanId}
+	</select>
+	<select id="getWorkOrderResultWorkByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultWorkModel">
+		/* WorkOrderMapper.getWorkOrderResultWorkByPlan */
+		select
+		    #{workResultId} as work_result_id
+		    , work_plan_work_id
+		    , work_plan_work_name as work_result_work_name
+		    , sort_order
+		    , work_opr_type_cd
+		    , work_start_dt
+		    , work_end_dt
+		    , workpermit_types
+		    , sop_work_permit_id
+		    , work_risk_factors
+		    , vendor_cd
+		    , vendor_worker_cnt
+		  from wod_work_plan_work
+		 where work_plan_id = #{workPlanId}
+	</select>
+	<select id="getWorkOrderResultInnerWorkerByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultInnerWorkerModel">
+		/* WorkOrderMapper.getWorkOrderResultInnerWorkerByPlan */
+		select
+		    #{workResultId} as work_result_id
+		    , #{workResultWorkId} as work_result_work_id
+		    , user_id
+		  from wod_work_plan_inner_worker
+		 where work_plan_id = #{workPlanId}
+		   and work_plan_work_id = #{workPlanWorkId}
+	</select>
+	<select id="getWorkOrderResultMaterialByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultMaterialModel">
+		/* WorkOrderMapper.getWorkOrderResultMaterialByPlan */
+		select
+		    #{workResultId} as work_result_id
+		    , #{workResultWorkId} as work_result_work_id
+		    , material_cd
+		    , material_desc
+		    , unit_price
+		    , unit_ea
+		    , price_cost
+		  from wod_work_plan_material
+		 where work_plan_id = #{workPlanId}
+		   and work_plan_work_id = #{workPlanWorkId}
+	</select>
+	<select id="getWorkOrderResultServiceByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultServiceModel">
+		/* WorkOrderMapper.getWorkOrderResultServiceByPlan */
+		select
+		    #{workResultId} as work_result_id
+		    , #{workResultWorkId} as work_result_work_id
+		    , vendor_cd
+		    , work_contents
+		    , work_dt
+		    , man_cnt
+		    , price_cost
+		    , cost_factor_cd
+		    , man_cost
+		    , material_cost
+		    , sum_cost
+		  from wod_work_plan_service
+		 where work_plan_id = #{workPlanId}
+		   and work_plan_work_id = #{workPlanWorkId}
+	</select>
+	
     <select id="getWorkOrderResult" resultType="com.psm.boot.wod.model.WorkOrderResultModel">
         /* WorkOrderMapper.getWorkOrderResult */
 		select
 		    wwr.plant_cd
+		    , wwr.work_plan_id
 		    , wwr.work_result_id
 		    , wwr.work_order_no
 		    , wwr.work_result_name
@@ -18,6 +118,7 @@
 		    , wwr.equipment_cd
 		    , wwr.func_location_cd
 		    , wwr.remark
+		    , wwpm.wo_work_plan_step_cd
 		    , wwr.plan_start_dt
 		    , wwr.plan_start_time
 		    , wwr.plan_end_dt
@@ -32,7 +133,8 @@
 			-- [E]결재현황확인용 값
 			, md.user_name as chg_user_name
 			, wwr.chg_dt as chg_dt_str
-		  from wod_work_result_mst wwr
+		  from wod_work_result_mst wwr inner join wod_work_plan_mst wwpm 
+		    on wwr.work_plan_id  = wwpm.work_plan_id 
 		-- [S]결재현황확인용 join
 		left outer join (
 			select
@@ -42,9 +144,9 @@
 			, sac.sys_approval_request_id
 			from sys_approval_connect sac inner join sys_approval_request sar
 			on sac.sys_approval_request_id = sar.sys_approval_request_id
-			and sac.approval_type_cd = 'APTC000005'
+			and sac.approval_type_cd = 'APTC000006'
 		) appr
-		on wwr.work_result_id = appr.approval_conn_id
+		on wwpm.work_plan_id = appr.approval_conn_id
 		left outer join mdm_user md
 		  on wwr.chg_user_id = md.user_id
 		 where wwr.work_plan_id = #{workPlanId}
@@ -60,7 +162,7 @@
 		    , work_result_id
 		    , work_plan_id
 		    , work_order_no
-		    , work_plan_name
+		    , work_result_name
 		    , work_dept_cd
 		    , wo_request_id
 		    , req_dept_cd
@@ -87,7 +189,7 @@
 		    , #{workResultId}
 		    , #{workPlanId}
 		    , #{workOrderNo}
-		    , #{workPlanName}
+		    , #{workResultName}
 		    , #{workDeptCd}
 		    , #{woRequestId}
 		    , #{reqDeptCd}
@@ -113,17 +215,13 @@
 	<update id="updateWorkOrderResult">
 		/* WorkOrderMapper.updateWorkOrderResult */
 		update wod_work_result_mst
-		   set work_plan_name = #{workPlanName}
-		    , work_dept_cd = #{workDeptCd}
-		    , wo_work_type_cd = #{woWorkTypeCd}
-		    , equipment_cd = #{equipmentCd}
-		    , func_location_cd = #{funcLocationCd}
+		   set work_result_name = #{workResultName}
 		    , remark = #{remark}
 		    , result_start_dt = #{resultStartDt}
 		    , result_end_dt = #{resultEndDt}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
-		 where work_result_id = #{workResultId}
+		 where work_plan_id = #{workPlanId}
 	</update>
 	
     <select id="getWorkOrderResultEquips" resultType="com.psm.boot.wod.model.WorkOrderResultEquipModel">
@@ -286,7 +384,8 @@
     <select id="getWorkOrderResultInnerWorkers" resultType="com.psm.boot.wod.model.WorkOrderResultInnerWorkerModel">
         /* WorkOrderMapper.getWorkOrderResultInnerWorkers */
 		select
-		    wwpiw.work_result_work_id
+		    wwpiw.work_result_id
+		    , wwpiw.work_result_work_id
 		    , wwpiw.user_id as work_user_id
 		    , mu.user_name as work_user_name
 		    , mu.dept_cd as work_dept_cd
@@ -303,11 +402,13 @@
 		/* WorkOrderMapper.saveWorkOrderResultInnerWork */
 		insert into wod_work_result_inner_worker
 		(
-		    work_result_work_id
+			work_result_id
+		    , work_result_work_id
 		    , user_id
 		)
 		 values (
-		    #{workResultWorkId}
+		    #{workResultId}
+		    , #{workResultWorkId}
 		    , #{workUserId}
 		)
 	</insert>
@@ -473,8 +574,10 @@
 		    , work_result_id
 		    , equipment_cd
 		    , breakdown_flag
+		    , concat(breakdown_start_dt, ' ', breakdown_start_time) as breakdown_start_dtm
 		    , breakdown_start_dt
 		    , breakdown_start_time
+		    , concat(breakdown_end_dt, ' ', breakdown_end_time) as breakdown_end_dtm
 		    , breakdown_end_dt
 		    , breakdown_end_time
 		    , breakdown_time
@@ -548,7 +651,6 @@
 		/* WorkOrderResultMapper.deleteWorkOrderResultBreakdownCode */
 		delete from wod_work_result_breakdown_code
 		 where work_result_breakdown_id = #{workResultBreakdownId}
-		   and equipment_cd = #{equipmentCd}
 	</delete>
 	<insert id="insertWorkOrderResultBreakdownCode">
 		insert into wod_work_result_breakdown_code

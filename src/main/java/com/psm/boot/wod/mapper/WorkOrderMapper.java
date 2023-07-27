@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.psm.boot.base.database.annotation.DefaultConnMapper;
 import com.psm.boot.wod.controller.WorkOrderCriteria;
+import com.psm.boot.wod.model.WorkOrderDailyPlanModel;
 import com.psm.boot.wod.model.WorkOrderPlanCalendarModel;
 import com.psm.boot.wod.model.WorkOrderPlanEquipModel;
 import com.psm.boot.wod.model.WorkOrderPlanInnerWorkerModel;
@@ -14,6 +15,8 @@ import com.psm.boot.wod.model.WorkOrderPlanWorkModel;
 
 @DefaultConnMapper
 public interface WorkOrderMapper {
+	// 일일작업계획 목록
+	List<WorkOrderDailyPlanModel> getWorkOrderDailyPlans(WorkOrderCriteria defaultParam) throws Exception;
 	// 작업요청 완료시 작업지시서 초기데이터
 	List<WorkOrderPlanModel> getWorkOrderPlanByRequest(WorkOrderCriteria defaultParam) throws Exception;
 	// 작업계획 작성 시작 (작업요청서 있는 경우)

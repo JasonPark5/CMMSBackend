@@ -17,6 +17,14 @@ import com.psm.boot.wod.model.WorkOrderResultWorkModel;
 
 @DefaultConnMapper
 public interface WorkOrderResultMapper {
+	// 작업계획 -> 작업결과
+	WorkOrderResultModel getWorkOrderResultByPlan(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderResultEquipModel> getWorkOrderResultEquipByPlan(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderResultWorkModel> getWorkOrderResultWorkByPlan(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderResultInnerWorkerModel> getWorkOrderResultInnerWorkerByPlan(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderResultMaterialModel> getWorkOrderResultMaterialByPlan(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderResultServiceModel> getWorkOrderResultServiceByPlan(WorkOrderCriteria defaultParam) throws Exception;
+	
 	// 작업결과
 	WorkOrderResultModel getWorkOrderResult(WorkOrderCriteria defaultParam) throws Exception;
 	int insertWorkOrderResult(WorkOrderResultModel model) throws Exception;

@@ -14,12 +14,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.psm.boot.wod.model.WorkOrderDailyPlanModel;
 import com.psm.boot.wod.model.WorkOrderPlanCalendarModel;
 import com.psm.boot.wod.model.WorkOrderPlanEquipModel;
-import com.psm.boot.wod.model.WorkOrderPlanModel;
-import com.psm.boot.wod.model.WorkOrderPlanWorkModel;
 import com.psm.boot.wod.model.WorkOrderPlanMaterialModel;
+import com.psm.boot.wod.model.WorkOrderPlanModel;
 import com.psm.boot.wod.model.WorkOrderPlanServiceModel;
+import com.psm.boot.wod.model.WorkOrderPlanWorkModel;
 import com.psm.boot.wod.service.WorkOrderService;
 
 @RestController
@@ -28,6 +29,15 @@ public class WorkOrderController {
 	@Autowired
 	private WorkOrderService workOrderService;
 
+	/**
+	 * 일일작업계획 목록
+	 * @param 
+	 * @return
+	 */
+    @GetMapping(value = "/dailyplans")
+	public ResponseEntity<List<WorkOrderDailyPlanModel>> getWorkOrderDailyPlans(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderDailyPlans(defaultParam));
+	}
 	/**
 	 * 작업상태변경
 	 * @param 

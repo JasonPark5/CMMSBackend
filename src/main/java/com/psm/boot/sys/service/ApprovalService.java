@@ -27,10 +27,16 @@ import com.psm.boot.sys.model.ApprovalTypeModel;
 import com.psm.boot.sys.model.EnvSetMstModel;
 import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.mapper.WorkOrderMapper;
+import com.psm.boot.wod.mapper.WorkOrderResultMapper;
 import com.psm.boot.wod.mapper.WorkRequestMapper;
 import com.psm.boot.wod.model.WorkOrderPlanEquipModel;
 import com.psm.boot.wod.model.WorkOrderPlanModel;
+import com.psm.boot.wod.model.WorkOrderResultEquipModel;
+import com.psm.boot.wod.model.WorkOrderResultInnerWorkerModel;
+import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
 import com.psm.boot.wod.model.WorkOrderResultModel;
+import com.psm.boot.wod.model.WorkOrderResultServiceModel;
+import com.psm.boot.wod.model.WorkOrderResultWorkModel;
 import com.psm.boot.wod.model.WorkRequestModel;
 
 @Service
@@ -48,6 +54,8 @@ public class ApprovalService {
 	private WorkRequestMapper workRequestMapper;
 	@Autowired
 	private WorkOrderMapper workOrderMapper;
+	@Autowired
+	private WorkOrderResultMapper workOrderResultMapper;
 	
 
 	// 결재유형관리
@@ -129,12 +137,19 @@ public class ApprovalService {
 	    			_step.setChgUserId(model.getRegUserId());
 	    			workRequestMapper.updateWorkRequestStep(_step);
 	    			break;
-	    		case "APTC000005": // 작업계획 승인요청
+	    		case "APTC000005": // 정비오더 승인요청
 	    			WorkOrderPlanModel _step2 = new WorkOrderPlanModel();
 	    			_step2.setWorkPlanId(_model.getApprovalConnId());
 	    			_step2.setWoWorkPlanStepCd("WWPSC00002"); // 승인요청 중
 	    			_step2.setChgUserId(model.getRegUserId());
 	    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step2);
+	    			break;
+	    		case "APTC000006": // 작업결과 승인요청
+	    			WorkOrderPlanModel _step3 = new WorkOrderPlanModel();
+	    			_step3.setWorkPlanId(_model.getApprovalConnId());
+	    			_step3.setWoWorkPlanStepCd("WWPSC00004"); // 승인요청 중
+	    			_step3.setChgUserId(model.getRegUserId());
+	    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
 	    			break;
 	    	}
     		result = _model.getSysApprovalRequestId();
@@ -178,6 +193,13 @@ public class ApprovalService {
     			_step2.setWoWorkPlanStepCd("WWPSC00002"); // 승인요청 중
     			_step2.setChgUserId(model.getRegUserId());
     			workOrderMapper.updateWorkOrderPlanByStepAppr(_step2);
+    			break;
+    		case "APTC000006": // 작업결과 승인요청
+    			WorkOrderPlanModel _step3 = new WorkOrderPlanModel();
+    			_step3.setWorkPlanId(_model.getApprovalConnId());
+    			_step3.setWoWorkPlanStepCd("WWPSC00004"); // 승인요청 중
+    			_step3.setChgUserId(model.getRegUserId());
+    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
     			break;
     	}
 		return _model.getSysApprovalRequestId();
@@ -273,8 +295,42 @@ public class ApprovalService {
         			_step2.setChgUserId(model.getRegUserId());
         			workOrderMapper.updateWorkOrderPlanByStepAppr(_step2);
         			// 작업계획 정보를 작업결과에 COPY
-        			WorkOrderResultModel _resultDom = new WorkOrderResultModel();
-        			_resultDom.setWorkPlanId(_modelRequest.getApprovalConnId());
+        			// 작업결과 마스터 저장
+        			WorkOrderCriteria param = new WorkOrderCriteria();
+        			param.setWorkPlanId(_modelRequest.getApprovalConnId());
+        			WorkOrderResultModel _mst = workOrderResultMapper.getWorkOrderResultByPlan(param);
+        			_mst.setRegUserId(model.getRegUserId());
+        			workOrderResultMapper.insertWorkOrderResult(_mst);
+        			// 작업결과별 대상설비 저장
+        			param.setWorkResultId(_mst.getWorkResultId());
+        			for(WorkOrderResultEquipModel _equip: workOrderResultMapper.getWorkOrderResultEquipByPlan(param)) {
+        				workOrderResultMapper.insertWorkOrderResultEquip(_equip);
+        			}
+        			// 작업결과별 작업계획 저장
+        			for(WorkOrderResultWorkModel _work: workOrderResultMapper.getWorkOrderResultWorkByPlan(param)) {
+        				workOrderResultMapper.insertWorkOrderResultWork(_work);
+            			param.setWorkPlanWorkId(_work.getWorkPlanWorkId());
+            			param.setWorkResultWorkId(_work.getWorkResultWorkId());
+            			// 작업계획별 작업자(내부) 저장
+            			for(WorkOrderResultInnerWorkerModel _innerwork: workOrderResultMapper.getWorkOrderResultInnerWorkerByPlan(param)) {
+            				workOrderResultMapper.saveWorkOrderResultInnerWork(_innerwork);
+            			}
+            			// 작업계획별 소요자재 저장
+            			for(WorkOrderResultMaterialModel _material: workOrderResultMapper.getWorkOrderResultMaterialByPlan(param)) {
+            				workOrderResultMapper.insertWorkOrderResultMaterial(_material);
+            			}
+            			// 작업계획별 서비스(외주) 저장
+            			for(WorkOrderResultServiceModel _service: workOrderResultMapper.getWorkOrderResultServiceByPlan(param)) {
+            				workOrderResultMapper.insertWorkOrderResultService(_service);
+            			}
+        			}
+        			break;
+        		case "APTC000006": // 작업결과 승인요청
+        			WorkOrderPlanModel _step3 = new WorkOrderPlanModel();
+        			_step3.setWorkPlanId(_modelRequest.getApprovalConnId());
+        			_step3.setWoWorkPlanStepCd("WWPSC00009"); //  작업완료
+        			_step3.setChgUserId(model.getRegUserId());
+        			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
         			break;
         	}
         	
@@ -311,6 +367,13 @@ public class ApprovalService {
     			_step2.setWoWorkPlanStepCd("WWPSC00001"); // 작업계획 중
     			_step2.setChgUserId(_modellineUser.getRegUserId());
     			workOrderMapper.updateWorkOrderPlanByStepAppr(_step2);
+    			break;
+    		case "APTC000006": // 작업결과 승인요청
+    			WorkOrderPlanModel _step3 = new WorkOrderPlanModel();
+    			_step3.setWorkPlanId(_modelRequest.getApprovalConnId());
+    			_step3.setWoWorkPlanStepCd("WWPSC00003"); // 작업결과
+    			_step3.setChgUserId(_modellineUser.getRegUserId());
+    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
     			break;
     	}
     	
@@ -359,6 +422,13 @@ public class ApprovalService {
     			_step2.setWoWorkPlanStepCd("WWPSC00001"); // 작업계획 중
     			_step2.setChgUserId(requestModel.getRegUserId());
     			workOrderMapper.updateWorkOrderPlanByStepAppr(_step2);
+    			break;
+    		case "APTC000006": // 작업결과 승인요청
+    			WorkOrderPlanModel _step3 = new WorkOrderPlanModel();
+    			_step3.setWorkPlanId(requestModel.getApprovalConnId());
+    			_step3.setWoWorkPlanStepCd("WWPSC00003"); // 작업계획 중
+    			_step3.setChgUserId(requestModel.getRegUserId());
+    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
     			break;
     	}
 

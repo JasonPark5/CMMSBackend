@@ -82,6 +82,7 @@ public class WorkOrderResultService {
 					WorkOrderResultInnerWorkerModel dom = new WorkOrderResultInnerWorkerModel();
 					dom.setWorkUserId(userId);
 					dom.setWorkResultWorkId(model.getWorkResultWorkId());
+					dom.setWorkResultId(model.getWorkResultId());
 					workOrderMapper.saveWorkOrderResultInnerWork(dom);
 				}
 			}
@@ -101,6 +102,7 @@ public class WorkOrderResultService {
 					WorkOrderResultInnerWorkerModel dom = new WorkOrderResultInnerWorkerModel();
 					dom.setWorkUserId(userId);
 					dom.setWorkResultWorkId(model.getWorkResultWorkId());
+					dom.setWorkResultId(model.getWorkResultId());
 					workOrderMapper.saveWorkOrderResultInnerWork(dom);
 				}
 			}
@@ -188,14 +190,25 @@ public class WorkOrderResultService {
 	// 작업결과 고장정보
     public WorkOrderResultBreakdownModel getWorkOrderResultBreakdown(WorkOrderCriteria defaultParam) throws Exception {
     	WorkOrderResultBreakdownModel model = workOrderMapper.getWorkOrderResultBreakdown(defaultParam);
-    	model.setActionList(workOrderMapper.getWorkOrderResultBreakdownCodes(defaultParam.getWorkResultBreakdownId(), "ACTION"));
-    	model.setCauseList(workOrderMapper.getWorkOrderResultBreakdownCodes(defaultParam.getWorkResultBreakdownId(), "CAUSE"));
-    	model.setPhenomenonList(workOrderMapper.getWorkOrderResultBreakdownCodes(defaultParam.getWorkResultBreakdownId(), "PHENOMENON"));
-    	return model;
+    	if (model != null) {
+        	defaultParam.setWorkResultBreakdownId(model.getWorkResultBreakdownId());
+        	model.setActionList(workOrderMapper.getWorkOrderResultBreakdownCodes(defaultParam.getWorkResultBreakdownId(), "ACTION"));
+        	model.setCauseList(workOrderMapper.getWorkOrderResultBreakdownCodes(defaultParam.getWorkResultBreakdownId(), "CAUSE"));
+        	model.setPhenomenonList(workOrderMapper.getWorkOrderResultBreakdownCodes(defaultParam.getWorkResultBreakdownId(), "PHENOMENON"));
+        	return model;
+    	} else {
+    		WorkOrderResultBreakdownModel modelsave = new WorkOrderResultBreakdownModel();
+    		modelsave.setRegUserId(defaultParam.getUserId());
+    		modelsave.setWorkResultId(defaultParam.getWorkResultId());
+    		modelsave.setEquipmentCd(defaultParam.getEquipmentCd());
+    		modelsave.setBreakdownFlag("N");
+    		workOrderMapper.insertWorkOrderResultBreakdown(modelsave);
+        	return modelsave;
+    	}
     }
 	@Transactional
-	public void insertWorkOrderResultBreakdown(WorkOrderResultBreakdownModel model) throws Exception {
-		workOrderMapper.insertWorkOrderResultBreakdown(model);
+	public int insertWorkOrderResultBreakdown(WorkOrderResultBreakdownModel model) throws Exception {
+		int result = workOrderMapper.insertWorkOrderResultBreakdown(model);
 		for(WorkOrderResultBreakdownCodeModel dom: model.getActionList()) {
 			workOrderMapper.insertWorkOrderResultBreakdownCode(dom);
 		}
@@ -205,10 +218,11 @@ public class WorkOrderResultService {
 		for(WorkOrderResultBreakdownCodeModel dom: model.getPhenomenonList()) {
 			workOrderMapper.insertWorkOrderResultBreakdownCode(dom);
 		}
+		return result;
 	}
 	@Transactional
-	public void updateWorkOrderResultBreakdown(WorkOrderResultBreakdownModel model) throws Exception {
-		workOrderMapper.insertWorkOrderResultBreakdown(model);
+	public int updateWorkOrderResultBreakdown(WorkOrderResultBreakdownModel model) throws Exception {
+		int result = workOrderMapper.updateWorkOrderResultBreakdown(model);
 		workOrderMapper.deleteWorkOrderResultBreakdownCode(model);
 		for(WorkOrderResultBreakdownCodeModel dom: model.getActionList()) {
 			workOrderMapper.insertWorkOrderResultBreakdownCode(dom);
@@ -219,5 +233,6 @@ public class WorkOrderResultService {
 		for(WorkOrderResultBreakdownCodeModel dom: model.getPhenomenonList()) {
 			workOrderMapper.insertWorkOrderResultBreakdownCode(dom);
 		}
+		return result;
 	}
 }

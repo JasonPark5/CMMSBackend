@@ -21,12 +21,14 @@ public class WorkOrderResultBreakdownModel extends BaseModel {
 	// 고장여부
 	private String breakdownFlag;
 
+	private String breakdownStartDtm;
 	// 고장 시작일
 	private String breakdownStartDt;
 
 	// 고장 시작시간
 	private String breakdownStartTime;
 
+	private String breakdownEndDtm;
 	// 고장 종료일
 	private String breakdownEndDt;
 
@@ -42,4 +44,9 @@ public class WorkOrderResultBreakdownModel extends BaseModel {
 	private List<WorkOrderResultBreakdownCodeModel> causeList;
 	private List<WorkOrderResultBreakdownCodeModel> phenomenonList;
 	private List<WorkOrderResultBreakdownCodeModel> actionList;
+
+
+	private String[] causes;
+	private String[] phenomenons;
+	private String[] actions;
 }

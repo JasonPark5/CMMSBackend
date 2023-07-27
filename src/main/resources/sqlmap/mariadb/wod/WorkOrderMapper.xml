@@ -1,6 +1,81 @@
 <?xml version= "1.0" encoding= "UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace= "com.psm.boot.wod.mapper.WorkOrderMapper">
+    <select id="getWorkOrderDailyPlans" resultType="com.psm.boot.wod.model.WorkOrderDailyPlanModel">
+        /* WorkOrderMapper.getWorkOrderDailyPlans */
+		select
+		    wwpm.plant_cd
+		    , plant.code_name as plant_name
+		    , wwpm.work_plan_id
+		    , wwpm.work_order_no
+		    , wwpm.work_plan_name
+		    , wwpw.work_plan_work_id
+		    , wwpw.work_plan_work_name
+		    , wwpw.sort_order
+		    , wwpm.equipment_cd
+		    , me.equipment_no
+		    , me.equipment_name
+		    , wwpw.work_opr_type_cd
+		    , scm.code_name as work_opr_type_name
+		    , wwpw.work_start_dt
+		    , wwpw.work_end_dt
+		    , case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
+		    , wwpw.workpermit_types
+		    , wwpw.sop_work_permit_id
+		    , wwpw.work_risk_factors
+		    , wwpw.vendor_cd
+		    , mv.vendor_name
+		    , wwpw.vendor_worker_cnt
+		    , wwpm.wo_work_plan_step_cd
+		    , code2.code_name as wo_work_plan_step_name
+		  from wod_work_plan_mst wwpm 
+		 inner join wod_work_plan_work wwpw
+		    on wwpm.work_plan_id = wwpw.work_plan_id 
+		 inner join sys_code_mst plant 
+		    on wwpm.plant_cd = plant.code 
+		   and plant.code_grp_cd = 'PLANT_CD'
+		 inner join sys_code_mst scm
+		    on wwpw.work_opr_type_cd = scm.code
+		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		 inner join sys_code_mst code2 
+		    on wwpm.wo_work_plan_step_cd = code2.code 
+		   and code2.code_grp_cd = 'WO_WORK_PLAN_STEP_CD'
+		 left outer join mdm_vendor mv
+		    on wwpw.vendor_cd = mv.vendor_cd
+		 left outer join mdm_equipment me 
+		    on wwpm.equipment_cd = me.equipment_cd
+        <where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and wwpm.plant_cd in 
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
+        <if test='workDeptCd != null and !"".equals(workDeptCd)'>
+            and wwpm.work_dept_cd = #{workDeptCd}
+        </if>
+        <if test='reqDeptCd != null and !"".equals(reqDeptCd)'>
+            and wwpm.req_dept_cd = #{reqDeptCd}
+        </if>
+        <if test='woWorkPlanStepCd != null and !"".equals(woWorkPlanStepCd)'>
+        	and wwpm.wo_work_plan_step_cd = #{woWorkPlanStepCd}
+        </if>
+        <if test='plantDts != null and plantDts.length > 0 and plantDts[0] != null and plantDts[1] != null'>
+          and (wwpm.plan_start_dt between 
+          <foreach collection="plantDts" item="plantDt" index= "index">
+            <if test='0 eq index'>
+              #{plantDt}
+            </if>
+            <if test='1 eq index'>
+              and #{plantDt}
+            </if>
+          </foreach> or wwpm.plan_start_dt is null)
+          
+        </if>
+        </where>
+		 order by wwpm.plant_cd, wwpm.work_plan_id, wwpw.sort_order
+    </select>
+    
     <select id="getWorkOrderPlanByRequest" resultType="com.psm.boot.wod.model.WorkOrderPlanModel">
         /* WorkOrderMapper.getWorkOrderPlanByRequest */
 		select
@@ -519,7 +594,8 @@
     <select id="getWorkOrderPlanInnerWorkers" resultType="com.psm.boot.wod.model.WorkOrderPlanInnerWorkerModel">
         /* WorkOrderMapper.getWorkOrderPlanInnerWorkers */
 		select
-		    wwpiw.work_plan_work_id
+			wwpiw.work_plan_id
+		    , wwpiw.work_plan_work_id
 		    , wwpiw.user_id as work_user_id
 		    , mu.user_name as work_user_name
 		    , mu.dept_cd as work_dept_cd
@@ -536,11 +612,13 @@
 		/* WorkOrderMapper.saveWorkOrderPlanInnerWork */
 		insert into wod_work_plan_inner_worker
 		(
-		    work_plan_work_id
+			work_plan_id
+		    , work_plan_work_id
 		    , user_id
 		)
 		 values (
-		    #{workPlanWorkId}
+		    #{workPlanId}
+		    , #{workPlanWorkId}
 		    , #{workUserId}
 		)
 	</insert>

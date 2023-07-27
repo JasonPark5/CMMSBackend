@@ -27,4 +27,5 @@ public class WorkOrderCriteria extends ParamModel {
 	public String wodWorkPlanToolId;
 	public String reqDeptCd;
 	public String workResultBreakdownId;
+	public String userId;
 }
