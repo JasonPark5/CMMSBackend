@@ -343,6 +343,7 @@
               ,fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,#{lang}) as approval_status_name
               -- [E]결재현황확인용 값
               ,DATE_FORMAT(si.reg_dt, '%Y-%m-%d') as reg_dt_str
+              , fn_GetImprTooltipContents_one(si.relation_table_key, si.ibm_task_type_cd, si.sop_improvement_id) as ibm_tooltip
           FROM sop_improvement si
          INNER JOIN sys_code_mst plant ON si.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
          INNER JOIN sys_code_mst ibmClass ON si.ibm_class_cd = ibmClass.code AND ibmClass.code_grp_cd = 'IBM_CLASS_CD'
