@@ -44,7 +44,9 @@ public class AuthMenuModel extends BaseModel {
 	private String deptWriteFlag;
 	
 	private boolean editableFlag;
-	
+
+	private String mobileFavoriteFlag;
+
 	// 메뉴용 json 변환
     private List<AuthMenuModel> nodes = new ArrayList<>() ;
     public AuthMenuModel() {
