@@ -122,7 +122,8 @@
 			, mm.menu_icon 
 			, mm.sort_order 
 			, mm.use_flag 
-			, mm.manual_flag 
+			, mm.manual_flag
+			, case when mof.sys_menu_id is null then 'N' else 'Y' end mobile_favorite_flag
         <if test='"N".equals(loginFlag)'>
 			, sm.sys_auth_grp_id
 			, case when sm.sys_auth_grp_id is null then true else false end as editable_flag
@@ -256,6 +257,9 @@
 			  group by sys_menu_id
 		  ) sm
 		    on mm.sys_menu_id = sm.sys_menu_id
+		left outer join (
+			select syfm.sys_menu_id from mdm_user su inner join sys_user_favorites_mobile syfm on su.user_id = syfm.user_id where  su.emp_no = #{empNo}
+		 ) mof on mm.sys_menu_id = mof.sys_menu_id
 		 where mm.use_flag = 'Y'
            and IFNULL(mm.partner_flag, '') != 'Y'
 		 
