@@ -120,10 +120,11 @@
 		    , wwr.remark
 		    , wwr.wo_work_req_step_cd
 		    , wwr.cost_center_cd
-		    , emergency_flag
-		    , emergency_reason
-		    , moc_id
-		    , moc_name
+		    , wwr.emergency_flag
+		    , wwr.emergency_reason
+		    , wwr.moc_id
+		    , wwr.moc_name
+		    , wwr.refusal_reason
 			-- [S]결재현황확인용 값
 			, appr.sys_approval_request_id
 			, appr.approval_type_cd
@@ -173,6 +174,7 @@
 		    , moc_id
 		    , moc_name
 		    , cost_center_cd
+		    , refusal_reason
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -193,6 +195,7 @@
 		    , #{mocId}
 		    , #{mocName}
 		    , #{costCenterCd}
+		    , #{refusalReason}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -213,6 +216,7 @@
 		    , moc_id = #{mocId}
 		    , moc_name = #{mocName}
 		    , cost_center_cd = #{costCenterCd}
+		    , refusal_reason = #{refusalReason}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where wo_request_id = #{woRequestId}

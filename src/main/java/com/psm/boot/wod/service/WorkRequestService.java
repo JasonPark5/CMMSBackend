@@ -21,15 +21,29 @@ public class WorkRequestService {
 		return workRequestMapper.getWorkRequests(defaultParam);
     }
     public WorkRequestModel getWorkRequest(WorkRequestCriteria defaultParam) throws Exception {
-		return workRequestMapper.getWorkRequest(defaultParam);
+    	WorkRequestModel model = workRequestMapper.getWorkRequest(defaultParam);
+    	model.setDeptList(workRequestMapper.getWorkRequestDepts(defaultParam));
+		return model;
     }
 	@Transactional
 	public void insertWorkRequest(WorkRequestModel model) throws Exception {
 		workRequestMapper.insertWorkRequest(model);
+		for (WorkRequestDeptModel dom : model.getDeptList()) {
+			if (dom.getEditFlag().equals("C")) {
+				dom.setWoRequestId(model.getWoRequestId());
+				workRequestMapper.insertWorkRequestDept(dom);
+			}
+		}
 	}	
 	@Transactional
 	public void updateWorkRequest(WorkRequestModel model) throws Exception {
 		workRequestMapper.updateWorkRequest(model);
+		for (WorkRequestDeptModel dom : model.getDeptList()) {
+			if (dom.getEditFlag().equals("C")) {
+				dom.setWoRequestId(model.getWoRequestId());
+				workRequestMapper.insertWorkRequestDept(dom);
+			}
+		}
 	}	
 	@Transactional
 	public int deleteWorkRequest(String woRequestId) throws Exception {

@@ -1,5 +1,7 @@
 package com.psm.boot.wod.model;
 
+import java.util.List;
+
 import com.psm.boot.base.model.BaseModel;
 
 import lombok.Data;
@@ -55,4 +57,8 @@ public class WorkRequestModel extends BaseModel {
 	private String emergencyReason;
 	private String mocId;
 	private String mocName;
+	
+	private String refusalReason;
+	
+	private List<WorkRequestDeptModel> deptList;
 }
