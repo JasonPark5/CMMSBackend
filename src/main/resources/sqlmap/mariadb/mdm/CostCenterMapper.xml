@@ -7,6 +7,7 @@
 		    mcc.plant_cd
 		    , scm.code_name as plant_name
 		    , mcc.cost_center_cd
+		    , mcc.cost_center_no
 		    , mcc.cost_center_name
 		    , mcc.maintenance_flag
 		    , mcc.purchase_flag
@@ -42,6 +43,7 @@
 		select
 		    plant_cd
 		    , cost_center_cd
+		    , cost_center_no
 		    , cost_center_name
 		    , maintenance_flag
 		    , purchase_flag
@@ -58,6 +60,7 @@
 		(
 		    plant_cd
 		    , cost_center_cd
+		    , cost_center_no
 		    , cost_center_name
 		    , maintenance_flag
 		    , purchase_flag
@@ -68,6 +71,7 @@
 		 values (
 		    #{plantCd}
 		    , #{costCenterCd}
+		    , #{costCenterNo}
 		    , #{costCenterName}
 		    , #{maintenanceFlag}
 		    , #{purchaseFlag}
@@ -79,7 +83,8 @@
 	<update id="updateCostCenter">
         /* CostCenterMapper.updateCostCenter */
 		update mdm_cost_center
-		   set cost_center_name = #{costCenterName}
+		   set cost_center_no = #{costCenterNo}
+		    , cost_center_name = #{costCenterName}
 		    , maintenance_flag = #{maintenanceFlag}
 		    , purchase_flag = #{purchaseFlag}
 		    , plant_cd = #{plantCd}

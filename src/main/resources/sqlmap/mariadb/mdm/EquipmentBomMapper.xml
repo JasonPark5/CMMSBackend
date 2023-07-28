@@ -15,10 +15,15 @@
 		    , meb.equipment_bom_conn_cd
 		    , meb.up_equipment_bom_cd
 		    , meb.use_flag
+		    , meb.unit
 		    , meb.sort_order
+		    , mm.material_unit_cd
+		    , fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
 		  from mdm_equipment_bom meb
 		 inner join mdm_equipment me 
 		    on meb.equipment_cd = me.equipment_cd 
+		 left outer join mdm_material mm 
+		    on meb.equipment_bom_conn_cd = mm.material_cd 
         where meb.use_flag = 'Y'
         <if test='equipmentCd != null and !"".equals(equipmentCd)'>
           and meb.equipment_cd = #{equipmentCd}
@@ -35,17 +40,21 @@
     <select id="getEquipmentBom" resultType="com.psm.boot.mdm.model.EquipmentBomModel">
         /* EquipmentBomMapper.getEquipmentBom */
 		select
-		    plant_cd
-		    , equipment_bom_cd
-		    , equipment_cd
-		    , equipment_bom_type_cd
-		    , equipment_bom_name
-		    , equipment_bom_conn_cd
-		    , up_equipment_bom_cd
-		    , use_flag
-		    , sort_order
-		  from mdm_equipment_bom
-         where equipment_bom_cd = #{equipmentBomCd}
+		    meb.plant_cd
+		    , meb.equipment_bom_cd
+		    , meb.equipment_cd
+		    , meb.equipment_bom_type_cd
+		    , meb.equipment_bom_name
+		    , meb.equipment_bom_conn_cd
+		    , meb.up_equipment_bom_cd
+		    , meb.unit
+		    , meb.use_flag
+		    , meb.sort_order
+		    , mm.material_unit_cd
+		  from mdm_equipment_bom meb
+		 left outer join mdm_material mm 
+		    on meb.equipment_bom_conn_cd = mm.material_cd 
+         where meb.equipment_bom_cd = #{equipmentBomCd}
     </select>
 	<insert id="insertEquipmentBom">
 		/* EquipmentBomMapper.insertEquipmentBom */
@@ -61,6 +70,7 @@
 		    , equipment_bom_name
 		    , equipment_bom_conn_cd
 		    , up_equipment_bom_cd
+		    , unit
 		    , use_flag
 		    , sort_order
 		    , reg_user_id
@@ -74,6 +84,7 @@
 		    , #{equipmentBomName}
 		    , #{equipmentBomConnCd}
 		    , #{upEquipmentBomCd}
+		    , #{unit}
 		    , 'Y'
 		    , #{sortOrder}
 		    , #{regUserId}
@@ -87,6 +98,7 @@
 		    , equipment_bom_name = #{equipmentBomName}
 		    , equipment_bom_conn_cd = #{equipmentBomConnCd}
 		    , up_equipment_bom_cd = #{upEquipmentBomCd}
+		    , unit = #{unit}
 		    , sort_order = #{sortOrder}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}

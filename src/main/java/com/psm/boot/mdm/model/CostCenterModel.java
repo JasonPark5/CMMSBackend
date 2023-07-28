@@ -12,6 +12,7 @@ public class CostCenterModel extends BaseModel {
 
 	// 코스트센터 일련번호
 	private String costCenterCd;
+	private String costCenterNo;
 
 	// 코스트센터 명
 	private String costCenterName;

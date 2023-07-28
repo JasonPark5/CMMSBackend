@@ -14,6 +14,7 @@ public class MaterialModel extends BaseModel {
 
 	// 정비자재 일련번호
 	private String materialCd;
+	private String materialNo;
 
 	// 정비자재명
 	private String materialName;

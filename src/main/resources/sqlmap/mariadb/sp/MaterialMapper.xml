@@ -7,6 +7,7 @@
 		    mm.plant_cd
             ,plant.code_name as plant_name
 		    , mm.material_cd
+		    , mm.material_no
 		    , mm.material_name
 		    , mm.material_unit_cd
 		    , fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
@@ -47,6 +48,7 @@
 		select
 		    plant_cd
 		    , material_cd
+		    , material_no
 		    , material_name
 		    , material_unit_cd
 		    , material_standard
@@ -70,6 +72,7 @@
 		(
 		    plant_cd
 		    , material_cd
+		    , material_no
 		    , material_name
 		    , material_unit_cd
 		    , material_standard
@@ -87,6 +90,7 @@
 		 values (
 		    #{plantCd}
 		    , #{materialCd}
+		    , #{materialNo}
 		    , #{materialName}
 		    , #{materialUnitCd}
 		    , #{materialStandard}
@@ -105,7 +109,8 @@
 	<update id="updateMaterial">
 		/* MaterialMapper.updateMaterial */
 		update mdm_material
-		   set material_name = #{materialName}
+		   set material_no = #{materialNo}
+		    , material_name = #{materialName}
 		    , material_unit_cd = #{materialUnitCd}
 		    , material_standard = #{materialStandard}
 		    , material_quality = #{materialQuality}
@@ -359,6 +364,7 @@
 		    mci.conduct_id
 		    , mci.conduct_item_id
 		    , mci.material_cd
+		    , mm.material_no
 		    , mm.material_name
 		    , mm.material_unit_cd
 		    , fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
@@ -438,6 +444,7 @@
             , plant.code_name as plant_name
 		    , fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
 			, mm.material_cd 
+			, mm.material_no 
 			, mm.material_name 
 			, mm.material_unit_cd 
 			, ios.inout_type
