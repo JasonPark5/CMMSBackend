@@ -12,6 +12,7 @@
 		    , code1.code_name as equip_grade_name
 		    , me.equipment_cd
 		    , me.equipment_no
+		    , me.equipment_num
 		    , me.equipment_name
 		    , me.management_depts
 		    , fn_GetSplitName('RELATED_DEPT',me.management_depts) as management_dept_name
@@ -123,6 +124,7 @@
 			, fn_GetCommCdNm('MDM_EQUIP_GRADE_CD',ranks.grade,#{lang}) as equip_grade_name
 			, me.equipment_cd
 		    , me.equipment_no
+		    , me.equipment_num
 		    , me.equipment_name
 		    , me.sub_process_cd
 		    , mp.process_name 
@@ -188,6 +190,7 @@
 		    , equipment_type_cd
 		    , equipment_cd
 		    , equipment_no
+		    , equipment_num
 		    , equipment_name
 		    , sub_process_cd
 		    , management_depts
@@ -223,6 +226,7 @@
 		    , #{equipmentTypeCd}
 		    , #{equipmentCd}
 		    , #{equipmentNo}
+		    , #{equipmentNum}
 		    , #{equipmentName}
 		    , #{subProcessCd}
 		    , #{managementDepts}
@@ -259,6 +263,7 @@
 		update mdm_equipment
 		   set equipment_type_cd = #{equipmentTypeCd}
 		    , equipment_no = #{equipmentNo}
+		    , equipment_num = #{equipmentNum}
 		    , equipment_name = #{equipmentName}
 		    , sub_process_cd = #{subProcessCd}
 		    , management_depts = #{managementDepts}

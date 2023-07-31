@@ -13,6 +13,7 @@ public class MaterialConductItemModel extends BaseModel {
 
 	// 정비자재 일련번호
 	private String materialCd;
+	private String materialNo;
 	private String materialName;
 
 	// 실사일

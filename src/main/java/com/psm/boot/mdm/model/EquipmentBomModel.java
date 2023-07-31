@@ -29,10 +29,14 @@ public class EquipmentBomModel extends BaseModel {
 
 	// BOM 연결코드(설비/자재)
 	private String equipmentBomConnCd;
+	
+	private String materialUnitCd;
+	private String materialUnitName;
 
 	// 사용여부
 	private String useFlag;
 
-	// 순번
+	// 항목번호
 	private int sortOrder;
+	private int unit;
 }

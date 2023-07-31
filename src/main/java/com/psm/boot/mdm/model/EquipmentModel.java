@@ -23,6 +23,7 @@ public class EquipmentModel extends BaseModel {
 	// 설비코드
 	private String equipmentCd;
 	private String equipmentNo;
+	private String equipmentNum;
 
 	// 설비명
 	private String equipmentName;
