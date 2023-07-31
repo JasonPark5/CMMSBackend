@@ -19,6 +19,7 @@ public interface EquipmentPlanMapper {
     List<EquipmentPlanModel> getAnnaul(EquipmentInspectionCriteria defaultParam) throws Exception;
     List<EquipmentPlanModel> getPlans(EquipmentInspectionCriteria defaultParam) throws Exception;
     EquipmentPlanModel getPlan(EquipmentInspectionCriteria defaultParam) throws Exception;
+    EquipmentPlanModel getFindPlan(EquipmentInspectionCriteria defaultParam) throws Exception;
     int insertPlan(EquipmentPlanModel equipmentPlan) throws Exception;
     int updatePlan(EquipmentPlanModel equipmentPlan) throws Exception;
     int updateRecentDateEquipment(EquipmentPlanModel equipmentPlan) throws Exception;

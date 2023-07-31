@@ -525,6 +525,36 @@
         </where>
     </select>
 
+    <select id="getFindPlan" resultType="com.psm.boot.min.model.EquipmentPlanModel">
+        /* EquipmentPlanMapper.getFindPlan */
+        select
+            mec.min_equipment_check_id
+            , mec.plant_cd
+            , mec.equipment_cd
+            , me.equipment_name
+            , CONCAT(me.equipment_name, '(', me.equipment_no, ')')  as equipment_cd_name
+            , mec.equipment_type_cd
+            , met.equipment_type_name
+            , mec.check_dept_cd
+            , mec.check_schedule_date
+            , mec.check_schedule_user_id
+            , mec.check_user_id
+            , mec.check_date
+        from min_equipment_check mec
+        INNER JOIN mdm_equipment me ON me.equipment_cd = mec.equipment_cd
+        INNER JOIN mdm_equipment_type met ON me.equipment_type_cd = met.equipment_type_cd
+        <where>
+            <if test='checkDate != null and !"".equals(checkDate)'>
+                AND (mec.check_schedule_date = #{checkDate}
+                            or mec.check_date = #{checkDate})
+            </if>
+            <if test='equipmentCd != null and !"".equals(equipmentCd)'>
+                AND mec.equipment_cd = #{equipmentCd}
+            </if>
+        </where>
+        limit 1;
+    </select>
+
     <insert id="insertPlan" parameterType="com.psm.boot.min.model.EquipmentPlanModel">
         /* EquipmentPlanMapper.insertPlan */
         <selectKey keyProperty="minEquipmentCheckId" resultType="String" order="BEFORE">

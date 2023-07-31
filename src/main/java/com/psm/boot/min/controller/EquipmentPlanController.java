@@ -89,6 +89,17 @@ public class EquipmentPlanController {
         return ResponseEntity.ok(equipmentPlanService.getPlan(defaultParam, minEquipmentCheckId));
     }
 
+
+    /**
+     * 설비점검계획 qr스캔 -> 금일 기준 key 찾기
+     * @param defaultParam
+     * @return
+     */
+    @GetMapping(value="/plan/find")
+    public ResponseEntity<EquipmentPlanModel> getFindPlan(@ModelAttribute EquipmentInspectionCriteria defaultParam) throws Exception {
+        return ResponseEntity.ok(equipmentPlanService.getFindPlan(defaultParam));
+    }
+
     /**
      * 설비점검계획 등록
      * @param equipmentPlans
@@ -371,4 +382,5 @@ public class EquipmentPlanController {
     public ResponseEntity<String[]> LunarArray(@PathVariable("year") String year) throws Exception {
         return ResponseEntity.ok(equipmentPlanService.LunarArray(year));
     }
+
 }

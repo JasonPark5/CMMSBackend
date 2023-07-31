@@ -148,6 +148,10 @@ public class EquipmentPlanService {
         return equipmentPlan;
     }
 
+    public EquipmentPlanModel getFindPlan(EquipmentInspectionCriteria defaultParam) throws Exception {
+        return equipmentPlanMapper.getFindPlan(defaultParam);
+    }
+
     public int insertPlan(List<EquipmentPlanModel> equipmentPlans) throws Exception {
         int result = 0;
         if (CollectionUtils.isNotEmpty(equipmentPlans)) {

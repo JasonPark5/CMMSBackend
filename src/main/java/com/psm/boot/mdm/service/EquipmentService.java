@@ -36,10 +36,12 @@ public class EquipmentService {
 		return equipmentMapper.getEquipments(defaultParam);
     }
     public EquipmentModel getEquipment(EquipmentCriteria defaultParam) throws Exception {
-    	EquipmentModel _model = equipmentMapper.getEquipment(defaultParam); 
-    	Map<String, Object> criteria = new HashMap<String, Object>();
-    	criteria.put("defaultParam", _model.getSubProcessCd().split(","));
-    	_model.setProcessCds(processMapper.getProcessByCodeNames(criteria));
+    	EquipmentModel _model = equipmentMapper.getEquipment(defaultParam);
+		if (_model != null) {
+			Map<String, Object> criteria = new HashMap<String, Object>();
+			criteria.put("defaultParam", _model.getSubProcessCd().split(","));
+			_model.setProcessCds(processMapper.getProcessByCodeNames(criteria));
+		}
 		return _model;
     }
     public int checkEquipment(EquipmentCriteria defaultParam, String equipmentNo) throws Exception {

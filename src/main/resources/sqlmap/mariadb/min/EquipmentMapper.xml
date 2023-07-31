@@ -33,7 +33,9 @@
 		    , me.cm_flag
 		    , me.oper_flag
 		    , me.hazardous_flag
-		    , me.recent_inspection_date
+			, (select max(m.check_date) from min_equipment_check m
+				where m.equipment_cd = me.equipment_cd
+			  ) as recent_inspection_date
 			, me.recent_self_date
 		    , me.outsourcing_vendor
 		    , me.cost_center_cd
@@ -138,6 +140,7 @@
 		    , me.law_equipment_flag
 		    , me.amount
 		    , me.inspection_cycle_cd
+			, code4.code_name  as inspection_cycle_name
 		    , me.pm_cycle_cd
 		    , me.self_cycle_cd
 		    , fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.pm_cycle_cd,#{lang}) as pm_cycle_name
@@ -147,15 +150,18 @@
 		    , me.predictive_flag
 		    , me.cm_flag
 		    , me.oper_flag
-		    , me.recent_inspection_date
+			, (select max(m.check_date) from min_equipment_check m
+				where m.equipment_cd = me.equipment_cd
+			  ) as recent_inspection_date
 		    , me.outsourcing_vendor
 		    , me.cost_center_cd
           FROM mdm_equipment me
          INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
          INNER JOIN mdm_equipment_type eqt ON eqt.equipment_type_cd = me.equipment_type_cd
+		 LEFT OUTER JOIN sys_code_mst code4 ON me.inspection_cycle_cd = code4.code AND code4.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
          LEFT OUTER JOIN (select rk.equipment_cd,rk.plant_cd, rk.grade from mdm_equipment_rank rk inner join (
-       select plant_cd, equipment_cd, max(record_no) record_no from mdm_equipment_rank group by plant_cd, equipment_cd ) rd
-       on rk.plant_cd = rd.plant_cd and rk.equipment_cd = rd.equipment_cd and rk.record_no = rd.record_no) ranks ON ranks.equipment_cd = me.equipment_cd and me.plant_cd = ranks.plant_cd
+		   select plant_cd, equipment_cd, max(record_no) record_no from mdm_equipment_rank group by plant_cd, equipment_cd ) rd
+		   on rk.plant_cd = rd.plant_cd and rk.equipment_cd = rd.equipment_cd and rk.record_no = rd.record_no) ranks ON ranks.equipment_cd = me.equipment_cd and me.plant_cd = ranks.plant_cd
          LEFT OUTER JOIN mdm_process mp on me.sub_process_cd = mp.process_cd 
         where me.equipment_cd = #{equipmentCd}
         <if test='plantCd != null and !"".equals(plantCd)'>
