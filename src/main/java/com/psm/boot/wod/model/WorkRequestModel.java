@@ -59,6 +59,7 @@ public class WorkRequestModel extends BaseModel {
 	private String mocName;
 	
 	private String refusalReason;
-	
+	private String companionFlag;
+
 	private List<WorkRequestDeptModel> deptList;
 }

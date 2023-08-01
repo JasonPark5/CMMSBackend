@@ -125,6 +125,7 @@
 		    , wwr.moc_id
 		    , wwr.moc_name
 		    , wwr.refusal_reason
+		    , wwr.companion_flag
 			-- [S]결재현황확인용 값
 			, appr.sys_approval_request_id
 			, appr.approval_type_cd
@@ -175,6 +176,7 @@
 		    , moc_name
 		    , cost_center_cd
 		    , refusal_reason
+		    , companion_flag
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -196,6 +198,7 @@
 		    , #{mocName}
 		    , #{costCenterCd}
 		    , #{refusalReason}
+		    , 'N'
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -216,7 +219,6 @@
 		    , moc_id = #{mocId}
 		    , moc_name = #{mocName}
 		    , cost_center_cd = #{costCenterCd}
-		    , refusal_reason = #{refusalReason}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where wo_request_id = #{woRequestId}

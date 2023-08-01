@@ -139,6 +139,7 @@
 		    , approval_dt
 		    , approval_status_cd
 		    , electron_signature
+			, return_reason
 		)
 		 values (
 		    #{sysApprovalRequestId}
@@ -148,6 +149,7 @@
 		    , #{approvalDt}
 		    , #{approvalStatusCd}
 		    , #{electronSignature}
+			, #{returnReason}
 		)
 	</insert>
 	
@@ -175,7 +177,16 @@
 		 where sar.sys_approval_request_id = #{sysApprovalRequestId}
 		 order by sal.approval_line_no
 	</select>
-	
+
+	<select id="getLastLineCount" resultType="int">
+		/* ApprovalMapper.getLastLineCount */
+		select
+		    max(sal.approval_line_no)
+		from sys_approval_request sar
+		inner join sys_approval_line sal on sar.sys_approval_request_id  = sal.sys_approval_request_id
+		where sar.sys_approval_request_id = #{sysApprovalRequestId}
+	</select>
+
 	<select id="getApprovalListByTodo" resultType="com.psm.boot.sys.model.ApprovalListModel">
 		/* ApprovalMapper.getApprovalListByTodo */
 		select

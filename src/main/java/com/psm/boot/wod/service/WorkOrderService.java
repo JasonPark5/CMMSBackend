@@ -3,6 +3,10 @@ package com.psm.boot.wod.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.psm.boot.sys.controller.ApprovalCriteria;
+import com.psm.boot.sys.mapper.ApprovalMapper;
+import com.psm.boot.sys.model.ApprovalLineModel;
+import com.psm.boot.sys.model.ApprovalRequestModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +26,8 @@ import com.psm.boot.wod.model.WorkOrderPlanWorkModel;
 public class WorkOrderService {
 	@Autowired
 	private WorkOrderMapper workOrderMapper;
+	@Autowired
+	private ApprovalMapper approvalMapper;
 
 	// 일일작업계획 목록
     public List<WorkOrderDailyPlanModel> getWorkOrderDailyPlans(WorkOrderCriteria defaultParam) throws Exception {
@@ -42,8 +48,27 @@ public class WorkOrderService {
 	// 작업취소
 	@Transactional
 	public void updateWorkOrderPlanCancel(WorkOrderPlanModel model) throws Exception {
+		ApprovalCriteria defaultParam = new ApprovalCriteria();
+		defaultParam.setSysApprovalRequestId(model.getSysApprovalRequestId());
+		ApprovalRequestModel approvalRequestModel = new ApprovalRequestModel();
+		approvalRequestModel.setApprovalStatusCd("ASC0000002"); // 반려
+		approvalRequestModel.setSysApprovalRequestId(model.getSysApprovalRequestId());
+		approvalMapper.updateApprovalRequest(approvalRequestModel);
+
+		int lastLineNo = approvalMapper.getLastLineCount(defaultParam);
+		ApprovalLineModel lineModel = new ApprovalLineModel();
+		lineModel.setSysApprovalRequestId(model.getSysApprovalRequestId());
+		lineModel.setApprovalLineNo(lastLineNo + 1);
+		lineModel.setApprovalKindCd("AKC0000011"); // 요청승인
+		lineModel.setApprovalUserId(model.getChgUserId());
+		lineModel.setApprovalDt(model.getChgDt());
+	  	lineModel.setApprovalStatusCd("ASC0000002"); // 반려
+	  	lineModel.setReturnReason(model.getRefusalReason()); // 반려사유
+
+	  	approvalMapper.insertApprovalLine(lineModel);
+
 		workOrderMapper.updateWorkOrderPlanCancel(model);
-	}	
+	}
 	// 작업계획
     public List<WorkOrderPlanModel> getWorkOrderPlans(WorkOrderCriteria defaultParam) throws Exception {
 		return workOrderMapper.getWorkOrderPlans(defaultParam);

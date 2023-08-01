@@ -33,6 +33,7 @@ public interface ApprovalMapper {
 
 	// 결재이력
 	List<ApprovalLineModel> getApprovalLines(ApprovalCriteria defaultParam) throws Exception;
+	int getLastLineCount(ApprovalCriteria defaultParam) throws Exception;
 
 	// 결재목록-결재할문서
 	List<ApprovalListModel> getApprovalListByTodo(ApprovalCriteria defaultParam) throws Exception;
