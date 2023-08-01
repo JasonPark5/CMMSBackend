@@ -4,6 +4,8 @@ import com.psm.boot.base.model.BaseModel;
 
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 public class WorkOrderPlanModel extends BaseModel {
 	// 사업장코드
@@ -98,4 +100,8 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String otherWorkPlanId;
 	
 	private String refusalReason;
+
+	private String companionFlag;
+
+	private List<WorkOrderPlanEquipModel> equipList;
 }
