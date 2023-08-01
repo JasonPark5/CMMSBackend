@@ -14,6 +14,7 @@ public class WorkOrderResultModel extends BaseModel {
 	private String workResultId;
 
 	// 작업계획 일련번호
+	private String preWorkPlanId;
 	private String workPlanId;
 
 	// 작업지시번호

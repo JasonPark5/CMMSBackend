@@ -199,6 +199,13 @@ public class WorkOrderService {
 		model.setPlanStartDt(model.getPlanDts()[0]);
 		model.setPlanEndDt(model.getPlanDts()[1]);
 		workOrderMapper.insertWorkOrderPlan(model);
+		if (model.getEquipList().size() > 0) {
+			List<WorkOrderPlanEquipModel> _equip = model.getEquipList();
+			for(WorkOrderPlanEquipModel dom: _equip) {
+				dom.setWorkPlanId(model.getWorkPlanId());
+				workOrderMapper.insertWorkOrderPlanEquip(dom);
+			}
+		}
 	}	
 	@Transactional
 	public void updateWorkOrderPlan(WorkOrderPlanModel model) throws Exception {

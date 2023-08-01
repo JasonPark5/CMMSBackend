@@ -1,5 +1,7 @@
 package com.psm.boot.wod.model;
 
+import java.util.List;
+
 import com.psm.boot.base.model.BaseModel;
 
 import lombok.Data;
@@ -11,8 +13,10 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String plantName;
 	
 	private String woWorkReqStepCd;
+	private String preWoWorkPlanStepCd;
 
 	// 작업지시번호
+	private String preWorkPlanId;
 	private String workPlanId;
 	private String workOrderNo;
 
@@ -94,4 +98,6 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String otherWorkPlanId;
 	
 	private String refusalReason;
+	
+	private List<WorkOrderPlanEquipModel> equipList;
 }
