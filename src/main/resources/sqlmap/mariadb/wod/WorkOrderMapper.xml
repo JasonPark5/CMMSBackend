@@ -537,6 +537,7 @@
 		    , work_risk_factors
 		    , vendor_cd
 		    , vendor_worker_cnt
+		    , work_holiday_flag
 		  from wod_work_plan_work
 		 where work_plan_id = #{workPlanId}
 		   and work_plan_work_id = #{workPlanWorkId}
@@ -560,6 +561,7 @@
 		    , work_risk_factors
 		    , vendor_cd
 		    , vendor_worker_cnt
+		    , work_holiday_flag
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -576,6 +578,7 @@
 		    , #{workRiskFactors}
 		    , #{vendorCd}
 		    , #{vendorWorkerCnt}
+		    , #{workHolidayFlag}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -593,6 +596,7 @@
 		    , work_risk_factors = #{workRiskFactors}
 		    , vendor_cd = #{vendorCd}
 		    , vendor_worker_cnt = #{vendorWorkerCnt}
+		    , work_holiday_flag = #{workHolidayFlag}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where work_plan_id = #{workPlanId}
