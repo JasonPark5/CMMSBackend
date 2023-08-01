@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sys.mapper.HolidayMapper">
+	<select id="getHolidays" resultType="com.psm.boot.sys.model.HolidayModel">
+		/* HolidayMapper.getHolidays */
+		select
+		    sys_holiday_id
+		    , holiday_name
+		    , holiday_dt
+		    , holiday_flag
+		  from sys_holiday
+		 <where>
+         <if test='holidayFlag != null and !"".equals(holidayFlag)'>
+            and holiday_flag = #{holidayFlag}
+         </if>
+         <if test='year != null and !"".equals(year)'>
+            and holiday_dt like concat(#{year}, '%') 
+         </if>
+         </where>
+		  order by holiday_dt
+	</select>
+	<insert id="insertHoliday">
+		/* HolidayMapper.insertHoliday */
+        <selectKey keyProperty= "sysHolidayId" resultType= "String" order= "BEFORE">
+        	SELECT seq_nextval('SYS_HOLIDAY_ID')
+        </selectKey>
+		insert into sys_holiday
+		(
+		    sys_holiday_id
+		    , holiday_name
+		    , holiday_dt
+		    , holiday_flag
+		)
+		 values (
+		    #{sysHolidayId}
+		    , #{holidayName}
+		    , #{holidayDt}
+		    , #{holidayFlag}
+		)
+	</insert>
+	<update id="updateHoliday">
+		/* HolidayMapper.updateHoliday */
+		update sys_holiday
+		   set holiday_name = #{holidayName}
+		    , holiday_dt = #{holidayDt}
+		where sys_holiday_id = #{sysHolidayId}
+	</update>
+	<delete id="deleteHoliday">
+		/* HolidayMapper.deleteHoliday */
+		delete from sys_holiday
+		where sys_holiday_id = #{sysHolidayId}
+	</delete>
+</mapper>

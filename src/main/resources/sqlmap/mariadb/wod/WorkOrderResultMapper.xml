@@ -55,6 +55,7 @@
 		    , work_risk_factors
 		    , vendor_cd
 		    , vendor_worker_cnt
+		    , work_holiday_flag
 		  from wod_work_plan_work
 		 where work_plan_id = #{workPlanId}
 	</select>
@@ -294,6 +295,7 @@
 		    , wwpw.work_risk_factors
 		    , wwpw.vendor_cd
 		    , wwpw.vendor_worker_cnt
+		    , wwpw.work_holiday_flag
 		  from wod_work_result_work wwpw
 		 inner join sys_code_mst scm
 		    on wwpw.work_opr_type_cd = scm.code
@@ -316,6 +318,7 @@
 		    , work_risk_factors
 		    , vendor_cd
 		    , vendor_worker_cnt
+		    , work_holiday_flag
 		  from wod_work_result_work
 		 where work_result_id = #{workResultId}
 		   and work_result_work_id = #{workResultWorkId}
@@ -339,6 +342,7 @@
 		    , work_risk_factors
 		    , vendor_cd
 		    , vendor_worker_cnt
+		    , work_holiday_flag
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -355,6 +359,7 @@
 		    , #{workRiskFactors}
 		    , #{vendorCd}
 		    , #{vendorWorkerCnt}
+		    , #{workHolidayFlag}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -372,6 +377,7 @@
 		    , work_risk_factors = #{workRiskFactors}
 		    , vendor_cd = #{vendorCd}
 		    , vendor_worker_cnt = #{vendorWorkerCnt}
+		    , work_holiday_flag = #{workHolidayFlag}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where work_result_id = #{workResultId}

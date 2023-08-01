@@ -46,6 +46,10 @@ public class WorkOrderPlanWorkModel extends BaseModel {
 	// 협력업체
 	private String vendorCd;
 
+	private String workHolidayFlag;
+	
+	
+
 	// 협력업체 작업인원
 	private int vendorWorkerCnt;
 	
