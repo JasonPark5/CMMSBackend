@@ -404,13 +404,14 @@
 	</update>
 	<update id="updateWorkOrderPlanCancel">
 		/* WorkOrderMapper.updateWorkOrderPlanCancel */
-		update wod_work_plan_mst
-		   set wo_work_plan_step_cd = #{woWorkPlanStepCd}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
+		delete from wod_work_plan_equip
+		 where work_plan_id = #{workPlanId};
+		delete from wod_work_plan_mst
 		 where work_plan_id = #{workPlanId};
 		update wod_work_request
-		   set chg_user_id = #{chgUserId}
+		   set wo_work_req_step_cd = #{woWorkReqStepCd}
+		   , chg_user_id = #{chgUserId}
+		   , refusal_reason = #{refusalReason}
 		   , chg_dt = #{chgDt}
 		 where wo_request_id = #{woRequestId};
 	</update>

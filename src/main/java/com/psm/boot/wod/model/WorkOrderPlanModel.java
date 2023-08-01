@@ -9,6 +9,8 @@ public class WorkOrderPlanModel extends BaseModel {
 	// 사업장코드
 	private String plantCd;
 	private String plantName;
+	
+	private String woWorkReqStepCd;
 
 	// 작업지시번호
 	private String workPlanId;
@@ -90,4 +92,6 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String copyFlag;
 	
 	private String otherWorkPlanId;
+	
+	private String refusalReason;
 }

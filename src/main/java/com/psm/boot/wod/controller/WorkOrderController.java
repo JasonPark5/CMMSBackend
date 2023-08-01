@@ -60,7 +60,7 @@ public class WorkOrderController {
 		return ResponseEntity.ok(model);
 	}
 	/**
-	 * 작업취소
+	 * 작업요청반려
 	 * @param 
 	 * @return
 	 */
