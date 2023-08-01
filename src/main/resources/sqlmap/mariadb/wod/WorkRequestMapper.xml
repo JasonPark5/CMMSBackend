@@ -231,6 +231,16 @@
 		    , chg_dt = #{chgDt}
 		 where wo_request_id = #{woRequestId}
 	</update>
+	<update id="updateWorkRequestRetrieveStep">
+		/* WorkRequestMapper.updateWorkRequestRetrieveStep */
+		update wod_work_request
+		   set wo_work_req_step_cd = #{woWorkReqStepCd}
+			, companion_flag = 'N'
+			, refusal_reason = ''
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where wo_request_id = #{woRequestId}
+	</update>
 	<delete id="deleteWorkRequest">
 		/* WorkRequestMapper.deleteWorkRequest */
 		delete from wod_work_request

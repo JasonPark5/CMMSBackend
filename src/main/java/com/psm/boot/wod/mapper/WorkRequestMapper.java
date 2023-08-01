@@ -14,6 +14,7 @@ public interface WorkRequestMapper {
 	int insertWorkRequest(WorkRequestModel model) throws Exception;
 	int updateWorkRequest(WorkRequestModel model) throws Exception;
 	int updateWorkRequestStep(WorkRequestModel model) throws Exception;
+	int updateWorkRequestRetrieveStep(WorkRequestModel model) throws Exception;
 	int deleteWorkRequest(WorkRequestModel model) throws Exception;
 
 	List<WorkRequestDeptModel> getWorkRequestDepts(WorkRequestCriteria defaultParam) throws Exception;
