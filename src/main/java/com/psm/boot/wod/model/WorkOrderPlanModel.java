@@ -94,5 +94,4 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String otherWorkPlanId;
 	
 	private String refusalReason;
-	private String companionFlag;
 }

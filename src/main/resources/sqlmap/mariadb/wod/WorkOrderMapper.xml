@@ -263,6 +263,7 @@
         /* WorkOrderMapper.getWorkOrderPlan */
 		select
 		    wwr.plant_cd
+		    , wwr.pre_work_plan_id
 		    , wwr.work_plan_id
 		    , wwr.work_order_no
 		    , wwr.work_plan_name
@@ -278,6 +279,8 @@
 		    , wwr.remark
 		    , wwr.swp_flag
 		    , wwr.wo_work_plan_step_cd
+		    , code2.code_name as wo_work_plan_step_name
+		    , wwpm.wo_work_plan_step_cd as pre_wo_work_plan_step_cd
 		    , wwr.plan_start_dt
 		    , wwr.plan_start_time
 		    , wwr.plan_end_dt
@@ -309,6 +312,11 @@
 		on wwr.work_plan_id = appr.approval_conn_id
 		left outer join mdm_user md
 		  on wwr.chg_user_id = md.user_id
+		 inner join sys_code_mst code2 
+		    on wwr.wo_work_plan_step_cd = code2.code 
+		   and code2.code_grp_cd = 'WO_WORK_PLAN_STEP_CD'
+		left outer join wod_work_plan_mst wwpm
+		  on wwr.pre_work_plan_id = wwpm.work_plan_id
 		 where wwr.work_plan_id = #{workPlanId}
     </select>
 	<insert id="insertWorkOrderPlan">
@@ -320,6 +328,7 @@
 		insert into wod_work_plan_mst
 		(
 		    plant_cd
+		    , pre_work_plan_id
 		    , work_plan_id
 		    , work_order_no
 		    , work_plan_name
@@ -346,6 +355,7 @@
 		)
 		 values (
 		    #{plantCd}
+		    , #{preWorkPlanId}
 		    , #{workPlanId}
 		    , #{workOrderNo}
 		    , #{workPlanName}
@@ -375,6 +385,7 @@
 		/* WorkOrderMapper.updateWorkOrderPlan */
 		update wod_work_plan_mst
 		   set work_plan_name = #{workPlanName}
+		    , pre_work_plan_id = #{preWorkPlanId}
 		    , work_dept_cd = #{workDeptCd}
 		    , wo_request_id = #{woRequestId}
 		    , plan_user_id = #{planUserId}

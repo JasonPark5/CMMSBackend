@@ -6,6 +6,7 @@
 		select
 		    plant_cd
 		    , '' as work_result_id
+		    , pre_work_plan_id
 		    , work_plan_id
 		    , work_order_no
 		    , work_plan_name as work_result_name
@@ -104,6 +105,7 @@
         /* WorkOrderMapper.getWorkOrderResult */
 		select
 		    wwr.plant_cd
+		    , wwr.pre_work_plan_id
 		    , wwr.work_plan_id
 		    , wwr.work_result_id
 		    , wwr.work_order_no
@@ -160,6 +162,7 @@
 		(
 		    plant_cd
 		    , work_result_id
+		    , pre_work_plan_id
 		    , work_plan_id
 		    , work_order_no
 		    , work_result_name
@@ -187,6 +190,7 @@
 		 values (
 		    #{plantCd}
 		    , #{workResultId}
+		    , #{preWorkPlanId}
 		    , #{workPlanId}
 		    , #{workOrderNo}
 		    , #{workResultName}
