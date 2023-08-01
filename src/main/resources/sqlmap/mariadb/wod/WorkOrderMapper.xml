@@ -287,8 +287,6 @@
 		    , wwr.plan_end_time
 		    , wwr.mdm_sws_id
 		    , wwr.copy_flag
-		    , wwr.refusal_reason
-		    , wwr.companion_flag
 			-- [S]결재현황확인용 값
 			, appr.sys_approval_request_id
 			, appr.approval_type_cd
