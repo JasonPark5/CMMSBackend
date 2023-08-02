@@ -9,6 +9,7 @@ public class PmMstEquipModel extends BaseModel {
 	// PM 마스터 일련번호
 	private String pmMstId;
 
+	private String equipmentNo;
 	// 대상설비 일련번호
 	private String equipmentCd;
 	private String equipmentName;

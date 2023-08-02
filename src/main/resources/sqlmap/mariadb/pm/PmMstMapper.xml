@@ -1,18 +1,21 @@
 <?xml version= "1.0" encoding= "UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace= "com.psm.boot.pm.mapper.PmMstMapper">
-    <select id="getPmMsts" resultType="com.psm.boot.pm.model.PmMstModel">
+    <select id="getPmMsts" resultType="com.psm.boot.pm.model.PmMstAllModel">
         /* PmMstMapper.getPmMsts */
 		select
 		    pm.plant_cd
 		    , code1.code_name as plant_name
 		    , pm.pm_mst_id
 		    , pm.pm_mst_name
-		    , pm.equipment_cd
-		    , me.equipment_name
-		    , pm.req_dept_cd
+			, pm.func_location_cd
+			, mfl.func_location_name
+		    , me.equipment_no
+		    , concat(me.equipment_no, ' / ',  me.equipment_name) as equipment_name
 		    , pm.work_dept_cd
-		    , md.dept_name as work_dept_name
+		    , workDept.dept_name as work_dept_name
+			, pm.plan_user_id
+		    , planUser.user_name as plan_user_name
 		    , pm.pm_type_cd
 		    , code2.code_name as pm_type_name
 		    , pm.pm_time
@@ -21,23 +24,38 @@
 		    , CONCAT(pm.pm_cycle_term, code3.code_name)  as pm_cycle_unit_name
 		    , pm.pm_first_dt
 		    , pm.pm_last_dt
+		    , pm.use_flag
+		    , case when pm.use_flag = 'Y' then '사용' else '미사용' end as use_flag_name
+			, case
+				when pm_cycle_unit_cd='D' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / 5) * pm_cycle_term DAY)
+				when pm_cycle_unit_cd='W' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / 5) * pm_cycle_term * 7 DAY)
+				when pm_cycle_unit_cd='M' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / 5) * pm_cycle_term MONTH)
+				when pm_cycle_unit_cd='Y' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / 5) * pm_cycle_term YEAR)
+			end as pm_next_dt
 		    , pm.remark
+		    , pm.plan_period
+		    , pm.pre_work_plan_id
 		  from pm_mst pm
+		 left outer join mdm_func_location mfl on pm.func_location_cd=mfl.func_location_cd
 		 inner join sys_code_mst code1 on pm.plant_cd = code1.code and code1.code_grp_cd = 'PLANT_CD'
 		 left outer join sys_code_mst code2 on pm.pm_type_cd = code2.code and code2.code_grp_cd = 'PM_TYPE_CD'
 		 left outer join sys_code_mst code3 on pm.pm_cycle_unit_cd = code3.code and code3.code_grp_cd = 'PM_CYCLE_UNIT_CD'
-		 inner join mdm_dept md on pm.work_dept_cd = md.dept_cd 
+		 inner join mdm_dept workDept on pm.work_dept_cd = workDept.dept_cd
+		 inner join mdm_user planUser on pm.plan_user_id = planUser.user_id
 		 left outer join mdm_equipment me on pm.equipment_cd = me.equipment_cd
         <where>
-        <if test='plantCd != null and !"".equals(plantCd)'>
-            and pm.plant_cd in 
-           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-		    #{item}
-		   </foreach>
-        </if>
-        <if test='workDeptCd != null and !"".equals(workDeptCd)'>
-            and pm.work_dept_cd = #{workDeptCd}
-        </if>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+				and pm.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+			<if test='workDeptCd != null and !"".equals(workDeptCd)'>
+				and pm.work_dept_cd = #{workDeptCd}
+			</if>
+			<if test='useFlag != null and !"".equals(useFlag)'>
+				and pm.use_flag = #{useFlag}
+			</if>
         </where>
 		 order by pm.pm_mst_id desc
     </select>
@@ -48,15 +66,21 @@
 		    , pm_mst_id
 		    , pm_mst_name
 		    , equipment_cd
+		    , func_location_cd
+		    , pre_work_plan_id
 		    , req_dept_cd
+		    , req_user_id
 		    , work_dept_cd
+		    , plan_user_id
 		    , pm_type_cd
 		    , pm_time
 		    , pm_cycle_term
 		    , pm_cycle_unit_cd
 		    , pm_first_dt
 		    , pm_last_dt
+		    , plan_period
 		    , remark
+		    , use_flag
 		  from pm_mst
 		 where pm_mst_id = #{pmMstId}
     </select>
@@ -71,15 +95,21 @@
 		    , pm_mst_id
 		    , pm_mst_name
 		    , equipment_cd
+		    , func_location_cd
+		    , pre_work_plan_id
 		    , req_dept_cd
+		    , req_user_id
 		    , work_dept_cd
+		    , plan_user_id
 		    , pm_type_cd
 		    , pm_time
 		    , pm_cycle_term
 		    , pm_cycle_unit_cd
 		    , pm_first_dt
 		    , pm_last_dt
+		    , plan_period
 		    , remark
+		    , use_flag
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -88,15 +118,21 @@
 		    , #{pmMstId}
 		    , #{pmMstName}
 		    , #{equipmentCd}
+		    , #{funcLocationCd}
+		    , #{preWorkPlanId}
 		    , #{reqDeptCd}
+		    , #{reqUserId}
 		    , #{workDeptCd}
+		    , #{planUserId}
 		    , #{pmTypeCd}
 		    , #{pmTime}
 		    , #{pmCycleTerm}
 		    , #{pmCycleUnitCd}
 		    , #{pmFirstDt}
 		    , #{pmLastDt}
+		    , #{planPeriod}
 		    , #{remark}
+		    , #{useFlag}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -104,40 +140,40 @@
 	<update id="updatePmMst">
 		/* PmMstMapper.updatePmMst */
 		update pm_mst
-		   set pm_mst_name = #{pmMstName}
+		   set plant_cd = #{plantCd}
+		    , pm_mst_name = #{pmMstName}
 		    , equipment_cd = #{equipmentCd}
+		    , func_location_cd = #{funcLocationCd}
+		    , pre_work_plan_id = #{preWorkPlanId}
 		    , req_dept_cd = #{reqDeptCd}
+		    , req_user_id = #{reqUserId}
 		    , work_dept_cd = #{workDeptCd}
+		    , plan_user_id = #{planUserId}
 		    , pm_type_cd = #{pmTypeCd}
 		    , pm_time = #{pmTime}
 		    , pm_cycle_term = #{pmCycleTerm}
 		    , pm_cycle_unit_cd = #{pmCycleUnitCd}
 		    , pm_first_dt = #{pmFirstDt}
 		    , pm_last_dt = #{pmLastDt}
+		    , plan_period = #{planPeriod}
 		    , remark = #{remark}
+		    , use_flag = #{useFlag}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where pm_mst_id = #{pmMstId}
 	</update>
 	<delete id="deletePmMst">
 		/* PmMstMapper.deletePmMst */
-		delete from pm_work_plan_step
-		 where pm_mst_id = #{pmMstId};
-		delete from pm_work_plan_material
-		 where pm_mst_id = #{pmMstId};
-		delete from pm_work_plan_service
-		 where pm_mst_id = #{pmMstId};
-		delete from pm_work_plan_worker
-		 where pm_mst_id = #{pmMstId};
-		delete from pm_work_plan_tool
-		 where pm_mst_id = #{pmMstId};
 		delete from pm_mst
+		 where pm_mst_id = #{pmMstId};
+		delete from pm_mst_equipment
 		 where pm_mst_id = #{pmMstId};
 	</delete>
     <select id="getPmMstEquips" resultType="com.psm.boot.pm.model.PmMstEquipModel">
         /* PmMstMapper.getPmMstEquips */
 		select
 		    pm.pm_mst_id
+		    , me.equipment_no
 		    , pm.equipment_cd
 		    , me.equipment_name
 		    , mfl.func_location_name
@@ -169,371 +205,5 @@
 		delete from pm_mst_equipment
 		 where pm_mst_id = #{pmMstId}
 		   and equipment_cd = #{equipmentCd}
-	</delete>
-	
-    <select id="getPmMstRecommends" resultType="com.psm.boot.pm.model.PmMstRecomModel">
-        /* PmMstMapper.getPmMstRecommends */
-		select
-			tt.plant_cd 
-		    , code1.code_name as plant_name
-			, tt.equipment_cd
-			, me.equipment_name 
-			, tt.check_item_name
-			, tt.check_standard 
-			, tt.check_item_part_name
-			, tt.gauge_warn_ucl  
-			, tt.gauge_warn_lcl 
-			, tt.gauge_exec_ucl  
-			, tt.gauge_exec_lcl  
-			, tt.daydata
-			, #{recommDt} as recomm_date
-		  from
-		 (
-			 select 
-				medc.daily_check_id
-				, medc.plant_cd 
-				, medcr.daily_check_result_id
-				, medcr.check_item_id
-				, medcr.equipment_cd
-				, mecid.check_item_name 
-				, mecid.check_item_part_cd
-				, code.code_name as check_item_part_name
-				, mecid.check_standard 
-				, mecid.gauge_warn_ucl  
-				, mecid.gauge_warn_lcl 
-				, mecid.gauge_exec_ucl  
-				, mecid.gauge_exec_lcl  
-				, case 
-					when '01'=#{recommDay} then day1
-					when '02'=#{recommDay} then day2
-					when '03'=#{recommDay} then day3
-					when '04'=#{recommDay} then day4
-					when '05'=#{recommDay} then day5
-					when '06'=#{recommDay} then day6
-					when '07'=#{recommDay} then day7
-					when '08'=#{recommDay} then day8
-					when '09'=#{recommDay} then day9
-					when '10'=#{recommDay} then day10
-					when '11'=#{recommDay} then day11
-					when '12'=#{recommDay} then day12
-					when '13'=#{recommDay} then day13
-					when '14'=#{recommDay} then day14
-					when '15'=#{recommDay} then day15
-					when '16'=#{recommDay} then day16
-					when '17'=#{recommDay} then day17
-					when '18'=#{recommDay} then day18
-					when '19'=#{recommDay} then day19
-					when '20'=#{recommDay} then day20
-					when '21'=#{recommDay} then day21
-					when '22'=#{recommDay} then day22
-					when '23'=#{recommDay} then day23
-					when '24'=#{recommDay} then day24
-					when '25'=#{recommDay} then day25
-					when '26'=#{recommDay} then day26
-					when '27'=#{recommDay} then day27
-					when '28'=#{recommDay} then day28
-					when '29'=#{recommDay} then day29
-					when '30'=#{recommDay} then day30
-					when '31'=#{recommDay} then day31
-				end daydata
-			  from min_equipment_daily_check medc
-			 inner join min_equipment_daily_check_result medcr
-			    on medc.daily_check_id = medcr.daily_check_id 
-			 inner join mdm_equipment_check_item_daily mecid 
-			    on medcr.check_item_id = mecid.check_item_id
-			   and mecid.check_item_part_cd in ('CIPC000002','CIPC000004')
-			 inner join sys_code_mst code on mecid.check_item_part_cd = code.code and code.code_grp_cd = 'CHECK_ITEM_PART_CD'
-			 where medc.check_date = #{recommMonth}
-	        <if test='plantCd != null and !"".equals(plantCd)'>
-	            and medc.plant_cd in 
-	           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-			    #{item}
-			   </foreach>
-	        </if>
-		 ) tt
-		 inner join mdm_equipment me 
-		    on tt.equipment_cd = me.equipment_cd 
-		 inner join sys_code_mst code1 on tt.plant_cd = code1.code and code1.code_grp_cd = 'PLANT_CD'
-		 where tt.daydata <![CDATA[>=]]> tt.gauge_exec_ucl or tt.daydata <![CDATA[<=]]> tt.gauge_exec_lcl or tt.daydata <![CDATA[>=]]> tt.check_standard
-    </select>
-	
-    <select id="getPmSteps" resultType="com.psm.boot.pm.model.PmMstStepModel">
-        /* PmMstMapper.getPmSteps */
-		select
-		    pm_mst_id
-		    , pm_work_plan_step_id
-		    , mdm_sws_step_name
-		    , contents
-		    , term_tm
-		    , sort_order
-		  from pm_work_plan_step
-		 where pm_mst_id = #{pmMstId}
-		 order by sort_order
-    </select>
-	<insert id="insertPmStep">
-		/* PmMstMapper.insertPmStep */
-        <selectKey keyProperty="pmWorkPlanStepId" resultType="String" order="BEFORE">
-            select seq_nextval('PM_WORK_PLAN_STEP_ID')
-        </selectKey>
-		insert into pm_work_plan_step
-		(
-		    pm_mst_id
-		    , pm_work_plan_step_id
-		    , mdm_sws_step_name
-		    , contents
-		    , term_tm
-		    , sort_order
-		    , reg_user_id
-		    , reg_dt
-		)
-		 values (
-		    #{pmMstId}
-		    , #{pmWorkPlanStepId}
-		    , #{mdmSwsStepName}
-		    , #{contents}
-		    , #{termTm}
-		    , #{sortOrder}
-		    , #{regUserId}
-		    , #{regDt}
-		)
-	</insert>
-	<update id="updatePmStep">
-		/* PmMstMapper.updatePmStep */
-		update pm_work_plan_step
-		   set mdm_sws_step_name = #{mdmSwsStepName}
-		    , contents = #{contents}
-		    , term_tm = #{termTm}
-		    , sort_order = #{sortOrder}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where pm_work_plan_step_id = #{pmWorkPlanStepId}
-	</update>
-	<delete id="deletePmStep">
-		/* PmMstMapper.deletePmStep */
-		delete from pm_work_plan_step
-		 where pm_work_plan_step_id = #{pmWorkPlanStepId}
-	</delete>
-	
-    <select id="getPmMaterials" resultType="com.psm.boot.pm.model.PmMstMaterialModel">
-        /* PmMstMapper.getPmMaterials */
-		select
-		    wwpm.pm_mst_id
-		    , wwpm.material_cd
-		    , mm.material_name
-		    , wwpm.material_desc
-		    , wwpm.unit_price
-		    , wwpm.unit_ea
-		    , wwpm.price_cost
-		  from pm_work_plan_material wwpm
-		 inner join mdm_material mm
-		    on wwpm.material_cd = mm.material_cd
-		 where wwpm.pm_mst_id = #{pmMstId}
-		 order by wwpm.reg_dt asc
-    </select>
-	<insert id="insertPmMaterial">
-		/* PmMstMapper.insertPmMaterial */
-		insert into pm_work_plan_material
-		(
-		    pm_mst_id
-		    , material_cd
-		    , material_desc
-		    , unit_price
-		    , unit_ea
-		    , price_cost
-		    , reg_user_id
-		    , reg_dt
-		)
-		 values (
-		    #{pmMstId}
-		    , #{materialCd}
-		    , #{materialDesc}
-		    , #{unitPrice}
-		    , #{unitEa}
-		    , #{priceCost}
-		    , #{regUserId}
-		    , #{regDt}
-		)
-	</insert>
-	<update id="updatePmMaterial">
-		/* PmMstMapper.updatePmMaterial */
-		update pm_work_plan_material
-		   set material_desc = #{materialDesc}
-		    , unit_price = #{unitPrice}
-		    , unit_ea = #{unitEa}
-		    , price_cost = #{priceCost}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where pm_mst_id = #{pmMstId}
-		   and material_cd = #{materialCd}
-	</update>
-	<delete id="deletePmMaterial">
-		/* PmMstMapper.deletePmMaterial */
-		delete from pm_work_plan_material
-		 where pm_mst_id = #{pmMstId}
-		   and material_cd = #{materialCd}
-	</delete>
-	
-    <select id="getPmServices" resultType="com.psm.boot.pm.model.PmMstServiceModel">
-        /* PmMstMapper.getPmServices */
-		select
-		    wwps.pm_mst_id
-		    , wwps.vendor_cd
-		    , mv.vendor_name
-		    , wwps.work_contents
-		    , wwps.man_cnt
-		    , wwps.price_cost
-		  from pm_work_plan_service wwps
-		 inner join mdm_vendor mv
-		    on wwps.vendor_cd = mv.vendor_cd
-		 where wwps.pm_mst_id = #{pmMstId}
-		 order by wwps.reg_dt asc
-    </select>
-	<insert id="insertPmService">
-		/* PmMstMapper.insertPmService */
-		insert into pm_work_plan_service
-		(
-		    pm_mst_id
-		    , vendor_cd
-		    , work_contents
-		    , man_cnt
-		    , price_cost
-		    , reg_user_id
-		    , reg_dt
-		)
-		 values (
-		    #{pmMstId}
-		    , #{vendorCd}
-		    , #{workContents}
-		    , #{manCnt}
-		    , #{priceCost}
-		    , #{regUserId}
-		    , #{regDt}
-		)
-	</insert>
-	<update id="updatePmService">
-		/* PmMstMapper.updatePmService */
-		update pm_work_plan_service
-		   set work_contents = #{workContents}
-		    , man_cnt = #{manCnt}
-		    , price_cost = #{priceCost}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where pm_mst_id = #{pmMstId}
-		   and vendor_cd = #{vendorCd}
-	</update>
-	<delete id="deletePmService">
-		/* PmMstMapper.deletePmService */
-		delete from pm_work_plan_service
-		 where pm_mst_id = #{pmMstId}
-		   and vendor_cd = #{vendorCd}
-	</delete>
-	
-    <select id="getPmWorkers" resultType="com.psm.boot.pm.model.PmMstWorkerModel">
-        /* PmMstMapper.getPmWorkers */
-		select
-		    wwp.pm_mst_id
-		    , wwp.worker_id
-		    , mu.user_name as worker_name
-		    , md.dept_name
-            , fn_GetCommCdNm('JOB_KIND_CD',mu.job_kind_cd,#{lang})  as job_kind_name
-            , fn_GetCommCdNm('JOB_KIND_GRADE_CD',mu.job_kind_grade_cd,#{lang})  as job_kind_grade_name
-		    , wwp.term_dt
-		    , wwp.term_start_tm
-		    , wwp.term_end_tm
-		  from pm_work_plan_worker wwp
-		 inner join mdm_user mu
-		    on wwp.worker_id = mu.user_id
-		 inner join mdm_dept md
-		    on mu.dept_cd = md.dept_cd
-		 where pm_mst_id = #{pmMstId}
-		 order by wwp.reg_dt asc
-    </select>
-	<insert id="insertPmWorker">
-		/* PmMstMapper.insertPmWorker */
-		insert into pm_work_plan_worker
-		(
-		    pm_mst_id
-		    , worker_id
-		    , term_dt
-		    , term_start_tm
-		    , term_end_tm
-		    , reg_user_id
-		    , reg_dt
-		)
-		 values (
-		    #{pmMstId}
-		    , #{workerId}
-		    , #{termDt}
-		    , #{termStartTm}
-		    , #{termEndTm}
-		    , #{regUserId}
-		    , #{regDt}
-		)
-	</insert>
-	<update id="updatePmWorker">
-		/* PmMstMapper.updatePmWorker */
-		update pm_work_plan_worker
-		   set term_dt = #{termDt}
-		    , term_start_tm = #{termStartTm}
-		    , term_end_tm = #{termEndTm}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where pm_mst_id = #{pmMstId}
-		   and worker_id = #{workerId}
-	</update>
-	<delete id="deletePmWorker">
-		/* PmMstMapper.deletePmWorker */
-		delete from pm_work_plan_worker
-		 where pm_mst_id = #{pmMstId}
-		   and worker_id = #{workerId}
-	</delete>
-	
-    <select id="getPmTools" resultType="com.psm.boot.pm.model.PmMstToolModel">
-        /* PmMstMapper.getPmTools */
-		select
-		    pm_mst_id
-		    , pm_work_plan_tool_id
-		    , tool_name
-		    , tool_cnt
-		  from pm_work_plan_tool
-		 where pm_mst_id = #{pmMstId}
-		 order by reg_dt asc
-    </select>
-	<insert id="insertPmTool">
-		/* PmMstMapper.insertPmTool */
-        <selectKey keyProperty="pmWorkPlanToolId" resultType="String" order="BEFORE">
-            select seq_nextval('PM_WORK_PLAN_TOOL_ID')
-        </selectKey>
-		insert into pm_work_plan_tool
-		(
-		    pm_mst_id
-		    , pm_work_plan_tool_id
-		    , tool_name
-		    , tool_cnt
-		    , reg_user_id
-		    , reg_dt
-		)
-		 values (
-		    #{pmMstId}
-		    , #{pmWorkPlanToolId}
-		    , #{toolName}
-		    , #{toolCnt}
-		    , #{regUserId}
-		    , #{regDt}
-		)
-	</insert>
-	<update id="updatePmTool">
-		/* PmMstMapper.updatePmTool */
-		update pm_work_plan_tool
-		   set tool_name = #{toolName}
-		    , tool_cnt = #{toolCnt}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where pm_work_plan_tool_id = #{pmWorkPlanToolId}
-	</update>
-	<delete id="deletePmTool">
-		/* PmMstMapper.deletePmTool */
-		delete from pm_work_plan_tool
-		 where pm_work_plan_tool_id = #{pmWorkPlanToolId}
 	</delete>
 </mapper>

@@ -3,8 +3,10 @@ package com.psm.boot.pm.controller;
 import com.psm.boot.base.model.ParamModel;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 @Data
+@EqualsAndHashCode(callSuper=false)
 public class PmMstCriteria extends ParamModel {
 	public String plantCd;
 	public String workDeptCd;
@@ -19,4 +21,5 @@ public class PmMstCriteria extends ParamModel {
 	public String workerId;
 	public String pmWorkPlanToolId;
 	public String reqDeptCd;
+	public String useFlag;
 }

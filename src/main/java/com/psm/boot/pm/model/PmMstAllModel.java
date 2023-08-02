@@ -18,6 +18,20 @@ public class PmMstAllModel extends BaseModel {
 	// PM 마스터 명
 	private String pmMstName;
 
+	// 기능위치
+	private String funcLocationCd;
+
+	// 선행 작업계획 일련번호
+	private String preWorkPlanId;
+
+	// 요청인
+	private String reqUserId;
+	private String reqUserName;
+
+	// 작업계획자
+	private String planUserId;
+	private String planUserName;
+
 	// 요청부서
 	private String reqDeptCd;
 	private String reqDeptName;
@@ -54,11 +68,15 @@ public class PmMstAllModel extends BaseModel {
 	private String pmNextDt;
 
 	// 작업요청 사항
-	private String remark;;
-	
-	private List<PmMstStepModel> pmSteps;
-	private List<PmMstMaterialModel> pmMaterials;
-	private List<PmMstServiceModel> pmServices;
-	private List<PmMstToolModel> pmTools;
-	private List<PmMstWorkerModel> pmWorkers;
+	private String remark;
+
+	// 계획기간일수
+	private String planPeriod;
+
+	// 사용여부
+	private String useFlag;
+	private String useFlagName;
+
+	private List<PmMstEquipModel> equipList;
+	private List<PmMstEquipModel> deleteEquipList;
 }
