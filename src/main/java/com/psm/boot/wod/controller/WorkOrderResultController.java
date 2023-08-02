@@ -19,6 +19,7 @@ import com.psm.boot.wod.model.WorkOrderResultEquipModel;
 import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
 import com.psm.boot.wod.model.WorkOrderResultModel;
 import com.psm.boot.wod.model.WorkOrderResultServiceModel;
+import com.psm.boot.wod.model.WorkOrderResultWorkDailyModel;
 import com.psm.boot.wod.model.WorkOrderResultWorkModel;
 import com.psm.boot.wod.service.WorkOrderResultService;
 
@@ -200,5 +201,23 @@ public class WorkOrderResultController {
 	@PutMapping(value="/result/breakdown")
 	public ResponseEntity<Integer> updateWorkOrderResultBreakdown(@RequestBody WorkOrderResultBreakdownModel model) throws Exception {
 		return ResponseEntity.ok(workOrderService.updateWorkOrderResultBreakdown(model));
+	}
+
+	/**
+	 * 일일작업계획
+	 * @param 
+	 * @return
+	 */
+    @GetMapping(value = "/result/work/daily")
+	public ResponseEntity<WorkOrderResultWorkDailyModel> getWorkOrderResultWorkDaily(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultWorkDaily(defaultParam));
+	}
+	@PostMapping(value="/result/work/daily")
+	public ResponseEntity<WorkOrderResultWorkDailyModel> insertWorkOrderResultWorkDaily(@RequestBody WorkOrderResultWorkDailyModel model) throws Exception {
+		return ResponseEntity.ok(workOrderService.insertWorkOrderResultWorkDaily(model));
+	}
+	@PutMapping(value="/result/work/daily")
+	public ResponseEntity<WorkOrderResultWorkDailyModel> updateWorkOrderResultWorkDaily(@RequestBody WorkOrderResultWorkDailyModel model) throws Exception {
+		return ResponseEntity.ok(workOrderService.updateWorkOrderResultWorkDaily(model));
 	}
 }

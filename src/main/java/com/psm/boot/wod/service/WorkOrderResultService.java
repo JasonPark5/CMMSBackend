@@ -12,10 +12,12 @@ import com.psm.boot.wod.mapper.WorkOrderResultMapper;
 import com.psm.boot.wod.model.WorkOrderResultBreakdownCodeModel;
 import com.psm.boot.wod.model.WorkOrderResultBreakdownModel;
 import com.psm.boot.wod.model.WorkOrderResultEquipModel;
+import com.psm.boot.wod.model.WorkOrderResultInnerWorkerDailyModel;
 import com.psm.boot.wod.model.WorkOrderResultInnerWorkerModel;
 import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
 import com.psm.boot.wod.model.WorkOrderResultModel;
 import com.psm.boot.wod.model.WorkOrderResultServiceModel;
+import com.psm.boot.wod.model.WorkOrderResultWorkDailyModel;
 import com.psm.boot.wod.model.WorkOrderResultWorkModel;
 
 @Service
@@ -234,5 +236,51 @@ public class WorkOrderResultService {
 			workOrderMapper.insertWorkOrderResultBreakdownCode(dom);
 		}
 		return result;
+	}
+
+    public WorkOrderResultWorkDailyModel getWorkOrderResultWorkDaily(WorkOrderCriteria defaultParam) throws Exception {
+    	WorkOrderResultWorkDailyModel model = workOrderMapper.getWorkOrderResultWorkDaily(defaultParam);
+    	List<String> mList = new ArrayList<String>();
+    	for(WorkOrderResultInnerWorkerDailyModel dom : workOrderMapper.getWorkOrderResultInnerWorkersDaily(defaultParam)) {
+    		mList.add(dom.getWorkUserId());
+    	}
+    	String[] sArrays = (String[]) mList.toArray(new String[mList.size()]);
+    	model.setWorkUserList(sArrays);
+    	return model;
+    }
+	@Transactional
+	public WorkOrderResultWorkDailyModel insertWorkOrderResultWorkDaily(WorkOrderResultWorkDailyModel model) throws Exception {
+		workOrderMapper.insertWorkOrderResultWorkDaily(model);
+
+		if (model.getWorkUserList() != null) {
+			for (String userId : model.getWorkUserList()) {
+				if (userId != null) {
+					WorkOrderResultInnerWorkerDailyModel dom = new WorkOrderResultInnerWorkerDailyModel();
+					dom.setWorkUserId(userId);
+					dom.setWorkResultDailyId(model.getWorkResultDailyId());
+					dom.setWorkResultWorkId(model.getWorkResultWorkId());
+					workOrderMapper.saveWorkOrderResultInnerWorkDaily(dom);
+				}
+			}
+		}
+		return model;
+	}
+	@Transactional
+	public WorkOrderResultWorkDailyModel updateWorkOrderResultWorkDaily(WorkOrderResultWorkDailyModel model) throws Exception {
+		workOrderMapper.updateWorkOrderResultWorkDaily(model);
+		
+		if (model.getWorkUserList() != null) {
+			workOrderMapper.deleteWorkOrderResultInnerWorkDaily(model);
+			for (String userId : model.getWorkUserList()) {
+				if (userId != null) {
+					WorkOrderResultInnerWorkerDailyModel dom = new WorkOrderResultInnerWorkerDailyModel();
+					dom.setWorkUserId(userId);
+					dom.setWorkResultDailyId(model.getWorkResultDailyId());
+					dom.setWorkResultWorkId(model.getWorkResultWorkId());
+					workOrderMapper.saveWorkOrderResultInnerWorkDaily(dom);
+				}
+			}
+		}
+		return model;
 	}
 }

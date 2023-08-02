@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.mapper.WorkOrderMapper;
+import com.psm.boot.wod.mapper.WorkOrderResultMapper;
 import com.psm.boot.wod.model.WorkOrderDailyPlanModel;
 import com.psm.boot.wod.model.WorkOrderPlanCalendarModel;
 import com.psm.boot.wod.model.WorkOrderPlanEquipModel;
@@ -28,10 +29,25 @@ public class WorkOrderService {
 	private WorkOrderMapper workOrderMapper;
 	@Autowired
 	private ApprovalMapper approvalMapper;
+	@Autowired
+	private WorkOrderResultMapper workOrderResultMapper;
 
 	// 일일작업계획 목록
     public List<WorkOrderDailyPlanModel> getWorkOrderDailyPlans(WorkOrderCriteria defaultParam) throws Exception {
-		return workOrderMapper.getWorkOrderDailyPlans(defaultParam);
+    	List<WorkOrderDailyPlanModel> model = workOrderMapper.getWorkOrderDailyPlans(defaultParam);
+    	if ("Y".equals(defaultParam.getDetailFlag())) {
+    		List<WorkOrderDailyPlanModel> list = new ArrayList<WorkOrderDailyPlanModel>();
+    		for(WorkOrderDailyPlanModel dom: model) {
+    			WorkOrderCriteria defaultParam2 = new WorkOrderCriteria();
+    			defaultParam2.setWorkResultWorkId(dom.getWorkResultWorkId());
+    			defaultParam2.setWorkResultDailyId(dom.getWorkResultDailyId());
+    			dom.setUserLists(workOrderResultMapper.getWorkOrderResultInnerWorkersDaily(defaultParam2));
+    			list.add(dom);
+    		}
+    		return list;
+    	} else {
+    		return model;
+    	}
     }
 
 	// 작업 상태 변경

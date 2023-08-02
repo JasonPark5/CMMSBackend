@@ -1,5 +1,7 @@
 package com.psm.boot.wod.model;
 
+import java.util.List;
+
 import com.psm.boot.base.model.BaseModel;
 
 import lombok.Data;
@@ -11,23 +13,31 @@ public class WorkOrderDailyPlanModel extends BaseModel {
 	private String plantName;
 
 	private String workPlanId;
+	private String workResultId;
 	private String workOrderNo;
-	private String workPlanName;
-	private String workPlanWorkId;
-	private String workPlanWorkName;
-	private String equipmentCd;
-	private String equipmentNo;
+	private String workResultName;
+	private String workResultWorkId;
+	private String workResultWorkName;
+	private String workDt;
+	private int sortOrder;
 	private String equipmentName;
 	private String workOprTypeCd;
 	private String workOprTypeName;
-	private String workStartDt;
-	private String workEndDt;
-	private String workDtsStr;
+	private String workHolidayFlag;
+	private String workResultDailyId;
+	private String workContent;
 	private String workpermitTypes;
+	private String workpermitTypesName;
+	private String sopWorkPermitId;
+	private String permitNo;
+	private String permitTypeCd;
+	
 	private String workRiskFactors;
+	private String workRiskFactorsName;
 	private String vendorCd;
 	private String vendorName;
 	private String vendorWorkerCnt;
-	private String woWorkPlanStepCd;
-	private String woWorkPlanStepName;
+	private String workEndFlag;
+	private String workEndFlagName;
+	private List<WorkOrderResultInnerWorkerDailyModel> userLists;
 }

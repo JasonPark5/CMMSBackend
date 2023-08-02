@@ -122,6 +122,7 @@
 		    , wwr.func_location_cd
 		    , wwr.remark
 		    , wwpm.wo_work_plan_step_cd
+		    , wwpm2.wo_work_plan_step_cd as pre_wo_work_plan_step_cd
 		    , wwr.plan_start_dt
 		    , wwr.plan_start_time
 		    , wwr.plan_end_dt
@@ -152,6 +153,8 @@
 		on wwpm.work_plan_id = appr.approval_conn_id
 		left outer join mdm_user md
 		  on wwr.chg_user_id = md.user_id
+		left outer join wod_work_plan_mst wwpm2
+		  on wwr.pre_work_plan_id = wwpm.work_plan_id
 		 where wwr.work_plan_id = #{workPlanId}
     </select>
 	<insert id="insertWorkOrderResult">
@@ -675,4 +678,142 @@
 		    , #{resultTypeCd}
 		)
 	</insert>
+	
+	
+    <select id="getWorkOrderResultWorkDaily" resultType="com.psm.boot.wod.model.WorkOrderResultWorkDailyModel">
+        /* WorkOrderMapper.getWorkOrderResultWorkDaily */
+		select
+		    wwrwd.work_result_daily_id
+		    , wwrw.work_result_id
+		    , wwrw.work_result_work_id
+		    , #{workDt} as work_dt
+		    , wwrwd.work_content
+		    , wwrw.work_opr_type_cd 
+		    , case when wwrwd.workpermit_types is null then wwrw.workpermit_types else wwrwd.workpermit_types end as workpermit_types
+		    , swp.sop_work_permit_id
+		    , swp.permit_no
+		    , swp.permit_type_cd
+		    , case when wwrwd.work_risk_factors is null then wwrw.work_risk_factors else wwrwd.work_risk_factors end as work_risk_factors
+		    , case when wwrwd.vendor_cd is null then wwrw.vendor_cd else wwrwd.vendor_cd end as vendor_cd
+		    , case when wwrwd.vendor_worker_cnt is null then wwrw.vendor_worker_cnt else wwrwd.vendor_worker_cnt end as vendor_worker_cnt
+		    , case when wwrwd.work_end_flag is null then 'WDRC000001' else wwrwd.work_end_flag end as work_end_flag
+		  from wod_work_result_work wwrw
+		  left outer join wod_work_result_work_daily wwrwd
+		    on wwrw.work_result_work_id = wwrwd.work_result_work_id
+		   and wwrwd.work_dt = #{workDt}
+		  left outer join sop_work_permit swp 
+		    on wwrwd.permit_no = swp.permit_no 
+		 where wwrw.work_result_work_id = #{workResultWorkId}
+    </select>
+
+	<insert id="insertWorkOrderResultWorkDaily">
+		/* WorkOrderMapper.insertWorkOrderResultWorkDaily */
+        <selectKey keyProperty="workResultDailyId" resultType="String" order="BEFORE">
+            select seq_nextval('WO_WORK_RESULT_DAILY_ID')
+        </selectKey>
+		insert into wod_work_result_work_daily
+		(
+		    work_result_daily_id
+		    , work_result_id
+		    , work_result_work_id
+		    , work_dt
+		    , work_content
+		    , workpermit_types
+		    , permit_no
+		    , work_risk_factors
+		    , vendor_cd
+		    , vendor_worker_cnt
+		    , work_end_flag
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{workResultDailyId}
+		    , #{workResultId}
+		    , #{workResultWorkId}
+		    , #{workDt}
+		    , #{workContent}
+		    , #{workpermitTypes}
+		    , #{permitNo}
+		    , #{workRiskFactors}
+		    , #{vendorCd}
+		    , #{vendorWorkerCnt}
+		    , #{workEndFlag}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateWorkOrderResultWorkDaily">
+		/* WorkOrderMapper.updateWorkOrderResultWorkDaily */
+		update wod_work_result_work_daily
+		   set work_content = #{workContent}
+		    , workpermit_types = #{workpermitTypes}
+		    , permit_no = #{permitNo}
+		    , work_risk_factors = #{workRiskFactors}
+		    , vendor_cd = #{vendorCd}
+		    , vendor_worker_cnt = #{vendorWorkerCnt}
+		    , work_end_flag = #{workEndFlag}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where work_result_daily_id = #{workResultDailyId}
+	</update>
+    <select id="getWorkOrderResultInnerWorkersDaily" resultType="com.psm.boot.wod.model.WorkOrderResultInnerWorkerDailyModel">
+        /* WorkOrderMapper.getWorkOrderResultInnerWorkersDaily */
+ 		select
+		    null as work_result_daily_id
+		    , wwp.work_result_work_id
+		    , wwp.user_id as work_user_id
+		    , mu.user_name as work_user_name
+		    , mu.dept_cd as work_dept_cd
+		    , md.dept_name as work_dept_name
+		  from wod_work_result_inner_worker wwp
+		 inner join mdm_user mu
+		    on wwp.user_id = mu.user_id
+		 inner join mdm_dept md
+		    on mu.dept_cd = md.dept_cd
+		 where wwp.work_result_work_id = #{workResultWorkId}
+		   and NOT EXISTS (
+		   	select * from wod_work_result_inner_worker_daily
+		   	where work_result_work_id = #{workResultWorkId}
+		   	  and work_result_daily_id = #{workResultDailyId}
+		   )
+		 
+		UNION
+		
+ 		select
+		    wwpiw.work_result_daily_id
+		    , wwpiw.work_result_work_id
+		    , wwpiw.user_id as work_user_id
+		    , mu.user_name as work_user_name
+		    , mu.dept_cd as work_dept_cd
+		    , md.dept_name as work_dept_name
+		  from wod_work_result_inner_worker_daily wwpiw
+		 inner join mdm_user mu
+		    on wwpiw.user_id = mu.user_id
+		 inner join mdm_dept md
+		    on mu.dept_cd = md.dept_cd
+		 where wwpiw.work_result_work_id = #{workResultWorkId}
+		   and work_result_daily_id = #{workResultDailyId}
+		 
+		 order by work_user_id
+    </select>
+	<insert id="saveWorkOrderResultInnerWorkDaily">
+		/* WorkOrderMapper.saveWorkOrderResultInnerWorkDaily */
+		insert into wod_work_result_inner_worker_daily
+		(
+		    work_result_work_id
+		    , work_result_daily_id
+		    , user_id
+		)
+		 values (
+		    #{workResultWorkId}
+		    , #{workResultDailyId}
+		    , #{workUserId}
+		)
+	</insert>
+	<delete id="deleteWorkOrderResultInnerWorkDaily">
+		/* WorkOrderMapper.deleteWorkOrderResultInnerWorkDaily */
+		delete from wod_work_result_inner_worker_daily
+		 where work_result_work_id = #{workResultWorkId}
+	</delete>
 </mapper>

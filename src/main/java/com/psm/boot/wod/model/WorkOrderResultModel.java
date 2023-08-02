@@ -65,6 +65,8 @@ public class WorkOrderResultModel extends BaseModel {
 	private String woWorkPlanStepCd;
 	private String woWorkPlanStepName;
 
+	private String preWoWorkPlanStepCd;
+
 	private String planDtm;
 	
 	private String[] planDts;

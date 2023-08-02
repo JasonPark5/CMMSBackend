@@ -9,10 +9,12 @@ import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.model.WorkOrderResultBreakdownCodeModel;
 import com.psm.boot.wod.model.WorkOrderResultBreakdownModel;
 import com.psm.boot.wod.model.WorkOrderResultEquipModel;
+import com.psm.boot.wod.model.WorkOrderResultInnerWorkerDailyModel;
 import com.psm.boot.wod.model.WorkOrderResultInnerWorkerModel;
 import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
 import com.psm.boot.wod.model.WorkOrderResultModel;
 import com.psm.boot.wod.model.WorkOrderResultServiceModel;
+import com.psm.boot.wod.model.WorkOrderResultWorkDailyModel;
 import com.psm.boot.wod.model.WorkOrderResultWorkModel;
 
 @DefaultConnMapper
@@ -64,4 +66,12 @@ public interface WorkOrderResultMapper {
 	int updateWorkOrderResultBreakdown(WorkOrderResultBreakdownModel model) throws Exception;
 	int deleteWorkOrderResultBreakdownCode(WorkOrderResultBreakdownModel model) throws Exception;
 	int insertWorkOrderResultBreakdownCode(WorkOrderResultBreakdownCodeModel model) throws Exception;
+
+	WorkOrderResultWorkDailyModel getWorkOrderResultWorkDaily(WorkOrderCriteria defaultParam) throws Exception;
+	int insertWorkOrderResultWorkDaily(WorkOrderResultWorkDailyModel model) throws Exception;
+	int updateWorkOrderResultWorkDaily(WorkOrderResultWorkDailyModel model) throws Exception;
+	List<WorkOrderResultInnerWorkerDailyModel> getWorkOrderResultInnerWorkersDaily(WorkOrderCriteria defaultParam) throws Exception;
+	int saveWorkOrderResultInnerWorkDaily(WorkOrderResultInnerWorkerDailyModel model) throws Exception;
+	int deleteWorkOrderResultInnerWorkDaily(WorkOrderResultWorkDailyModel model) throws Exception;
+	
 }
