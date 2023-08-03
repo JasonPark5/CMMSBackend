@@ -34,4 +34,6 @@ public class WorkOrderCriteria extends ParamModel {
 	public String workResultDailyId;
 	public String workDt;
 	public String detailFlag;
+	public String breakdownStartDt;
+	public String breakdownStartTime;
 }

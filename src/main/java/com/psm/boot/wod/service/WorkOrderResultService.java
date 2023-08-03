@@ -193,6 +193,10 @@ public class WorkOrderResultService {
 		return workOrderMapper.deleteWorkOrderResult(model);
 	}
 	
+    public WorkOrderResultBreakdownModel getPrevBreakdownDate(WorkOrderCriteria defaultParam) throws Exception {
+    	return workOrderMapper.getPrevBreakdownDate(defaultParam);
+    }
+
 	// 작업결과 고장정보
     public WorkOrderResultBreakdownModel getWorkOrderResultBreakdown(WorkOrderCriteria defaultParam) throws Exception {
     	WorkOrderResultBreakdownModel model = workOrderMapper.getWorkOrderResultBreakdown(defaultParam);

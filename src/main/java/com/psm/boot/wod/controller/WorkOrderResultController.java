@@ -186,6 +186,10 @@ public class WorkOrderResultController {
 	public ResponseEntity<WorkOrderResultBreakdownModel> getWorkOrderResultBreakdown(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultBreakdown(defaultParam));
 	}
+    @GetMapping(value = "/result/breakdown/prev")
+	public ResponseEntity<WorkOrderResultBreakdownModel> getPrevBreakdownDate(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getPrevBreakdownDate(defaultParam));
+	}
 	/**
 	 * 작업결과 설비별 고장정보 저장
 	 * @param 

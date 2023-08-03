@@ -62,6 +62,7 @@ public interface WorkOrderResultMapper {
 	int updateWorkOrderResultService(WorkOrderResultServiceModel model) throws Exception;
 	int deleteWorkOrderResultService(WorkOrderResultServiceModel model) throws Exception;
 
+	WorkOrderResultBreakdownModel getPrevBreakdownDate(WorkOrderCriteria defaultParam) throws Exception;
 	WorkOrderResultBreakdownModel getWorkOrderResultBreakdown(WorkOrderCriteria defaultParam) throws Exception;
 	List<WorkOrderResultBreakdownCodeModel> getWorkOrderResultBreakdownCodes(@Param("workResultBreakdownId") String workResultBreakdownId, @Param("breakdownResultTypeCd") String breakdownResultTypeCd) throws Exception;
 	int insertWorkOrderResultBreakdown(WorkOrderResultBreakdownModel model) throws Exception;

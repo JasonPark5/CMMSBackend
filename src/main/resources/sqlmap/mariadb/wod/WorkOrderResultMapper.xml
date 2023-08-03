@@ -582,6 +582,19 @@
 		   and vendor_cd = #{vendorCd}
 	</delete>
 	
+    <select id="getPrevBreakdownDate" resultType="com.psm.boot.wod.model.WorkOrderResultBreakdownModel">
+        /* WorkOrderResultMapper.getPrevBreakdownDate */
+		select
+		    breakdown_end_dt
+		    , breakdown_end_time
+		    , concat(breakdown_end_dt, ' ', breakdown_end_time) as breakdown_end_dtm
+		  from wod_work_result_breakdown
+		 where equipment_cd = #{equipmentCd}
+		   and DATE_FORMAT(concat(breakdown_end_dt,' ',breakdown_end_time), '%Y-%m-%d %H:%m') <![CDATA[<]]> DATE_FORMAT(concat(#{breakdownStartDt},' ',#{breakdownStartTime}), '%Y-%m-%d %H:%m')
+		 order by concat(breakdown_end_dt, ' ', breakdown_end_time) desc
+		 limit 1
+    </select>
+	
     <select id="getWorkOrderResultBreakdown" resultType="com.psm.boot.wod.model.WorkOrderResultBreakdownModel">
         /* WorkOrderResultMapper.getWorkOrderResultBreakdown */
 		select
@@ -596,6 +609,7 @@
 		    , breakdown_end_dt
 		    , breakdown_end_time
 		    , breakdown_time
+		    , breakdown_mttf
 		    , remark
 		  from wod_work_result_breakdown
 		 where work_result_id = #{workResultId}
@@ -628,6 +642,7 @@
 		    , breakdown_end_dt
 		    , breakdown_end_time
 		    , breakdown_time
+		    , breakdown_mttf
 		    , remark
 		    , reg_user_id
 		    , reg_dt
@@ -642,6 +657,7 @@
 		    , #{breakdownEndDt}
 		    , #{breakdownEndTime}
 		    , #{breakdownTime}
+		    , #{breakdownMttf}
 		    , #{remark}
 		    , #{regUserId}
 		    , #{regDt}
@@ -656,6 +672,7 @@
 		    , breakdown_end_dt = #{breakdownEndDt}
 		    , breakdown_end_time = #{breakdownEndTime}
 		    , breakdown_time = #{breakdownTime}
+		    , breakdown_mttf = #{breakdownMttf}
 		    , remark = #{remark}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
