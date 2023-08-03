@@ -438,6 +438,7 @@
 		    wwpm.work_result_id
 		    , wwpm.work_result_work_id
 		    , wwpm.material_cd
+		    , mm.material_no
 		    , mm.material_name
 		    , wwpm.material_desc
 		    , wwpm.unit_price

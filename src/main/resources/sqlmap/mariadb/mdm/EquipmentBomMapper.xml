@@ -19,6 +19,7 @@
 		    , meb.sort_order
 		    , mm.material_unit_cd
 		    , mm.price
+		    , mm.material_no
 		    , fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
 		  from mdm_equipment_bom meb
 		 inner join mdm_equipment me 
