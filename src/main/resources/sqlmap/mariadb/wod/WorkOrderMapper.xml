@@ -331,6 +331,9 @@
 			-- [E]결재현황확인용 값
 			, md.user_name as chg_user_name
 			, wwr.chg_dt as chg_dt_str
+			, mcc.cost_center_cd 
+			, mcc.cost_center_no 
+			, mcc.cost_center_name 
 		  from wod_work_plan_mst wwr
 		-- [S]결재현황확인용 join
 		left outer join (
@@ -351,6 +354,10 @@
 		   and code2.code_grp_cd = 'WO_WORK_PLAN_STEP_CD'
 		left outer join wod_work_plan_mst wwpm
 		  on wwr.pre_work_plan_id = wwpm.work_plan_id
+		left outer join wod_work_request wwr2
+		  on wwr.wo_request_id = wwr2.wo_request_id 
+		left outer join mdm_cost_center mcc 
+		  on wwr2.cost_center_cd = mcc.cost_center_cd 
 		 where wwr.work_plan_id = #{workPlanId}
     </select>
 	<insert id="insertWorkOrderPlan">
@@ -489,6 +496,7 @@
 		    wwpe.work_plan_id
 		    , wwpe.equipment_cd
 		    , me.equipment_no
+		    , me.equipment_num
 		    , me.equipment_name
 		    , me.func_location_cd
 		    , mfl.func_location_name
@@ -828,5 +836,60 @@
 		 where work_plan_id = #{workPlanId}
 		   and work_plan_work_id = #{workPlanWorkId}
 		   and vendor_cd = #{vendorCd}
+	</delete>
+	
+    <select id="getWorkOrderPlanCosts" resultType="com.psm.boot.wod.model.WorkOrderPlanCostModel">
+        /* WorkOrderMapper.getWorkOrderPlanCosts */
+		select
+		    wwpc.work_plan_id
+		    , wwpc.cost_center_cd
+		    , mcc.cost_center_name
+		    , mcc.cost_center_no
+		    , wwpc.calculate_percent
+		    , wwpc.calculate_cost
+		    , wwpc.remark
+		  from wod_work_plan_cost wwpc
+		 inner join mdm_cost_center mcc
+		    on wwpc.cost_center_cd = mcc.cost_center_cd
+		 where wwpc.work_plan_id = #{workPlanId}
+		 order by wwpc.reg_dt desc
+    </select>
+	<insert id="insertWorkOrderPlanCost">
+		/* WorkOrderMapper.insertWorkOrderPlanCost */
+		insert into wod_work_plan_cost
+		(
+		    work_plan_id
+		    , cost_center_cd
+		    , calculate_percent
+		    , calculate_cost
+		    , remark
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{workPlanId}
+		    , #{costCenterCd}
+		    , #{calculatePercent}
+		    , #{calculateCost}
+		    , #{remark}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateWorkOrderPlanCost">
+		/* WorkOrderMapper.updateWorkOrderPlanCost */
+		update wod_work_plan_cost
+		   set calculate_percent = #{calculatePercent}
+		    , remark = #{remark}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where work_plan_id = #{workPlanId}
+		   and cost_center_cd = #{costCenterCd}
+	</update>
+	<delete id="deleteWorkOrderPlanCost">
+		/* WorkOrderMapper.deleteWorkOrderPlanCost */
+		delete from wod_work_plan_cost
+		 where work_plan_id = #{workPlanId}
+		   and cost_center_cd = #{costCenterCd}
 	</delete>
 </mapper>

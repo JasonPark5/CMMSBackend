@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.psm.boot.wod.model.WorkOrderDailyPlanModel;
 import com.psm.boot.wod.model.WorkOrderPlanCalendarModel;
+import com.psm.boot.wod.model.WorkOrderPlanCostModel;
 import com.psm.boot.wod.model.WorkOrderPlanEquipModel;
 import com.psm.boot.wod.model.WorkOrderPlanMaterialModel;
 import com.psm.boot.wod.model.WorkOrderPlanModel;
@@ -237,5 +238,14 @@ public class WorkOrderController {
 	@DeleteMapping(value="/plan/service")
 	public ResponseEntity<Integer> deleteWorkOrderPlanService(@RequestBody List<WorkOrderPlanServiceModel> model) throws Exception {
 		return ResponseEntity.ok(workOrderService.deleteWorkOrderPlanService(model));
+	}
+	/**
+	 * 정산규칙 삭제
+	 * @param 
+	 * @return
+	 */
+	@DeleteMapping(value="/plan/cost")
+	public ResponseEntity<Integer> deleteWorkOrderPlanCost(@RequestBody List<WorkOrderPlanCostModel> model) throws Exception {
+		return ResponseEntity.ok(workOrderService.deleteWorkOrderPlanCost(model));
 	}
 }

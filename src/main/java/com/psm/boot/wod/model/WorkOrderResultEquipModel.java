@@ -14,6 +14,7 @@ public class WorkOrderResultEquipModel extends BaseModel {
 	// 대상 설비
 	private String equipmentCd;
 	private String equipmentNo;
+	private String equipmentNum;
 	private String equipmentName;
 
 	// 기능위치

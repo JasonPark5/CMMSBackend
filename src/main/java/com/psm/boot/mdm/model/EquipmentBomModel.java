@@ -38,5 +38,8 @@ public class EquipmentBomModel extends BaseModel {
 
 	// 항목번호
 	private int sortOrder;
+	
 	private int unit;
+	
+	private int price;
 }

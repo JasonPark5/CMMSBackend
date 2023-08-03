@@ -6,6 +6,7 @@ import com.psm.boot.base.database.annotation.DefaultConnMapper;
 import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.model.WorkOrderDailyPlanModel;
 import com.psm.boot.wod.model.WorkOrderPlanCalendarModel;
+import com.psm.boot.wod.model.WorkOrderPlanCostModel;
 import com.psm.boot.wod.model.WorkOrderPlanEquipModel;
 import com.psm.boot.wod.model.WorkOrderPlanInnerWorkerModel;
 import com.psm.boot.wod.model.WorkOrderPlanMaterialModel;
@@ -58,4 +59,9 @@ public interface WorkOrderMapper {
 	int insertWorkOrderPlanService(WorkOrderPlanServiceModel model) throws Exception;
 	int updateWorkOrderPlanService(WorkOrderPlanServiceModel model) throws Exception;
 	int deleteWorkOrderPlanService(WorkOrderPlanServiceModel model) throws Exception;
+
+	List<WorkOrderPlanCostModel> getWorkOrderPlanCosts(WorkOrderCriteria defaultParam) throws Exception;
+	int insertWorkOrderPlanCost(WorkOrderPlanCostModel model) throws Exception;
+	int updateWorkOrderPlanCost(WorkOrderPlanCostModel model) throws Exception;
+	int deleteWorkOrderPlanCost(WorkOrderPlanCostModel model) throws Exception;
 }

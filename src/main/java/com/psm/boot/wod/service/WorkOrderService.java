@@ -3,19 +3,20 @@ package com.psm.boot.wod.service;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.psm.boot.sys.controller.ApprovalCriteria;
-import com.psm.boot.sys.mapper.ApprovalMapper;
-import com.psm.boot.sys.model.ApprovalLineModel;
-import com.psm.boot.sys.model.ApprovalRequestModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.psm.boot.sys.controller.ApprovalCriteria;
+import com.psm.boot.sys.mapper.ApprovalMapper;
+import com.psm.boot.sys.model.ApprovalLineModel;
+import com.psm.boot.sys.model.ApprovalRequestModel;
 import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.mapper.WorkOrderMapper;
 import com.psm.boot.wod.mapper.WorkOrderResultMapper;
 import com.psm.boot.wod.model.WorkOrderDailyPlanModel;
 import com.psm.boot.wod.model.WorkOrderPlanCalendarModel;
+import com.psm.boot.wod.model.WorkOrderPlanCostModel;
 import com.psm.boot.wod.model.WorkOrderPlanEquipModel;
 import com.psm.boot.wod.model.WorkOrderPlanInnerWorkerModel;
 import com.psm.boot.wod.model.WorkOrderPlanMaterialModel;
@@ -95,6 +96,7 @@ public class WorkOrderService {
     public WorkOrderPlanModel getWorkOrderPlan(WorkOrderCriteria defaultParam) throws Exception {
     	WorkOrderPlanModel model = workOrderMapper.getWorkOrderPlan(defaultParam);
     	model.setPlanDts(new String[]{model.getPlanStartDt(), model.getPlanEndDt()});
+    	model.setCostList(workOrderMapper.getWorkOrderPlanCosts(defaultParam));
 		return model;
     }
 	// 작업계획별 대상설비
@@ -247,12 +249,14 @@ public class WorkOrderService {
 				workOrderMapper.insertWorkOrderPlanEquip(dom);
 			}
 		}
+		saveWorkOrderPlanCost(model.getWorkPlanId(), model.getCostList());
 	}	
 	@Transactional
 	public void updateWorkOrderPlan(WorkOrderPlanModel model) throws Exception {
 		model.setPlanStartDt(model.getPlanDts()[0]);
 		model.setPlanEndDt(model.getPlanDts()[1]);
 		workOrderMapper.updateWorkOrderPlan(model);
+		saveWorkOrderPlanCost(model.getWorkPlanId(),model.getCostList());
 	}	
 	@Transactional
 	public int deleteWorkOrderPlan(String workPlanId) throws Exception {
@@ -260,5 +264,32 @@ public class WorkOrderService {
 		model.setWorkPlanId(workPlanId);
 		workOrderMapper.deleteWorkOrderPlanAll(model);
 		return workOrderMapper.deleteWorkOrderPlan(model);
+	}
+
+	// 정산규칙
+    public List<WorkOrderPlanCostModel> getWorkOrderPlanCosts(WorkOrderCriteria defaultParam) throws Exception {
+		return workOrderMapper.getWorkOrderPlanCosts(defaultParam);
+    }
+	public int saveWorkOrderPlanCost(String workPlanId, List<WorkOrderPlanCostModel> model) throws Exception {
+		int result = 0;
+		if (model.size() > 0) {
+			for (WorkOrderPlanCostModel dom : model) {
+				dom.setWorkPlanId(workPlanId);
+				if (dom.getEditFlag().equals("C")) {
+					result += workOrderMapper.insertWorkOrderPlanCost(dom);
+				} else if (dom.getEditFlag().equals("U")) {
+					result += workOrderMapper.updateWorkOrderPlanCost(dom);
+				}
+			}
+		}
+		return result;
+	}	
+	@Transactional
+	public int deleteWorkOrderPlanCost(List<WorkOrderPlanCostModel> model) throws Exception {
+		int result = 0;
+		for (WorkOrderPlanCostModel dom : model) {
+			result += workOrderMapper.deleteWorkOrderPlanCost(dom);
+		}
+		return result;
 	}
 }

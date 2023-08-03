@@ -16,6 +16,7 @@ public class WorkOrderCriteria extends ParamModel {
 	public String woRequestId;
 	public String equipmentCd;
 	public String funcLocationCd;
+	public String costCenterCd;
 	public String woWorkReqStepCd;
 	public String[] requestDts;
 	public String[] plantDts;

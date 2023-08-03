@@ -14,7 +14,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.psm.boot.wod.model.WorkOrderPlanCostModel;
 import com.psm.boot.wod.model.WorkOrderResultBreakdownModel;
+import com.psm.boot.wod.model.WorkOrderResultCostModel;
 import com.psm.boot.wod.model.WorkOrderResultEquipModel;
 import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
 import com.psm.boot.wod.model.WorkOrderResultModel;
@@ -219,5 +221,15 @@ public class WorkOrderResultController {
 	@PutMapping(value="/result/work/daily")
 	public ResponseEntity<WorkOrderResultWorkDailyModel> updateWorkOrderResultWorkDaily(@RequestBody WorkOrderResultWorkDailyModel model) throws Exception {
 		return ResponseEntity.ok(workOrderService.updateWorkOrderResultWorkDaily(model));
+	}
+
+	/**
+	 * 정산규칙 삭제
+	 * @param 
+	 * @return
+	 */
+	@DeleteMapping(value="/result/cost")
+	public ResponseEntity<Integer> deleteWorkOrderResultCost(@RequestBody List<WorkOrderResultCostModel> model) throws Exception {
+		return ResponseEntity.ok(workOrderService.deleteWorkOrderResultCost(model));
 	}
 }

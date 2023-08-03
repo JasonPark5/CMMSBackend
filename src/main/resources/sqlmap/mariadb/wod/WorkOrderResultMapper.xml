@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace= "com.psm.boot.wod.mapper.WorkOrderResultMapper">
 	<select id="getWorkOrderResultByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultModel">
-		/* WorkOrderMapper.getWorkOrderResultByPlan */
+		/* WorkOrderResultMapper.getWorkOrderResultByPlan */
 		select
 		    plant_cd
 		    , '' as work_result_id
@@ -32,7 +32,7 @@
 		 where work_plan_id = #{workPlanId}
 	</select>
 	<select id="getWorkOrderResultEquipByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultEquipModel">
-		/* WorkOrderMapper.getWorkOrderResultEquipByPlan */
+		/* WorkOrderResultMapper.getWorkOrderResultEquipByPlan */
 		select
 			#{workResultId} as work_result_id
 		    , main_equip_flag
@@ -41,7 +41,7 @@
 		 where work_plan_id = #{workPlanId}
 	</select>
 	<select id="getWorkOrderResultWorkByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultWorkModel">
-		/* WorkOrderMapper.getWorkOrderResultWorkByPlan */
+		/* WorkOrderResultMapper.getWorkOrderResultWorkByPlan */
 		select
 		    #{workResultId} as work_result_id
 		    , work_plan_work_id
@@ -60,7 +60,7 @@
 		 where work_plan_id = #{workPlanId}
 	</select>
 	<select id="getWorkOrderResultInnerWorkerByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultInnerWorkerModel">
-		/* WorkOrderMapper.getWorkOrderResultInnerWorkerByPlan */
+		/* WorkOrderResultMapper.getWorkOrderResultInnerWorkerByPlan */
 		select
 		    #{workResultId} as work_result_id
 		    , #{workResultWorkId} as work_result_work_id
@@ -70,7 +70,7 @@
 		   and work_plan_work_id = #{workPlanWorkId}
 	</select>
 	<select id="getWorkOrderResultMaterialByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultMaterialModel">
-		/* WorkOrderMapper.getWorkOrderResultMaterialByPlan */
+		/* WorkOrderResultMapper.getWorkOrderResultMaterialByPlan */
 		select
 		    #{workResultId} as work_result_id
 		    , #{workResultWorkId} as work_result_work_id
@@ -84,7 +84,7 @@
 		   and work_plan_work_id = #{workPlanWorkId}
 	</select>
 	<select id="getWorkOrderResultServiceByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultServiceModel">
-		/* WorkOrderMapper.getWorkOrderResultServiceByPlan */
+		/* WorkOrderResultMapper.getWorkOrderResultServiceByPlan */
 		select
 		    #{workResultId} as work_result_id
 		    , #{workResultWorkId} as work_result_work_id
@@ -103,7 +103,7 @@
 	</select>
 	
     <select id="getWorkOrderResult" resultType="com.psm.boot.wod.model.WorkOrderResultModel">
-        /* WorkOrderMapper.getWorkOrderResult */
+        /* WorkOrderResultMapper.getWorkOrderResult */
 		select
 		    wwr.plant_cd
 		    , wwr.pre_work_plan_id
@@ -158,7 +158,7 @@
 		 where wwr.work_plan_id = #{workPlanId}
     </select>
 	<insert id="insertWorkOrderResult">
-		/* WorkOrderMapper.insertWorkOrderResult */
+		/* WorkOrderResultMapper.insertWorkOrderResult */
         <selectKey keyProperty="workResultId" resultType="String" order="BEFORE">
             select seq_nextval('WORK_RESULT_ID')
         </selectKey>
@@ -221,7 +221,7 @@
 		)
 	</insert>
 	<update id="updateWorkOrderResult">
-		/* WorkOrderMapper.updateWorkOrderResult */
+		/* WorkOrderResultMapper.updateWorkOrderResult */
 		update wod_work_result_mst
 		   set work_result_name = #{workResultName}
 		    , remark = #{remark}
@@ -233,11 +233,12 @@
 	</update>
 	
     <select id="getWorkOrderResultEquips" resultType="com.psm.boot.wod.model.WorkOrderResultEquipModel">
-        /* WorkOrderMapper.getWorkOrderResultEquips */
+        /* WorkOrderResultMapper.getWorkOrderResultEquips */
 		select
 		    wwpe.work_result_id
 		    , wwpe.equipment_cd
 		    , me.equipment_no
+		    , me.equipment_num
 		    , me.equipment_name
 		    , me.func_location_cd
 		    , mfl.func_location_name
@@ -251,7 +252,7 @@
 		 order by wwpe.main_equip_flag desc, wwpe.equipment_cd
     </select>
 	<insert id="insertWorkOrderResultEquip">
-		/* WorkOrderMapper.insertWorkOrderResultEquip */
+		/* WorkOrderResultMapper.insertWorkOrderResultEquip */
 		insert into wod_work_result_equip
 		(
 		    work_result_id
@@ -269,20 +270,20 @@
 		)
 	</insert>
 	<delete id="deleteWorkOrderResultEquip">
-		/* WorkOrderMapper.deleteWorkOrderResultEquip */
+		/* WorkOrderResultMapper.deleteWorkOrderResultEquip */
 		delete from wod_work_result_equip
 		 where work_result_id = #{workResultId}
 		   and equipment_cd = #{equipmentCd}
 	</delete>
 	<delete id="deleteWorkOrderResultEquipByMain">
-		/* WorkOrderMapper.deleteWorkOrderResultEquipByMain */
+		/* WorkOrderResultMapper.deleteWorkOrderResultEquipByMain */
 		delete from wod_work_result_equip
 		 where work_result_id = #{workResultId}
 		   and main_equip_flag = 'Y'
 	</delete>
 	
     <select id="getWorkOrderResultWorks" resultType="com.psm.boot.wod.model.WorkOrderResultWorkModel">
-        /* WorkOrderMapper.getWorkOrderResultWorks */
+        /* WorkOrderResultMapper.getWorkOrderResultWorks */
 		select
 		    wwpw.work_result_id
 		    , wwpw.work_result_work_id
@@ -307,7 +308,7 @@
 		 order by wwpw.work_result_work_id
     </select>
     <select id="getWorkOrderResultWork" resultType="com.psm.boot.wod.model.WorkOrderResultWorkModel">
-        /* WorkOrderMapper.getWorkOrderResultWork */
+        /* WorkOrderResultMapper.getWorkOrderResultWork */
 		select
 		    work_result_id
 		    , work_result_work_id
@@ -327,7 +328,7 @@
 		   and work_result_work_id = #{workResultWorkId}
     </select>
 	<insert id="insertWorkOrderResultWork">
-		/* WorkOrderMapper.insertWorkOrderResultWork */
+		/* WorkOrderResultMapper.insertWorkOrderResultWork */
         <selectKey keyProperty="workResultWorkId" resultType="String" order="BEFORE">
             select seq_nextval('WO_WORK_RESULT_WORK_ID')
         </selectKey>
@@ -368,7 +369,7 @@
 		)
 	</insert>
 	<update id="updateWorkOrderResultWork">
-		/* WorkOrderMapper.updateWorkOrderResultWork */
+		/* WorkOrderResultMapper.updateWorkOrderResultWork */
 		update wod_work_result_work
 		   set work_result_work_name = #{workResultWorkName}
 		    , sort_order = #{sortOrder}
@@ -388,14 +389,14 @@
 	</update>
 	
 	<delete id="deleteWorkOrderResultWork">
-		/* WorkOrderMapper.deleteWorkOrderResultWork */
+		/* WorkOrderResultMapper.deleteWorkOrderResultWork */
 		delete from wod_work_result_inner_worker
 		 where work_result_work_id = #{workResultWorkId};
 		delete from wod_work_result_work
 		 where work_result_work_id = #{workResultWorkId};
 	</delete>
     <select id="getWorkOrderResultInnerWorkers" resultType="com.psm.boot.wod.model.WorkOrderResultInnerWorkerModel">
-        /* WorkOrderMapper.getWorkOrderResultInnerWorkers */
+        /* WorkOrderResultMapper.getWorkOrderResultInnerWorkers */
 		select
 		    wwpiw.work_result_id
 		    , wwpiw.work_result_work_id
@@ -412,7 +413,7 @@
 		 order by wwpiw.user_id
     </select>
 	<insert id="saveWorkOrderResultInnerWork">
-		/* WorkOrderMapper.saveWorkOrderResultInnerWork */
+		/* WorkOrderResultMapper.saveWorkOrderResultInnerWork */
 		insert into wod_work_result_inner_worker
 		(
 			work_result_id
@@ -426,7 +427,7 @@
 		)
 	</insert>
 	<delete id="deleteWorkOrderResultInnerWork">
-		/* WorkOrderMapper.deleteWorkOrderResultInnerWork */
+		/* WorkOrderResultMapper.deleteWorkOrderResultInnerWork */
 		delete from wod_work_result_inner_worker
 		 where work_result_work_id = #{workResultWorkId}
 	</delete>
@@ -681,7 +682,7 @@
 	
 	
     <select id="getWorkOrderResultWorkDaily" resultType="com.psm.boot.wod.model.WorkOrderResultWorkDailyModel">
-        /* WorkOrderMapper.getWorkOrderResultWorkDaily */
+        /* WorkOrderResultMapper.getWorkOrderResultWorkDaily */
 		select
 		    wwrwd.work_result_daily_id
 		    , wwrw.work_result_id
@@ -707,7 +708,7 @@
     </select>
 
 	<insert id="insertWorkOrderResultWorkDaily">
-		/* WorkOrderMapper.insertWorkOrderResultWorkDaily */
+		/* WorkOrderResultMapper.insertWorkOrderResultWorkDaily */
         <selectKey keyProperty="workResultDailyId" resultType="String" order="BEFORE">
             select seq_nextval('WO_WORK_RESULT_DAILY_ID')
         </selectKey>
@@ -744,7 +745,7 @@
 		)
 	</insert>
 	<update id="updateWorkOrderResultWorkDaily">
-		/* WorkOrderMapper.updateWorkOrderResultWorkDaily */
+		/* WorkOrderResultMapper.updateWorkOrderResultWorkDaily */
 		update wod_work_result_work_daily
 		   set work_content = #{workContent}
 		    , workpermit_types = #{workpermitTypes}
@@ -758,7 +759,7 @@
 		 where work_result_daily_id = #{workResultDailyId}
 	</update>
     <select id="getWorkOrderResultInnerWorkersDaily" resultType="com.psm.boot.wod.model.WorkOrderResultInnerWorkerDailyModel">
-        /* WorkOrderMapper.getWorkOrderResultInnerWorkersDaily */
+        /* WorkOrderResultMapper.getWorkOrderResultInnerWorkersDaily */
  		select
 		    null as work_result_daily_id
 		    , wwp.work_result_work_id
@@ -798,7 +799,7 @@
 		 order by work_user_id
     </select>
 	<insert id="saveWorkOrderResultInnerWorkDaily">
-		/* WorkOrderMapper.saveWorkOrderResultInnerWorkDaily */
+		/* WorkOrderResultMapper.saveWorkOrderResultInnerWorkDaily */
 		insert into wod_work_result_inner_worker_daily
 		(
 		    work_result_work_id
@@ -812,8 +813,79 @@
 		)
 	</insert>
 	<delete id="deleteWorkOrderResultInnerWorkDaily">
-		/* WorkOrderMapper.deleteWorkOrderResultInnerWorkDaily */
+		/* WorkOrderResultMapper.deleteWorkOrderResultInnerWorkDaily */
 		delete from wod_work_result_inner_worker_daily
 		 where work_result_work_id = #{workResultWorkId}
+	</delete>
+	
+	
+	<select id="getWorkOrderResultCostByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultCostModel">
+		/* WorkOrderResultMapper.getWorkOrderResultCostByPlan */
+		select
+		    work_plan_id
+		    , #{workResultId} as work_result_id
+		    , cost_center_cd
+		    , calculate_percent
+		    , calculate_cost
+		    , remark
+		  from wod_work_plan_cost
+		 where work_plan_id = #{workPlanId}
+	</select>
+    <select id="getWorkOrderResultCosts" resultType="com.psm.boot.wod.model.WorkOrderResultCostModel">
+        /* WorkOrderResultMapper.getWorkOrderResultCosts */
+		select
+		    wwrc.work_result_id
+		    , wwrc.work_plan_id
+		    , wwrc.cost_center_cd
+		    , mcc.cost_center_name
+		    , mcc.cost_center_no
+		    , wwrc.calculate_percent
+		    , wwrc.calculate_cost
+		    , wwrc.remark
+		  from wod_work_result_cost wwrc
+		 inner join mdm_cost_center mcc
+		    on wwrc.cost_center_cd = mcc.cost_center_cd
+		 where wwrc.work_plan_id = #{workPlanId}
+		 order by wwrc.reg_dt desc
+    </select>
+	<insert id="insertWorkOrderResultCost">
+		/* WorkOrderResultMapper.insertWorkOrderResultCost */
+		insert into wod_work_result_cost
+		(
+		    work_result_id
+		    , work_plan_id
+		    , cost_center_cd
+		    , calculate_percent
+		    , calculate_cost
+		    , remark
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{workResultId}
+		    , #{workPlanId}
+		    , #{costCenterCd}
+		    , #{calculatePercent}
+		    , #{calculateCost}
+		    , #{remark}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateWorkOrderResultCost">
+		/* WorkOrderResultMapper.updateWorkOrderResultCost */
+		update wod_work_result_cost
+		   set calculate_percent = #{calculatePercent}
+		    , remark = #{remark}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where work_result_id = #{workResultId}
+		   and cost_center_cd = #{costCenterCd}
+	</update>
+	<delete id="deleteWorkOrderResultCost">
+		/* WorkOrderResultMapper.deleteWorkOrderResultCost */
+		delete from wod_work_result_cost
+		 where work_result_id = #{workResultId}
+		   and cost_center_cd = #{costCenterCd}
 	</delete>
 </mapper>

@@ -30,6 +30,7 @@ public class EquipmentModel extends BaseModel {
 
 	// 코스트센터
 	private String costCenterCd;
+	private String costCenterNo;
 	private String costCenterName;
 
 	// 단위공정
