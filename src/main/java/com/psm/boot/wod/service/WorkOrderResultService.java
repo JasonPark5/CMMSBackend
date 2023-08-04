@@ -275,17 +275,21 @@ public class WorkOrderResultService {
 	}
 	@Transactional
 	public WorkOrderResultWorkDailyModel updateWorkOrderResultWorkDaily(WorkOrderResultWorkDailyModel model) throws Exception {
-		workOrderMapper.updateWorkOrderResultWorkDaily(model);
-		
-		if (model.getWorkUserList() != null) {
-			workOrderMapper.deleteWorkOrderResultInnerWorkDaily(model);
-			for (String userId : model.getWorkUserList()) {
-				if (userId != null) {
-					WorkOrderResultInnerWorkerDailyModel dom = new WorkOrderResultInnerWorkerDailyModel();
-					dom.setWorkUserId(userId);
-					dom.setWorkResultDailyId(model.getWorkResultDailyId());
-					dom.setWorkResultWorkId(model.getWorkResultWorkId());
-					workOrderMapper.saveWorkOrderResultInnerWorkDaily(dom);
+		if ("WDRC999999".equals(model.getWorkEndFlag())) { // 작업삭제 시
+			workOrderMapper.insertWorkOrderResultWorkDaily(model);
+		} else {
+			workOrderMapper.updateWorkOrderResultWorkDaily(model);
+			
+			if (model.getWorkUserList() != null) {
+				workOrderMapper.deleteWorkOrderResultInnerWorkDaily(model);
+				for (String userId : model.getWorkUserList()) {
+					if (userId != null) {
+						WorkOrderResultInnerWorkerDailyModel dom = new WorkOrderResultInnerWorkerDailyModel();
+						dom.setWorkUserId(userId);
+						dom.setWorkResultDailyId(model.getWorkResultDailyId());
+						dom.setWorkResultWorkId(model.getWorkResultWorkId());
+						workOrderMapper.saveWorkOrderResultInnerWorkDaily(dom);
+					}
 				}
 			}
 		}
