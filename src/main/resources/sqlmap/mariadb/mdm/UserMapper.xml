@@ -130,6 +130,9 @@
 					 where default_flag = 'Y'
 					   and use_flag = 'Y'
 				 )
+                <if test='deviceTypeCd != null and !"".equals(deviceTypeCd)'>
+                    and device_type_cd = #{deviceTypeCd}
+                 </if>
 				 order by dashboard_order asc
 				 limit 1
 			 ) das 
