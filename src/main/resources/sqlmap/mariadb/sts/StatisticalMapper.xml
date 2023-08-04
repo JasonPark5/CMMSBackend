@@ -1,44 +1,688 @@
 <?xml version= "1.0" encoding= "UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace= "com.psm.boot.sts.mapper.StatisticalMapper">
-    <select id="getCheckStatus" resultType="com.psm.boot.sts.model.CheckStatusModel">
-        /* StatisticalMapper.getCheckStatus */
+    <select id="getWOMonthCount" resultType="com.psm.boot.sts.model.StatisticalModel">
+        /* StatisticalMapper.getWOMonthCount */
 		select
-		    pm.plant_cd
-		    , code1.code_name as plant_name
-		    , pm.pm_mst_id
-		    , pm.pm_mst_name
-		    , pm.equipment_cd
-		    , me.equipment_name
-		    , pm.req_dept_cd
-		    , pm.work_dept_cd
-		    , md.dept_name as work_dept_name
-		    , pm.pm_type_cd
-		    , code2.code_name as pm_type_name
-		    , pm.pm_time
-		    , pm.pm_cycle_term
-		    , pm.pm_cycle_unit_cd
-		    , CONCAT(pm.pm_cycle_term, code3.code_name)  as pm_cycle_unit_name
-		    , pm.pm_first_dt
-		    , pm.pm_last_dt
-		    , pm.remark
-		  from pm_mst pm
-		 inner join sys_code_mst code1 on pm.plant_cd = code1.code and code1.code_grp_cd = 'PLANT_CD'
-		 left outer join sys_code_mst code2 on pm.pm_type_cd = code2.code and code2.code_grp_cd = 'PM_TYPE_CD'
-		 left outer join sys_code_mst code3 on pm.pm_cycle_unit_cd = code3.code and code3.code_grp_cd = 'PM_CYCLE_UNIT_CD'
-		 inner join mdm_dept md on pm.work_dept_cd = md.dept_cd
-		 left outer join mdm_equipment me on pm.equipment_cd = me.equipment_cd
+			wp.plant_cd
+			, plant.code_name as plant_name
+			, wp.plan_start_dt
+			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '01' THEN 1 END) as mon1
+			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '02' THEN 1 END) as mon2
+			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '03' THEN 1 END) as mon3
+			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '04' THEN 1 END) as mon4
+			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '05' THEN 1 END) as mon5
+			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '06' THEN 1 END) as mon6
+			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '07' THEN 1 END) as mon7
+			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '08' THEN 1 END) as mon8
+			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '09' THEN 1 END) as mon9
+			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '10' THEN 1 END) as mon10
+			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '11' THEN 1 END) as mon11
+			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '12' THEN 1 END) as mon12
+		  from wod_work_plan_mst wp
+		 inner join sys_code_mst plant on wp.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
         <where>
+			(wp.plan_start_dt IS NOT NULL or wp.plan_start_dt != '')
 			<if test='plantCd != null and !"".equals(plantCd)'>
-				and pm.plant_cd in
+				and wp.plant_cd in
 			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
 				#{item}
 			   </foreach>
 			</if>
-			<if test='workDeptCd != null and !"".equals(workDeptCd)'>
-				and pm.work_dept_cd = #{workDeptCd}
+			<if test='year != null and !"".equals(year)'>
+				and DATE_FORMAT(wp.plan_start_dt, '%Y') = #{year}
 			</if>
         </where>
-		 order by pm.pm_mst_id desc
+		group by wp.plant_cd
     </select>
+    <select id="getCheckStatus" resultType="com.psm.boot.sts.model.CheckStatusModel">
+        /* StatisticalMapper.getCheckStatus */
+		select
+			me.plant_cd
+			, plant.code_name as plant_name
+			, eqt.equipment_type_name as equipment_type_name
+			, me.equipment_num
+			, me.equipment_name
+			, fn_GetSplitName('RELATED_DEPT',me.management_depts) as management_dept_name
+			, me.func_location_cd
+			, mfl.func_location_name
+			, (select count(*)
+				from wod_work_plan_equip wwpe
+			   where wwpe.equipment_cd = me.equipment_cd) as order_count
+			, (select count(*)
+				from wod_work_request wwr
+			   where wwr.equipment_cd = me.equipment_cd ) as request_count
+			, (select count(*)
+				from wod_work_result_breakdown wwrb
+			   where wwrb.equipment_cd = me.equipment_cd ) as breakdown_count
+		  FROM mdm_equipment me
+		 INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+		 INNER JOIN mdm_equipment_type eqt ON eqt.equipment_type_cd = me.equipment_type_cd
+		 left outer join mdm_func_location mfl on me.func_location_cd=mfl.func_location_cd
+		 left outer JOIN mdm_cost_center mcc ON me.cost_center_cd = mcc.cost_center_cd
+        <where>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+				and me.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+			<if test='equipmentTypeCd != null and !"".equals(equipmentTypeCd)'>
+			   AND eqt.equipment_type_cd = #{equipmentTypeCd}
+		    </if>
+			<if test='funcLocationCd != null and !"".equals(funcLocationCd)'>
+			   AND me.func_location_cd = #{funcLocationCd}
+		    </if>
+		    <if test='deptCd != null and !"".equals(deptCd)'>
+			   AND me.management_depts like concat('%',#{deptCd},'%')
+		    </if>
+        </where>
+		order by me.equipment_no
+    </select>
+
+	<select id="getMonthRepairCost" resultType="com.psm.boot.sts.model.StatisticalModel">
+     /* StatisticalMapper.getWOMonthCount */
+		select
+			me.plant_cd
+			, plant.code_name as plant_name
+			, me.equipment_num
+			, me.equipment_name
+			, 0 as mon1
+			, 0 as mon2
+			, 0 as mon3
+			, 0 as mon4
+			, 0 as mon5
+			, 0 as mon6
+			, 0 as mon7
+			, 0 as mon8
+			, 0 as mon9
+			, 0 as mon10
+			, 0 as mon11
+			, 0 as mon12
+			, 0 as sum
+		 from mdm_equipment me
+		 inner join sys_code_mst plant on me.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
+		 <where>
+			 <if test='plantCd != null and !"".equals(plantCd)'>
+					and me.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+			<if test='equipmentTypeCd != null and !"".equals(equipmentTypeCd)'>
+			   AND eqt.equipment_type_cd = #{equipmentTypeCd}
+			</if>
+			<if test='funcLocationCd != null and !"".equals(funcLocationCd)'>
+			   AND me.func_location_cd = #{funcLocationCd}
+			</if>
+			<if test='deptCd != null and !"".equals(deptCd)'>
+			   AND me.management_depts like concat('%',#{deptCd},'%')
+			</if>
+		 </where>
+		order by me.equipment_no
+	 </select>
+
+	<select id="getMonthBreakTime" resultType="com.psm.boot.sts.model.StatisticalModel">
+     /* StatisticalMapper.getMonthBreakTime */
+		select
+			me.plant_cd
+			, plant.code_name as plant_name
+			, me.equipment_num
+			, me.equipment_name
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_time ELSE 0 END) as mon1
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_time ELSE 0 END) as mon2
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_time ELSE 0 END) as mon3
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN wwrb.breakdown_time ELSE 0 END) as mon4
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN wwrb.breakdown_time ELSE 0 END) as mon5
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN wwrb.breakdown_time ELSE 0 END) as mon6
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN wwrb.breakdown_time ELSE 0 END) as mon7
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN wwrb.breakdown_time ELSE 0 END) as mon8
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN wwrb.breakdown_time ELSE 0 END) as mon9
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN wwrb.breakdown_time ELSE 0 END) as mon10
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_time ELSE 0 END) as mon11
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_time ELSE 0 END) as mon12
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_time ELSE 0 END)
+			 + SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_time ELSE 0 END) as sum
+		 from mdm_equipment me
+		 inner join wod_work_result_breakdown wwrb on wwrb.equipment_cd = me.equipment_cd
+		 inner join sys_code_mst plant on me.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
+		 <where>
+			 <if test='plantCd != null and !"".equals(plantCd)'>
+					and me.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+			<if test='equipmentTypeCd != null and !"".equals(equipmentTypeCd)'>
+			   AND eqt.equipment_type_cd = #{equipmentTypeCd}
+			</if>
+			<if test='funcLocationCd != null and !"".equals(funcLocationCd)'>
+			   AND me.func_location_cd = #{funcLocationCd}
+			</if>
+			<if test='deptCd != null and !"".equals(deptCd)'>
+			   AND me.management_depts like concat('%',#{deptCd},'%')
+			</if>
+		 </where>
+		group by me.equipment_cd
+		order by me.equipment_no
+	 </select>
+
+	<select id="getMonthMttrMtbf" resultType="HashMap">
+     /* StatisticalMapper.getMonthMttrMtbf */
+	 	select
+			AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_time ELSE 0 END) as mttr1
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_time ELSE 0 END) as mttr2
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_time ELSE 0 END) as mttr3
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN wwrb.breakdown_time ELSE 0 END) as mttr4
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN wwrb.breakdown_time ELSE 0 END) as mttr5
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN wwrb.breakdown_time ELSE 0 END) as mttr6
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN wwrb.breakdown_time ELSE 0 END) as mttr7
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN wwrb.breakdown_time ELSE 0 END) as mttr8
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN wwrb.breakdown_time ELSE 0 END) as mttr9
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN wwrb.breakdown_time ELSE 0 END) as mttr10
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_time ELSE 0 END) as mttr11
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_time ELSE 0 END) as mttr12
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf1
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf2
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf3
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf4
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf5
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf6
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf7
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf8
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf9
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf10
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf11
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf12
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_time ELSE 0 END)
+			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf1
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_time ELSE 0 END)
+			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf2
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_time ELSE 0 END)
+			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf3
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN wwrb.breakdown_time ELSE 0 END)
+			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf4
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN wwrb.breakdown_time ELSE 0 END)
+			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf5
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN wwrb.breakdown_time ELSE 0 END)
+			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf6
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN wwrb.breakdown_time ELSE 0 END)
+			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf7
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN wwrb.breakdown_time ELSE 0 END)
+			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf8
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN wwrb.breakdown_time ELSE 0 END)
+			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf9
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN wwrb.breakdown_time ELSE 0 END)
+			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf10
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_time ELSE 0 END)
+			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf11
+			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_time ELSE 0 END)
+			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf12
+	 from wod_work_result_breakdown wwrb
+  	 where wwrb.equipment_cd = #{equipmentCd}
+	 group by wwrb.equipment_cd
+	 </select>
+
+	<select id="getPmYearGraph" resultType="HashMap">
+     /* StatisticalMapper.getPmYearGraph */
+	 	select
+			 COUNT(CASE WHEN reqOrd.start_date = CAST((#{year}+0)-1 AS CHAR) and reqOrd.name = 'REQ' THEN 1 END) as req1
+			   , COUNT(CASE WHEN reqOrd.start_date = CAST((#{year}+0)-1 AS CHAR)  and reqOrd.name = 'REQ' THEN 1 END) as req2
+			   , COUNT(CASE WHEN reqOrd.start_date = #{year} and reqOrd.name = 'ORD' THEN 1 END) as ord1
+			   , COUNT(CASE WHEN reqOrd.start_date = #{year} and reqOrd.name = 'ORD' THEN 1 END) as ord2
+		from (
+				select 'REQ' as name
+					  , wwr.plant_cd
+					  , wwr.dept_cd as dept_cd
+					  , date_format(wwr.wo_request_dt , '%Y') as start_date
+				from wod_work_request wwr
+				union all
+				select 'ORD' as name
+					  , wwpm.plant_cd
+					  , wwpm.work_dept_cd  as dept_cd
+					  , date_format(wwpm.plan_start_dt, '%Y') as start_date
+				from wod_work_plan_mst wwpm
+		) reqOrd
+		<where>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+				and reqOrd.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+		</where>
+	 </select>
+
+	<select id="getPmMonthGraph" resultType="HashMap">
+     /* StatisticalMapper.getPmMonthGraph */
+	 select
+		 COUNT(CASE WHEN reqOrd.start_date = '01' and reqOrd.name = 'REQ' THEN 1 END) as req1
+		   , COUNT(CASE WHEN reqOrd.start_date = '02' and reqOrd.name = 'REQ' THEN 1 END) as req2
+		   , COUNT(CASE WHEN reqOrd.start_date = '03' and reqOrd.name = 'REQ' THEN 1 END) as req3
+		   , COUNT(CASE WHEN reqOrd.start_date = '04' and reqOrd.name = 'REQ' THEN 1 END) as req4
+		   , COUNT(CASE WHEN reqOrd.start_date = '05' and reqOrd.name = 'REQ' THEN 1 END) as req5
+		   , COUNT(CASE WHEN reqOrd.start_date = '06' and reqOrd.name = 'REQ' THEN 1 END) as req6
+		   , COUNT(CASE WHEN reqOrd.start_date = '07' and reqOrd.name = 'REQ' THEN 1 END) as req7
+		   , COUNT(CASE WHEN reqOrd.start_date = '08' and reqOrd.name = 'REQ' THEN 1 END) as req8
+		   , COUNT(CASE WHEN reqOrd.start_date = '09' and reqOrd.name = 'REQ' THEN 1 END) as req9
+		   , COUNT(CASE WHEN reqOrd.start_date = '10' and reqOrd.name = 'REQ' THEN 1 END) as req10
+		   , COUNT(CASE WHEN reqOrd.start_date = '11' and reqOrd.name = 'REQ' THEN 1 END) as req11
+		   , COUNT(CASE WHEN reqOrd.start_date = '12' and reqOrd.name = 'REQ' THEN 1 END) as req12
+		   , COUNT(CASE WHEN reqOrd.start_date = '01' and reqOrd.name = 'ORD' THEN 1 END) as ord1
+		   , COUNT(CASE WHEN reqOrd.start_date = '02' and reqOrd.name = 'ORD' THEN 1 END) as ord2
+		   , COUNT(CASE WHEN reqOrd.start_date = '03' and reqOrd.name = 'ORD' THEN 1 END) as ord3
+		   , COUNT(CASE WHEN reqOrd.start_date = '04' and reqOrd.name = 'ORD' THEN 1 END) as ord4
+		   , COUNT(CASE WHEN reqOrd.start_date = '05' and reqOrd.name = 'ORD' THEN 1 END) as ord5
+		   , COUNT(CASE WHEN reqOrd.start_date = '06' and reqOrd.name = 'ORD' THEN 1 END) as ord6
+		   , COUNT(CASE WHEN reqOrd.start_date = '07' and reqOrd.name = 'ORD' THEN 1 END) as ord7
+		   , COUNT(CASE WHEN reqOrd.start_date = '08' and reqOrd.name = 'ORD' THEN 1 END) as ord8
+		   , COUNT(CASE WHEN reqOrd.start_date = '09' and reqOrd.name = 'ORD' THEN 1 END) as ord9
+		   , COUNT(CASE WHEN reqOrd.start_date = '10' and reqOrd.name = 'ORD' THEN 1 END) as ord10
+		   , COUNT(CASE WHEN reqOrd.start_date = '11' and reqOrd.name = 'ORD' THEN 1 END) as ord11
+		   , COUNT(CASE WHEN reqOrd.start_date = '12' and reqOrd.name = 'ORD' THEN 1 END) as ord12
+		from (
+			select 'REQ' as name
+				  , wwr.plant_cd
+				  , wwr.dept_cd as dept_cd
+				  , date_format(wwr.wo_request_dt , '%m') as start_date
+			from wod_work_request wwr
+			<where>
+				<if test='year != null and !"".equals(year)'>
+					and DATE_FORMAT(wwr.wo_request_dt, '%Y') = #{year}
+				</if>
+			</where>
+			union all
+			select 'ORD' as name
+				  , wwpm.plant_cd
+				  , wwpm.work_dept_cd  as dept_cd
+				  , date_format(wwpm.plan_start_dt, '%m') as start_date
+			from wod_work_plan_mst wwpm
+			<where>
+				<if test='year != null and !"".equals(year)'>
+					and DATE_FORMAT(wwpm.plan_start_dt, '%Y') = #{year}
+				</if>
+			</where>
+		) reqOrd
+		<where>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+				and reqOrd.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+		</where>
+	 </select>
+
+	<select id="getPmDept" resultType="HashMap">
+     /* StatisticalMapper.getPmDept */
+		select md.dept_name
+		     , plant.code_name as plant_name
+			, COUNT(CASE WHEN reqOrd.start_date = '01' and reqOrd.name = 'REQ' THEN 1 END) as req1
+		   , COUNT(CASE WHEN reqOrd.start_date = '02' and reqOrd.name = 'REQ' THEN 1 END) as req2
+		   , COUNT(CASE WHEN reqOrd.start_date = '03' and reqOrd.name = 'REQ' THEN 1 END) as req3
+		   , COUNT(CASE WHEN reqOrd.start_date = '04' and reqOrd.name = 'REQ' THEN 1 END) as req4
+		   , COUNT(CASE WHEN reqOrd.start_date = '05' and reqOrd.name = 'REQ' THEN 1 END) as req5
+		   , COUNT(CASE WHEN reqOrd.start_date = '06' and reqOrd.name = 'REQ' THEN 1 END) as req6
+		   , COUNT(CASE WHEN reqOrd.start_date = '07' and reqOrd.name = 'REQ' THEN 1 END) as req7
+		   , COUNT(CASE WHEN reqOrd.start_date = '08' and reqOrd.name = 'REQ' THEN 1 END) as req8
+		   , COUNT(CASE WHEN reqOrd.start_date = '09' and reqOrd.name = 'REQ' THEN 1 END) as req9
+		   , COUNT(CASE WHEN reqOrd.start_date = '10' and reqOrd.name = 'REQ' THEN 1 END) as req10
+		   , COUNT(CASE WHEN reqOrd.start_date = '11' and reqOrd.name = 'REQ' THEN 1 END) as req11
+		   , COUNT(CASE WHEN reqOrd.start_date = '12' and reqOrd.name = 'REQ' THEN 1 END) as req12
+		   , COUNT(CASE WHEN reqOrd.start_date = '01' and reqOrd.name = 'ORD' THEN 1 END) as ord1
+		   , COUNT(CASE WHEN reqOrd.start_date = '02' and reqOrd.name = 'ORD' THEN 1 END) as ord2
+		   , COUNT(CASE WHEN reqOrd.start_date = '03' and reqOrd.name = 'ORD' THEN 1 END) as ord3
+		   , COUNT(CASE WHEN reqOrd.start_date = '04' and reqOrd.name = 'ORD' THEN 1 END) as ord4
+		   , COUNT(CASE WHEN reqOrd.start_date = '05' and reqOrd.name = 'ORD' THEN 1 END) as ord5
+		   , COUNT(CASE WHEN reqOrd.start_date = '06' and reqOrd.name = 'ORD' THEN 1 END) as ord6
+		   , COUNT(CASE WHEN reqOrd.start_date = '07' and reqOrd.name = 'ORD' THEN 1 END) as ord7
+		   , COUNT(CASE WHEN reqOrd.start_date = '08' and reqOrd.name = 'ORD' THEN 1 END) as ord8
+		   , COUNT(CASE WHEN reqOrd.start_date = '09' and reqOrd.name = 'ORD' THEN 1 END) as ord9
+		   , COUNT(CASE WHEN reqOrd.start_date = '10' and reqOrd.name = 'ORD' THEN 1 END) as ord10
+		   , COUNT(CASE WHEN reqOrd.start_date = '11' and reqOrd.name = 'ORD' THEN 1 END) as ord11
+		   , COUNT(CASE WHEN reqOrd.start_date = '12' and reqOrd.name = 'ORD' THEN 1 END) as ord12
+			<foreach item="item" index="index" collection="months">
+			   , CASE WHEN COUNT(CASE WHEN reqOrd.start_date = #{item} and reqOrd.name = 'ORD' THEN 1 END) = 0
+			       		or COUNT(CASE WHEN reqOrd.start_date = #{item} and reqOrd.name = 'REQ' THEN 1 END) = 0
+	   				 THEN 0
+					 ELSE ROUND(COUNT(CASE WHEN reqOrd.start_date = #{item} and reqOrd.name = 'ORD' THEN 1 END)
+								/ (COUNT(CASE WHEN reqOrd.start_date = #{item} and reqOrd.name = 'REQ' THEN 1 END) + COUNT(CASE WHEN reqOrd.start_date = #{item} and reqOrd.name = 'ORD' THEN 1 END))
+					      , 2) * 100 END AS #{item}
+			</foreach>
+		from mdm_dept md
+		inner join (
+			select 'REQ' as name
+				  , wwr.plant_cd
+				  , wwr.dept_cd as dept_cd
+				  , date_format(wwr.wo_request_dt , '%m') as start_date
+			from wod_work_request wwr
+			<where>
+				<if test='year != null and !"".equals(year)'>
+					and DATE_FORMAT(wwr.wo_request_dt, '%Y') = #{year}
+				</if>
+			</where>
+			union all
+			select 'ORD' as name
+				  , wwpm.plant_cd
+			  	  , wwpm.work_dept_cd  as dept_cd
+			  	  , date_format(wwpm.plan_start_dt, '%m') as start_date
+			from wod_work_plan_mst wwpm
+		    <where>
+				<if test='year != null and !"".equals(year)'>
+					and DATE_FORMAT(wwpm.plan_start_dt, '%Y') = #{year}
+				</if>
+			</where>
+		) reqOrd on reqOrd.dept_cd = md.dept_cd
+		inner join sys_code_mst plant on plant.code = md.plant_cd and plant.code_grp_cd = 'PLANT_CD'
+		<where>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+				and reqOrd.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+		</where>
+		group by md.dept_cd
+	 </select>
+
+	<select id="getMonthLocationTypeBreakCount" resultType="com.psm.boot.sts.model.StatisticalModel">
+     /* StatisticalMapper.getMonthLocationTypeBreakCount */
+		select
+			mfl.plant_cd
+			, plant.code_name as plant_name
+			, mfl.func_location_cd
+			, mfl.func_location_name
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_time ELSE 0 END) as mon1
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_time ELSE 0 END) as mon2
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_time ELSE 0 END) as mon3
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN wwrb.breakdown_time ELSE 0 END) as mon4
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN wwrb.breakdown_time ELSE 0 END) as mon5
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN wwrb.breakdown_time ELSE 0 END) as mon6
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN wwrb.breakdown_time ELSE 0 END) as mon7
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN wwrb.breakdown_time ELSE 0 END) as mon8
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN wwrb.breakdown_time ELSE 0 END) as mon9
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN wwrb.breakdown_time ELSE 0 END) as mon10
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_time ELSE 0 END) as mon11
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_time ELSE 0 END) as mon12
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_time ELSE 0 END)
+			 + SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_time ELSE 0 END) as sum
+		 from mdm_func_location mfl
+		 inner join sys_code_mst plant on mfl.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
+		 left outer join wod_work_result_mst wwrm on wwrm.func_location_cd = mfl.func_location_cd
+		 left outer join wod_work_result_breakdown wwrb on wwrb.work_result_id = wwrm.work_result_id
+		 <where>
+			 <if test='plantCd != null and !"".equals(plantCd)'>
+				 AND mfl.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+			<if test='funcLocationCd != null and !"".equals(funcLocationCd)'>
+			   	 AND mfl.func_location_cd = #{funcLocationCd}
+			</if>
+		    <if test='year != null and !"".equals(year)'>
+				 AND DATE_FORMAT(wwrb.breakdown_start_dt, '%Y') = #{year}
+			</if>
+		 </where>
+		group by mfl.func_location_cd
+		order by mfl.func_location_cd
+	 </select>
+
+	<select id="getMonthDeptBreakCount" resultType="com.psm.boot.sts.model.StatisticalModel">
+     /* StatisticalMapper.getMonthDeptBreakCount */
+		select
+			md.plant_cd
+			, plant.code_name as plant_name
+			, md.dept_cd
+			, md.dept_name
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_time ELSE 0 END) as mon1
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_time ELSE 0 END) as mon2
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_time ELSE 0 END) as mon3
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN wwrb.breakdown_time ELSE 0 END) as mon4
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN wwrb.breakdown_time ELSE 0 END) as mon5
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN wwrb.breakdown_time ELSE 0 END) as mon6
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN wwrb.breakdown_time ELSE 0 END) as mon7
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN wwrb.breakdown_time ELSE 0 END) as mon8
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN wwrb.breakdown_time ELSE 0 END) as mon9
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN wwrb.breakdown_time ELSE 0 END) as mon10
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_time ELSE 0 END) as mon11
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_time ELSE 0 END) as mon12
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_time ELSE 0 END)
+			 + SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_time ELSE 0 END) as sum
+		 from mdm_dept md
+		 inner join sys_code_mst plant on md.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
+		 left outer join wod_work_result_mst wwrm on wwrm.work_dept_cd = md.dept_cd
+		 left outer join wod_work_result_breakdown wwrb on wwrb.work_result_id = wwrm.work_result_id
+		 <where>
+			 <if test='plantCd != null and !"".equals(plantCd)'>
+				 AND md.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+			<if test='deptCd != null and !"".equals(deptCd)'>
+			   	 AND md.dept_cd = #{deptCd}
+			</if>
+		    <if test='year != null and !"".equals(year)'>
+				 AND DATE_FORMAT(wwrb.breakdown_start_dt, '%Y') = #{year}
+			</if>
+		 </where>
+		group by md.dept_cd
+		order by md.dept_cd
+	 </select>
+
+	<select id="getMonthEquipTypeBreakCount" resultType="com.psm.boot.sts.model.StatisticalModel">
+     /* StatisticalMapper.getMonthEquipTypeBreakCount */
+		select
+			me.plant_cd
+			, plant.code_name as plant_name
+			, met.equipment_type_cd
+			, met.equipment_type_name
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_time ELSE 0 END) as mon1
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_time ELSE 0 END) as mon2
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_time ELSE 0 END) as mon3
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN wwrb.breakdown_time ELSE 0 END) as mon4
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN wwrb.breakdown_time ELSE 0 END) as mon5
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN wwrb.breakdown_time ELSE 0 END) as mon6
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN wwrb.breakdown_time ELSE 0 END) as mon7
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN wwrb.breakdown_time ELSE 0 END) as mon8
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN wwrb.breakdown_time ELSE 0 END) as mon9
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN wwrb.breakdown_time ELSE 0 END) as mon10
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_time ELSE 0 END) as mon11
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_time ELSE 0 END) as mon12
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_time ELSE 0 END)
+			 + SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_time ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_time ELSE 0 END) as sum
+		 from mdm_equipment_type met
+		 inner join mdm_equipment me on me.equipment_type_cd = met.equipment_type_cd
+		 inner join sys_code_mst plant on me.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
+		 left outer join wod_work_result_mst wwrm on wwrm.equipment_cd = me.equipment_cd
+		 left outer join wod_work_result_breakdown wwrb on wwrb.work_result_id = wwrm.work_result_id
+		 <where>
+			 <if test='plantCd != null and !"".equals(plantCd)'>
+				 AND me.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+			<if test='equipmentTypeCd != null and !"".equals(equipmentTypeCd)'>
+			   	 AND met.equipment_type_cd = #{equipmentTypeCd}
+			</if>
+		    <if test='year != null and !"".equals(year)'>
+				 AND DATE_FORMAT(wwrb.breakdown_start_dt, '%Y') = #{year}
+			</if>
+		 </where>
+		group by met.equipment_type_cd
+		order by met.equipment_type_cd
+	 </select>
+
+	<select id="getMonthBreakTypeBreakCount" resultType="com.psm.boot.sts.model.StatisticalModel">
+     /* StatisticalMapper.getMonthBreakTypeBreakCount */
+		select
+			wwrm.plant_cd
+			, plant.code_name as plant_name
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN 1 ELSE 0 END) as mon1
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN 1 ELSE 0 END) as mon2
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN 1 ELSE 0 END) as mon3
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN 1 ELSE 0 END) as mon4
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN 1 ELSE 0 END) as mon5
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN 1 ELSE 0 END) as mon6
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN 1 ELSE 0 END) as mon7
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN 1 ELSE 0 END) as mon8
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN 1 ELSE 0 END) as mon9
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN 1 ELSE 0 END) as mon10
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN 1 ELSE 0 END) as mon11
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN 1 ELSE 0 END) as mon12
+			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN 1 ELSE 0 END)
+			 + SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN 1 ELSE 0 END) as sum
+		 from wod_work_result_breakdown_code wwrbc
+		 left outer join wod_work_result_breakdown wwrb on wwrb.work_result_breakdown_id = wwrbc.work_result_breakdown_id
+		 left outer join wod_work_result_mst wwrm on wwrb.work_result_id = wwrm.work_result_id
+		 inner join sys_code_mst plant on wwrm.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
+		 inner join sys_code_mst breakType on wwrbc.breakdown_result_type_cd = breakType.code and breakType.code_grp_cd = 'WO_BREAKDOWN_TYPE_CD'
+		 <where>
+			 <if test='plantCd != null and !"".equals(plantCd)'>
+					and wwrm.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+			 <if test='year != null and !"".equals(year)'>
+				 AND DATE_FORMAT(wwrb.breakdown_start_dt, '%Y') = #{year}
+			</if>
+		 </where>
+		group by wwrbc.breakdown_result_type_cd
+		order by wwrbc.breakdown_result_type_cd
+	 </select>
+	<select id="getMonthEquipBreakCount" resultType="HashMap">
+     /* StatisticalMapper.getMonthEquipBreakCount */
+		select
+			wwrm.plant_cd
+			, plant.code_name as plant_name
+			, wwrb.equipment_cd
+			, me.equipment_num
+			, me.equipment_name
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC000001' THEN 1 END) as 'WBAC000001'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC000002' THEN 1 END) as 'WBAC000002'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC000003' THEN 1 END) as 'WBAC000003'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC000004' THEN 1 END) as 'WBAC000004'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC000005' THEN 1 END) as 'WBAC000005'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC000006' THEN 1 END) as 'WBAC000006'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC000007' THEN 1 END) as 'WBAC000007'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC999999' THEN 1 END) as 'WBAC999999'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC000001' THEN 1 END) as 'WBCC000001'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC000002' THEN 1 END) as 'WBCC000002'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC000003' THEN 1 END) as 'WBCC000003'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC000004' THEN 1 END) as 'WBCC000004'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC000005' THEN 1 END) as 'WBCC000005'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC000006' THEN 1 END) as 'WBCC000006'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC000007' THEN 1 END) as 'WBCC000007'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC000008' THEN 1 END) as 'WBCC000008'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC999999' THEN 1 END) as 'WBCC999999'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000001' THEN 1 END) as 'WBPC000001'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000002' THEN 1 END) as 'WBPC000002'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000003' THEN 1 END) as 'WBPC000003'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000004' THEN 1 END) as 'WBPC000004'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000005' THEN 1 END) as 'WBPC000005'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000006' THEN 1 END) as 'WBPC000006'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000007' THEN 1 END) as 'WBPC000007'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000008' THEN 1 END) as 'WBPC000008'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC999999' THEN 1 END) as 'WBPC999999'
+			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC000001' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC000002' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC000003' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC000004' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC000005' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC000006' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC000007' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC999999' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC000001' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC000002' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC000003' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC000004' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC000005' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC000006' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC000007' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC000008' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBCC999999' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000001' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000002' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000003' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000004' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000005' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000006' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000007' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000008' THEN 1 END)
+				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC999999' THEN 1 END)
+			as sum
+		 from wod_work_result_breakdown wwrb
+		 inner join wod_work_result_breakdown_code wwrbc on wwrbc.work_result_breakdown_id = wwrb.work_result_breakdown_id
+		 inner join wod_work_result_mst wwrm on wwrm.work_result_id = wwrb.work_result_id
+		 inner join sys_code_mst plant on wwrm.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
+		 inner join sys_code_mst breakTypeCd on wwrbc.result_type_cd = breakTypeCd.code and
+					(breakTypeCd.code_grp_cd = 'WO_BD_CAUSE_CD' or breakTypeCd.code_grp_cd = 'WO_BD_PHENOMENON_CD' or breakTypeCd.code_grp_cd = 'WO_BD_ACTION_CD')
+		 inner join mdm_equipment me on me.equipment_cd = wwrm.equipment_cd
+		 <where>
+			 <if test='plantCd != null and !"".equals(plantCd)'>
+					and wwrm.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+			 <if test='year != null and !"".equals(year)'>
+				 AND DATE_FORMAT(wwrb.breakdown_start_dt, '%Y') = #{year}
+			</if>
+		 </where>
+		group by wwrb.equipment_cd
+		order by wwrb.equipment_cd
+	 </select>
 </mapper>

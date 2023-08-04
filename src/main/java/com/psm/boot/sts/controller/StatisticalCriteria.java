@@ -7,5 +7,11 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper=false)
 public class StatisticalCriteria extends ParamModel {
-    public String plantCd;
+   	private String equipmentCd;
+   	private String equipmentTypeCd;
+   	private String deptCd;
+   	private String funcLocationCd;
+    private String plantCd;
+    private String year;
+	private String[] months = {"01","02","03","04","05","06","07","08","09","10","11","12"};
 }
