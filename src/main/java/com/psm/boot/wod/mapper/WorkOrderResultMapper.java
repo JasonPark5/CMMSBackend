@@ -12,6 +12,7 @@ import com.psm.boot.wod.model.WorkOrderResultCostModel;
 import com.psm.boot.wod.model.WorkOrderResultEquipModel;
 import com.psm.boot.wod.model.WorkOrderResultInnerWorkerDailyModel;
 import com.psm.boot.wod.model.WorkOrderResultInnerWorkerModel;
+import com.psm.boot.wod.model.WorkOrderResultMaintanenceCostModel;
 import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
 import com.psm.boot.wod.model.WorkOrderResultModel;
 import com.psm.boot.wod.model.WorkOrderResultServiceModel;
@@ -81,5 +82,7 @@ public interface WorkOrderResultMapper {
 	int insertWorkOrderResultCost(WorkOrderResultCostModel model) throws Exception;
 	int updateWorkOrderResultCost(WorkOrderResultCostModel model) throws Exception;
 	int deleteWorkOrderResultCost(WorkOrderResultCostModel model) throws Exception;
+
+	List<WorkOrderResultMaintanenceCostModel> getWorkOrderResultMaintanenceCosts(WorkOrderCriteria defaultParam) throws Exception;
 	
 }

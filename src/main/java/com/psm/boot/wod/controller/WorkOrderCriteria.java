@@ -22,6 +22,7 @@ public class WorkOrderCriteria extends ParamModel {
 	public String[] plantDts;
 	public String[] workDts;
 	public String[] workMonths;
+	public String[] resultDts;
 	public String wodWorkPlanStepId;
 	public String woWorkPlanStepCd;
 	public String materialCd;

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.psm.boot.wod.model.WorkOrderResultBreakdownModel;
 import com.psm.boot.wod.model.WorkOrderResultCostModel;
 import com.psm.boot.wod.model.WorkOrderResultEquipModel;
+import com.psm.boot.wod.model.WorkOrderResultMaintanenceCostModel;
 import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
 import com.psm.boot.wod.model.WorkOrderResultModel;
 import com.psm.boot.wod.model.WorkOrderResultServiceModel;
@@ -234,5 +235,15 @@ public class WorkOrderResultController {
 	@DeleteMapping(value="/result/cost")
 	public ResponseEntity<Integer> deleteWorkOrderResultCost(@RequestBody List<WorkOrderResultCostModel> model) throws Exception {
 		return ResponseEntity.ok(workOrderService.deleteWorkOrderResultCost(model));
+	}
+
+	/**
+	 * 수선비 목록
+	 * @param 
+	 * @return
+	 */
+    @GetMapping(value = "/result/cost/list")
+	public ResponseEntity<List<WorkOrderResultMaintanenceCostModel>> getWorkOrderResultMaintanenceCosts(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultMaintanenceCosts(defaultParam));
 	}
 }
