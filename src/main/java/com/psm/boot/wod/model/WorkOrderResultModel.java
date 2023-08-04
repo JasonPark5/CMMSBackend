@@ -1,5 +1,7 @@
 package com.psm.boot.wod.model;
 
+import java.util.List;
+
 import com.psm.boot.base.model.BaseModel;
 
 import lombok.Data;
@@ -99,4 +101,6 @@ public class WorkOrderResultModel extends BaseModel {
 	// 작업지시자
 	private String planUserId;
 	private String planUserName;
+
+	private List<WorkOrderResultCostModel> costList;
 }

@@ -11,9 +11,11 @@ import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.mapper.WorkOrderResultMapper;
 import com.psm.boot.wod.model.WorkOrderResultBreakdownCodeModel;
 import com.psm.boot.wod.model.WorkOrderResultBreakdownModel;
+import com.psm.boot.wod.model.WorkOrderResultCostModel;
 import com.psm.boot.wod.model.WorkOrderResultEquipModel;
 import com.psm.boot.wod.model.WorkOrderResultInnerWorkerDailyModel;
 import com.psm.boot.wod.model.WorkOrderResultInnerWorkerModel;
+import com.psm.boot.wod.model.WorkOrderResultMaintanenceCostModel;
 import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
 import com.psm.boot.wod.model.WorkOrderResultModel;
 import com.psm.boot.wod.model.WorkOrderResultServiceModel;
@@ -29,6 +31,7 @@ public class WorkOrderResultService {
     	WorkOrderResultModel model = workOrderMapper.getWorkOrderResult(defaultParam);
     	model.setPlanDts(new String[]{model.getPlanStartDt(), model.getPlanEndDt()});
     	model.setResultDts(new String[]{model.getResultStartDt(), model.getResultEndDt()});
+    	model.setCostList(workOrderMapper.getWorkOrderResultCosts(defaultParam));
 		return model;
     }
 	// 작업결과별 대상설비
@@ -174,12 +177,14 @@ public class WorkOrderResultService {
 		model.setResultStartDt(model.getResultDts()[0]);
 		model.setResultEndDt(model.getResultDts()[1]);
 		workOrderMapper.insertWorkOrderResult(model);
+		saveWorkOrderResultCost(model.getWorkResultId(), model.getCostList());
 	}	
 	@Transactional
 	public void updateWorkOrderResult(WorkOrderResultModel model) throws Exception {
 		model.setResultStartDt(model.getResultDts()[0]);
 		model.setResultEndDt(model.getResultDts()[1]);
 		workOrderMapper.updateWorkOrderResult(model);
+		saveWorkOrderResultCost(model.getWorkResultId(), model.getCostList());
 	}	
 	@Transactional
 	public int deleteWorkOrderResult(String workPlanId) throws Exception {
@@ -189,6 +194,10 @@ public class WorkOrderResultService {
 		return workOrderMapper.deleteWorkOrderResult(model);
 	}
 	
+    public WorkOrderResultBreakdownModel getPrevBreakdownDate(WorkOrderCriteria defaultParam) throws Exception {
+    	return workOrderMapper.getPrevBreakdownDate(defaultParam);
+    }
+
 	// 작업결과 고장정보
     public WorkOrderResultBreakdownModel getWorkOrderResultBreakdown(WorkOrderCriteria defaultParam) throws Exception {
     	WorkOrderResultBreakdownModel model = workOrderMapper.getWorkOrderResultBreakdown(defaultParam);
@@ -267,20 +276,55 @@ public class WorkOrderResultService {
 	}
 	@Transactional
 	public WorkOrderResultWorkDailyModel updateWorkOrderResultWorkDaily(WorkOrderResultWorkDailyModel model) throws Exception {
-		workOrderMapper.updateWorkOrderResultWorkDaily(model);
-		
-		if (model.getWorkUserList() != null) {
-			workOrderMapper.deleteWorkOrderResultInnerWorkDaily(model);
-			for (String userId : model.getWorkUserList()) {
-				if (userId != null) {
-					WorkOrderResultInnerWorkerDailyModel dom = new WorkOrderResultInnerWorkerDailyModel();
-					dom.setWorkUserId(userId);
-					dom.setWorkResultDailyId(model.getWorkResultDailyId());
-					dom.setWorkResultWorkId(model.getWorkResultWorkId());
-					workOrderMapper.saveWorkOrderResultInnerWorkDaily(dom);
+		if ("WDRC999999".equals(model.getWorkEndFlag())) { // 작업삭제 시
+			workOrderMapper.insertWorkOrderResultWorkDaily(model);
+		} else {
+			workOrderMapper.updateWorkOrderResultWorkDaily(model);
+			
+			if (model.getWorkUserList() != null) {
+				workOrderMapper.deleteWorkOrderResultInnerWorkDaily(model);
+				for (String userId : model.getWorkUserList()) {
+					if (userId != null) {
+						WorkOrderResultInnerWorkerDailyModel dom = new WorkOrderResultInnerWorkerDailyModel();
+						dom.setWorkUserId(userId);
+						dom.setWorkResultDailyId(model.getWorkResultDailyId());
+						dom.setWorkResultWorkId(model.getWorkResultWorkId());
+						workOrderMapper.saveWorkOrderResultInnerWorkDaily(dom);
+					}
 				}
 			}
 		}
 		return model;
 	}
+
+	// 정산규칙
+    public List<WorkOrderResultCostModel> getWorkOrderResultCosts(WorkOrderCriteria defaultParam) throws Exception {
+		return workOrderMapper.getWorkOrderResultCosts(defaultParam);
+    }
+	public int saveWorkOrderResultCost(String workResultId, List<WorkOrderResultCostModel> model) throws Exception {
+		int result = 0;
+		if (model.size() > 0) {
+			for (WorkOrderResultCostModel dom : model) {
+				dom.setWorkResultId(workResultId);
+				if (dom.getEditFlag().equals("C")) {
+					result += workOrderMapper.insertWorkOrderResultCost(dom);
+				} else if (dom.getEditFlag().equals("U")) {
+					result += workOrderMapper.updateWorkOrderResultCost(dom);
+				}
+			}
+		}
+		return result;
+	}	
+	@Transactional
+	public int deleteWorkOrderResultCost(List<WorkOrderResultCostModel> model) throws Exception {
+		int result = 0;
+		for (WorkOrderResultCostModel dom : model) {
+			result += workOrderMapper.deleteWorkOrderResultCost(dom);
+		}
+		return result;
+	}
+
+    public List<WorkOrderResultMaintanenceCostModel> getWorkOrderResultMaintanenceCosts(WorkOrderCriteria defaultParam) throws Exception {
+		return workOrderMapper.getWorkOrderResultMaintanenceCosts(defaultParam);
+    }
 }

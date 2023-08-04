@@ -1,10 +1,10 @@
 package com.psm.boot.wod.model;
 
+import java.util.List;
+
 import com.psm.boot.base.model.BaseModel;
 
 import lombok.Data;
-
-import java.util.List;
 
 @Data
 public class WorkOrderPlanModel extends BaseModel {
@@ -102,6 +102,12 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String refusalReason;
 
 	private String companionFlag;
+	
+	private String costCenterCd;
+	private String costCenterNo;
+	private String costCenterName;
 
 	private List<WorkOrderPlanEquipModel> equipList;
+
+	private List<WorkOrderPlanCostModel> costList;
 }

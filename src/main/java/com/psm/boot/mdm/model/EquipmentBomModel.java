@@ -32,11 +32,15 @@ public class EquipmentBomModel extends BaseModel {
 	
 	private String materialUnitCd;
 	private String materialUnitName;
+	private String materialNo;
 
 	// 사용여부
 	private String useFlag;
 
 	// 항목번호
 	private int sortOrder;
+	
 	private int unit;
+	
+	private int price;
 }

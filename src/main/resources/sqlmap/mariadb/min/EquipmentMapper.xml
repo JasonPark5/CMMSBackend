@@ -40,6 +40,7 @@
 			, me.recent_self_date
 		    , me.outsourcing_vendor
 		    , me.cost_center_cd
+		    , mcc.cost_center_no
 		    , mcc.cost_center_name
           FROM mdm_equipment me
          INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'

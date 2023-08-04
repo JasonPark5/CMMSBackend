@@ -8,9 +8,11 @@ import com.psm.boot.base.database.annotation.DefaultConnMapper;
 import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.model.WorkOrderResultBreakdownCodeModel;
 import com.psm.boot.wod.model.WorkOrderResultBreakdownModel;
+import com.psm.boot.wod.model.WorkOrderResultCostModel;
 import com.psm.boot.wod.model.WorkOrderResultEquipModel;
 import com.psm.boot.wod.model.WorkOrderResultInnerWorkerDailyModel;
 import com.psm.boot.wod.model.WorkOrderResultInnerWorkerModel;
+import com.psm.boot.wod.model.WorkOrderResultMaintanenceCostModel;
 import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
 import com.psm.boot.wod.model.WorkOrderResultModel;
 import com.psm.boot.wod.model.WorkOrderResultServiceModel;
@@ -26,6 +28,7 @@ public interface WorkOrderResultMapper {
 	List<WorkOrderResultInnerWorkerModel> getWorkOrderResultInnerWorkerByPlan(WorkOrderCriteria defaultParam) throws Exception;
 	List<WorkOrderResultMaterialModel> getWorkOrderResultMaterialByPlan(WorkOrderCriteria defaultParam) throws Exception;
 	List<WorkOrderResultServiceModel> getWorkOrderResultServiceByPlan(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderResultCostModel> getWorkOrderResultCostByPlan(WorkOrderCriteria defaultParam) throws Exception;
 	
 	// 작업결과
 	WorkOrderResultModel getWorkOrderResult(WorkOrderCriteria defaultParam) throws Exception;
@@ -60,6 +63,7 @@ public interface WorkOrderResultMapper {
 	int updateWorkOrderResultService(WorkOrderResultServiceModel model) throws Exception;
 	int deleteWorkOrderResultService(WorkOrderResultServiceModel model) throws Exception;
 
+	WorkOrderResultBreakdownModel getPrevBreakdownDate(WorkOrderCriteria defaultParam) throws Exception;
 	WorkOrderResultBreakdownModel getWorkOrderResultBreakdown(WorkOrderCriteria defaultParam) throws Exception;
 	List<WorkOrderResultBreakdownCodeModel> getWorkOrderResultBreakdownCodes(@Param("workResultBreakdownId") String workResultBreakdownId, @Param("breakdownResultTypeCd") String breakdownResultTypeCd) throws Exception;
 	int insertWorkOrderResultBreakdown(WorkOrderResultBreakdownModel model) throws Exception;
@@ -73,5 +77,12 @@ public interface WorkOrderResultMapper {
 	List<WorkOrderResultInnerWorkerDailyModel> getWorkOrderResultInnerWorkersDaily(WorkOrderCriteria defaultParam) throws Exception;
 	int saveWorkOrderResultInnerWorkDaily(WorkOrderResultInnerWorkerDailyModel model) throws Exception;
 	int deleteWorkOrderResultInnerWorkDaily(WorkOrderResultWorkDailyModel model) throws Exception;
+
+	List<WorkOrderResultCostModel> getWorkOrderResultCosts(WorkOrderCriteria defaultParam) throws Exception;
+	int insertWorkOrderResultCost(WorkOrderResultCostModel model) throws Exception;
+	int updateWorkOrderResultCost(WorkOrderResultCostModel model) throws Exception;
+	int deleteWorkOrderResultCost(WorkOrderResultCostModel model) throws Exception;
+
+	List<WorkOrderResultMaintanenceCostModel> getWorkOrderResultMaintanenceCosts(WorkOrderCriteria defaultParam) throws Exception;
 	
 }

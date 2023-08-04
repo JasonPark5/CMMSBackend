@@ -15,7 +15,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.psm.boot.wod.model.WorkOrderResultBreakdownModel;
+import com.psm.boot.wod.model.WorkOrderResultCostModel;
 import com.psm.boot.wod.model.WorkOrderResultEquipModel;
+import com.psm.boot.wod.model.WorkOrderResultMaintanenceCostModel;
 import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
 import com.psm.boot.wod.model.WorkOrderResultModel;
 import com.psm.boot.wod.model.WorkOrderResultServiceModel;
@@ -184,6 +186,10 @@ public class WorkOrderResultController {
 	public ResponseEntity<WorkOrderResultBreakdownModel> getWorkOrderResultBreakdown(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultBreakdown(defaultParam));
 	}
+    @GetMapping(value = "/result/breakdown/prev")
+	public ResponseEntity<WorkOrderResultBreakdownModel> getPrevBreakdownDate(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getPrevBreakdownDate(defaultParam));
+	}
 	/**
 	 * 작업결과 설비별 고장정보 저장
 	 * @param 
@@ -219,5 +225,25 @@ public class WorkOrderResultController {
 	@PutMapping(value="/result/work/daily")
 	public ResponseEntity<WorkOrderResultWorkDailyModel> updateWorkOrderResultWorkDaily(@RequestBody WorkOrderResultWorkDailyModel model) throws Exception {
 		return ResponseEntity.ok(workOrderService.updateWorkOrderResultWorkDaily(model));
+	}
+
+	/**
+	 * 정산규칙 삭제
+	 * @param 
+	 * @return
+	 */
+	@DeleteMapping(value="/result/cost")
+	public ResponseEntity<Integer> deleteWorkOrderResultCost(@RequestBody List<WorkOrderResultCostModel> model) throws Exception {
+		return ResponseEntity.ok(workOrderService.deleteWorkOrderResultCost(model));
+	}
+
+	/**
+	 * 수선비 목록
+	 * @param 
+	 * @return
+	 */
+    @GetMapping(value = "/result/cost/list")
+	public ResponseEntity<List<WorkOrderResultMaintanenceCostModel>> getWorkOrderResultMaintanenceCosts(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultMaintanenceCosts(defaultParam));
 	}
 }

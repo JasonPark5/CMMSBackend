@@ -14,6 +14,7 @@ public class WorkOrderResultMaterialModel extends BaseModel {
 
 	// 작업자재 일련번호
 	private String materialCd;
+	private String materialNo;
 	private String materialName;
 
 	// 작업자재 용도

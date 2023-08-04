@@ -31,6 +31,7 @@ import com.psm.boot.wod.mapper.WorkOrderResultMapper;
 import com.psm.boot.wod.mapper.WorkRequestMapper;
 import com.psm.boot.wod.model.WorkOrderPlanEquipModel;
 import com.psm.boot.wod.model.WorkOrderPlanModel;
+import com.psm.boot.wod.model.WorkOrderResultCostModel;
 import com.psm.boot.wod.model.WorkOrderResultEquipModel;
 import com.psm.boot.wod.model.WorkOrderResultInnerWorkerModel;
 import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
@@ -305,6 +306,10 @@ public class ApprovalService {
         			param.setWorkResultId(_mst.getWorkResultId());
         			for(WorkOrderResultEquipModel _equip: workOrderResultMapper.getWorkOrderResultEquipByPlan(param)) {
         				workOrderResultMapper.insertWorkOrderResultEquip(_equip);
+        			}
+        			// 정산규칙 저장
+        			for(WorkOrderResultCostModel _cost: workOrderResultMapper.getWorkOrderResultCostByPlan(param)) {
+        				workOrderResultMapper.insertWorkOrderResultCost(_cost);
         			}
         			// 작업결과별 작업계획 저장
         			for(WorkOrderResultWorkModel _work: workOrderResultMapper.getWorkOrderResultWorkByPlan(param)) {

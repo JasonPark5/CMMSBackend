@@ -37,6 +37,7 @@ public class WorkOrderResultBreakdownModel extends BaseModel {
 
 	// 고장 지속시간
 	private String breakdownTime;
+	private String breakdownMttf;
 
 	// 추가조치사항
 	private String remark;
