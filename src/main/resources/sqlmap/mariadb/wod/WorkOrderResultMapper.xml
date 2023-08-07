@@ -718,7 +718,7 @@
 		    , swp.sop_work_permit_id
 		    , swp.permit_no
 		    , swp.permit_type_cd
-		    , wwrw.work_dept_cd
+		    , case when wwrwd.work_dept_cd is null then wwrw.work_dept_cd else wwrwd.work_dept_cd end as work_dept_cd
 		    , case when wwrwd.work_risk_factors is null then wwrw.work_risk_factors else wwrwd.work_risk_factors end as work_risk_factors
 		    , case when wwrwd.vendor_cd is null then wwrw.vendor_cd else wwrwd.vendor_cd end as vendor_cd
 		    , case when wwrwd.vendor_worker_cnt is null then wwrw.vendor_worker_cnt else wwrwd.vendor_worker_cnt end as vendor_worker_cnt
@@ -747,6 +747,7 @@
 		    , workpermit_types
 		    , permit_no
 		    , work_risk_factors
+		    , work_dept_cd
 		    , vendor_cd
 		    , vendor_worker_cnt
 		    , work_end_flag
@@ -762,6 +763,7 @@
 		    , #{workpermitTypes}
 		    , #{permitNo}
 		    , #{workRiskFactors}
+		    , #{workDeptCd}
 		    , #{vendorCd}
 		    , #{vendorWorkerCnt}
 		    , #{workEndFlag}
@@ -776,6 +778,7 @@
 		    , workpermit_types = #{workpermitTypes}
 		    , permit_no = #{permitNo}
 		    , work_risk_factors = #{workRiskFactors}
+		    , work_dept_cd = #{workDeptCd}
 		    , vendor_cd = #{vendorCd}
 		    , vendor_worker_cnt = #{vendorWorkerCnt}
 		    , work_end_flag = #{workEndFlag}
