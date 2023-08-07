@@ -36,6 +36,10 @@ public class PmMstAllModel extends BaseModel {
 	private String reqDeptCd;
 	private String reqDeptName;
 
+	private String costCenterCd;
+	private String costCenterNo;
+	private String costCenterName;
+
 	// 작업부서
 	private String workDeptCd;
 	private String workDeptName;
