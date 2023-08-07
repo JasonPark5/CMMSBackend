@@ -1,7 +1,5 @@
 package com.psm.boot.wod.model;
 
-import java.util.List;
-
 import com.psm.boot.base.model.BaseModel;
 
 import lombok.Data;
@@ -20,6 +18,8 @@ public class WorkOrderPlanWorkModel extends BaseModel {
 	// 순번
 	private int sortOrder;
 
+	private String workDeptCd;
+	private String workDeptName;
 	// 작업제어구분
 	private String workOprTypeCd;
 	private String workOprTypeName;
