@@ -21,6 +21,8 @@ public class StatisticalModel extends BaseModel {
     private String deptCd;
     private String deptName;
 
+    private String breakTypeName;
+
     private String mon1;
     private String mon2;
     private String mon3;

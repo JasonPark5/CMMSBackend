@@ -565,7 +565,7 @@
      /* StatisticalMapper.getMonthBreakTypeBreakCount */
 		select
 			wwrm.plant_cd
-			, plant.code_name as plant_name
+			, breakType.code_name as break_type_name
 			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN 1 ELSE 0 END) as mon1
 			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN 1 ELSE 0 END) as mon2
 			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN 1 ELSE 0 END) as mon3
@@ -593,8 +593,7 @@
 		 from wod_work_result_breakdown_code wwrbc
 		 left outer join wod_work_result_breakdown wwrb on wwrb.work_result_breakdown_id = wwrbc.work_result_breakdown_id
 		 left outer join wod_work_result_mst wwrm on wwrb.work_result_id = wwrm.work_result_id
-		 inner join sys_code_mst plant on wwrm.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
-		 inner join sys_code_mst breakType on wwrbc.breakdown_result_type_cd = breakType.code and breakType.code_grp_cd = 'WO_BREAKDOWN_TYPE_CD'
+		 inner join sys_code_mst breakType on wwrbc.result_type_cd = breakType.code and breakType.code_grp_cd = #{breakTypeCd}
 		 <where>
 			 <if test='plantCd != null and !"".equals(plantCd)'>
 					and wwrm.plant_cd in
@@ -606,8 +605,8 @@
 				 AND DATE_FORMAT(wwrb.breakdown_start_dt, '%Y') = #{year}
 			</if>
 		 </where>
-		group by wwrbc.breakdown_result_type_cd
-		order by wwrbc.breakdown_result_type_cd
+		group by wwrbc.result_type_cd
+		order by wwrbc.result_type_cd
 	 </select>
 	<select id="getMonthEquipBreakCount" resultType="HashMap">
      /* StatisticalMapper.getMonthEquipBreakCount */
