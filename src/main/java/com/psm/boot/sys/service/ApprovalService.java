@@ -313,8 +313,8 @@ public class ApprovalService {
         			}
         			// 작업결과별 작업계획 저장
         			for(WorkOrderResultWorkModel _work: workOrderResultMapper.getWorkOrderResultWorkByPlan(param)) {
-        				workOrderResultMapper.insertWorkOrderResultWork(_work);
             			param.setWorkPlanWorkId(_work.getWorkPlanWorkId());
+        				workOrderResultMapper.insertWorkOrderResultWork(_work);
             			param.setWorkResultWorkId(_work.getWorkResultWorkId());
             			// 작업계획별 작업자(내부) 저장
             			for(WorkOrderResultInnerWorkerModel _innerwork: workOrderResultMapper.getWorkOrderResultInnerWorkerByPlan(param)) {

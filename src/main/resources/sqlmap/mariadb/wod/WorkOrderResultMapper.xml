@@ -65,6 +65,7 @@
 		select
 		    #{workResultId} as work_result_id
 		    , #{workResultWorkId} as work_result_work_id
+		    , user_id as work_user_id
 		    , user_id
 		  from wod_work_plan_inner_worker
 		 where work_plan_id = #{workPlanId}
