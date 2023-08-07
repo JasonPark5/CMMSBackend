@@ -32,8 +32,9 @@ public class WorkOrderResultWorkDailyModel extends BaseModel {
 
 	// 위험요인
 	private String workRiskFactors;
-
+	// 협력업체
 	private String workDeptCd;
+	private String workDeptName;
 	// 협력업체
 	private String vendorCd;
 	private String vendorName;

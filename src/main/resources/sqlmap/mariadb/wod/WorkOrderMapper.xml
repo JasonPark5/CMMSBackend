@@ -40,7 +40,7 @@
 		    , fn_GetSplitName('WO_RISK_FACTOR',case when wwrwd.work_risk_factors is null then wwpw.work_risk_factors else wwrwd.work_risk_factors end) as work_risk_factors_name
 		    , case when wwrwd.vendor_cd is null then wwpw.vendor_cd else wwrwd.vendor_cd end as vendor_cd
 		    , mv.vendor_name
-		    , wwpw.work_dept_cd
+		    , case when wwrwd.work_dept_cd is null then wwpw.work_dept_cd else wwrwd.work_dept_cd end as vendor_cd
 		    , mdwork.dept_name as work_dept_name
 		    , case when wwrwd.vendor_worker_cnt is null then wwpw.vendor_worker_cnt else wwrwd.vendor_worker_cnt end as vendor_worker_cnt 
 		    , case when wwrwd.work_end_flag is null then 'WDRC000001' else wwrwd.work_end_flag end as work_end_flag
@@ -72,7 +72,7 @@
 		 left outer join mdm_vendor mv
 		   on case when wwrwd.vendor_cd is null then wwpw.vendor_cd else wwrwd.vendor_cd end = mv.vendor_cd
 		 left outer join mdm_dept mdwork
-		   on wwpw.work_dept_cd = mdwork.dept_cd
+		   on case when wwrwd.work_dept_cd is null then wwpw.work_dept_cd else wwrwd.work_dept_cd end = mdwork.dept_cd
 		 left outer join sop_work_permit swp 
 		   on wwrwd.permit_no = swp.permit_no 
        where (case when wwpw.work_holiday_flag = 'N' then (select case when GROUP_CONCAT(holiday_dt) is null then '' else GROUP_CONCAT(holiday_dt) end from sys_holiday
