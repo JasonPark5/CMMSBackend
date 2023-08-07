@@ -27,10 +27,11 @@
 		    , pm.use_flag
 		    , case when pm.use_flag = 'Y' then '사용' else '미사용' end as use_flag_name
 			, case
-				when pm_cycle_unit_cd='D' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / 5) * pm_cycle_term DAY)
-				when pm_cycle_unit_cd='W' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / 5) * pm_cycle_term * 7 DAY)
-				when pm_cycle_unit_cd='M' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / 5) * pm_cycle_term MONTH)
-				when pm_cycle_unit_cd='Y' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / 5) * pm_cycle_term YEAR)
+				when pm_last_dt <![CDATA[<]]> date_format(NOW(), '%Y-%m-%d') then ''
+				when pm_cycle_unit_cd='D' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / pm_cycle_term) * pm_cycle_term DAY)
+				when pm_cycle_unit_cd='W' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / 7 * pm_cycle_term ) * pm_cycle_term * 7 DAY)
+				when pm_cycle_unit_cd='M' then DATE_ADD(pm_first_dt, INTERVAL TIMESTAMPDIFF(MONTH, pm_first_dt, DATE_FORMAT(NOW(), '%Y-%m-%d')) + 1 * pm_cycle_term MONTH)
+				when pm_cycle_unit_cd='Y' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / 365 * pm_cycle_term ) * pm_cycle_term YEAR)
 			end as pm_next_dt
 		    , pm.remark
 		    , pm.plan_period
