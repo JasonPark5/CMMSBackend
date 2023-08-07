@@ -35,8 +35,12 @@
 		    , pm.remark
 		    , pm.plan_period
 		    , pm.pre_work_plan_id
+		    , pm.cost_center_cd
+		    , ccc.cost_center_no
+		    , ccc.cost_center_name
 		  from pm_mst pm
 		 left outer join mdm_func_location mfl on pm.func_location_cd=mfl.func_location_cd
+		 left outer join mdm_cost_center ccc on pm.cost_center_cd=ccc.cost_center_cd
 		 inner join sys_code_mst code1 on pm.plant_cd = code1.code and code1.code_grp_cd = 'PLANT_CD'
 		 left outer join sys_code_mst code2 on pm.pm_type_cd = code2.code and code2.code_grp_cd = 'PM_TYPE_CD'
 		 left outer join sys_code_mst code3 on pm.pm_cycle_unit_cd = code3.code and code3.code_grp_cd = 'PM_CYCLE_UNIT_CD'
@@ -67,6 +71,7 @@
 		    , pm_mst_name
 		    , equipment_cd
 		    , func_location_cd
+		    , cost_center_cd
 		    , pre_work_plan_id
 		    , req_dept_cd
 		    , req_user_id
@@ -96,6 +101,7 @@
 		    , pm_mst_name
 		    , equipment_cd
 		    , func_location_cd
+		    , cost_center_cd
 		    , pre_work_plan_id
 		    , req_dept_cd
 		    , req_user_id
@@ -119,6 +125,7 @@
 		    , #{pmMstName}
 		    , #{equipmentCd}
 		    , #{funcLocationCd}
+		    , #{costCenterCd}
 		    , #{preWorkPlanId}
 		    , #{reqDeptCd}
 		    , #{reqUserId}
@@ -144,6 +151,7 @@
 		    , pm_mst_name = #{pmMstName}
 		    , equipment_cd = #{equipmentCd}
 		    , func_location_cd = #{funcLocationCd}
+		    , cost_center_cd = #{costCenterCd}
 		    , pre_work_plan_id = #{preWorkPlanId}
 		    , req_dept_cd = #{reqDeptCd}
 		    , req_user_id = #{reqUserId}

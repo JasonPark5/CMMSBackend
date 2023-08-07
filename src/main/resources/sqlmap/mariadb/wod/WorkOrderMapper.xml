@@ -331,9 +331,9 @@
 			-- [E]결재현황확인용 값
 			, md.user_name as chg_user_name
 			, wwr.chg_dt as chg_dt_str
-			, mcc.cost_center_cd 
-			, mcc.cost_center_no 
-			, mcc.cost_center_name 
+			, case when mcc.cost_center_cd is null then mcc2.cost_center_cd else null end as cost_center_cd
+			, case when mcc.cost_center_no is null then mcc2.cost_center_no else null end as cost_center_no
+			, case when mcc.cost_center_name is null then mcc2.cost_center_name else null end as cost_center_name
 		  from wod_work_plan_mst wwr
 		-- [S]결재현황확인용 join
 		left outer join (
@@ -358,6 +358,10 @@
 		  on wwr.wo_request_id = wwr2.wo_request_id 
 		left outer join mdm_cost_center mcc 
 		  on wwr2.cost_center_cd = mcc.cost_center_cd 
+		left outer join pm_mst pm
+		  on wwr.pm_mst_id  = pm.pm_mst_id 
+		left outer join mdm_cost_center mcc2 
+		  on pm.cost_center_cd = mcc2.cost_center_cd 
 		 where wwr.work_plan_id = #{workPlanId}
     </select>
 	<insert id="insertWorkOrderPlan">
