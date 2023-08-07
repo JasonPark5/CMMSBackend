@@ -20,6 +20,8 @@ public class WorkOrderResultWorkModel extends BaseModel {
 	// 순번
 	private int sortOrder;
 
+	private String workDeptCd;
+	private String workDeptName;
 	// 작업제어구분
 	private String workOprTypeCd;
 	private String workOprTypeName;

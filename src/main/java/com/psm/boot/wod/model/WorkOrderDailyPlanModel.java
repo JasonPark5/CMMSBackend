@@ -34,6 +34,8 @@ public class WorkOrderDailyPlanModel extends BaseModel {
 	
 	private String workRiskFactors;
 	private String workRiskFactorsName;
+	private String workDeptCd;
+	private String workDeptName;
 	private String vendorCd;
 	private String vendorName;
 	private String vendorWorkerCnt;

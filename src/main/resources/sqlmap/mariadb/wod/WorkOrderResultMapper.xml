@@ -53,6 +53,7 @@
 		    , workpermit_types
 		    , sop_work_permit_id
 		    , work_risk_factors
+		    , work_dept_cd
 		    , vendor_cd
 		    , vendor_worker_cnt
 		    , work_holiday_flag
@@ -297,6 +298,7 @@
 		    , wwpw.workpermit_types
 		    , wwpw.sop_work_permit_id
 		    , wwpw.work_risk_factors
+		    , wwpw.work_dept_cd
 		    , wwpw.vendor_cd
 		    , wwpw.vendor_worker_cnt
 		    , wwpw.work_holiday_flag
@@ -320,6 +322,7 @@
 		    , workpermit_types
 		    , sop_work_permit_id
 		    , work_risk_factors
+		    , work_dept_cd
 		    , vendor_cd
 		    , vendor_worker_cnt
 		    , work_holiday_flag
@@ -344,6 +347,7 @@
 		    , workpermit_types
 		    , sop_work_permit_id
 		    , work_risk_factors
+		    , work_dept_cd
 		    , vendor_cd
 		    , vendor_worker_cnt
 		    , work_holiday_flag
@@ -361,6 +365,7 @@
 		    , #{workpermitTypes}
 		    , #{sopWorkPermitId}
 		    , #{workRiskFactors}
+		    , #{workDeptCd}
 		    , #{vendorCd}
 		    , #{vendorWorkerCnt}
 		    , #{workHolidayFlag}
@@ -379,6 +384,7 @@
 		    , workpermit_types = #{workpermitTypes}
 		    , sop_work_permit_id = #{sopWorkPermitId}
 		    , work_risk_factors = #{workRiskFactors}
+		    , work_dept_cd = #{workDeptCd}
 		    , vendor_cd = #{vendorCd}
 		    , vendor_worker_cnt = #{vendorWorkerCnt}
 		    , work_holiday_flag = #{workHolidayFlag}
@@ -712,6 +718,7 @@
 		    , swp.sop_work_permit_id
 		    , swp.permit_no
 		    , swp.permit_type_cd
+		    , wwrw.work_dept_cd
 		    , case when wwrwd.work_risk_factors is null then wwrw.work_risk_factors else wwrwd.work_risk_factors end as work_risk_factors
 		    , case when wwrwd.vendor_cd is null then wwrw.vendor_cd else wwrwd.vendor_cd end as vendor_cd
 		    , case when wwrwd.vendor_worker_cnt is null then wwrw.vendor_worker_cnt else wwrwd.vendor_worker_cnt end as vendor_worker_cnt
