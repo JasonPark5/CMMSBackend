@@ -4,15 +4,10 @@
     <select id="getWorkOrderDailyPlans" resultType="com.psm.boot.wod.model.WorkOrderDailyPlanModel">
         /* WorkOrderMapper.getWorkOrderDailyPlans */
 		with recursive dateTable as (
-		    select work_result_id, work_result_work_id, DATE_FORMAT(work_start_dt,'%Y-%m-%d') as work_dt, DATE_FORMAT(work_end_dt,'%Y-%m-%d') as endDate 
+		    select work_holiday_flag, work_result_id, work_result_work_id, DATE_FORMAT(work_start_dt,'%Y-%m-%d') as work_dt, DATE_FORMAT(work_end_dt,'%Y-%m-%d') as endDate 
 		    from wod_work_result_work
-		    <where>
-		        <if test='workResultWorkId != null and !"".equals(workResultWorkId)'>
-		        	and work_result_work_id = #{workResultWorkId}
-		        </if>
-		    </where>
 		    union all
-		    select work_result_id, work_result_work_id, work_dt + interval 1 day, endDate from dateTable where work_dt <![CDATA[<]]> DATE_FORMAT(endDate,'%Y-%m-%d')
+		    select work_holiday_flag, work_result_id, work_result_work_id, work_dt + interval 1 day, endDate from dateTable where work_dt <![CDATA[<]]> DATE_FORMAT(endDate,'%Y-%m-%d')
 		)
 		select
 		    wwpm.plant_cd
@@ -56,6 +51,7 @@
 				work_result_id
 				, work_result_work_id
 				, work_dt
+				, work_holiday_flag
 			from dateTable
 		 ) tt 
 		  on wwpw.work_result_work_id = tt.work_result_work_id
@@ -75,24 +71,20 @@
 		   on case when wwrwd.work_dept_cd is null then wwpw.work_dept_cd else wwrwd.work_dept_cd end = mdwork.dept_cd
 		 left outer join sop_work_permit swp 
 		   on wwrwd.permit_no = swp.permit_no 
-       where (case when wwpw.work_holiday_flag = 'N' then (select case when GROUP_CONCAT(holiday_dt) is null then '' else GROUP_CONCAT(holiday_dt) end from sys_holiday
-       <where>
-        <if test='workResultWorkId != null and !"".equals(workResultWorkId)'>
-        	and holiday_dt between wwpw.work_start_dt and wwpw.work_end_dt
-        </if>
-        <if test='workDts != null and workDts.length > 0 and workDts[0] != null and workDts[1] != null'>
-          and holiday_dt between 
-          <foreach collection="workDts" item="workDt" index= "index">
-            <if test='0 eq index'>
-              #{workDt}
-            </if>
-            <if test='1 eq index'>
-              and #{workDt}
-            </if>
-          </foreach>
-        </if>
-       </where>
-       ) else '' end) not like concat('%',tt.work_dt,'%')
+
+		where (case when tt.work_holiday_flag = 'N' then (select case when GROUP_CONCAT(holiday_dt) is null then '' else GROUP_CONCAT(holiday_dt) end from sys_holiday
+		        <if test='workDts != null and workDts.length > 0 and workDts[0] != null and workDts[1] != null'>
+		          where holiday_dt between 
+		          <foreach collection="workDts" item="workDt" index= "index">
+		            <if test='0 eq index'>
+		              #{workDt}
+		            </if>
+		            <if test='1 eq index'>
+		              and #{workDt}
+		            </if>
+		          </foreach>
+		        </if>
+		       ) else '' end) not like concat('%',DATE_FORMAT(tt.work_dt,'%Y-%m-%d'),'%')
         <if test='plantCd != null and !"".equals(plantCd)'>
             and wwpm.plant_cd in 
            <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
