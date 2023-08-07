@@ -316,6 +316,9 @@
 		    , wwr.wo_work_type_cd
 		    , wwr.equipment_cd
 		    , wwr.func_location_cd
+		    , mcc.cost_center_cd
+		    , mcc.cost_center_no
+		    , mcc.cost_center_name
 		    , wwr.remark
 		    , wwr.swp_flag
 		    , wwr.wo_work_plan_step_cd
