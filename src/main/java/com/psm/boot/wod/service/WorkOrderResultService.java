@@ -206,6 +206,9 @@ public class WorkOrderResultService {
         	model.setActionList(workOrderMapper.getWorkOrderResultBreakdownCodes(defaultParam.getWorkResultBreakdownId(), "ACTION"));
         	model.setCauseList(workOrderMapper.getWorkOrderResultBreakdownCodes(defaultParam.getWorkResultBreakdownId(), "CAUSE"));
         	model.setPhenomenonList(workOrderMapper.getWorkOrderResultBreakdownCodes(defaultParam.getWorkResultBreakdownId(), "PHENOMENON"));
+        	model.setActions(new String[] {});
+        	model.setCauses(new String[] {});
+        	model.setPhenomenons(new String[] {});
         	return model;
     	} else {
     		WorkOrderResultBreakdownModel modelsave = new WorkOrderResultBreakdownModel();
