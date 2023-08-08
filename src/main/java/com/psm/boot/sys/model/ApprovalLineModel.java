@@ -16,6 +16,7 @@ public class ApprovalLineModel extends BaseModel {
 
 	// 결재선 순번
 	private int approvalLineNo;
+	private int approvalLineGrp;
 
 	// 결재유형(AKC0000001 : 상신, AKC0000002 : 합의, AKC0000003 : 결재, AKC0000004 : 확인, AKC0000009 : 회람)
 	private String approvalKindCd;

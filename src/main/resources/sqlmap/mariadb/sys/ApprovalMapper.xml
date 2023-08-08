@@ -72,9 +72,11 @@
 		/* ApprovalMapper.getApprovalLastLines */
 		select
 			sal.approval_line_no 
+			, sal.approval_line_grp
 			, sal.approval_kind_cd
 			, fn_GetCommCdNm('APPROVAL_KIND_CD',sal.approval_kind_cd,#{lang}) as approval_kind_name
 			, sal.approval_user_id 
+			, case when sal.approval_kind_cd in ('AKC0000001','AKC0000010') then sal.approval_status_cd else '' end approval_status_cd
 			, sal.electron_signature
 			, mu.user_name as approval_user_name
 			, md.dept_name 
@@ -90,6 +92,20 @@
 			   and sal.approval_kind_cd = #{approvalKindCd}
 		 ) sar 
 		    on sal.sys_approval_request_id = sar.sys_approval_request_id
+        <if test='"N".equals(passFlag)'>
+		 inner join (
+			select
+				sar.sys_approval_request_id, max(sal.approval_line_grp) as approval_line_grp
+			  from sys_approval_request sar inner join sys_approval_line sal 
+			    on sar.sys_approval_request_id = sal.sys_approval_request_id 
+			 where sar.approval_type_cd = #{approvalTypeCd}
+			   and sal.approval_user_id = #{approvalUserId}
+               and sal.approval_kind_cd <![CDATA[<>]]> #{passFlagKindCd}
+			 group by sar.sys_approval_request_id
+		 ) sar2 
+		    on sal.sys_approval_request_id = sar2.sys_approval_request_id
+		    and sal.approval_line_grp = sar2.approval_line_grp
+        </if>
 		 inner join mdm_user mu 
 		    on sal.approval_user_id = mu.user_id 
 		 inner join mdm_dept md 
@@ -133,23 +149,23 @@
 		insert into sys_approval_line
 		(
 		    sys_approval_request_id
+		    , approval_line_grp
 		    , approval_line_no
 		    , approval_kind_cd
 		    , approval_user_id
 		    , approval_dt
 		    , approval_status_cd
 		    , electron_signature
-			, return_reason
 		)
 		 values (
 		    #{sysApprovalRequestId}
+		    , #{approvalLineGrp}
 		    , #{approvalLineNo}
 		    , #{approvalKindCd}
 		    , #{approvalUserId}
 		    , #{approvalDt}
 		    , #{approvalStatusCd}
 		    , #{electronSignature}
-			, #{returnReason}
 		)
 	</insert>
 	
@@ -158,6 +174,7 @@
 		select
 			sar.sys_approval_request_id
 			, sal.approval_line_no 
+			, sal.approval_line_grp 
 			, sal.approval_kind_cd
 			, fn_GetCommCdNm('APPROVAL_KIND_CD',sal.approval_kind_cd,#{lang}) as approval_kind_name
 			, sal.approval_user_id 
@@ -176,15 +193,6 @@
 		    on mu.dept_cd = md.dept_cd 
 		 where sar.sys_approval_request_id = #{sysApprovalRequestId}
 		 order by sal.approval_line_no
-	</select>
-
-	<select id="getLastLineCount" resultType="int">
-		/* ApprovalMapper.getLastLineCount */
-		select
-		    max(sal.approval_line_no)
-		from sys_approval_request sar
-		inner join sys_approval_line sal on sar.sys_approval_request_id  = sal.sys_approval_request_id
-		where sar.sys_approval_request_id = #{sysApprovalRequestId}
 	</select>
 
 	<select id="getApprovalListByTodo" resultType="com.psm.boot.sys.model.ApprovalListModel">
