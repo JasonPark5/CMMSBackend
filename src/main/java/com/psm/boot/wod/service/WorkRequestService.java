@@ -2,6 +2,9 @@ package com.psm.boot.wod.service;
 
 import java.util.List;
 
+import com.psm.boot.sys.controller.ApprovalCriteria;
+import com.psm.boot.sys.mapper.ApprovalMapper;
+import com.psm.boot.sys.model.ApprovalExistModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +18,8 @@ import com.psm.boot.wod.model.WorkRequestModel;
 public class WorkRequestService {
 	@Autowired
 	private WorkRequestMapper workRequestMapper;
+	@Autowired
+	private ApprovalMapper approvalMapper;
 
 	// 작업요청
     public List<WorkRequestModel> getWorkRequests(WorkRequestCriteria defaultParam) throws Exception {
@@ -44,14 +49,19 @@ public class WorkRequestService {
 				workRequestMapper.insertWorkRequestDept(dom);
 			}
 		}
-	}	
+	}
 	@Transactional
 	public int deleteWorkRequest(String woRequestId) throws Exception {
 		WorkRequestModel model = new WorkRequestModel();
 		model.setWoRequestId(woRequestId);
+
+		ApprovalExistModel existModel = approvalMapper.getApprovalExist("APTC000004", woRequestId);
+		approvalMapper.deleteApprovalRequest(existModel.getSysApprovalRequestId());
+		approvalMapper.deleteApprovalConnect(existModel.getSysApprovalRequestId());
+		approvalMapper.deleteApprovalLine(existModel.getSysApprovalRequestId());
 		return workRequestMapper.deleteWorkRequest(model);
 	}
-	
+
 	// 작업부서
     public List<WorkRequestDeptModel> getWorkRequestDepts(WorkRequestCriteria defaultParam) throws Exception {
 		return workRequestMapper.getWorkRequestDepts(defaultParam);

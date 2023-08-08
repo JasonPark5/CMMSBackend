@@ -291,12 +291,31 @@
 		   and sar.approval_type_cd = sac.approval_type_cd 
 		 where sar.sys_approval_request_id = #{sysApprovalRequestId}
 	</select>
+
+	<select id="getLastLineCount" resultType="int">
+		/* ApprovalMapper.getLastLineCount */
+		select
+		    max(sal.approval_line_no)
+		from sys_approval_request sar
+		inner join sys_approval_line sal on sar.sys_approval_request_id  = sal.sys_approval_request_id
+		where sar.sys_approval_request_id = #{sysApprovalRequestId}
+	</select>
+
 	<update id="updateApprovalLine">
 		/* ApprovalMapper.updateApprovalLine */
 		update sys_approval_line
 		   set approval_status_cd = #{approvalStatusCd}
 		    , approval_dt = #{approvalDt}
 		    , electron_signature = #{electronSignature}
+		    , return_reason = #{returnReason}
+		 where sys_approval_request_id = #{sysApprovalRequestId}
+		   and approval_line_no = #{approvalLineNo}
+	</update>
+	<update id="updateApprovalLineNotUpdateSig">
+		/* ApprovalMapper.updateApprovalLineNotUpdateSig */
+		update sys_approval_line
+		   set approval_status_cd = #{approvalStatusCd}
+		    , approval_dt = #{approvalDt}
 		    , return_reason = #{returnReason}
 		 where sys_approval_request_id = #{sysApprovalRequestId}
 		   and approval_line_no = #{approvalLineNo}

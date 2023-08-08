@@ -75,14 +75,13 @@ public class WorkOrderService {
 		int lastLineNo = approvalMapper.getLastLineCount(defaultParam);
 		ApprovalLineModel lineModel = new ApprovalLineModel();
 		lineModel.setSysApprovalRequestId(model.getSysApprovalRequestId());
-		lineModel.setApprovalLineNo(lastLineNo + 1);
-		lineModel.setApprovalKindCd("AKC0000011"); // 요청승인
+		lineModel.setApprovalLineNo(lastLineNo);
 		lineModel.setApprovalUserId(model.getChgUserId());
 		lineModel.setApprovalDt(model.getChgDt());
-	  	lineModel.setApprovalStatusCd("ASC0000002"); // 반려
-	  	lineModel.setReturnReason(model.getRefusalReason()); // 반려사유
+	  	lineModel.setApprovalStatusCd("ASC0000003"); // 접수반려
+//	  	lineModel.setReturnReason(model.getRefusalReason()); // 반려사유
 
-	  	approvalMapper.insertApprovalLine(lineModel);
+	  	approvalMapper.updateApprovalLineNotUpdateSig(lineModel);
 
 		workOrderMapper.updateWorkOrderPlanCancel(model);
 	}

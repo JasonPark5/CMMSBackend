@@ -364,7 +364,7 @@ public class ApprovalService {
     			_step.setWoRequestId(_modelRequest.getApprovalConnId());
     			_step.setWoWorkReqStepCd("WWRSC00001"); // 작성 중
     			_step.setChgUserId(_modellineUser.getApprovalUserId());
-    			workRequestMapper.updateWorkRequestStep(_step);
+    			workRequestMapper.updateWorkRequestRetrieveStep(_step);
     			break;
     		case "APTC000005": // 작업계획 승인요청
     			WorkOrderPlanModel _step2 = new WorkOrderPlanModel();

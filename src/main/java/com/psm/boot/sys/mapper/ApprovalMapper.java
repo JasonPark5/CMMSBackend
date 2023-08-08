@@ -42,6 +42,7 @@ public interface ApprovalMapper {
 	ApprovalRequestModel getApprovalInfo(ApprovalCriteria defaultParam) throws Exception;
 
 	int updateApprovalLine(ApprovalLineModel model) throws Exception;
+	int updateApprovalLineNotUpdateSig(ApprovalLineModel model) throws Exception;
 	int updateApprovalRequest(ApprovalRequestModel model) throws Exception;
 
 	// 결재현황-업무연결

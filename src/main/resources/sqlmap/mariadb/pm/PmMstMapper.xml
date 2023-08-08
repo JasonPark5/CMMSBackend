@@ -30,7 +30,9 @@
 				when pm_last_dt <![CDATA[<]]> date_format(NOW(), '%Y-%m-%d') then ''
 				when pm_cycle_unit_cd='D' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / pm_cycle_term) * pm_cycle_term DAY)
 				when pm_cycle_unit_cd='W' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / 7 * pm_cycle_term ) * pm_cycle_term * 7 DAY)
-				when pm_cycle_unit_cd='M' then DATE_ADD(pm_first_dt, INTERVAL TIMESTAMPDIFF(MONTH, pm_first_dt, DATE_FORMAT(NOW(), '%Y-%m-%d')) + 1 * pm_cycle_term MONTH)
+				when pm_cycle_unit_cd='M' then DATE_ADD(pm_first_dt, INTERVAL (TIMESTAMPDIFF(MONTH, pm_first_dt, DATE_FORMAT(NOW(), '%Y-%m-%d')) + (case when
+					 				DATE_ADD(pm_first_dt, INTERVAL pm_cycle_term MONTH)
+					 					= DATE_FORMAT(NOW(), '%Y-%m-%d') then 0 else 1 end)) * pm_cycle_term MONTH)
 				when pm_cycle_unit_cd='Y' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / 365 * pm_cycle_term ) * pm_cycle_term YEAR)
 			end as pm_next_dt
 		    , pm.remark
