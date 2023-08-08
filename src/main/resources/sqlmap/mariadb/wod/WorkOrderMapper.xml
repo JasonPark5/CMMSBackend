@@ -113,6 +113,9 @@
         <if test='workResultWorkId != null and !"".equals(workResultWorkId)'>
         	and wwpw.work_result_work_id = #{workResultWorkId}
         </if>
+        <if test='mainFlag != null and "Y".equals(mainFlag)'>
+        	and tt.work_dt = DATE_FORMAT(NOW(), '%Y-%m-%d')
+        </if>
 		 order by wwpm.plant_cd, wwpm.work_plan_id desc, wwpw.work_result_work_id, tt.work_dt
     </select>
     
@@ -197,47 +200,49 @@
 		    on wwpm.wo_work_plan_step_cd = code2.code 
 		   and code2.code_grp_cd = 'WO_WORK_PLAN_STEP_CD'
         <where>
-        <if test='plantCd != null and !"".equals(plantCd)'>
-            and wwpm.plant_cd in 
-           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-		    #{item}
-		   </foreach>
-        </if>
-        <if test='workDeptCd != null and !"".equals(workDeptCd)'>
-            and wwpm.work_dept_cd = #{workDeptCd}
-        </if>
-        <if test='equipmentCd != null and !"".equals(equipmentCd)'>
-            and wwpm.equipment_cd = #{equipmentCd}
-        </if>
-        <if test='reqDeptCd != null and !"".equals(reqDeptCd)'>
-            and wwpm.req_dept_cd = #{reqDeptCd}
-        </if>
-        <if test='woWorkPlanStepCd != null and !"".equals(woWorkPlanStepCd)'>
-        	and wwpm.wo_work_plan_step_cd = #{woWorkPlanStepCd}
-        </if>
-        <if test='requestDts != null and requestDts.length > 0 and requestDts[0] != null and requestDts[1] != null'>
-          and wwpm.req_dt between 
-          <foreach collection="requestDts" item="requestDt" index= "index">
-            <if test='0 eq index'>
-              #{requestDt}
-            </if>
-            <if test='1 eq index'>
-              and #{requestDt}
-            </if>
-          </foreach>
-        </if>
-        <if test='plantDts != null and plantDts.length > 0 and plantDts[0] != null and plantDts[1] != null'>
-          and (wwpm.plan_start_dt between 
-          <foreach collection="plantDts" item="plantDt" index= "index">
-            <if test='0 eq index'>
-              #{plantDt}
-            </if>
-            <if test='1 eq index'>
-              and #{plantDt}
-            </if>
-          </foreach> or wwpm.plan_start_dt is null)
-          
-        </if>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+				and wwpm.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+			<if test='workDeptCd != null and !"".equals(workDeptCd)'>
+				and wwpm.work_dept_cd = #{workDeptCd}
+			</if>
+			<if test='equipmentCd != null and !"".equals(equipmentCd)'>
+				and wwpm.equipment_cd = #{equipmentCd}
+			</if>
+			<if test='reqDeptCd != null and !"".equals(reqDeptCd)'>
+				and wwpm.req_dept_cd = #{reqDeptCd}
+			</if>
+			<if test='woWorkPlanStepCd != null and !"".equals(woWorkPlanStepCd)'>
+				and wwpm.wo_work_plan_step_cd = #{woWorkPlanStepCd}
+			</if>
+			<if test='requestDts != null and requestDts.length > 0 and requestDts[0] != null and requestDts[1] != null'>
+			  and wwpm.req_dt between
+			  <foreach collection="requestDts" item="requestDt" index= "index">
+				<if test='0 eq index'>
+				  #{requestDt}
+				</if>
+				<if test='1 eq index'>
+				  and #{requestDt}
+				</if>
+			  </foreach>
+			</if>
+			<if test='plantDts != null and plantDts.length > 0 and plantDts[0] != null and plantDts[1] != null'>
+			  and (wwpm.plan_start_dt between
+			  <foreach collection="plantDts" item="plantDt" index= "index">
+				<if test='0 eq index'>
+				  #{plantDt}
+				</if>
+				<if test='1 eq index'>
+				  and #{plantDt}
+				</if>
+			  </foreach> or wwpm.plan_start_dt is null)
+			</if>
+			<if test='mainFlag != null and "Y".equals(mainFlag)'>
+			   and wwpm.plan_start_dt between DATE_ADD(date_format(now(), '%Y-%m-%d'), INTERVAL -6 DAY) and date_format(now(), '%Y-%m-%d')
+		   </if>
         </where>
 		 order by wwpm.work_plan_id desc
     </select>
