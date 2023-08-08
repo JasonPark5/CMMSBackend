@@ -453,11 +453,16 @@
 	</update>
 	<update id="updateWorkOrderPlanStart">
 		/* WorkOrderMapper.updateWorkOrderPlanStart */
+		update wod_work_request
+		   set wo_work_req_step_cd = #{woWorkReqStepCd}
+		   , chg_user_id = #{chgUserId}
+		   , chg_dt = #{chgDt}
+		 where wo_request_id = #{woRequestId};
 		update wod_work_plan_mst
 		   set wo_work_plan_step_cd = #{woWorkPlanStepCd}
 		    , reg_user_id = #{regUserId}
 		    , reg_dt = #{regDt}
-		 where work_plan_id = #{workPlanId}
+		 where work_plan_id = #{workPlanId};
 	</update>
 	<update id="updateWorkOrderPlanCancel">
 		/* WorkOrderMapper.updateWorkOrderPlanCancel */

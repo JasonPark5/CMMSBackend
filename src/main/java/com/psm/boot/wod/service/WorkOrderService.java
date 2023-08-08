@@ -60,6 +60,7 @@ public class WorkOrderService {
 	// 작업계획 작성 시작 (작업요청서 있는 경우)
 	@Transactional
 	public void updateWorkOrderPlanStart(WorkOrderPlanModel model) throws Exception {
+		model.setWoWorkReqStepCd("WWRSC00010"); // 접수승인
 		workOrderMapper.updateWorkOrderPlanStart(model);
 	}	
 	// 작업취소
