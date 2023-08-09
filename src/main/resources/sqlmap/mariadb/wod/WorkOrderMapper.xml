@@ -570,11 +570,14 @@
 		    , wwpw.work_risk_factors
 		    , wwpw.work_dept_cd
 		    , wwpw.vendor_cd
+		    , mv.vendor_name 
 		    , wwpw.vendor_worker_cnt
 		  from wod_work_plan_work wwpw
 		 inner join sys_code_mst scm
 		    on wwpw.work_opr_type_cd = scm.code
 		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		  left outer join mdm_vendor mv 
+		    on wwpw.vendor_cd = mv.vendor_cd
 		 where wwpw.work_plan_id = #{workPlanId}
 		 order by wwpw.work_plan_work_id
     </select>
