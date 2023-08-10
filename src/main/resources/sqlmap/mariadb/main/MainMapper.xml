@@ -33,4 +33,33 @@
         limit 5;
     </select>
 
+    <select id="getMainWo" resultType="com.psm.boot.main.model.MainWoPmModel">
+        /* MainMapper.getMainWo */
+        select
+             ifnull(SUM(case when wwpm.wo_work_plan_step_cd = 'WWPSC00009' then 1 else 0 end), 0) as complete_cnt
+            ,ifnull(SUM(case when wwpm.wo_work_plan_step_cd != 'WWPSC00009' then 1 else 0 end), 0) as no_complete_cnt
+            ,ifnull(COUNT(*), 0) as all_cnt
+            ,ifnull(ROUND(SUM(case when wwpm.wo_work_plan_step_cd = 'WWPSC00009' then 1 else 0 end) / COUNT(*), 2) * 100, 0) as full_fill_percent
+       from wod_work_plan_mst wwpm
+       <where>
+           <if test='plantCd != null and !"".equals(plantCd)'>
+               AND wwpm.plant_cd = #{plantCd}
+           </if>
+       </where>
+    </select>
+
+    <select id="getMainPm" resultType="com.psm.boot.main.model.MainWoPmModel">
+        /* MainMapper.getMainPm */
+        select
+             ifnull(SUM(case when wwpm.wo_work_plan_step_cd = 'WWPSC00009' then 1 else 0 end), 0) as complete_cnt
+            ,ifnull(SUM(case when wwpm.wo_work_plan_step_cd != 'WWPSC00009' then 1 else 0 end), 0) as no_complete_cnt
+            ,ifnull(COUNT(*), 0) as all_cnt
+            ,ifnull(ROUND(SUM(case when wwpm.wo_work_plan_step_cd = 'WWPSC00009' then 1 else 0 end) / COUNT(*), 2) * 100, 0) as full_fill_percent
+       from wod_work_plan_mst wwpm
+       where wwpm.wo_work_type_cd = 'WWTC000001'
+       <if test='plantCd != null and !"".equals(plantCd)'>
+           AND wwpm.plant_cd = #{plantCd}
+       </if>
+    </select>
+
 </mapper>

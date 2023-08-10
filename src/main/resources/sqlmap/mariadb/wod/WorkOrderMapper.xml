@@ -233,7 +233,7 @@
 			  </foreach> or wwpm.plan_start_dt is null)
 			</if>
 			<if test='mainFlag != null and "Y".equals(mainFlag)'>
-			   and wwpm.plan_start_dt between DATE_ADD(date_format(now(), '%Y-%m-%d'), INTERVAL -6 DAY) and date_format(now(), '%Y-%m-%d')
+			   and wwpm.plan_start_dt between date_format(now(), '%Y-%m-%d') AND DATE_ADD(date_format(now(), '%Y-%m-%d'), INTERVAL 6 DAY)
 		   </if>
         </where>
 		 order by wwpm.work_plan_id desc

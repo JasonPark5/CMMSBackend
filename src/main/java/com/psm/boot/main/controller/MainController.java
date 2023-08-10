@@ -1,6 +1,7 @@
 package com.psm.boot.main.controller;
 
 import com.psm.boot.main.model.MainMobileModel;
+import com.psm.boot.main.model.MainWoPmModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,6 +28,26 @@ public class MainController {
 	@GetMapping(value = "/mobile/lists")
 	public ResponseEntity<MainMobileModel> getMobileList(@ModelAttribute MainMobileCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(mainService.getMobileList(defaultParam));
+	}
+
+	/**
+	 * 전체 W/O 준수율
+	 * @param
+	 * @return
+	 */
+	@GetMapping(value = "/wo")
+	public ResponseEntity<MainWoPmModel> getMainWo(@ModelAttribute MainCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(mainService.getMainWo(defaultParam));
+	}
+
+	/**
+	 * 전체 PM 준수율
+	 * @param
+	 * @return
+	 */
+	@GetMapping(value = "/pm")
+	public ResponseEntity<MainWoPmModel> getMainPm(@ModelAttribute MainCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(mainService.getMainPm(defaultParam));
 	}
 
 
