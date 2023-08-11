@@ -43,7 +43,10 @@
        from wod_work_plan_mst wwpm
        <where>
            <if test='plantCd != null and !"".equals(plantCd)'>
-               AND wwpm.plant_cd = #{plantCd}
+              and wwpm.plant_cd in
+              <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+               </foreach>
            </if>
        </where>
     </select>
@@ -57,9 +60,12 @@
             ,ifnull(ROUND(SUM(case when wwpm.wo_work_plan_step_cd = 'WWPSC00009' then 1 else 0 end) / COUNT(*), 2) * 100, 0) as full_fill_percent
        from wod_work_plan_mst wwpm
        where wwpm.wo_work_type_cd = 'WWTC000001'
-       <if test='plantCd != null and !"".equals(plantCd)'>
-           AND wwpm.plant_cd = #{plantCd}
-       </if>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+           and wwpm.plant_cd in
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+		    #{item}
+		   </foreach>
+        </if>
     </select>
 
 </mapper>
