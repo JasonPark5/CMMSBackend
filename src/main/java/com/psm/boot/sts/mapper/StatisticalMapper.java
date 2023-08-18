@@ -1,9 +1,6 @@
 package com.psm.boot.sts.mapper;
 
 import com.psm.boot.base.database.annotation.DefaultConnMapper;
-import com.psm.boot.pm.controller.PmMstCriteria;
-import com.psm.boot.pm.model.PmMstModel;
-import com.psm.boot.sop.controller.WorkPermitCriteria;
 import com.psm.boot.sts.controller.StatisticalCriteria;
 import com.psm.boot.sts.model.CheckStatusModel;
 import com.psm.boot.sts.model.StatisticalModel;

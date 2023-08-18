@@ -107,6 +107,8 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String costCenterNo;
 	private String costCenterName;
 
+	private String pmMstId;
+
 	private List<WorkOrderPlanEquipModel> equipList;
 
 	private List<WorkOrderPlanCostModel> costList;

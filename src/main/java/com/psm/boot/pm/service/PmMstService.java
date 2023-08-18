@@ -2,6 +2,8 @@ package com.psm.boot.pm.service;
 
 import java.util.List;
 
+import com.psm.boot.pm.model.PmMstWorkModel;
+import com.psm.boot.pm.model.PmMstTempModel;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -9,15 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.psm.boot.pm.controller.PmMstCriteria;
 import com.psm.boot.pm.mapper.PmMstMapper;
-import com.psm.boot.pm.model.PmMstAllModel;
-import com.psm.boot.pm.model.PmMstEquipModel;
-import com.psm.boot.pm.model.PmMstMaterialModel;
 import com.psm.boot.pm.model.PmMstModel;
-import com.psm.boot.pm.model.PmMstRecomModel;
-import com.psm.boot.pm.model.PmMstServiceModel;
-import com.psm.boot.pm.model.PmMstStepModel;
-import com.psm.boot.pm.model.PmMstToolModel;
-import com.psm.boot.pm.model.PmMstWorkerModel;
 
 @Service
 public class PmMstService {
@@ -27,60 +21,69 @@ public class PmMstService {
     public List<PmMstModel> getPmMsts(PmMstCriteria defaultParam) throws Exception {
 		return pmMstMapper.getPmMsts(defaultParam);
     }
-    public PmMstAllModel getPmMst(PmMstCriteria defaultParam) throws Exception {
-    	PmMstAllModel model = pmMstMapper.getPmMst(defaultParam);
-		model.setEquipList(pmMstMapper.getPmMstEquips(defaultParam));
+    public PmMstModel getPmMst(PmMstCriteria defaultParam) throws Exception {
+    	PmMstModel model = pmMstMapper.getPmMst(defaultParam);
+		model.setWorkList(pmMstMapper.getPmWorks(defaultParam));
     	return model;
     }
 	@Transactional
-	public String insertPmMst(PmMstAllModel model) throws Exception {
+	public String insertPmMst(PmMstModel model) throws Exception {
 		pmMstMapper.insertPmMst(model);
-		subSave(model);
+		this.subSave(model);
 		return model.getPmMstId();
 	}	
 	@Transactional
-	public String updatePmMst(PmMstAllModel model) throws Exception {
+	public String updatePmMst(PmMstModel model) throws Exception {
 		pmMstMapper.updatePmMst(model);
-		subSave(model);
+		this.subSave(model);
 		return model.getPmMstId();
 	}	
 	@Transactional
 	public int deletePmMst(String pmMstId) throws Exception {
 		return pmMstMapper.deletePmMst(pmMstId);
 	}
-	@Transactional
-	public void subSave(PmMstAllModel model) throws Exception {
-		if (CollectionUtils.isNotEmpty(model.getEquipList())) {
-			for (PmMstEquipModel equipModel : model.getEquipList()) {
-				if ("C".equals(equipModel.getEditFlag())) {
-					equipModel.setPmMstId(model.getPmMstId());
-					pmMstMapper.insertPmMstEquip(equipModel);
+
+	public void subSave(PmMstModel model) throws Exception {
+		if (CollectionUtils.isNotEmpty(model.getWorkList())) {
+			for (PmMstWorkModel workModel : model.getWorkList()) {
+				if ("C".equals(workModel.getEditFlag())) {
+					workModel.setPmMstId(model.getPmMstId());
+					pmMstMapper.insertPmWork(workModel);
+				} else if ("U".equals(workModel.getEditFlag())) {
+					pmMstMapper.updatePmWork(workModel);
 				}
 			}
 		}
-		if (CollectionUtils.isNotEmpty(model.getDeleteEquipList())) {
-			for (PmMstEquipModel equipModel : model.getDeleteEquipList()) {
-				pmMstMapper.deletePmMstEquip(equipModel);
+		if (CollectionUtils.isNotEmpty(model.getDeleteWorkList())) {
+			for (PmMstWorkModel workModel : model.getDeleteWorkList()) {
+				pmMstMapper.deletePmWork(workModel.getPmMstWorkId());
 			}
 		}
 	}
-    public List<PmMstEquipModel> getPmMstEquips(PmMstCriteria defaultParam) throws Exception {
-		return pmMstMapper.getPmMstEquips(defaultParam);
-    }
-	@Transactional
-	public int insertPmMstEquip(List<PmMstEquipModel> model) throws Exception {
-		int result = 0;
-		for(PmMstEquipModel dom : model) {
-			result += pmMstMapper.insertPmMstEquip(dom);
-		}
-		return result;
-	}
-	@Transactional
-	public int deletePmMstEquip(List<PmMstEquipModel> model) throws Exception {
-		int result = 0;
-		for(PmMstEquipModel dom : model) {
-			result += pmMstMapper.deletePmMstEquip(dom);
-		}
-		return result;
-	}
+
+//	public List<PmMstWorkModel> getPmActivities(PmMstCriteria defaultParam) throws Exception {
+//		return pmMstMapper.getPmActivities(defaultParam);
+//	 }
+//	@Transactional
+//	public Integer savePmActivity(List<PmMstWorkModel> models) throws Exception {
+//		if (CollectionUtils.isNotEmpty(models)) {
+//			for (PmMstWorkModel activityModel : models) {
+//				if ("C".equals(activityModel.getEditFlag())) {
+//					pmMstMapper.insertPmActivity(activityModel);
+//				} else if ("U".equals(activityModel.getEditFlag())) {
+//					pmMstMapper.updatePmActivity(activityModel);
+//				}
+//			}
+//		}
+//		return 1;
+//	}
+//	@Transactional
+//	public int deletePmActivities(List<PmMstWorkModel> models) throws Exception {
+//		if (CollectionUtils.isNotEmpty(models)) {
+//			for (PmMstWorkModel activityModel : models) {
+//				pmMstMapper.deletePmActivity(activityModel.getPmMstActivityId());
+//			}
+//		}
+//		return 1;
+//	}
 }

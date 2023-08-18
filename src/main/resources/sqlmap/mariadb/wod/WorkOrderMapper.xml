@@ -167,6 +167,7 @@
 		    , case when wwrm.result_start_dt = wwrm.result_end_dt then wwrm.result_start_dt else CONCAT_WS('~', wwrm.result_start_dt, wwrm.result_end_dt) end as result_dts_str
 		    , wwpm.mdm_sws_id
 		    , wwpm.copy_flag
+			, wwpm.pm_mst_id
 		  from wod_work_plan_mst wwpm 
 		 inner join sys_code_mst plant 
 		    on wwpm.plant_cd = plant.code 
@@ -234,6 +235,13 @@
 			</if>
 			<if test='mainFlag != null and "Y".equals(mainFlag)'>
 			   and wwpm.plan_start_dt between date_format(now(), '%Y-%m-%d') AND DATE_ADD(date_format(now(), '%Y-%m-%d'), INTERVAL 6 DAY)
+		   </if>
+			<if test='pmFlag != null and "Y".equals(pmFlag)'>
+			   and exists (
+							select 1 from
+							pm_mst pm
+							where wwpm.pm_mst_id = pm.pm_mst_id
+						 )
 		   </if>
         </where>
 		 order by wwpm.work_plan_id desc

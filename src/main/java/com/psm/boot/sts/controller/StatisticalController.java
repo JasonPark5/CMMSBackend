@@ -1,7 +1,5 @@
 package com.psm.boot.sts.controller;
 
-import com.psm.boot.pm.controller.PmMstCriteria;
-import com.psm.boot.pm.model.PmMstModel;
 import com.psm.boot.sts.model.CheckStatusModel;
 import com.psm.boot.sts.model.StatisticalModel;
 import com.psm.boot.sts.service.StatisticalService;

@@ -1,7 +1,7 @@
 <?xml version= "1.0" encoding= "UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace= "com.psm.boot.pm.mapper.PmMstMapper">
-    <select id="getPmMsts" resultType="com.psm.boot.pm.model.PmMstAllModel">
+    <select id="getPmMsts" resultType="com.psm.boot.pm.model.PmMstModel">
         /* PmMstMapper.getPmMsts */
 		select
 		    pm.plant_cd
@@ -18,30 +18,48 @@
 		    , planUser.user_name as plan_user_name
 		    , pm.pm_type_cd
 		    , code2.code_name as pm_type_name
-		    , pm.pm_time
 		    , pm.pm_cycle_term
 		    , pm.pm_cycle_unit_cd
 		    , CONCAT(pm.pm_cycle_term, code3.code_name)  as pm_cycle_unit_name
 		    , pm.pm_first_dt
-		    , pm.pm_last_dt
+			, wodPlan.plan_end_dt as pm_recent_dt
 		    , pm.use_flag
 		    , case when pm.use_flag = 'Y' then '사용' else '미사용' end as use_flag_name
 			, case
-				when pm_last_dt <![CDATA[<]]> date_format(NOW(), '%Y-%m-%d') then ''
-				when pm_cycle_unit_cd='D' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / pm_cycle_term) * pm_cycle_term DAY)
-				when pm_cycle_unit_cd='W' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / 7 * pm_cycle_term ) * pm_cycle_term * 7 DAY)
-				when pm_cycle_unit_cd='M' then DATE_ADD(pm_first_dt, INTERVAL (TIMESTAMPDIFF(MONTH, pm_first_dt, DATE_FORMAT(NOW(), '%Y-%m-%d')) + (case when
-					 				DATE_ADD(pm_first_dt, INTERVAL pm_cycle_term MONTH)
-					 					= DATE_FORMAT(NOW(), '%Y-%m-%d') then 0 else 1 end)) * pm_cycle_term MONTH)
-				when pm_cycle_unit_cd='Y' then DATE_ADD(pm_first_dt, INTERVAL CEIL(DATEDIFF(DATE_FORMAT(NOW(), '%Y-%m-%d'), pm_first_dt) / 365 * pm_cycle_term ) * pm_cycle_term YEAR)
+				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY)
+				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term * 7 DAY)
+				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term MONTH)
+				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term YEAR)
+				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term DAY)
+				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term * 7 DAY)
+				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term MONTH)
+				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term YEAR)
 			end as pm_next_dt
+			, case
+				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term * 7 DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term MONTH), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term YEAR), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term * 7 DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term MONTH), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term YEAR), INTERVAL - pm.pm_base_date DAY)
+			end as pm_order_date
 		    , pm.remark
 		    , pm.plan_period
+			, pm.pm_base_date
+	  		, pm.permit_flag
 		    , pm.pre_work_plan_id
 		    , pm.cost_center_cd
 		    , ccc.cost_center_no
 		    , ccc.cost_center_name
 		  from pm_mst pm
+		 left outer join(
+				select max(wwpm.plan_end_dt) as plan_end_dt
+					  ,wwpm.pm_mst_id
+				from wod_work_plan_mst wwpm
+				group by pm_mst_id
+		 ) wodPlan on  wodPlan.pm_mst_id = pm.pm_mst_id
 		 left outer join mdm_func_location mfl on pm.func_location_cd=mfl.func_location_cd
 		 left outer join mdm_cost_center ccc on pm.cost_center_cd=ccc.cost_center_cd
 		 inner join sys_code_mst code1 on pm.plant_cd = code1.code and code1.code_grp_cd = 'PLANT_CD'
@@ -60,37 +78,57 @@
 			<if test='workDeptCd != null and !"".equals(workDeptCd)'>
 				and pm.work_dept_cd = #{workDeptCd}
 			</if>
-			<if test='useFlag != null and !"".equals(useFlag)'>
-				and pm.use_flag = #{useFlag}
-			</if>
         </where>
 		 order by pm.pm_mst_id desc
     </select>
-    <select id="getPmMst" resultType="com.psm.boot.pm.model.PmMstAllModel">
+    <select id="getPmMst" resultType="com.psm.boot.pm.model.PmMstModel">
         /* PmMstMapper.getPmMst */
 		select
-		    plant_cd
-		    , pm_mst_id
-		    , pm_mst_name
-		    , equipment_cd
-		    , func_location_cd
-		    , cost_center_cd
-		    , pre_work_plan_id
-		    , req_dept_cd
-		    , req_user_id
-		    , work_dept_cd
-		    , plan_user_id
-		    , pm_type_cd
-		    , pm_time
-		    , pm_cycle_term
-		    , pm_cycle_unit_cd
-		    , pm_first_dt
-		    , pm_last_dt
-		    , plan_period
-		    , remark
-		    , use_flag
-		  from pm_mst
-		 where pm_mst_id = #{pmMstId}
+			pm.plant_cd
+			, pm.pm_mst_id
+			, pm.pm_mst_name
+			, pm.equipment_cd
+			, pm.func_location_cd
+			, pm.cost_center_cd
+			, pm.pre_work_plan_id
+			, pm.work_dept_cd
+			, pm.plan_user_id
+			, pm.pm_type_cd
+			, pm.pm_cycle_term
+			, pm.pm_cycle_unit_cd
+			, pm.pm_first_dt
+			, pm.plan_period
+			, pm.pm_base_date
+			, pm.permit_flag
+			, pm.remark
+			, case
+				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY)
+				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term * 7 DAY)
+				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term MONTH)
+				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term YEAR)
+				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term DAY)
+				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term * 7 DAY)
+				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term MONTH)
+				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term YEAR)
+			end as pm_next_dt
+			, case
+				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term * 7 DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term MONTH), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term YEAR), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term * 7 DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term MONTH), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term YEAR), INTERVAL - pm.pm_base_date DAY)
+			end as pm_order_date
+		  from pm_mst pm
+		  left outer join(
+				select max(wwpm.plan_end_dt) as plan_end_dt
+					  ,wwpm.pm_mst_id
+				from wod_work_plan_mst wwpm
+				group by pm_mst_id
+		 ) wodPlan on  wodPlan.pm_mst_id = pm.pm_mst_id
+		 where pm.pm_mst_id = #{pmMstId}
     </select>
 	<insert id="insertPmMst">
 		/* PmMstMapper.insertPmMst */
@@ -106,19 +144,16 @@
 		    , func_location_cd
 		    , cost_center_cd
 		    , pre_work_plan_id
-		    , req_dept_cd
-		    , req_user_id
 		    , work_dept_cd
 		    , plan_user_id
 		    , pm_type_cd
-		    , pm_time
 		    , pm_cycle_term
 		    , pm_cycle_unit_cd
 		    , pm_first_dt
-		    , pm_last_dt
 		    , plan_period
+		    , pm_base_date
+		    , permit_flag
 		    , remark
-		    , use_flag
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -130,19 +165,16 @@
 		    , #{funcLocationCd}
 		    , #{costCenterCd}
 		    , #{preWorkPlanId}
-		    , #{reqDeptCd}
-		    , #{reqUserId}
 		    , #{workDeptCd}
 		    , #{planUserId}
 		    , #{pmTypeCd}
-		    , #{pmTime}
 		    , #{pmCycleTerm}
 		    , #{pmCycleUnitCd}
 		    , #{pmFirstDt}
-		    , #{pmLastDt}
 		    , #{planPeriod}
+		    , #{pmBaseDate}
+		    , #{permitFlag}
 		    , #{remark}
-		    , #{useFlag}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -156,19 +188,16 @@
 		    , func_location_cd = #{funcLocationCd}
 		    , cost_center_cd = #{costCenterCd}
 		    , pre_work_plan_id = #{preWorkPlanId}
-		    , req_dept_cd = #{reqDeptCd}
-		    , req_user_id = #{reqUserId}
 		    , work_dept_cd = #{workDeptCd}
 		    , plan_user_id = #{planUserId}
 		    , pm_type_cd = #{pmTypeCd}
-		    , pm_time = #{pmTime}
 		    , pm_cycle_term = #{pmCycleTerm}
 		    , pm_cycle_unit_cd = #{pmCycleUnitCd}
 		    , pm_first_dt = #{pmFirstDt}
-		    , pm_last_dt = #{pmLastDt}
 		    , plan_period = #{planPeriod}
+		    , pm_base_date = #{pmBaseDate}
+		    , permit_flag = #{permitFlag}
 		    , remark = #{remark}
-		    , use_flag = #{useFlag}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where pm_mst_id = #{pmMstId}
@@ -177,44 +206,99 @@
 		/* PmMstMapper.deletePmMst */
 		delete from pm_mst
 		 where pm_mst_id = #{pmMstId};
-		delete from pm_mst_equipment
+		delete from pm_mst_work
+		 where pm_mst_id = #{pmMstId};
+		delete from pm_mst_activity
 		 where pm_mst_id = #{pmMstId};
 	</delete>
-    <select id="getPmMstEquips" resultType="com.psm.boot.pm.model.PmMstEquipModel">
-        /* PmMstMapper.getPmMstEquips */
+
+    <select id="getPmWorks" resultType="com.psm.boot.pm.model.PmMstWorkModel">
+        /* PmMstMapper.getPmWorks */
 		select
-		    pm.pm_mst_id
-		    , me.equipment_no
-		    , pm.equipment_cd
-		    , me.equipment_name
-		    , mfl.func_location_name
-		  from pm_mst_equipment pm
-		 inner join mdm_equipment me 
-		    on pm.equipment_cd = me.equipment_cd 
-		  left outer join mdm_func_location mfl on me.func_location_cd=mfl.func_location_cd
-		 where pm.pm_mst_id = #{pmMstId}
-		 order by pm.reg_dt desc
+		    pm_mst_work_id
+		    , pm_mst_id
+		    , pm_mst_work_name
+		    , work_plan_work_name
+		    , sort_order
+		    , work_opr_type_cd
+		    , workpermit_types
+		    , sop_work_permit_id
+		    , work_risk_factors
+		    , work_dept_cd
+		    , vendor_cd
+		    , work_users
+		    , vendor_worker_cnt
+		    , use_flag
+		  from pm_mst_work
+		where pm_mst_id = #{pmMstId}
     </select>
-	<insert id="insertPmMstEquip">
-		/* PmMstMapper.insertPmMstEquip */
-		insert into pm_mst_equipment
+	<insert id="insertPmWork">
+		/* PmMstMapper.insertPmWork */
+        <selectKey keyProperty="pmMstWorkId" resultType="String" order="BEFORE">
+            select seq_nextval('PM_MST_WORK_ID')
+        </selectKey>
+		insert into pm_mst_work
 		(
-		    pm_mst_id
-		    , equipment_cd
+		    pm_mst_work_id
+		    , pm_mst_id
+		    , pm_mst_work_name
+		    , work_plan_work_name
+		    , sort_order
+		    , work_opr_type_cd
+		    , workpermit_types
+		    , sop_work_permit_id
+		    , work_risk_factors
+		    , work_dept_cd
+		    , vendor_cd
+		    , vendor_worker_cnt
+		    , work_users
+		    , use_flag
 		    , reg_user_id
 		    , reg_dt
 		)
 		 values (
-		    #{pmMstId}
-		    , #{equipmentCd}
+		    #{pmMstWorkId}
+		    , #{pmMstId}
+		    , #{pmMstWorkName}
+		    , #{workPlanWorkName}
+		    , #{sortOrder}
+		    , #{workOprTypeCd}
+		    , #{workpermitTypes}
+		    , #{sopWorkPermitId}
+		    , #{workRiskFactors}
+		    , #{workDeptCd}
+		    , #{vendorCd}
+		    , #{vendorWorkerCnt}
+		    , #{workUsers}
+		    , #{useFlag}
 		    , #{regUserId}
 		    , #{regDt}
 		)
 	</insert>
-	<delete id="deletePmMstEquip">
-		/* PmMstMapper.deletePmMstEquip */
-		delete from pm_mst_equipment
-		 where pm_mst_id = #{pmMstId}
-		   and equipment_cd = #{equipmentCd}
+	<update id="updatePmWork">
+		/* PmMstMapper.updatePmWork */
+		update pm_mst_work
+		   set pm_mst_id = #{pmMstId}
+		    , pm_mst_work_name = #{pmMstWorkName}
+		    , work_plan_work_name = #{workPlanWorkName}
+		    , sort_order = #{sortOrder}
+		    , work_opr_type_cd = #{workOprTypeCd}
+		    , workpermit_types = #{workpermitTypes}
+		    , sop_work_permit_id = #{sopWorkPermitId}
+		    , work_risk_factors = #{workRiskFactors}
+		    , work_dept_cd = #{workDeptCd}
+		    , vendor_cd = #{vendorCd}
+		    , vendor_worker_cnt = #{vendorWorkerCnt}
+		    , work_users = #{workUsers}
+		    , use_flag = #{useFlag}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where pm_mst_work_id = #{pmMstWorkId}
+	</update>
+	<delete id="deletePmWork">
+		/* PmMstMapper.deletePmWork */
+		delete from pm_mst_work
+		where pm_mst_work_id = #{pmMstWorkId}
 	</delete>
+
 </mapper>
