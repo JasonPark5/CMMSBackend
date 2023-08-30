@@ -40,6 +40,7 @@
 		    , case when wwrwd.vendor_worker_cnt is null then wwpw.vendor_worker_cnt else wwrwd.vendor_worker_cnt end as vendor_worker_cnt 
 		    , case when wwrwd.work_end_flag is null then 'WDRC000001' else wwrwd.work_end_flag end as work_end_flag
 		    , scm2.code_name as work_end_flag_name
+		    , wpm.wo_work_plan_step_cd
 		  from wod_work_result_mst wwpm 
 		 inner join wod_work_result_work wwpw
 		    on wwpm.work_result_id = wwpw.work_result_id 
@@ -59,6 +60,9 @@
 		    on wwpm.work_result_id = wwrwd.work_result_id 
 		   and wwpw.work_result_work_id  = wwrwd.work_result_work_id 
 		   and tt.work_dt = wwrwd.work_dt
+		 left outer join wod_work_plan_mst wpm 
+		 	on wwpm.work_plan_id = wpm.work_plan_id
+		 	and wpm.wo_work_plan_step_cd = 'WWPSC00003' 
 		 inner join sys_code_mst scm
 		    on wwpw.work_opr_type_cd = scm.code
 		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
@@ -71,7 +75,6 @@
 		   on case when wwrwd.work_dept_cd is null then wwpw.work_dept_cd else wwrwd.work_dept_cd end = mdwork.dept_cd
 		 left outer join sop_work_permit swp 
 		   on wwrwd.permit_no = swp.permit_no 
-
 		where (case when tt.work_holiday_flag = 'N' then (select case when GROUP_CONCAT(holiday_dt) is null then '' else GROUP_CONCAT(holiday_dt) end from sys_holiday
 		        <if test='workDts != null and workDts.length > 0 and workDts[0] != null and workDts[1] != null'>
 		          where holiday_dt between 
@@ -85,6 +88,7 @@
 		          </foreach>
 		        </if>
 		       ) else '' end) not like concat('%',DATE_FORMAT(tt.work_dt,'%Y-%m-%d'),'%')
+		  and wpm.wo_work_plan_step_cd = 'WWPSC00003'  
         <if test='plantCd != null and !"".equals(plantCd)'>
             and wwpm.plant_cd in 
            <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">

@@ -438,7 +438,7 @@
 		delete from wod_work_result_inner_worker
 		 where work_result_work_id = #{workResultWorkId}
 	</delete>
-	
+    
     <select id="getWorkOrderResultMaterials" resultType="com.psm.boot.wod.model.WorkOrderResultMaterialModel">
         /* WorkOrderResultMapper.getWorkOrderResultMaterials */
 		select

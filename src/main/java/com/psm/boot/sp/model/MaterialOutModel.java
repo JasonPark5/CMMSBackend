@@ -12,6 +12,9 @@ public class MaterialOutModel extends BaseModel {
 
 	// 정비자재 출고이력 일련번호
 	private String materialOutCd;
+	
+	// 작업결과 일련번호
+	private String workResultId;
 
 	// 정비자재 일련번호
 	private String materialCd;
@@ -20,9 +23,11 @@ public class MaterialOutModel extends BaseModel {
 	// 출고일
 	private String outDt;
 
+	// 작업명
+	private String workOrderName;
+	
 	// WO 코드
 	private String workOrderCd;
-	private String workOrderName;
 
 	// 출고수량
 	private float outStock;

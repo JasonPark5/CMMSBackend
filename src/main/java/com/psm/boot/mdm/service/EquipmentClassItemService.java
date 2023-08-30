@@ -124,7 +124,6 @@ public class EquipmentClassItemService {
         }
         return equipmentClassInsItems.get(0);
     }
-
 	@Transactional
     public int deleteEquipmentClassInsItem(List<EquipmentClassInsItemModel> equipmentClassInsItems) throws Exception {
         int result = 0;

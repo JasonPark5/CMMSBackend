@@ -3,6 +3,7 @@ package com.psm.boot.sp.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,37 +29,64 @@ public class MaterialService {
     public MaterialModel getMaterial(MaterialCriteria defaultParam) throws Exception {
     	MaterialModel model = materialMapper.getMaterial(defaultParam);
     	model.setMaterialInData(materialMapper.getMaterialIns(defaultParam));
+    	model.setMaterialOutData(materialMapper.getMaterialOuts(defaultParam));
 		return model;
     }
 	@Transactional
 	public void insertMaterial(MaterialModel model) throws Exception {
 		materialMapper.insertMaterial(model);
+		saveMaterialIn(model.getMaterialInData());
+		saveMaterialOut(model.getMaterialOutData());
 		// 입고 저장
-		for (MaterialInModel dom : model.getMaterialInData()) {
-			if (dom.getEditFlag().equals("C")) {
-				materialMapper.insertMaterialIn(dom);
-			} else if (dom.getEditFlag().equals("U")) {
-				materialMapper.updateMaterialIn(dom);
+		 if (CollectionUtils.isNotEmpty(model.getMaterialInData())) {
+			for (MaterialInModel dom : model.getMaterialInData()) {
+				if (dom.getEditFlag().equals("C")) {
+					materialMapper.insertMaterialIn(dom);
+				} else if (dom.getEditFlag().equals("U")) {
+					materialMapper.updateMaterialIn(dom);
+				}
 			}
-		}
+		 }
+		 if (CollectionUtils.isNotEmpty(model.getMaterialOutData())) {
+			 for(MaterialOutModel out : model.getMaterialOutData()) {
+				 if (out.getEditFlag().equals("C")) {
+					materialMapper.insertMaterialOut(out);
+				 } else if (out.getEditFlag().equals("U")) {
+					materialMapper.updateMaterialOut(out);
+				 }
+			 }
+		 }
 		//실재고 업데이트
-		if (model.getMaterialInData().size() > 0) {
+		if (model.getMaterialInData().size() > 0 || model.getMaterialOutData().size() > 0 ) {
 			materialMapper.updateMaterialStock(model.getMaterialCd());
 		}
 	}	
+
 	@Transactional
 	public void updateMaterial(MaterialModel model) throws Exception {
 		materialMapper.updateMaterial(model);
 		// 입고 저장
-		for (MaterialInModel dom : model.getMaterialInData()) {
-			if (dom.getEditFlag().equals("C")) {
-				materialMapper.insertMaterialIn(dom);
-			} else if (dom.getEditFlag().equals("U")) {
-				materialMapper.updateMaterialIn(dom);
+		 if (CollectionUtils.isNotEmpty(model.getMaterialInData())) {
+			for (MaterialInModel dom : model.getMaterialInData()) {
+				if (dom.getEditFlag().equals("C")) {
+					materialMapper.insertMaterialIn(dom);
+				} else if (dom.getEditFlag().equals("U")) {
+					materialMapper.updateMaterialIn(dom);
+				}
 			}
-		}
+		 } 
+		 if (CollectionUtils.isNotEmpty(model.getMaterialOutData())) {
+			 for(MaterialOutModel out : model.getMaterialOutData()) {
+				 if (out.getEditFlag().equals("C")) {
+					materialMapper.insertMaterialOut(out);
+				 } else if (out.getEditFlag().equals("U")) {
+					materialMapper.updateMaterialOut(out);
+				 }
+			 }
+		 }
+	 
 		//실재고 업데이트
-		if (model.getMaterialInData().size() > 0) {
+		if (model.getMaterialInData().size() > 0 || model.getMaterialOutData().size() > 0) {
 			materialMapper.updateMaterialStock(model.getMaterialCd());
 		}
 	}	
@@ -106,12 +134,31 @@ public class MaterialService {
     public List<MaterialOutModel> getMaterialOuts(MaterialCriteria defaultParam) throws Exception {
 		return materialMapper.getMaterialOuts(defaultParam);
     }
-	@Transactional
-	public void insertMaterialOut(MaterialOutModel model) throws Exception {
-		materialMapper.insertMaterialOut(model);
+    
+    @Transactional
+	public int saveMaterialOut(List<MaterialOutModel> model) throws Exception {
+		int result = 0;
+		for (MaterialOutModel out : model) {
+			if (out.getEditFlag().equals("C")) {
+				result += materialMapper.insertMaterialOut(out);
+			} else if (out.getEditFlag().equals("U")) {
+				result += materialMapper.updateMaterialOut(out);
+			}
+		}
 		//실재고 업데이트
-		materialMapper.updateMaterialStock(model.getMaterialCd());
+		if (model.size() > 0) {
+			materialMapper.updateMaterialStock(model.get(0).getMaterialCd());
+		}
+		return result;
 	}	
+    
+//	@Transactional
+//	public void insertMaterialOut(List<MaterialOutModel> model) throws Exception {
+//		materialMapper.insertMaterialOut(model);
+//		//실재고 업데이트
+//		materialMapper.updateMaterialStock(model.getMaterialCd());
+//	}	
+
 	@Transactional
 	public int deleteMaterialOut(String materialOutCd) throws Exception {
 		MaterialOutModel model = new MaterialOutModel();
@@ -199,4 +246,5 @@ public class MaterialService {
     public List<MaterialInOutMode> getMaterialInOuts(MaterialCriteria defaultParam) throws Exception {
 		return materialMapper.getMaterialInOuts(defaultParam);
     }
+
 }

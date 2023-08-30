@@ -51,4 +51,5 @@ public class MaterialModel extends BaseModel {
 	private String delFlag;
 
 	private List<MaterialInModel> materialInData;
+	private List<MaterialOutModel> materialOutData;
 }

@@ -285,6 +285,10 @@
              ,mqtcm.check_method_cd
              ,mqtcm.decision_basis
              ,mqtcm.check_caution
+             ,mqtci.gauge_warn_ucl
+	      	 ,mqtci.gauge_warn_lcl
+	      	 ,mqtci.gauge_exec_ucl
+	      	 ,mqtci.gauge_exec_lcl
              ,concat(mqtci.check_item_no,'-',case when mqtcm.check_method_cd is null then '' else mqtcm.check_method_cd end) as rowkey
         FROM mdm_equipment_type_check_item mqtci left outer join mdm_equipment_type_check_method mqtcm
           on mqtci.equipment_type_cd = mqtcm.equipment_type_cd 
@@ -313,6 +317,10 @@
         , check_item_no
         , check_item_nm
         , equipment_check_type_cd
+        , gauge_warn_ucl
+	    , gauge_warn_lcl
+	    , gauge_exec_ucl
+	    , gauge_exec_lcl
         )
         VALUES (
         #{equipmentTypeCd}
@@ -320,6 +328,10 @@
         , #{checkItemNo}
         , #{checkItemNm}
         , #{equipmentCheckTypeCd}
+        , #{gaugeWarnUcl}
+	    , #{gaugeWarnLcl}
+	    , #{gaugeExecUcl}
+	    , #{gaugeExecLcl}
         )
     </insert>
 
@@ -328,11 +340,14 @@
         UPDATE mdm_equipment_type_check_item
         SET check_item_nm = #{checkItemNm}
             ,equipment_check_type_cd = #{equipmentCheckTypeCd}
+            , gauge_warn_ucl = #{gaugeWarnUcl}
+	      	, gauge_warn_lcl = #{gaugeWarnLcl}
+	      	, gauge_exec_ucl = #{gaugeExecUcl}
+	      	, gauge_exec_lcl = #{gaugeExecLcl}
         WHERE equipment_type_cd = #{equipmentTypeCd}
           and plant_cd = #{plantCd}
           and check_item_no = #{checkItemNo}
     </update>
-
 
     <delete id="deleteEquipmentClassInsItem">
         /* EquipmentClassItemMapper.deleteEquipmentClassInsItem */
@@ -342,7 +357,6 @@
           and equipment_check_type_cd = #{equipmentCheckTypeCd}
           and check_item_no = #{checkItemNo}
     </delete>
-
 
 
     <select id="getEquipmentClassInfoItems" resultType="com.psm.boot.mdm.model.EquipmentClassInsItemModel">
@@ -355,6 +369,10 @@
              ,mqtcm.check_method_cd
              ,mqtcm.decision_basis
              ,mqtcm.check_caution
+             ,mqtcm.gauge_warn_ucl
+	      	 ,mqtcm.gauge_warn_lcl
+	      	 ,mqtcm.gauge_exec_ucl
+	      	 ,mqtcm.gauge_exec_lcl
         FROM mdm_equipment_type_check_method mqtcm
         WHERE equipment_type_cd = #{equipmentTypeCd}
               and plant_cd = #{plantCd}
@@ -374,6 +392,10 @@
         , check_method_cd
         , decision_basis
         , check_caution
+        , gauge_warn_ucl
+	    , gauge_warn_lcl
+	    , gauge_exec_ucl
+	    , gauge_exec_lcl 
         )
         VALUES (
         #{equipmentTypeCd}
@@ -384,6 +406,10 @@
         , #{checkMethodCd}
         , #{decisionBasis}
         , #{checkCaution}
+        , #{gaugeWarnUcl}
+	    , #{gaugeWarnLcl}
+	    , #{gaugeExecUcl}
+	    , #{gaugeExecLcl}
         )
     </insert>
 
@@ -393,6 +419,10 @@
         SET  check_method_cd = #{checkMethodCd}
             , decision_basis = #{decisionBasis}
             , check_caution = #{checkCaution}
+            , gauge_warn_ucl = #{gaugeWarnUcl}
+	      	, gauge_warn_lcl = #{gaugeWarnLcl}
+	      	, gauge_exec_ucl = #{gaugeExecUcl}
+	      	, gauge_exec_lcl = #{gaugeExecLcl}
         WHERE equipment_type_cd = #{equipmentTypeCd}
           and plant_cd = #{plantCd}
           and equipment_check_type_cd = #{equipmentCheckTypeCd}

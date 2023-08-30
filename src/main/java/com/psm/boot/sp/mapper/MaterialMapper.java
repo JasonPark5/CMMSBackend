@@ -29,6 +29,7 @@ public interface MaterialMapper {
 
 	List<MaterialOutModel> getMaterialOuts(MaterialCriteria defaultParam) throws Exception;
 	int insertMaterialOut(MaterialOutModel model) throws Exception;
+	int updateMaterialOut(MaterialOutModel model) throws Exception;
 	int deleteMaterialOut(MaterialOutModel model) throws Exception;
 
 	List<MaterialConductModel> getMaterialConducts(MaterialCriteria defaultParam) throws Exception;

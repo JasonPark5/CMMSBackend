@@ -124,9 +124,8 @@ public class MaterialController {
 	 * @return
 	 */
     @PostMapping(value="/material/out")
-	public ResponseEntity<MaterialOutModel> insertMaterialOut(@RequestBody MaterialOutModel model) throws Exception {
-    	materialService.insertMaterialOut(model);
-		return ResponseEntity.ok(model);
+	public ResponseEntity<Integer> saveMaterialOut(@RequestBody List<MaterialOutModel> model) throws Exception {
+		return ResponseEntity.ok(materialService.saveMaterialOut(model));
 	}
 	
 	/**
