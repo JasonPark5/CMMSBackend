@@ -664,16 +664,23 @@
     <select id="getResults" resultType="com.psm.boot.min.model.EquipmentResultModel">
         /* EquipmentPlanMapper.getResults */
         select
-            mecir.min_equipment_check_id
-             ,concat_ws(' - ', mecir.min_equipment_check_id, mecir.check_item_name) as merge_set
-             , mecir.min_equipment_type_check_item_id
-             , mecir.check_item_name
-             , mecir.check_way_name
-             , mecir.check_result
-             , mecir.judgment_result_type_cd
-             , kind.code_name judgmentResultTypeName
-             , mecir.check_caution
-             , mecir.decision_basis
+             concat_ws(' - ', mecir.min_equipment_check_id, mecir.check_item_name) as merge_set
+            , mecir.min_equipment_check_id
+            , mecir.min_equipment_type_check_item_id
+            , mecir.check_item_name
+            , mecir.check_result
+            , mecir.judgment_result_type_cd
+            , kind.code_name as judgment_result_type_name
+            , mecir.decision_basis
+            , mecir.check_caution
+            , mecir.check_method_cd
+            , met.code_name as check_method_name
+            , mecir.gauge_warn_ucl
+            , mecir.check_item_part_name
+            , mecir.gauge_warn_lcl
+            , mecir.gauge_exec_ucl
+            , mecir.gauge_exec_lcl
+            , mecir.sort_order
              ,(SELECT GROUP_CONCAT(si.sop_improvement_id ORDER BY si.sop_improvement_id)
                FROM sop_improvement si
                WHERE mecir.min_equipment_type_check_item_id = si.relation_table_key
@@ -693,6 +700,9 @@
         LEFT OUTER JOIN sys_code_mst kind
             ON judgment_result_type_cd = kind.code
             AND kind.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+        LEFT OUTER JOIN sys_code_mst met
+            ON mecir.check_method_cd = met.code
+            AND met.code_grp_cd = 'MDM_METHOD_CHECK_CD'
         WHERE min_equipment_check_id = #{minEquipmentCheckId}
         <if test='imprFlag != null and !"".equals(imprFlag)'>
             AND EXISTS (SELECT 1
@@ -701,32 +711,31 @@
                         AND si.ibm_task_type_cd = 'ITT0000055'
                       )
         </if>
-        ORDER BY check_item_name, min_equipment_type_check_item_id
+        ORDER BY mecir.sort_order, min_equipment_type_check_item_id
     </select>
 
     <select id="getNewResults" resultType="com.psm.boot.min.model.EquipmentResultModel">
         /* EquipmentPlanMapper.getNewResults */
         select
-             '' as minEquipmentTypeCheckItemId
-             , metci.check_item_nm as check_item_name
-             , metcm.check_caution
-             , metcm.decision_basis
-             , meth.code_name as check_way_name
-             , 'C' as edit_flag
-        FROM mdm_equipment_type met
-        INNER JOIN mdm_equipment_type_check_item metci
-          ON met.equipment_type_cd = metci.equipment_type_cd
-          AND met.plant_cd = metci.plant_cd
-        INNER JOIN mdm_equipment_type_check_method metcm
-          ON metci.equipment_type_cd = metcm.equipment_type_cd
-          AND metci.plant_cd = metcm.plant_cd
-          AND metci.equipment_check_type_cd = metcm.equipment_check_type_cd
-          AND metci.check_item_no = metcm.check_item_no
-        LEFT OUTER JOIN sys_code_mst meth ON metcm.check_method_cd = meth.code AND meth.code_grp_cd = 'MDM_METHOD_CHECK_CD'
-        WHERE met.equipment_type_cd = #{equipmentTypeCd}
-          AND metci.equipment_check_type_cd = #{equipmentCheckKindCd}
-          AND met.hazard_machine_flag = 'N'
-        order by metci.check_item_nm
+            meci.check_item_name
+              , meci.decision_basis
+              , meci.check_caution
+              , meci.check_method_cd
+              , met.code_name as check_method_name
+              , meci.check_item_part_name
+              , 'MCRC000015' as judgment_result_type_cd
+              , meci.gauge_warn_ucl
+              , meci.gauge_warn_lcl
+              , meci.gauge_exec_ucl
+              , meci.gauge_exec_lcl
+              , meci.sort_order
+              , "C" as edit_flag
+          FROM mdm_equipment_check_item meci
+          LEFT OUTER JOIN sys_code_mst met
+           ON meci.check_method_cd = met.code
+           AND met.code_grp_cd = 'MDM_METHOD_CHECK_CD'
+          WHERE meci.check_item_part_cd = 'CIPC000002'
+            and meci.equipment_cd = #{equipmentCd}
     </select>
 
     <insert id="insertResult" parameterType="com.psm.boot.min.model.EquipmentResultModel">
@@ -735,39 +744,57 @@
             select seq_nextval('MIN_EQUIPMENT_TYPE_CHECK_ITEM_ID')
         </selectKey>
         insert into min_equipment_check_item_result
-            (
+        (
             min_equipment_check_id
             , min_equipment_type_check_item_id
             , check_item_name
-            , check_way_name
             , check_result
             , judgment_result_type_cd
             , decision_basis
             , check_caution
-            )
-        values (
+            , check_method_cd
+            , check_item_part_name
+            , gauge_warn_ucl
+            , gauge_warn_lcl
+            , gauge_exec_ucl
+            , gauge_exec_lcl
+            , sort_order
+        )
+         values (
             #{minEquipmentCheckId}
             , #{minEquipmentTypeCheckItemId}
             , #{checkItemName}
-            , #{checkWayName}
             , #{checkResult}
             , #{judgmentResultTypeCd}
             , #{decisionBasis}
             , #{checkCaution}
-            )
+            , #{checkMethodCd}
+            , #{checkItemPartName}
+            , #{gaugeWarnUcl}
+            , #{gaugeWarnLcl}
+            , #{gaugeExecUcl}
+            , #{gaugeExecLcl}
+            , #{sortOrder}
+        )
     </insert>
 
     <update id="updateResult" parameterType="com.psm.boot.min.model.EquipmentResultModel">
         /* EquipmentPlanMapper.updateResult */
         update min_equipment_check_item_result
-        set check_item_name = #{checkItemName}
-          , check_way_name = #{checkWayName}
-          , check_result = #{checkResult}
-          , judgment_result_type_cd = #{judgmentResultTypeCd}
-          , decision_basis = #{decisionBasis}
-          , check_caution = #{checkCaution}
-        where min_equipment_check_id = #{minEquipmentCheckId}
-          and min_equipment_type_check_item_id = #{minEquipmentTypeCheckItemId}
+           set check_item_name = #{checkItemName}
+            , check_result = #{checkResult}
+            , judgment_result_type_cd = #{judgmentResultTypeCd}
+            , decision_basis = #{decisionBasis}
+            , check_caution = #{checkCaution}
+            , check_method_cd = #{checkMethodCd}
+            , check_item_part_name = #{checkItemPartName}
+            , gauge_warn_ucl = #{gaugeWarnUcl}
+            , gauge_warn_lcl = #{gaugeWarnLcl}
+            , gauge_exec_ucl = #{gaugeExecUcl}
+            , gauge_exec_lcl = #{gaugeExecLcl}
+            , sort_order = #{sortOrder}
+         where min_equipment_check_id = #{minEquipmentCheckId}
+           and min_equipment_type_check_item_id = #{minEquipmentTypeCheckItemId}
     </update>
 
     <delete id="deleteResult">
@@ -779,96 +806,6 @@
             </if>
         </where>
     </delete>
-
-    <select id="getEquipmentCheckImproves" resultType="com.psm.boot.min.model.EquipmentImproveModel">
-        /* EquipmentPlanMapper.getEquipmentCheckImproves */
-        select
-        secp.hhm_hazardous_machinery_id
-        , secp.equip_improve_id
-        , secp.min_equipment_check_id
-        , secp.location_detail
-        , secp.equip_type_cd
-        , '설비점검' as equipTypeName
-        , secp.improve_measures
-        , secp.findings
-        ,(SELECT GROUP_CONCAT(si.sop_improvement_id)
-        FROM sop_improvement si
-        WHERE secp.equip_improve_id = si.relation_table_key
-        AND si.ibm_task_type_cd = 'ITT0000055') as sop_improvement_ids
-        ,(SELECT GROUP_CONCAT(ibmStep.stepper_mst_nm)
-        FROM sop_improvement si
-        INNER JOIN sys_stepper_mst ibmStep ON si.ibm_step_cd = ibmStep.stepper_mst_cd
-        AND ibmStep.stepper_grp_cd = 'IBM_STEP_CD'
-        WHERE secp.equip_improve_id = si.relation_table_key
-        AND si.ibm_task_type_cd = 'ITT0000055') as ibm_step_names
-        , (SELECT GROUP_CONCAT(si.ibm_class_cd)
-        FROM sop_improvement si
-        WHERE secp.equip_improve_id = si.relation_table_key
-        AND si.ibm_task_type_cd = 'ITT0000055') as ibm_class_cds
-        , fn_GetImprTooltipContents(secp.equip_improve_id, 'ITT0000055') as ibm_tooltip
-        , secp.reg_user_id
-        , secp.chg_user_id
-        from sop_equip_causes_prevention secp
-        <where>
-            <if test='minEquipmentCheckId != null and !"".equals(minEquipmentCheckId)'>
-                AND secp.min_equipment_check_id = #{minEquipmentCheckId}
-            </if>
-        </where>
-    </select>
-
-    <insert id="insertEquipmentCheckImprove" parameterType="com.psm.boot.min.model.EquipmentImproveModel">
-        /* HazardEquipmentMapper.insertEquipmentCheckImprove */
-        <selectKey keyProperty="equipImproveId" resultType="String" order="BEFORE">
-            select seq_nextval('SOP_EQUIP_IMPROVE_ID')
-        </selectKey>
-        insert into sop_equip_causes_prevention
-        (
-        min_equipment_check_id
-        , equip_improve_id
-        , location_detail
-        , equip_type_cd
-        , improve_measures
-        , findings
-        , reg_user_id
-        , reg_dt
-        )
-        values (
-        #{minEquipmentCheckId}
-        , #{equipImproveId}
-        , #{locationDetail}
-        , #{equipTypeCd}
-        , #{improveMeasures}
-        , #{findings}
-        , #{regUserId}
-        , #{regDt}
-        )
-    </insert>
-
-    <update id="updateEquipmentCheckImprove" parameterType="com.psm.boot.min.model.EquipmentImproveModel">
-        /* HazardEquipmentMapper.updateEquipmentCheckImprove */
-        update sop_equip_causes_prevention
-        set location_detail = #{locationDetail}
-          , improve_measures = #{improveMeasures}
-          , findings = #{findings}
-          , chg_user_id = #{chgUserId}
-          , chg_dt = #{chgDt}
-        where equip_improve_id = #{equipImproveId}
-    </update>
-
-    <delete id="deleteEquipmentCheckImprove">
-        /* HazardEquipmentMapper.deleteEquipmentCheckImprove */
-        DELETE FROM sop_equip_causes_prevention
-        WHERE equip_improve_id = #{equipImproveId};
-        delete from sop_improvement
-        where relation_table_key = #{equipImproveId}
-    </delete>
-
-    <delete id="deleteAllEquipmentCheckImprove">
-        /* HazardEquipmentMapper.deleteEquipmentCheckImprove */
-        DELETE FROM sop_equip_causes_prevention
-        WHERE min_equipment_check_id = #{minEquipmentCheckId}
-    </delete>
-
 
     <select id="getDailyPlans" resultType="com.psm.boot.min.model.DailyModel">
         /* EquipmentPlanMapper.getDailyPlans */
@@ -905,14 +842,14 @@
         left outer join mdm_func_location mfl on mfl.func_location_cd = medc.func_location_cd
         -- [S]결재현황확인용 join
         left outer join (
-        select
-        sac.approval_conn_id
-        , sac.approval_type_cd
-        , sar.approval_status_cd
-        , sac.sys_approval_request_id
-        from sys_approval_connect sac inner join sys_approval_request sar
-        on sac.sys_approval_request_id = sar.sys_approval_request_id
-        and sac.approval_type_cd = 'APTC000003'
+            select
+                sac.approval_conn_id
+                , sac.approval_type_cd
+                , sar.approval_status_cd
+                , sac.sys_approval_request_id
+            from sys_approval_connect sac inner join sys_approval_request sar
+             on sac.sys_approval_request_id = sar.sys_approval_request_id
+             and sac.approval_type_cd = 'APTC000003'
         ) appr
         on medc.daily_check_id = appr.approval_conn_id
         -- [E]결재현황확인용 join
@@ -948,7 +885,7 @@
                 AND medc.check_date = #{month}
             </if>
         </where>
-        ORDER BY plant_cd, medc.check_date desc
+        ORDER BY plant_cd, medc.check_date, medc.daily_check_id desc
     </select>
 
     <select id="getDailyPlan" resultType="com.psm.boot.min.model.DailyModel">
@@ -983,14 +920,14 @@
         left outer join mdm_func_location mfl on mfl.func_location_cd = medc.func_location_cd
         -- [S]결재현황확인용 join
         left outer join (
-        select
-        sac.approval_conn_id
-        , sac.approval_type_cd
-        , sar.approval_status_cd
-        , sac.sys_approval_request_id
-        from sys_approval_connect sac inner join sys_approval_request sar
-        on sac.sys_approval_request_id = sar.sys_approval_request_id
-        and sac.approval_type_cd = 'APTC000003'
+            select
+                sac.approval_conn_id
+                , sac.approval_type_cd
+                , sar.approval_status_cd
+                , sac.sys_approval_request_id
+            from sys_approval_connect sac inner join sys_approval_request sar
+             on sac.sys_approval_request_id = sar.sys_approval_request_id
+             and sac.approval_type_cd = 'APTC000003'
         ) appr
         on medc.daily_check_id = appr.approval_conn_id
         -- [E]결재현황확인용 join
@@ -1082,7 +1019,9 @@
         DELETE FROM min_equipment_daily_check
         where daily_check_id = #{dailyCheckId};
         DELETE FROM min_equipment_daily_check_result
-        where daily_check_id = #{dailyCheckId}
+        where daily_check_id = #{dailyCheckId};
+        DELETE FROM wod_work_plan_mst
+        where daily_check_id = #{dailyCheckId};
     </delete>
 
     <select id="getDailyResults" resultType="com.psm.boot.min.model.DailyResultModel">
@@ -1105,6 +1044,11 @@
             , me.equipment_no
             , concat(me.equipment_name, '\n(', me.equipment_no, ')') as equipment_name
             , code0.code_name as check_item_cycle_name
+            , medcr.gauge_warn_ucl
+            , medcr.gauge_warn_lcl
+            , medcr.gauge_exec_ucl
+            , medcr.gauge_exec_lcl
+            , medcr.sort_order
             , day1
             , day2
             , day3
@@ -1272,6 +1216,7 @@
                 AND medcr.equipment_cd = #{equipmentCd}
             </if>
         </where>
+        order by medcr.equipment_cd, medcr.sort_order, medcr.check_item_part_name
     </select>
 
     <insert id="insertDailyResult" parameterType="com.psm.boot.min.model.DailyResultModel">
@@ -1291,6 +1236,11 @@
         , check_standard
         , check_item_method
         , check_item_cycle_cd
+        , gauge_warn_ucl
+        , gauge_warn_lcl
+        , gauge_exec_ucl
+        , gauge_exec_lcl
+        , sort_order
         , reg_user_id
         , reg_dt
         , day1
@@ -1336,6 +1286,11 @@
         , #{checkStandard}
         , #{checkItemMethod}
         , #{checkItemCycleCd}
+        , #{gaugeWarnUcl}
+        , #{gaugeWarnLcl}
+        , #{gaugeExecUcl}
+        , #{gaugeExecLcl}
+        , #{sortOrder}
         , #{regUserId}
         , #{regDt}
         , #{day1}
@@ -1376,7 +1331,6 @@
         /* EquipmentPlanMapper.updateDailyResult */
         update min_equipment_daily_check_result
         set equipment_type_cd = #{equipmentTypeCd}
-          , check_item_id = #{checkItemId}
           , equipment_cd = #{equipmentCd}
           , check_item_part_name = #{checkItemPartName}
           , check_item_name = #{checkItemName}
@@ -1416,8 +1370,7 @@
           , day29 = #{day29}
           , day30 = #{day30}
           , day31 = #{day31}
-        where check_item_id = #{checkItemId}
-          and equipment_cd = #{equipmentCd}
+        where daily_check_result_id = #{dailyCheckResultId}
     </update>
 
 
@@ -1430,23 +1383,27 @@
     <select id="getDailyNewResult" resultType="com.psm.boot.min.model.DailyResultModel">
         /* EquipmentPlanMapper.getDailyNewResult */
         select me.equipment_type_cd
-             , case when scm.attr_val2 = '' then med.check_item_part_name else scm.attr_val2 end as check_item_part_name
+             , med.check_item_part_name
              , me.equipment_cd
              , me.equipment_no
-             , case when med.check_item_part_cd = 'CIPC000002' then concat('W:',TRIM(TRUNCATE(med.gauge_warn_ucl, 2)) + 0,'/',TRIM(TRUNCATE(med.gauge_warn_lcl, 2)) + 0,' E:',TRIM(TRUNCATE(med.gauge_exec_ucl, 2)) + 0,'/',TRIM(TRUNCATE(med.gauge_exec_lcl, 2)) + 0) else med.check_standard end as check_standard
-             , case when scm.attr_val1 = 'Y' then scm.code_name else med.check_item_method end as check_item_method
+             , med.check_item_method
              , med.check_item_name
              , case when med.check_item_cycle_cd = 'MCC0000001' then 'Y' else 'N' end as cycle1
              , case when med.check_item_cycle_cd = 'MCC0000005' then 'Y' else 'N' end as cycle2
              , case when med.check_item_cycle_cd = 'MCC0000010' then 'Y' else 'N' end as cycle3
              , med.check_item_id
              , med.check_item_cycle_cd
-             , fn_GetCommCdNm('MDM_CHECK_CYCLE_CD',med.check_item_cycle_cd,#{lang}) as check_item_cycle_name
+             , fn_GetCommCdNm('MDM_CHECK_CYCLE_CD',med.check_item_cycle_cd,'kr') as check_item_cycle_name
              , 'C' as edit_flag
              , concat(me.equipment_name, '\n(', me.equipment_no, ')') as equipment_name
+             , med.gauge_warn_ucl
+             , med.check_standard
+             , med.gauge_warn_lcl
+             , med.gauge_exec_ucl
+             , med.gauge_exec_lcl
+             , med.sort_order
         from mdm_equipment me
-                 inner join mdm_equipment_check_item_daily med on me.equipment_cd = med.equipment_cd
-                 inner join (select * from sys_code_mst where code_grp_cd='CHECK_ITEM_PART_CD') scm on scm.code = med.check_item_part_cd
+         inner join mdm_equipment_check_item med on me.equipment_cd = med.equipment_cd
         <where>
             <if test='processCd != null and !"".equals(processCd)'>
                 and me.sub_process_cd like concat('%',#{processCd},'%')
@@ -1455,10 +1412,234 @@
                 and me.func_location_cd = #{funcLocationCd}
             </if>
         </where>
-        order by me.equipment_cd, scm.sort_order, med.sort_order
+        order by me.equipment_cd, med.sort_order
     </select>
 
 
+    <select id="getDayByDailyResults" resultType="com.psm.boot.min.model.DailyResultModel">
+        /* EquipmentPlanMapper.getDayByDailyResults */
+        select
+            medcr.daily_check_id
+            , medcr.daily_check_result_id
+            , medcr.equipment_cd
+            , medcr.equipment_type_cd
+            , medcr.check_item_id
+            , medcr.check_item_name
+            , medcr.check_item_part_name
+            , medcr.check_item_cycle_cd
+            , medcr.check_standard
+            , case when medcr.check_item_cycle_cd = 'MCC0000001' then 'Y' else 'N' end as cycle1
+            , case when medcr.check_item_cycle_cd = 'MCC0000005' then 'Y' else 'N' end as cycle2
+            , case when medcr.check_item_cycle_cd = 'MCC0000010' then 'Y' else 'N' end as cycle3
+            , medcr.check_item_method
+            , me.equipment_cd
+            , me.equipment_no
+            , concat(me.equipment_name, '\n(', me.equipment_no, ')') as equipment_name
+            , code0.code_name as check_item_cycle_name
+            , medcr.gauge_warn_ucl
+            , medcr.gauge_warn_lcl
+            , medcr.gauge_exec_ucl
+            , medcr.gauge_exec_lcl
+            , medcr.sort_order
+            , day1
+            , day2
+            , day3
+            , day4
+            , day5
+            , day6
+            , day7
+            , day8
+            , day9
+            , day10
+            , day11
+            , day12
+            , day13
+            , day14
+            , day15
+            , day16
+            , day17
+            , day18
+            , day19
+            , day20
+            , day21
+            , day22
+            , day23
+            , day24
+            , day25
+            , day26
+            , day27
+            , day28
+            , day29
+            , day30
+            , day31
+            , case when
+            ifnull(code1.code_name, '') = ''
+            then day1 else code1.code_name end as day1_name
+            , case when
+            ifnull(code2.code_name, '') = ''
+            then day2 else code2.code_name end as day2_name
+            , case when
+            ifnull(code3.code_name, '') = ''
+            then day3 else code3.code_name end as day3_name
+            , case when
+            ifnull(code4.code_name, '') = ''
+            then day4 else code4.code_name end as day4_name
+            , case when
+            ifnull(code5.code_name, '') = ''
+            then day5 else code5.code_name end as day5_name
+            , case when
+            ifnull(code6.code_name, '') = ''
+            then day6 else code6.code_name end as day6_name
+            , case when
+            ifnull(code7.code_name, '') = ''
+            then day7 else code7.code_name end as day7_name
+            , case when
+            ifnull(code8.code_name, '') = ''
+            then day8 else code8.code_name end as day8_name
+            , case when
+            ifnull(code9.code_name, '') = ''
+            then day9 else code9.code_name end as day9_name
+            , case when
+            ifnull(code10.code_name, '') = ''
+            then day10 else code10.code_name end as day10_name
+            , case when
+            ifnull(code11.code_name, '') = ''
+            then day11 else code11.code_name end as day11_name
+            , case when
+            ifnull(code12.code_name, '') = ''
+            then day12 else code12.code_name end as day12_name
+            , case when
+            ifnull(code13.code_name, '') = ''
+            then day13 else code13.code_name end as day13_name
+            , case when
+            ifnull(code14.code_name, '') = ''
+            then day14 else code14.code_name end as day14_name
+            , case when
+            ifnull(code15.code_name, '') = ''
+            then day15 else code15.code_name end as day15_name
+            , case when
+            ifnull(code16.code_name, '') = ''
+            then day16 else code16.code_name end as day16_name
+            , case when
+            ifnull(code17.code_name, '') = ''
+            then day17 else code17.code_name end as day17_name
+            , case when
+            ifnull(code18.code_name, '') = ''
+            then day18 else code18.code_name end as day18_name
+            , case when
+            ifnull(code19.code_name, '') = ''
+            then day19 else code19.code_name end as day19_name
+            , case when
+            ifnull(code20.code_name, '') = ''
+            then day20 else code20.code_name end as day20_name
+            , case when
+            ifnull(code21.code_name, '') = ''
+            then day21 else code21.code_name end as day21_name
+            , case when
+            ifnull(code22.code_name, '') = ''
+            then day22 else code22.code_name end as day22_name
+            , case when
+            ifnull(code23.code_name, '') = ''
+            then day23 else code23.code_name end as day23_name
+            , case when
+            ifnull(code24.code_name, '') = ''
+            then day24 else code24.code_name end as day24_name
+            , case when
+            ifnull(code25.code_name, '') = ''
+            then day25 else code25.code_name end as day25_name
+            , case when
+            ifnull(code26.code_name, '') = ''
+            then day26 else code26.code_name end as day26_name
+            , case when
+            ifnull(code27.code_name, '') = ''
+            then day27 else code27.code_name end as day27_name
+            , case when
+            ifnull(code28.code_name, '') = ''
+            then day28 else code28.code_name end as day28_name
+            , case when
+            ifnull(code29.code_name, '') = ''
+            then day29 else code29.code_name end as day29_name
+            , case when
+            ifnull(code30.code_name, '') = ''
+            then day30 else code30.code_name end as day30_name
+            , case when
+            ifnull(code31.code_name, '') = ''
+            then day31 else code31.code_name end as day31_name
+            ,(SELECT GROUP_CONCAT(substring_index(si.relation_table_key, '/', -1)  order by si.sop_improvement_id)
+                  FROM sop_improvement si
+                  WHERE medcr.daily_check_result_id = substring_index(si.relation_table_key, '/', 1)
+                    and substring_index(si.relation_table_key, '/', -1) = #{colKey}
+                    AND si.ibm_task_type_cd = 'ITT0000070'
+             ) as table_keys
+             ,(SELECT GROUP_CONCAT(si.sop_improvement_id order by si.sop_improvement_id)
+                  FROM sop_improvement si
+                  WHERE medcr.daily_check_result_id = substring_index(si.relation_table_key, '/', 1)
+                    and substring_index(si.relation_table_key, '/', -1) = #{colKey}
+                    AND si.ibm_task_type_cd = 'ITT0000070'
+             ) as sop_improvement_ids
+             ,(SELECT GROUP_CONCAT(ibmStep.stepper_mst_nm order by si.sop_improvement_id)
+                  FROM sop_improvement si
+                           INNER JOIN sys_stepper_mst ibmStep ON si.ibm_step_cd = ibmStep.stepper_mst_cd
+                      AND ibmStep.stepper_grp_cd = 'IBM_STEP_CD'
+                  WHERE medcr.daily_check_result_id = substring_index(si.relation_table_key, '/', 1)
+                    and substring_index(si.relation_table_key, '/', -1) = #{colKey}
+                    AND si.ibm_task_type_cd = 'ITT0000070'
+             ) as ibm_step_names
+             , (SELECT GROUP_CONCAT(si.ibm_class_cd order by si.sop_improvement_id)
+                   FROM sop_improvement si
+                   WHERE medcr.daily_check_result_id = substring_index(si.relation_table_key, '/', 1)
+                     and substring_index(si.relation_table_key, '/', -1) = #{colKey}
+                     AND si.ibm_task_type_cd = 'ITT0000070'
+             ) as ibm_class_cds
+            ,fn_GetImprTooltipContents(medcr.daily_check_result_id, 'ITT0000070') as ibmTooltip
+        from min_equipment_daily_check_result medcr
+         inner join min_equipment_daily_check medc on medc.daily_check_id = medcr.daily_check_id
+         inner join mdm_equipment me on me.equipment_cd = medcr.equipment_cd
+         left outer join sys_code_mst code0 on medcr.check_item_cycle_cd = code0.code and code0.code_grp_cd = 'MDM_CHECK_CYCLE_CD'
+         left outer join sys_code_mst code1 on day1 = code1.code and code1.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code2 on day2 = code2.code and code2.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code3 on day3 = code3.code and code3.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code4 on day4 = code4.code and code4.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code5 on day5 = code5.code and code5.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code6 on day6 = code6.code and code6.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code7 on day7 = code7.code and code7.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code8 on day8 = code8.code and code8.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code9 on day9 = code9.code and code9.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code10 on day10 = code10.code and code10.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code11 on day11 = code11.code and code11.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code12 on day12 = code12.code and code12.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code13 on day13 = code13.code and code13.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code14 on day14 = code14.code and code14.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code15 on day15 = code15.code and code15.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code16 on day16 = code16.code and code16.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code17 on day17 = code17.code and code17.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code18 on day18 = code18.code and code18.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code19 on day19 = code19.code and code19.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code20 on day20 = code20.code and code20.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code21 on day21 = code21.code and code21.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code22 on day22 = code22.code and code22.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code23 on day23 = code23.code and code23.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code24 on day24 = code24.code and code24.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code25 on day25 = code25.code and code25.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code26 on day26 = code26.code and code26.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code27 on day27 = code27.code and code27.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code28 on day28 = code28.code and code28.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code29 on day29 = code29.code and code29.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code30 on day30 = code30.code and code30.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+         left outer join sys_code_mst code31 on day31 = code21.code and code31.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
+        <where>
+            <if test='dailyCheckId != null and !"".equals(dailyCheckId)'>
+                AND medcr.daily_check_id = #{dailyCheckId}
+            </if>
+            <if test= "equipList != null and equipList.length > 0">
+                AND medcr.equipment_cd in
+                <foreach collection="equipList" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        order by medcr.equipment_cd, medcr.sort_order, medcr.check_item_part_name
+    </select>
 
     <select id="getMobileDailyEquipments" resultType="com.psm.boot.mdm.model.EquipmentModel">
         /* EquipmentPlanMapper.getMobileDeteriorEquipments */
@@ -1499,61 +1680,90 @@
     </select>
     <select id="getDailyImproves" resultType="com.psm.boot.min.model.DailyImproveModel">
         /* EquipmentPlanMapper.getDailyImproves */
-        select
-        me.equipment_cd
-        , me.equipment_no
-        , me.equipment_name
-        ,(SELECT GROUP_CONCAT(si.sop_improvement_id)
-        FROM sop_improvement si
-        WHERE me.equipment_cd = substring_index(si.relation_table_key, '/', 1)
-        and medc.daily_check_id = substring_index(si.relation_table_key, '/', -1)
-        AND si.ibm_task_type_cd = 'ITT0000070') as sop_improvement_ids
-        ,(SELECT GROUP_CONCAT(ibmStep.stepper_mst_nm)
-        FROM sop_improvement si
-        INNER JOIN sys_stepper_mst ibmStep ON si.ibm_step_cd = ibmStep.stepper_mst_cd
-        AND ibmStep.stepper_grp_cd = 'IBM_STEP_CD'
-        WHERE me.equipment_cd = substring_index(si.relation_table_key, '/', 1)
-        and medc.daily_check_id = substring_index(si.relation_table_key, '/', -1)
-        AND si.ibm_task_type_cd = 'ITT0000070') as ibm_step_names
-        , (SELECT GROUP_CONCAT(si.ibm_class_cd)
-        FROM sop_improvement si
-        WHERE me.equipment_cd = substring_index(si.relation_table_key, '/', 1)
-        and medc.daily_check_id = substring_index(si.relation_table_key, '/', -1)
-        AND si.ibm_task_type_cd = 'ITT0000070') as ibm_class_cds
-        ,fn_GetImprTooltipContents(concat(me.equipment_cd, '/',medc.daily_check_id), 'ITT0000070') as ibmTooltip
-        from min_equipment_daily_check_result medcr
+         select
+              concat(me.equipment_name, '\n(', me.equipment_no, ')') as equipment_name
+        	  ,medcr.check_item_part_name
+        	  ,concat(substring(substring_index(si.relation_table_key, '/', -1), -1, 2), '일') as checkDate
+        	  ,si.improve_request_contents
+        	  ,si.action_complete_date
+        	  ,si.action_complete_request_date
+              ,si.ibm_class_cd
+              ,ibmClass.code_name as ibm_class_name
+              ,si.ibm_task_type_cd
+        	  ,taskType.code_name as ibm_task_type_name
+              ,si.ibm_title
+              ,si.improve_request_dept_cd
+              ,fn_GetDeptName(si.improve_request_dept_cd, 'Y') as improve_request_dept_name
+              ,si.improve_request_user_id
+              ,fn_GetUserName(si.improve_request_user_id) as improve_request_user_name
+              ,case when si.ibm_class_cd='IC00000005' then '즉시조치' else si.improve_request_contents end as improve_request_contents
+              ,si.ibm_step_cd
+        	  ,ibmStep.stepper_mst_nm as ibm_step_name
+              ,ibmStep.color_class as step_color_class
+              ,si.relation_table_key
+              ,si.relation_vendor
+              ,si.action_schedule_date
+              ,si.action_complete_request_date
+              ,si.review_complete_request_date
+              ,si.action_complete_date
+              ,si.action_flag
+              ,si.action_vendor_cd
+              ,actionVendor.vendor_name as action_vendor_name
+              ,si.action_dept_cd
+        	  ,actionDept.dept_name as action_dept_name
+              ,IFNULL(actionDept.dept_name, actionVendor.vendor_name) AS action_name
+              ,(SELECT GROUP_CONCAT(siau.action_user_name)
+                  FROM sop_improvement_action_user siau
+                 WHERE si.sop_improvement_id = siau.sop_improvement_id) as action_user_names
+              ,si.action_contents
+              ,si.review_contents
+              ,si.action_complete_check_user_id
+              ,checkUser.user_name as action_complete_check_user_name
+              ,si.action_complete_check_flag
+              ,si.request_reject_reason
+              ,CASE
+                    WHEN IFNULL(si.action_complete_date, '') = '' || IFNULL(si.target_date, '') != '' then DATEDIFF(NOW(), si.action_complete_request_date)
+                    ELSE 0
+                END as complete_date_over
+              ,date_format(si.reg_dt, '%Y-%m-%d') as reg_dt
+              ,fn_GetImprTooltipContents(si.relation_table_key, si.ibm_task_type_cd) as ibm_tooltip
+              ,si.target_date
+              ,si.delay_reason
+              , medcr.check_item_method
+              ,medcr.check_item_name
+              ,medcr.check_standard
+         from sop_improvement si
+        INNER JOIN sys_code_mst ibmClass ON si.ibm_class_cd = ibmClass.code AND ibmClass.code_grp_cd = 'IBM_CLASS_CD'
+        INNER JOIN sys_code_mst taskType ON si.ibm_task_type_cd = taskType.code AND taskType.code_grp_cd = 'IBM_TASK_TYPE_CD'
+        LEFT OUTER JOIN mdm_dept actionDept ON si.action_dept_cd = actionDept.dept_cd
+        LEFT OUTER JOIN mdm_vendor actionVendor ON si.action_vendor_cd = actionVendor.vendor_cd
+        INNER JOIN sys_stepper_mst ibmStep ON si.ibm_step_cd = ibmStep.stepper_mst_cd AND ibmStep.stepper_grp_cd = 'IBM_STEP_CD'
+        LEFT OUTER JOIN mdm_user checkUser ON si.action_complete_check_user_id = checkUser.user_id
+        inner join min_equipment_daily_check_result medcr
+          on medcr.daily_check_result_id = substring_index(si.relation_table_key, '/', 1)
+          and si.ibm_task_type_cd = 'ITT0000070'
         inner join mdm_equipment me
-        on me.equipment_cd = medcr.equipment_cd
-        inner join min_equipment_daily_check medc
-        on medc.daily_check_id = medcr.daily_check_id
+          on me.equipment_cd = medcr.equipment_cd
         <where>
             <if test='dailyCheckId != null and !"".equals(dailyCheckId)'>
                 AND medcr.daily_check_id = #{dailyCheckId}
             </if>
-            <if test='equipmentCd != null and !"".equals(equipmentCd)'>
-                AND me.equipment_cd = #{equipmentCd}
-            </if>
         </where>
-        group by me.equipment_cd
+        order by me.equipment_cd, medcr.sort_order, medcr.check_item_part_name
     </select>
 
     <select id="getDeleteDailyImproves" resultType="com.psm.boot.min.model.DailyImproveModel">
         /* EquipmentPlanMapper.getDeleteDailyImproves */
         select
-        me.equipment_cd
-        , me.equipment_no
-        , si.sop_improvement_id
-        from mdm_equipment me
-        inner join min_equipment_daily_check_result medcr on medcr.equipment_cd = me.equipment_cd
-        inner join min_equipment_daily_check medc on medc.daily_check_id = medcr.daily_check_id
-        inner join sop_improvement si on substring_index(si.relation_table_key, '/', 1) = me.equipment_cd
-        and medc.daily_check_id = substring_index(si.relation_table_key, '/', -1)
+            si.sop_improvement_id
+        from min_equipment_daily_check_result medcr
+       inner join min_equipment_daily_check medc on medc.daily_check_id = medcr.daily_check_id
+       inner join sop_improvement si on medcr.daily_check_result_id = substring_index(si.relation_table_key, '/', 1)
         <where>
             <if test='dailyCheckId != null and !"".equals(dailyCheckId)'>
                 AND medcr.daily_check_id = #{dailyCheckId}
             </if>
         </where>
-        group by me.equipment_cd, si.sop_improvement_id
     </select>
 
     <delete id="deleteInspectionImprove">

@@ -35,62 +35,62 @@
         </selectKey>
         insert into mdm_equipment_type_check_item_daily
         (
-        check_type_item_id
-        , plant_cd
-        , equipment_type_cd
-        , check_item_part_cd
-        , check_item_part_name
-        , check_item_name
-        , check_standard
-        , check_item_method
-        , check_item_cycle_cd
-	    , gauge_warn_ucl
-	    , gauge_warn_lcl
-	    , gauge_exec_ucl
-	    , gauge_exec_lcl
-        , sort_order
-        , reg_user_id
-        , reg_dt
+            check_type_item_id
+            , plant_cd
+            , equipment_type_cd
+            , check_item_part_cd
+            , check_item_part_name
+            , check_item_name
+            , check_standard
+            , check_item_method
+            , check_item_cycle_cd
+            , gauge_warn_ucl
+            , gauge_warn_lcl
+            , gauge_exec_ucl
+            , gauge_exec_lcl
+            , sort_order
+            , reg_user_id
+            , reg_dt
         )
-        values (
-        #{checkTypeItemId}
-        , #{plantCd}
-        , #{equipmentTypeCd}
-        , #{checkItemPartCd}
-        , #{checkItemPartName}
-        , #{checkItemName}
-        , #{checkStandard}
-        , #{checkItemMethod}
-        , #{checkItemCycleCd}
-	    , #{gaugeWarnUcl}
-	    , #{gaugeWarnLcl}
-	    , #{gaugeExecUcl}
-	    , #{gaugeExecLcl}
-        , #{sortOrder}
-        , #{regUserId}
-        , #{regDt}
+         values (
+            #{checkTypeItemId}
+            , #{plantCd}
+            , #{equipmentTypeCd}
+            , #{checkItemPartCd}
+            , #{checkItemPartName}
+            , #{checkItemName}
+            , #{checkStandard}
+            , #{checkItemMethod}
+            , #{checkItemCycleCd}
+            , #{gaugeWarnUcl}
+            , #{gaugeWarnLcl}
+            , #{gaugeExecUcl}
+            , #{gaugeExecLcl}
+            , #{sortOrder}
+            , #{regUserId}
+            , #{regDt}
         )
     </insert>
 
     <update id="updateEquipmentDailyItem" parameterType="com.psm.boot.min.model.EquipmentDailyItemModel">
         /* EquipmentClassItemMapper.updateEquipmentDailyItem */
         update mdm_equipment_type_check_item_daily
-        set plant_cd = #{plantCd}
-          , equipment_type_cd = #{equipmentTypeCd}
-          , check_item_part_cd = #{checkItemPartCd}
-          , check_item_part_name = #{checkItemPartName}
-          , check_item_name = #{checkItemName}
-          , check_standard = #{checkStandard}
-          , check_item_method = #{checkItemMethod}
-          , check_item_cycle_cd = #{checkItemCycleCd}
-	      , gauge_warn_ucl = #{gaugeWarnUcl}
-	      , gauge_warn_lcl = #{gaugeWarnLcl}
-	      , gauge_exec_ucl = #{gaugeExecUcl}
-	      , gauge_exec_lcl = #{gaugeExecLcl}
-          , sort_order = #{sortOrder}
-          , chg_user_id = #{chgUserId}
-          , chg_dt = #{chgDt}
-        where check_type_item_id = #{checkTypeItemId}
+           set plant_cd = #{plantCd}
+            , equipment_type_cd = #{equipmentTypeCd}
+            , check_item_part_cd = #{checkItemPartCd}
+            , check_item_part_name = #{checkItemPartName}
+            , check_item_name = #{checkItemName}
+            , check_standard = #{checkStandard}
+            , check_item_method = #{checkItemMethod}
+            , check_item_cycle_cd = #{checkItemCycleCd}
+            , gauge_warn_ucl = #{gaugeWarnUcl}
+            , gauge_warn_lcl = #{gaugeWarnLcl}
+            , gauge_exec_ucl = #{gaugeExecUcl}
+            , gauge_exec_lcl = #{gaugeExecLcl}
+            , sort_order = #{sortOrder}
+            , chg_user_id = #{chgUserId}
+            , chg_dt = #{chgDt}
+         where check_type_item_id = #{checkTypeItemId}
     </update>
 
     <delete id="deleteEquipmentDailyItem">
@@ -99,8 +99,8 @@
         WHERE  check_type_item_id = #{checkTypeItemId}
     </delete>
     
-    <select id="getEquipmentByDailyItems" resultType="com.psm.boot.min.model.EquipmentDailyItemModel">
-    /* EquipmentClassItemMapper.getEquipmentByDailyItems */
+    <select id="getEquipmentByItems" resultType="com.psm.boot.min.model.EquipmentDailyItemModel">
+    /* EquipmentClassItemMapper.getEquipmentByItems */
 	    select
 	        check_item_id
 	         , plant_cd
@@ -111,6 +111,9 @@
 	         , check_standard
 	         , check_item_method
 	         , check_item_cycle_cd
+             , check_method_cd
+             , decision_basis
+             , check_caution
 		     , gauge_warn_ucl
 		     , gauge_warn_lcl
 		     , gauge_exec_ucl
@@ -118,7 +121,7 @@
 	         , sort_order
 	         , reg_user_id
 	         , chg_user_id
-	    from mdm_equipment_check_item_daily
+	    from mdm_equipment_check_item
 	    WHERE equipment_cd = #{equipmentCd}
 	    <if test='checkItemPartCd != null and !"".equals(checkItemPartCd)'>
 	        and check_item_part_cd = #{checkItemPartCd}
@@ -126,12 +129,12 @@
 	    ORDER BY sort_order, check_item_part_name
 	</select>
 
-    <insert id="insertEquipmentByDailyItem" parameterType="com.psm.boot.min.model.EquipmentDailyItemModel">
-        /* EquipmentClassItemMapper.insertEquipmentByDailyItem */
+    <insert id="insertEquipmentByItem" parameterType="com.psm.boot.min.model.EquipmentDailyItemModel">
+        /* EquipmentClassItemMapper.insertEquipmentByItem */
         <selectKey keyProperty="checkItemId" resultType="String" order="BEFORE">
             select seq_nextval('EQUIP_ITEM_NO') as checkItemId
         </selectKey>
-        insert into mdm_equipment_check_item_daily
+        insert into mdm_equipment_check_item
         (
         check_item_id
         , plant_cd
@@ -142,6 +145,9 @@
         , check_standard
         , check_item_method
         , check_item_cycle_cd
+        , check_method_cd
+        , decision_basis
+        , check_caution
 	    , gauge_warn_ucl
 	    , gauge_warn_lcl
 	    , gauge_exec_ucl
@@ -160,6 +166,9 @@
         , #{checkStandard}
         , #{checkItemMethod}
         , #{checkItemCycleCd}
+        , #{checkMethodCd}
+        , #{decisionBasis}
+        , #{checkCaution}
 	    , #{gaugeWarnUcl}
 	    , #{gaugeWarnLcl}
 	    , #{gaugeExecUcl}
@@ -170,9 +179,9 @@
         )
     </insert>
 
-    <update id="updateEquipmentByDailyItem" parameterType="com.psm.boot.min.model.EquipmentDailyItemModel">
-        /* EquipmentClassItemMapper.updateEquipmentByDailyItem */
-        update mdm_equipment_check_item_daily
+    <update id="updateEquipmentByItem" parameterType="com.psm.boot.min.model.EquipmentDailyItemModel">
+        /* EquipmentClassItemMapper.updateEquipmentByItem */
+        update mdm_equipment_check_item
         set equipment_cd = #{equipmentCd}
           , check_item_part_cd = #{checkItemPartCd}
           , check_item_part_name = #{checkItemPartName}
@@ -180,6 +189,9 @@
           , check_standard = #{checkStandard}
           , check_item_method = #{checkItemMethod}
           , check_item_cycle_cd = #{checkItemCycleCd}
+          , check_method_cd = #{checkMethodCd}
+          , decision_basis = #{decisionBasis}
+          , check_caution = #{checkCaution}
 	      , gauge_warn_ucl = #{gaugeWarnUcl}
 	      , gauge_warn_lcl = #{gaugeWarnLcl}
 	      , gauge_exec_ucl = #{gaugeExecUcl}
@@ -190,9 +202,9 @@
         where check_item_id = #{checkItemId}
     </update>
 
-    <delete id="deleteEquipmentByDailyItem">
-        /* EquipmentClassItemMapper.deleteEquipmentByDailyItem */
-        DELETE FROM mdm_equipment_check_item_daily
+    <delete id="deleteEquipmentByItem">
+        /* EquipmentClassItemMapper.deleteEquipmentByItem */
+        DELETE FROM mdm_equipment_check_item
         WHERE  check_item_id = #{checkItemId}
     </delete>
 
@@ -273,178 +285,87 @@
         where equipment_type_spec_id = #{equipmentTypeSpecId}
     </delete>
 
-    <select id="getEquipmentClassInsItems" resultType="com.psm.boot.mdm.model.EquipmentClassInsItemModel">
-        /* EquipmentClassItemMapper.getEquipmentClassInsItems */
-        SELECT   mqtci.equipment_type_cd
-             ,mqtci.plant_cd
-             ,mqtci.check_item_no
-             ,mqtci.check_item_nm
-             ,mqtci.equipment_check_type_cd
-             ,mqtcm.check_item_nm
-             ,mqtcm.equipment_check_type_cd
-             ,mqtcm.check_method_cd
-             ,mqtcm.decision_basis
-             ,mqtcm.check_caution
-             ,mqtci.gauge_warn_ucl
-	      	 ,mqtci.gauge_warn_lcl
-	      	 ,mqtci.gauge_exec_ucl
-	      	 ,mqtci.gauge_exec_lcl
-             ,concat(mqtci.check_item_no,'-',case when mqtcm.check_method_cd is null then '' else mqtcm.check_method_cd end) as rowkey
-        FROM mdm_equipment_type_check_item mqtci left outer join mdm_equipment_type_check_method mqtcm
-          on mqtci.equipment_type_cd = mqtcm.equipment_type_cd 
-         and mqtci.plant_cd = mqtcm.plant_cd 
-         and mqtci.check_item_no = mqtcm.check_item_no 
-        WHERE mqtci.equipment_type_cd = #{equipmentTypeCd} and mqtci.plant_cd = #{plantCd}
-        ORDER BY mqtci.check_item_no
-    </select>
-    
-    <select id="getEquipmentClassInsItemsExist" resultType="int">
-        /* EquipmentClassItemMapper.getEquipmentClassInsItemsExist */
-        SELECT count(*) as cnt
-        FROM mdm_equipment_type_check_item
-        WHERE equipment_type_cd = #{equipmentTypeCd} and plant_cd = #{plantCd} and check_item_no = #{checkItemNo}
+    <select id="getEquipmentDeteriorItems" resultType="com.psm.boot.mdm.model.EquipmentClassInsItemModel">
+        /* EquipmentClassItemMapper.getEquipmentDeteriorItems */
+        SELECT
+            check_item_id
+            , equipment_type_cd
+            , plant_cd
+            , check_item_part_name
+            , check_item_name
+            , check_method_cd
+            , decision_basis
+            , check_caution
+            , gauge_warn_ucl
+            , gauge_warn_lcl
+            , gauge_exec_ucl
+            , gauge_exec_lcl
+            , sort_order
+             ,concat(check_item_id,'-',case when check_method_cd is null then '' else check_method_cd end) as rowkey
+        FROM mdm_equipment_type_check_item_deter
+        WHERE equipment_type_cd = #{equipmentTypeCd} and plant_cd = #{plantCd}
+        ORDER BY check_item_id
     </select>
 
-    <insert id="insertEquipmentClassInsItem" parameterType="com.psm.boot.mdm.model.EquipmentClassInsItemModel">
-        /* EquipmentClassItemMapper.insertEquipmentClassInsItem */
-        <selectKey keyProperty="checkItemNo" resultType="String" order="BEFORE">
+    <insert id="insertEquipmentDeteriorItem" parameterType="com.psm.boot.mdm.model.EquipmentClassInsItemModel">
+        /* EquipmentClassItemMapper.insertEquipmentDeteriorItem */
+        <selectKey keyProperty="checkItemId" resultType="String" order="BEFORE">
             select seq_nextval('EQUIP_CLASS_ITEM_CHECK_ITEM_NO')
         </selectKey>
-        INSERT INTO mdm_equipment_type_check_item
+        insert into mdm_equipment_type_check_item_deter
         (
-        equipment_type_cd
-        , plant_cd
-        , check_item_no
-        , check_item_nm
-        , equipment_check_type_cd
-        , gauge_warn_ucl
-	    , gauge_warn_lcl
-	    , gauge_exec_ucl
-	    , gauge_exec_lcl
+            check_item_id
+            , equipment_type_cd
+            , plant_cd
+            , check_item_part_name
+            , check_item_name
+            , check_method_cd
+            , decision_basis
+            , check_caution
+            , gauge_warn_ucl
+            , gauge_warn_lcl
+            , gauge_exec_ucl
+            , gauge_exec_lcl
+            , sort_order
         )
-        VALUES (
-        #{equipmentTypeCd}
-        , #{plantCd}
-        , #{checkItemNo}
-        , #{checkItemNm}
-        , #{equipmentCheckTypeCd}
-        , #{gaugeWarnUcl}
-	    , #{gaugeWarnLcl}
-	    , #{gaugeExecUcl}
-	    , #{gaugeExecLcl}
+         values (
+            #{checkItemId}
+            , #{equipmentTypeCd}
+            , #{plantCd}
+            , #{checkItemPartName}
+            , #{checkItemName}
+            , #{checkMethodCd}
+            , #{decisionBasis}
+            , #{checkCaution}
+            , #{gaugeWarnUcl}
+            , #{gaugeWarnLcl}
+            , #{gaugeExecUcl}
+            , #{gaugeExecLcl}
+            , #{sortOrder}
         )
     </insert>
 
-    <update id="updateEquipmentClassInsItem" parameterType="com.psm.boot.mdm.model.EquipmentClassInsItemModel">
-        /* EquipmentClassItemMapper.updateEquipmentClassInsItem */
-        UPDATE mdm_equipment_type_check_item
-        SET check_item_nm = #{checkItemNm}
-            ,equipment_check_type_cd = #{equipmentCheckTypeCd}
-            , gauge_warn_ucl = #{gaugeWarnUcl}
-	      	, gauge_warn_lcl = #{gaugeWarnLcl}
-	      	, gauge_exec_ucl = #{gaugeExecUcl}
-	      	, gauge_exec_lcl = #{gaugeExecLcl}
-        WHERE equipment_type_cd = #{equipmentTypeCd}
-          and plant_cd = #{plantCd}
-          and check_item_no = #{checkItemNo}
-    </update>
-
-    <delete id="deleteEquipmentClassInsItem">
-        /* EquipmentClassItemMapper.deleteEquipmentClassInsItem */
-        DELETE FROM mdm_equipment_type_check_item
-        WHERE equipment_type_cd = #{equipmentTypeCd}
-          and plant_cd = #{plantCd}
-          and equipment_check_type_cd = #{equipmentCheckTypeCd}
-          and check_item_no = #{checkItemNo}
-    </delete>
-
-
-    <select id="getEquipmentClassInfoItems" resultType="com.psm.boot.mdm.model.EquipmentClassInsItemModel">
-        /* EquipmentClassItemMapper.getEquipmentClassInfoItem */
-        SELECT   mqtcm.equipment_type_cd
-             ,mqtcm.plant_cd
-             ,mqtcm.check_item_no
-             ,mqtcm.check_item_nm
-             ,mqtcm.equipment_check_type_cd
-             ,mqtcm.check_method_cd
-             ,mqtcm.decision_basis
-             ,mqtcm.check_caution
-             ,mqtcm.gauge_warn_ucl
-	      	 ,mqtcm.gauge_warn_lcl
-	      	 ,mqtcm.gauge_exec_ucl
-	      	 ,mqtcm.gauge_exec_lcl
-        FROM mdm_equipment_type_check_method mqtcm
-        WHERE equipment_type_cd = #{equipmentTypeCd}
-              and plant_cd = #{plantCd}
-              and equipment_check_type_cd = #{equipmentCheckTypeCd}
-              and check_item_no = #{checkItemNo}
-    </select>
-
-    <insert id="insertEquipmentClassInfoItem" parameterType="com.psm.boot.mdm.model.EquipmentClassInsItemModel">
-        /* EquipmentClassItemMapper.insertEquipmentClassInfoItem */
-        INSERT INTO mdm_equipment_type_check_method
-        (
-        equipment_type_cd
-        , plant_cd
-        , check_item_no
-        , check_item_nm
-        , equipment_check_type_cd
-        , check_method_cd
-        , decision_basis
-        , check_caution
-        , gauge_warn_ucl
-	    , gauge_warn_lcl
-	    , gauge_exec_ucl
-	    , gauge_exec_lcl 
-        )
-        VALUES (
-        #{equipmentTypeCd}
-        , #{plantCd}
-        , #{checkItemNo}
-        , #{checkItemNm}
-        , #{equipmentCheckTypeCd}
-        , #{checkMethodCd}
-        , #{decisionBasis}
-        , #{checkCaution}
-        , #{gaugeWarnUcl}
-	    , #{gaugeWarnLcl}
-	    , #{gaugeExecUcl}
-	    , #{gaugeExecLcl}
-        )
-    </insert>
-
-    <update id="updateEquipmentClassInfoItem" parameterType="com.psm.boot.mdm.model.EquipmentClassInsItemModel">
-        /* EquipmentClassItemMapper.updateEquipmentClassInfoItem */
-        UPDATE mdm_equipment_type_check_method
-        SET  check_method_cd = #{checkMethodCd}
+    <update id="updateEquipmentDeteriorItem" parameterType="com.psm.boot.mdm.model.EquipmentClassInsItemModel">
+        /* EquipmentClassItemMapper.updateEquipmentDeteriorItem */
+        update mdm_equipment_type_check_item_deter
+           set equipment_type_cd = #{equipmentTypeCd}
+            , plant_cd = #{plantCd}
+            , check_item_part_name = #{checkItemPartName}
+            , check_item_name = #{checkItemName}
+            , check_method_cd = #{checkMethodCd}
             , decision_basis = #{decisionBasis}
             , check_caution = #{checkCaution}
             , gauge_warn_ucl = #{gaugeWarnUcl}
-	      	, gauge_warn_lcl = #{gaugeWarnLcl}
-	      	, gauge_exec_ucl = #{gaugeExecUcl}
-	      	, gauge_exec_lcl = #{gaugeExecLcl}
-        WHERE equipment_type_cd = #{equipmentTypeCd}
-          and plant_cd = #{plantCd}
-          and equipment_check_type_cd = #{equipmentCheckTypeCd}
-          and check_item_no = #{checkItemNo}
+            , gauge_warn_lcl = #{gaugeWarnLcl}
+            , gauge_exec_ucl = #{gaugeExecUcl}
+            , gauge_exec_lcl = #{gaugeExecLcl}
+            , sort_order = #{sortOrder}
+         where check_item_id = #{checkItemId}
     </update>
 
-    <delete id="deleteEquipmentClassInfoItem">
-        /* EquipmentClassItemMapper.deleteEquipmentClassInfoItem */
-        DELETE FROM mdm_equipment_type_check_method
-        WHERE equipment_type_cd = #{equipmentTypeCd}
-          and plant_cd = #{plantCd}
-          and equipment_check_type_cd = #{equipmentCheckTypeCd}
-          and check_item_no = #{checkItemNo}
-        <if test='checkMethodCd != null and !"".equals(checkMethodCd)'>
-            and check_method_cd = #{checkMethodCd}
-        </if>
-    </delete>
-
-    <delete id="deleteEquipmentClassInfoItemAll">
-        /* EquipmentClassItemMapper.deleteEquipmentClassInfoItem */
-        DELETE FROM mdm_equipment_type_check_method
-        WHERE equipment_type_cd = #{equipmentTypeCd}
-          and plant_cd = #{plantCd}
+    <delete id="deleteEquipmentDeteriorItem">
+        /* EquipmentClassItemMapper.deleteEquipmentDeteriorItem */
+        DELETE FROM mdm_equipment_type_check_item_deter
+        where check_item_id = #{checkItemId}
     </delete>
 </mapper>

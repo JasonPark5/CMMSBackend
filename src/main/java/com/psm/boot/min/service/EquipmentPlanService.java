@@ -136,14 +136,13 @@ public class EquipmentPlanService {
         return equipmentPlanMapper.getPlans(defaultParam);
     }
 
-    public EquipmentPlanModel getPlan(EquipmentInspectionCriteria defaultParam, String minEquipmentCheckId) throws Exception {
-        defaultParam.setMinEquipmentCheckId(minEquipmentCheckId);
+    public EquipmentPlanModel getPlan(EquipmentInspectionCriteria defaultParam) throws Exception {
         EquipmentPlanModel equipmentPlan = equipmentPlanMapper.getPlan(defaultParam);
 
-        if (CollectionUtils.isNotEmpty(equipmentPlanMapper.getResults(new EquipmentResultItemCriteria(defaultParam.getMinEquipmentCheckId())))) {
-            equipmentPlan.setEquipmentResultList(equipmentPlanMapper.getResults(new EquipmentResultItemCriteria(equipmentPlan.getMinEquipmentCheckId())));
+        if (CollectionUtils.isNotEmpty(equipmentPlanMapper.getResults(defaultParam))) {
+            equipmentPlan.setEquipmentResultList(equipmentPlanMapper.getResults(defaultParam));
         } else {
-            equipmentPlan.setEquipmentResultList(equipmentPlanMapper.getNewResults(new EquipmentResultItemCriteria(equipmentPlan.getEquipmentCheckKindCd(), equipmentPlan.getEquipmentTypeCd())));
+            equipmentPlan.setEquipmentResultList(equipmentPlanMapper.getNewResults(defaultParam));
         }
         return equipmentPlan;
     }
@@ -211,14 +210,12 @@ public class EquipmentPlanService {
 
 
     // 결과
-
-    public List<EquipmentResultModel> getResults(EquipmentResultItemCriteria defaultParam) throws Exception {
+    public List<EquipmentResultModel> getResults(EquipmentInspectionCriteria defaultParam) throws Exception {
         return equipmentPlanMapper.getResults(defaultParam);
     }
 
-    public List<EquipmentResultModel> getResultItems(EquipmentResultItemCriteria defaultParam, String equipmentTypeCd, String equipmentCheckKindCd) throws Exception {
-        defaultParam.setEquipmentTypeCd(equipmentTypeCd);
-        defaultParam.setEquipmentCheckKindCd(equipmentCheckKindCd);
+    public List<EquipmentResultModel> getResultItems(EquipmentInspectionCriteria defaultParam, String equipmentCd) throws Exception {
+        defaultParam.setEquipmentCd(equipmentCd);
         return equipmentPlanMapper.getNewResults(defaultParam);
     }
 
@@ -355,34 +352,6 @@ public class EquipmentPlanService {
         return result;
     }
 
-    public List<EquipmentImproveModel> getEquipmentCheckImproves(EquipmentCausePreventionCriteria defaultParam) throws Exception {
-        return equipmentPlanMapper.getEquipmentCheckImproves(defaultParam);
-    }
-
-    @Transactional
-    public int saveEquipmentCheckImprove(List<EquipmentImproveModel> defaultParam) throws Exception {
-        int result = 0;
-        if (CollectionUtils.isNotEmpty(defaultParam)) {
-            for(EquipmentImproveModel equipmentImproveModel : defaultParam) {
-                if ("C".equals(equipmentImproveModel.getEditFlag())) {
-                    result += equipmentPlanMapper.insertEquipmentCheckImprove(equipmentImproveModel);
-                } else if ("U".equals(equipmentImproveModel.getEditFlag())){
-                    result += equipmentPlanMapper.updateEquipmentCheckImprove(equipmentImproveModel);
-                }
-            }
-        }
-        return result;
-    }
-
-    @Transactional
-    public int deleteEquipmentCheckImprove(List<EquipmentImproveModel> defaultParam) throws Exception {
-        int result = 0;
-        for (EquipmentImproveModel equipmentImproveModel : defaultParam) {
-            result += equipmentPlanMapper.deleteEquipmentCheckImprove(equipmentImproveModel.getEquipImproveId());
-        }
-        return result;
-    }
-
     public List<DailyModel> getDailyPlans(DailyCriteria defaultParam) throws Exception {
         return equipmentPlanMapper.getDailyPlans(defaultParam);
     }
@@ -458,12 +427,23 @@ public class EquipmentPlanService {
     @Transactional
     public int deleteDailyPlan(String dailyCheckId) throws Exception {
         int result = 0;
+        List<DailyImproveModel> improveList = equipmentPlanMapper.getDeleteDailyImproves(dailyCheckId);
+        if (CollectionUtils.isNotEmpty(improveList)) {
+            for (DailyImproveModel improveModel : improveList) {
+                equipmentPlanMapper.deleteInspectionImprove(improveModel.getSopImprovementId());
+            }
+        }
         equipmentPlanMapper.deleteDailyPlan(dailyCheckId);
         return result;
     }
 
     public List<DailyResultModel> getDailyNewResult(DailyCriteria defaultParam) throws Exception {
         return equipmentPlanMapper.getDailyNewResult(defaultParam);
+    }
+
+
+    public List<DailyResultModel> getDayByDailyResults(DailyCriteria defaultParam) throws Exception {
+        return equipmentPlanMapper.getDayByDailyResults(defaultParam);
     }
 
     @Transactional

@@ -7,20 +7,42 @@ import lombok.Data;
 
 @Data
 public class EquipmentClassInsItemModel extends BaseModel {
+    // 설비유형코드
     private String equipmentTypeCd;
+
+    // 사업장코드
     private String plantCd;
-    private String equipmentCheckTypeCd;
-    private String equipmentCheckTypeNm;
-    private String checkItemNo;
-    private String checkItemNm;
+
+    // 부품명
+    private String checkItemPartName;
+
+    // 점검항목 번호
+    private String checkItemId;
+
+    // 점검항목 명
+    private String checkItemName;
+
+    // 검사방법
     private String checkMethodCd;
-    private String checkMethodNm;
+
+    // 판정기준
     private String decisionBasis;
+
+    // 점검시 안전사항
     private String checkCaution;
-	private float gaugeWarnUcl;	// 경고 상한값
-	private float gaugeWarnLcl;	// 경고 하한값
-	private float gaugeExecUcl;	// 실행 상한값
-	private float gaugeExecLcl;	// 실행 하한값
-    private String click;
-    private String rowkey;
+
+    // 경고 상한값
+    private Long gaugeWarnUcl;
+
+    // 경고 하한값
+    private Long gaugeWarnLcl;
+
+    // 실행 상한값
+    private Long gaugeExecUcl;
+
+    // 실행 하한값
+    private Long gaugeExecLcl;
+
+    // 순번
+    private int sortOrder;
 }

@@ -81,12 +81,12 @@ public class EquipmentPlanController {
 
     /**
      * 설비점검계획 상세
-     * @param minEquipmentCheckId
+     * @param defaultParam
      * @return
      */
-    @GetMapping(value="/plan/{minEquipmentCheckId}")
-    public ResponseEntity<EquipmentPlanModel> getPlan(@ModelAttribute EquipmentInspectionCriteria defaultParam, @PathVariable("minEquipmentCheckId") String minEquipmentCheckId) throws Exception {
-        return ResponseEntity.ok(equipmentPlanService.getPlan(defaultParam, minEquipmentCheckId));
+    @GetMapping(value="/plan")
+    public ResponseEntity<EquipmentPlanModel> getPlan(@ModelAttribute EquipmentInspectionCriteria defaultParam) throws Exception {
+        return ResponseEntity.ok(equipmentPlanService.getPlan(defaultParam));
     }
 
 
@@ -145,22 +145,22 @@ public class EquipmentPlanController {
 
     /**
      * 설비점검결과 항목 조회
-     * @param EquipmentResultItemCriteria
+     * @param EquipmentInspectionCriteria
      * @return
      */
     @GetMapping(value="/results")
-    public ResponseEntity<List<EquipmentResultModel>> getResults(@ModelAttribute EquipmentResultItemCriteria defaultParam) throws Exception {
+    public ResponseEntity<List<EquipmentResultModel>> getResults(@ModelAttribute EquipmentInspectionCriteria defaultParam) throws Exception {
         return ResponseEntity.ok(equipmentPlanService.getResults(defaultParam));
     }
 
     /**
      * 설비점검결과 항목 조회
-     * @param equipmentTypeCd
+     * @param EquipmentInspectionCriteria
      * @return
      */
-    @GetMapping(value="/result/items/{equipmentTypeCd}/{equipmentCheckKindCd}")
-    public ResponseEntity<List<EquipmentResultModel>> getResultItems(@ModelAttribute EquipmentResultItemCriteria defaultParam, @PathVariable("equipmentTypeCd") String equipmentTypeCd, @PathVariable("equipmentCheckKindCd") String equipmentCheckKindCd) throws Exception {
-        return ResponseEntity.ok(equipmentPlanService.getResultItems(defaultParam, equipmentTypeCd, equipmentCheckKindCd));
+    @GetMapping(value="/result/items/{equipmentCd}")
+    public ResponseEntity<List<EquipmentResultModel>> getResultItems(@ModelAttribute EquipmentInspectionCriteria defaultParam, @PathVariable("equipmentCd") String equipmentCd) throws Exception {
+        return ResponseEntity.ok(equipmentPlanService.getResultItems(defaultParam, equipmentCd));
     }
 
     /**
@@ -232,37 +232,6 @@ public class EquipmentPlanController {
     public ResponseEntity<Integer> deleteResult(@RequestBody List<EquipmentPlanModel> equipmentPlans) throws Exception {
         return ResponseEntity.ok(equipmentPlanService.deleteResult(equipmentPlans));
     }
-
-    /**
-     *  개선 목록
-     * @param defaultParam
-     * @return
-     */
-    @GetMapping(value="/improve")
-    public ResponseEntity<List<EquipmentImproveModel>> getEquipmentCheckImproves(@ModelAttribute EquipmentCausePreventionCriteria defaultParam) throws Exception {
-        return ResponseEntity.ok(equipmentPlanService.getEquipmentCheckImproves(defaultParam));
-    }
-
-    /**
-     *  개선  저장 (insert, update)
-     * @param defaultParam
-     * @return
-     */
-    @PostMapping(value="/improve")
-    public ResponseEntity<Integer> saveEquipmentCheckImprove(@RequestBody List<EquipmentImproveModel> defaultParam) throws Exception {
-        return ResponseEntity.ok(equipmentPlanService.saveEquipmentCheckImprove(defaultParam));
-    }
-
-    /**
-     *  개선 삭제
-     * @param defaultParam
-     * @return
-     */
-    @DeleteMapping(value="/improve")
-    public ResponseEntity<Integer> deleteEquipmentCheckImprove(@RequestBody List<EquipmentImproveModel> defaultParam) throws Exception {
-        return ResponseEntity.ok(equipmentPlanService.deleteEquipmentCheckImprove(defaultParam));
-    }
-
     /**
      * 일상점검 계획 목록
      * @param defaultParam
@@ -361,6 +330,16 @@ public class EquipmentPlanController {
     @GetMapping(value="/daily/new/result")
     public ResponseEntity<List<DailyResultModel>> getDailyNewResult(@ModelAttribute DailyCriteria defaultParam) throws Exception {
         return ResponseEntity.ok(equipmentPlanService.getDailyNewResult(defaultParam));
+    }
+
+    /**
+     * 일상점검 결과 해당일 목록
+     * @param defaultParam
+     * @return
+     */
+    @GetMapping(value="/daily/result")
+    public ResponseEntity<List<DailyResultModel>> getDayByDailyResults(@ModelAttribute DailyCriteria defaultParam) throws Exception {
+        return ResponseEntity.ok(equipmentPlanService.getDayByDailyResults(defaultParam));
     }
 
     /**

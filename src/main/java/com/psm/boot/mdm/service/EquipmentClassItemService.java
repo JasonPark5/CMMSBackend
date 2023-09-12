@@ -48,18 +48,18 @@ public class EquipmentClassItemService {
         return result;
     }
     
-    public List<EquipmentDailyItemModel> getEquipmentByDailyItems(EquipmentClassItemCriteria defaultParam) throws Exception {
-        return equipmentClassItemMapper.getEquipmentByDailyItems(defaultParam);
+    public List<EquipmentDailyItemModel> getEquipmentByItems(EquipmentClassItemCriteria defaultParam) throws Exception {
+        return equipmentClassItemMapper.getEquipmentByItems(defaultParam);
     }
 
     @Transactional
-    public EquipmentDailyItemModel saveEquipmentByDailyItem(List<EquipmentDailyItemModel> equipmentClassItems) throws Exception {
+    public EquipmentDailyItemModel saveEquipmentByItem(List<EquipmentDailyItemModel> equipmentClassItems) throws Exception {
         if (equipmentClassItems != null && equipmentClassItems.size() > 0) {
             for(EquipmentDailyItemModel equipmentClassItem : equipmentClassItems) {
                 if ("C".equals(equipmentClassItem.getEditFlag())) {
-                    equipmentClassItemMapper.insertEquipmentByDailyItem(equipmentClassItem);
+                    equipmentClassItemMapper.insertEquipmentByItem(equipmentClassItem);
                 } else if ("U".equals(equipmentClassItem.getEditFlag())){
-                    equipmentClassItemMapper.updateEquipmentByDailyItem(equipmentClassItem);
+                    equipmentClassItemMapper.updateEquipmentByItem(equipmentClassItem);
                 }
             }
         }
@@ -67,10 +67,10 @@ public class EquipmentClassItemService {
     }
 
     @Transactional
-    public int deleteEquipmentByDailyItem(List<EquipmentDailyItemModel> equipmentClassItems) throws Exception {
+    public int deleteEquipmentByItem(List<EquipmentDailyItemModel> equipmentClassItems) throws Exception {
         int result = 0;
         for (EquipmentDailyItemModel equipmentClassItem : equipmentClassItems) {
-            result += equipmentClassItemMapper.deleteEquipmentByDailyItem(equipmentClassItem.getCheckItemId());
+            result += equipmentClassItemMapper.deleteEquipmentByItem(equipmentClassItem.getCheckItemId());
         }
         return result;
     }
@@ -102,76 +102,33 @@ public class EquipmentClassItemService {
         return result;
     }
 
-    public List<EquipmentClassInsItemModel> getEquipmentClassInsItems(EquipmentClassInsItemCriteria defaultParam, String equipmentTypeCd, String plantCd) throws Exception {
+    public List<EquipmentClassInsItemModel> getEquipmentDeteriorItems(EquipmentClassItemCriteria defaultParam, String equipmentTypeCd, String plantCd) throws Exception {
         defaultParam.setEquipmentTypeCd(equipmentTypeCd);
         defaultParam.setPlantCd(plantCd);
-        return equipmentClassItemMapper.getEquipmentClassInsItems(defaultParam);
+        return equipmentClassItemMapper.getEquipmentDeteriorItems(defaultParam);
     }
 
 	@Transactional
-    public EquipmentClassInsItemModel insertEquipmentClassInsItem(List<EquipmentClassInsItemModel> equipmentClassInsItems) throws Exception {
-        if (equipmentClassInsItems != null && equipmentClassInsItems.size() > 0) {
-            for(EquipmentClassInsItemModel equipmentClassInsItem : equipmentClassInsItems) {
-                if (equipmentClassInsItem.getEditFlag() != null && equipmentClassInsItem.getEditFlag().equals("C")) {
-                	if (equipmentClassItemMapper.getEquipmentClassInsItemsExist(equipmentClassInsItem) < 1) {
-                        equipmentClassItemMapper.insertEquipmentClassInsItem(equipmentClassInsItem);
-                	}
-                } else {
-                    equipmentClassItemMapper.updateEquipmentClassInsItem(equipmentClassInsItem);
-                }
-            }
-            insertEquipmentClassInfoItem(equipmentClassInsItems);
-        }
-        return equipmentClassInsItems.get(0);
-    }
-	@Transactional
-    public int deleteEquipmentClassInsItem(List<EquipmentClassInsItemModel> equipmentClassInsItems) throws Exception {
-        int result = 0;
-        for (EquipmentClassInsItemModel equipmentClassInsItem : equipmentClassInsItems) {
-        	String[] rowkeys = equipmentClassInsItem.getRowkey().split("-");
-            // 점검항목 제거
-            equipmentClassItemMapper.deleteEquipmentClassInsItem(equipmentClassInsItem.getEquipmentTypeCd(),
-                    equipmentClassInsItem.getPlantCd(), equipmentClassInsItem.getCheckItemNo(),
-                    equipmentClassInsItem.getEquipmentCheckTypeCd());
-        	if (!StringUtil.isEmpty(rowkeys[1])) {
-                // 세부항목 제거
-                equipmentClassItemMapper.deleteEquipmentClassInfoItem(equipmentClassInsItem.getEquipmentTypeCd(),
-                        equipmentClassInsItem.getPlantCd(), equipmentClassInsItem.getCheckItemNo(),
-                        equipmentClassInsItem.getEquipmentCheckTypeCd(), equipmentClassInsItem.getCheckMethodCd());
-        	}
-        }
-        return result;
-    }
+    public EquipmentClassInsItemModel saveEquipmentDeteriorItem(List<EquipmentClassInsItemModel> equipmentClassItems) throws Exception {
+       if (equipmentClassItems != null && equipmentClassItems.size() > 0) {
+           for(EquipmentClassInsItemModel equipmentClassItem : equipmentClassItems) {
+               if ("C".equals(equipmentClassItem.getEditFlag())) {
+                   equipmentClassItemMapper.insertEquipmentDeteriorItem(equipmentClassItem);
+               } else if ("U".equals(equipmentClassItem.getEditFlag())){
+                   equipmentClassItemMapper.updateEquipmentDeteriorItem(equipmentClassItem);
+               }
+           }
+       }
+       return equipmentClassItems.get(0);
+   }
 
+    @Transactional
+     public int deleteEquipmentDeteriorItem(List<EquipmentClassInsItemModel> equipmentClassItems) throws Exception {
+         int result = 0;
+         for (EquipmentClassInsItemModel equipmentClassItem : equipmentClassItems) {
+             result += equipmentClassItemMapper.deleteEquipmentDeteriorItem(equipmentClassItem.getCheckItemId());
+         }
+         return result;
+     }
 
-    public List<EquipmentClassInsItemModel> getEquipmentClassInfoItems(EquipmentClassItemCriteria defaultParam) throws Exception {
-        return equipmentClassItemMapper.getEquipmentClassInfoItems(defaultParam);
-    }
-
-	@Transactional
-    public EquipmentClassInsItemModel insertEquipmentClassInfoItem(List<EquipmentClassInsItemModel> equipmentClassInsItems) throws Exception {
-        if (equipmentClassInsItems != null && equipmentClassInsItems.size() > 0) {
-            equipmentClassItemMapper.deleteEquipmentClassInfoItemAll(equipmentClassInsItems.get(0).getEquipmentTypeCd(), equipmentClassInsItems.get(0).getPlantCd());
-            for(EquipmentClassInsItemModel equipmentClassInsItem : equipmentClassInsItems) {
-            	if (!StringUtil.isEmpty(equipmentClassInsItem.getCheckMethodCd())) {
-                    equipmentClassItemMapper.insertEquipmentClassInfoItem(equipmentClassInsItem);
-            	}
-            }
-        }
-        return equipmentClassInsItems.get(0);
-    }
-
-//    equipmentTypeCd, plantCd, checkItemNo, equipmentCheckTypeCd
-	@Transactional
-    public int deleteEquipmentClassInfoItem(List<EquipmentClassInsItemModel> equipmentClassInsItems) throws Exception {
-        int result = 0;
-        for (EquipmentClassInsItemModel equipmentClassInsItem : equipmentClassInsItems) {
-            if (equipmentClassInsItem.getEditFlag() == null || !equipmentClassInsItem.getEditFlag().equals("C")) {
-                equipmentClassItemMapper.deleteEquipmentClassInfoItem(equipmentClassInsItem.getEquipmentTypeCd(),
-                    equipmentClassInsItem.getPlantCd(), equipmentClassInsItem.getCheckItemNo(),
-                    equipmentClassInsItem.getEquipmentCheckTypeCd(), equipmentClassInsItem.getCheckMethodCd());
-            }
-        }
-        return result;
-    }
 }

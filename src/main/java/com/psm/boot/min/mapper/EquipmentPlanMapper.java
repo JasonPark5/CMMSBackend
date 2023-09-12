@@ -26,18 +26,11 @@ public interface EquipmentPlanMapper {
     int updateRecentDateEquipmentSec(EquipmentPlanModel equipmentPlan) throws Exception;
     int completePlan(EquipmentPlanModel equipmentPlan) throws Exception;
     int deletePlan(@Param("minEquipmentCheckId") String minEquipmentCheckId) throws Exception;
-    List<EquipmentResultModel> getResults(EquipmentResultItemCriteria defaultParam) throws Exception;
-    List<EquipmentResultModel> getNewResults(EquipmentResultItemCriteria defaultParam) throws Exception;
+    List<EquipmentResultModel> getResults(EquipmentInspectionCriteria defaultPara) throws Exception;
+    List<EquipmentResultModel> getNewResults(EquipmentInspectionCriteria defaultPara) throws Exception;
     int insertResult(EquipmentResultModel equipmentResult) throws Exception;
     int updateResult(EquipmentResultModel equipmentResult) throws Exception;
     int deleteResult(@Param("minEquipmentCheckId") String minEquipmentCheckId) throws Exception;
-
-    List<EquipmentImproveModel> getEquipmentCheckImproves(EquipmentCausePreventionCriteria defaultParam) throws Exception;
-    List<EquipmentImproveModel> getEquipmentSecCheckImproves(EquipmentCausePreventionCriteria defaultParam) throws Exception;
-    int insertEquipmentCheckImprove(EquipmentImproveModel defaultParam) throws Exception;
-    int updateEquipmentCheckImprove(EquipmentImproveModel defaultParam) throws Exception;
-    int deleteEquipmentCheckImprove(@Param("equipImproveId") String equipImproveId) throws Exception;
-    int deleteAllEquipmentCheckImprove(@Param("minEquipmentCheckId") String minEquipmentCheckId) throws Exception;
 
     List<DailyModel> getDailyPlans(DailyCriteria defaultParam) throws Exception;
     DailyModel getDailyPlan(DailyCriteria defaultParam) throws Exception;
@@ -52,6 +45,7 @@ public interface EquipmentPlanMapper {
     int deleteDailyResult(@Param("dailyCheckResultId") String dailyCheckResultId) throws Exception;
 
     List<DailyResultModel> getDailyNewResult(DailyCriteria defaultParam) throws Exception;
+    List<DailyResultModel> getDayByDailyResults(DailyCriteria defaultParam) throws Exception;
 
     DailyModel getFindDailyPlan(DailyCriteria defaultParam) throws Exception;
     List<EquipmentModel> getMobileDailyEquipments(DailyCriteria defaultParam) throws Exception;

@@ -560,12 +560,19 @@
 
 	<delete id="deleteEquipmentDailyItemByEquipmentCd">
 		/* EquipmentMapper.deleteEquipmentDailyItemByEquipmentCd */
-		delete from mdm_equipment_check_item_daily
+		delete from mdm_equipment_check_item
 		 where equipment_cd=#{equipmentCd}
+		 and check_item_part_cd = 'CIPC000001'
+	</delete>
+	<delete id="deleteEquipmentDeteriorItemByEquipmentCd">
+		/* EquipmentMapper.deleteEquipmentDeteriorItemByEquipmentCd */
+		delete from mdm_equipment_check_item
+		 where equipment_cd=#{equipmentCd}
+		 and check_item_part_cd = 'CIPC000002'
 	</delete>
 	<insert id="insertEquipmentDailyItem">
 		/* EquipmentMapper.insertEquipmentDailyItem */
-		insert into mdm_equipment_check_item_daily
+		insert into mdm_equipment_check_item
 		select
 			seq_nextval('EQUIP_ITEM_NO')
 			, plant_cd
@@ -576,6 +583,9 @@
 			, check_standard
 			, check_item_method
 			, check_item_cycle_cd
+			, ''
+		    , ''
+		    , ''
 			, gauge_warn_ucl
 			, gauge_warn_lcl
 			, gauge_exec_ucl
@@ -586,6 +596,34 @@
 			, null
 			, null
 		  from mdm_equipment_type_check_item_daily
+		 where equipment_type_cd=#{equipmentTypeCd}
+	</insert>
+	<insert id="insertEquipmentDeteriorItem">
+		/* EquipmentMapper.insertEquipmentDeteriorItem */
+		insert into mdm_equipment_check_item
+		select
+			seq_nextval('EQUIP_ITEM_NO')
+			, plant_cd
+			, #{equipmentCd}
+			, 'CIPC000002'
+			, check_item_part_name
+			, check_item_name
+			, ''
+			, ''
+			, ''
+		    , decision_basis
+			, check_method_cd
+		    , check_caution
+			, gauge_warn_ucl
+			, gauge_warn_lcl
+			, gauge_exec_ucl
+			, gauge_exec_lcl
+			, sort_order
+			, #{regUserId}
+			, reg_dt
+			, null
+			, null
+		  from mdm_equipment_type_check_item_deter
 		 where equipment_type_cd=#{equipmentTypeCd}
 	</insert>
 </mapper>

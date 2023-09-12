@@ -51,34 +51,66 @@ public class EquipmentClassItemController {
 
 
     /**
-     * 설비별 일상점검항목 목록
+     * 설비유형별 예방점검항목 목록
      * @param defaultParam
      * @return
      */
-    @GetMapping(value="/daily/item/equipments")
-    public ResponseEntity<List<EquipmentDailyItemModel>> getEquipmentByDailyItems(@ModelAttribute EquipmentClassItemCriteria defaultParam) throws Exception {
-        return ResponseEntity.ok(equipmentClassItemService.getEquipmentByDailyItems(defaultParam));
+    @GetMapping(value="/deterior/items/{equipmentTypeCd}/{plantCd}")
+    public ResponseEntity<List<EquipmentClassInsItemModel>> getEquipmentDeteriorItems(@ModelAttribute EquipmentClassItemCriteria defaultParam, @PathVariable String equipmentTypeCd, @PathVariable String plantCd
+    ) throws Exception {
+        return ResponseEntity.ok(equipmentClassItemService.getEquipmentDeteriorItems(defaultParam, equipmentTypeCd, plantCd));
     }
 
 
     /**
-     * 설비유형별 일상점검항목 등록
-     * @param equipmentDailyItems
+     * 설비유형별 예방점검항목 등록
+     * @param equipmentDeterItems
      * @return
      */
-    @PostMapping(value="/daily/item/equipment")
-    public ResponseEntity<EquipmentDailyItemModel> saveEquipmentByDailyItem(@RequestBody List<EquipmentDailyItemModel> equipmentDailyItems) throws Exception {
-        return ResponseEntity.ok(equipmentClassItemService.saveEquipmentByDailyItem(equipmentDailyItems));
+    @PostMapping(value="/deterior/item")
+    public ResponseEntity<EquipmentClassInsItemModel> saveEquipmentDeteriorItem(@RequestBody List<EquipmentClassInsItemModel> equipmentDeterItems) throws Exception {
+        return ResponseEntity.ok(equipmentClassItemService.saveEquipmentDeteriorItem(equipmentDeterItems));
     }
 
     /**
-     * 설비유형별 일상점검항목 삭제
+     * 설비유형별 예방점검항목 삭제
+     * @param equipmentDeterItems
+     * @return
+     */
+    @DeleteMapping(value="/deterior/item")
+    public ResponseEntity<Integer> deleteEquipmentDeteriorItem(@RequestBody List<EquipmentClassInsItemModel> equipmentDeterItems) throws Exception {
+        return ResponseEntity.ok(equipmentClassItemService.deleteEquipmentDeteriorItem(equipmentDeterItems));
+    }
+
+    /**
+     * 설비별 점검항목 목록
+     * @param defaultParam
+     * @return
+     */
+    @GetMapping(value="/item/equipments")
+    public ResponseEntity<List<EquipmentDailyItemModel>> getEquipmentByItems(@ModelAttribute EquipmentClassItemCriteria defaultParam) throws Exception {
+        return ResponseEntity.ok(equipmentClassItemService.getEquipmentByItems(defaultParam));
+    }
+
+
+    /**
+     * 설비별 점검항목 등록
      * @param equipmentDailyItems
      * @return
      */
-    @DeleteMapping(value="/daily/item/equipment")
-    public ResponseEntity<Integer> deleteEquipmentByDailyItem(@RequestBody List<EquipmentDailyItemModel> equipmentDailyItems) throws Exception {
-        return ResponseEntity.ok(equipmentClassItemService.deleteEquipmentByDailyItem(equipmentDailyItems));
+    @PostMapping(value="/item/equipment")
+    public ResponseEntity<EquipmentDailyItemModel> saveEquipmentByItem(@RequestBody List<EquipmentDailyItemModel> equipmentDailyItems) throws Exception {
+        return ResponseEntity.ok(equipmentClassItemService.saveEquipmentByItem(equipmentDailyItems));
+    }
+
+    /**
+     * 설비별 점검항목 삭제
+     * @param equipmentDailyItems
+     * @return
+     */
+    @DeleteMapping(value="/item/equipment")
+    public ResponseEntity<Integer> deleteEquipmentByItem(@RequestBody List<EquipmentDailyItemModel> equipmentDailyItems) throws Exception {
+        return ResponseEntity.ok(equipmentClassItemService.deleteEquipmentByItem(equipmentDailyItems));
     }
     /**
      * 설비유형별 세부항목 목록
@@ -108,64 +140,5 @@ public class EquipmentClassItemController {
     @DeleteMapping(value="/class/item")
     public ResponseEntity<Integer> deleteEquipmentClassItem(@RequestBody List<EquipmentClassItemModel> equipmentClassItems) throws Exception {
         return ResponseEntity.ok(equipmentClassItemService.deleteEquipmentClassItem(equipmentClassItems));
-    }
-
-    /**
-     * 설비유형별 점검항목 목록
-     * @param defaultParam
-     * @return
-     */
-    @GetMapping(value="/class/insitems/{equipmentTypeCd}/{plantCd}")
-    public ResponseEntity<List<EquipmentClassInsItemModel>> getEquipmentClassInsItems(@ModelAttribute EquipmentClassInsItemCriteria defaultParam, @PathVariable String equipmentTypeCd, @PathVariable String plantCd) throws Exception {
-        return ResponseEntity.ok(equipmentClassItemService.getEquipmentClassInsItems(defaultParam, equipmentTypeCd, plantCd));
-    }
-
-
-    /**
-     * 설비유형별 점검항목 등록
-     * @param equipmentClassInsItems
-     * @return
-     */
-    @PostMapping(value="/class/insitem")
-    public ResponseEntity<EquipmentClassInsItemModel> insertEquipmentClassInsItem(@RequestBody List<EquipmentClassInsItemModel> equipmentClassInsItems) throws Exception {
-        return ResponseEntity.ok(equipmentClassItemService.insertEquipmentClassInsItem(equipmentClassInsItems));
-    }
-
-
-    /**
-     * 설비유형별 점검항목 삭제
-     * @param equipmentClassInsItems
-     */
-    @DeleteMapping(value="/class/insitem")
-    public ResponseEntity<Integer> deleteEquipmentClassInsItem(@RequestBody List<EquipmentClassInsItemModel> equipmentClassInsItems) throws Exception {
-        return ResponseEntity.ok(equipmentClassItemService.deleteEquipmentClassInsItem(equipmentClassInsItems));
-    }
-    /**
-     * 점검항목상세 정보
-     * @param
-     * @return
-     */
-    @GetMapping(value = "/class/infoitems")
-    public ResponseEntity<List<EquipmentClassInsItemModel>> getEquipmentClassInfoItems(@ModelAttribute EquipmentClassItemCriteria defaultParam) throws Exception {
-        return ResponseEntity.ok().body(equipmentClassItemService.getEquipmentClassInfoItems(defaultParam));
-    }
-
-    /**
-     * 점검항목상세 등록
-     * @param equipmentClassInsItems
-     * @return
-     */
-    @PostMapping(value="/class/infoitem")
-    public ResponseEntity<EquipmentClassInsItemModel> insertEquipmentClassInfoItem(@RequestBody List<EquipmentClassInsItemModel> equipmentClassInsItems) throws Exception {
-        return ResponseEntity.ok(equipmentClassItemService.insertEquipmentClassInfoItem(equipmentClassInsItems));
-    }
-
-    /**
-     * 점검항목상세 삭제
-     * @param equipmentClassInsItems
-     */
-    @DeleteMapping(value="/class/infoitem")
-    public ResponseEntity<Integer> deleteEquipmentClassInfoItem(@RequestBody List<EquipmentClassInsItemModel> equipmentClassInsItems) throws Exception {
-        return ResponseEntity.ok(equipmentClassItemService.deleteEquipmentClassInfoItem(equipmentClassInsItems));
     }
 }

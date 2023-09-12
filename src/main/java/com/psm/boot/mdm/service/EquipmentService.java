@@ -58,6 +58,12 @@ public class EquipmentService {
 		_itemmodel.setEquipmentTypeCd(model.getEquipmentTypeCd());
 		_itemmodel.setRegUserId(model.getRegUserId());
 		equipmentMapper.insertEquipmentDailyItem(_itemmodel);
+		// 설비 일상점검 항목 초기 저장
+		EquipmentModel _itemmodel2 = new EquipmentModel();
+		_itemmodel2.setEquipmentCd(model.getEquipmentCd());
+		_itemmodel2.setEquipmentTypeCd(model.getEquipmentTypeCd());
+		_itemmodel2.setRegUserId(model.getRegUserId());
+		equipmentMapper.insertEquipmentDeteriorItem(_itemmodel2);
 		// 설비 BOM 상위설비 저장
 		EquipmentBomModel _bommodel = new EquipmentBomModel();
 		_bommodel.setPlantCd(model.getPlantCd());
@@ -158,5 +164,16 @@ public class EquipmentService {
 		_itemmodel.setEquipmentTypeCd(model.getEquipmentTypeCd());
 		_itemmodel.setRegUserId(model.getRegUserId());
 		equipmentMapper.insertEquipmentDailyItem(_itemmodel);
-	}	
+	}
+	@Transactional
+	public void resetEquipmentDeteriorItemByEquipmentCd(EquipmentModel model) throws Exception {
+		equipmentMapper.deleteEquipmentDeteriorItemByEquipmentCd(model.getEquipmentCd());
+
+		// 설비 예방점검 항목 초기 저장
+		EquipmentModel _itemmodel = new EquipmentModel();
+		_itemmodel.setEquipmentCd(model.getEquipmentCd());
+		_itemmodel.setEquipmentTypeCd(model.getEquipmentTypeCd());
+		_itemmodel.setRegUserId(model.getRegUserId());
+		equipmentMapper.insertEquipmentDeteriorItem(_itemmodel);
+	}
 }

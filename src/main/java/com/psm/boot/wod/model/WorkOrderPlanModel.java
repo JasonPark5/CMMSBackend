@@ -109,6 +109,9 @@ public class WorkOrderPlanModel extends BaseModel {
 
 	private String pmMstId;
 
+	private String dailyCheckId;
+	private String minEquipmentCheckId;
+
 	private List<WorkOrderPlanEquipModel> equipList;
 
 	private List<WorkOrderPlanCostModel> costList;

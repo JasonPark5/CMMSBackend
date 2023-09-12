@@ -18,36 +18,20 @@ public interface EquipmentClassItemMapper {
     int updateEquipmentDailyItem(EquipmentDailyItemModel equipmentClassItem) throws Exception;
     int deleteEquipmentDailyItem(@Param("checkTypeItemId") String checkTypeItemId) throws Exception;
 
-    List<EquipmentDailyItemModel> getEquipmentByDailyItems(EquipmentClassItemCriteria defaultParam) throws Exception;
-    int insertEquipmentByDailyItem(EquipmentDailyItemModel equipmentClassItem) throws Exception;
-    int updateEquipmentByDailyItem(EquipmentDailyItemModel equipmentClassItem) throws Exception;
-    int deleteEquipmentByDailyItem(@Param("checkItemId") String checkItemId) throws Exception;
+    List<EquipmentDailyItemModel> getEquipmentByItems(EquipmentClassItemCriteria defaultParam) throws Exception;
+    int insertEquipmentByItem(EquipmentDailyItemModel equipmentClassItem) throws Exception;
+    int updateEquipmentByItem(EquipmentDailyItemModel equipmentClassItem) throws Exception;
+    int deleteEquipmentByItem(@Param("checkItemId") String checkItemId) throws Exception;
 
     List<EquipmentClassItemModel> getEquipmentClassItems(EquipmentClassItemCriteria defaultParam) throws Exception;
     int insertEquipmentClassItem(EquipmentClassItemModel equipmentClassItem) throws Exception;
     int updateEquipmentClassItem(EquipmentClassItemModel equipmentClassItem) throws Exception;
     int deleteEquipmentClassItem(EquipmentClassItemModel equipmentClassItem) throws Exception;
 
-    List<EquipmentClassInsItemModel> getEquipmentClassInsItems(EquipmentClassInsItemCriteria defaultParam) throws Exception;
-    int getEquipmentClassInsItemsExist(EquipmentClassInsItemModel equipmentClassInsItem) throws Exception;
-    int insertEquipmentClassInsItem(EquipmentClassInsItemModel equipmentClassInsItem) throws Exception;
-    int updateEquipmentClassInsItem(EquipmentClassInsItemModel equipmentClassInsItem) throws Exception;
+    List<EquipmentClassInsItemModel> getEquipmentDeteriorItems(EquipmentClassItemCriteria defaultParam) throws Exception;
+    int insertEquipmentDeteriorItem(EquipmentClassInsItemModel equipmentClassInsItem) throws Exception;
+    int updateEquipmentDeteriorItem(EquipmentClassInsItemModel equipmentClassInsItem) throws Exception;
+    int deleteEquipmentDeteriorItem(@Param("checkItemId") String checkItemId) throws Exception;
 
-    int deleteEquipmentClassInsItem(@Param("equipmentTypeCd") String equipmentTypeCd,
-                                     @Param("plantCd") String plantCd,
-                                     @Param("checkItemNo") String checkItemNo,
-                                     @Param("equipmentCheckTypeCd") String equipmentCheckTypeCd);
-
-    List<EquipmentClassInsItemModel> getEquipmentClassInfoItems(EquipmentClassItemCriteria defaultParam) throws Exception;
-
-    int insertEquipmentClassInfoItem(EquipmentClassInsItemModel equipmentClassInsItem) throws Exception;
-    int updateEquipmentClassInfoItem(EquipmentClassInsItemModel equipmentClassInsItem) throws Exception;
-    int deleteEquipmentClassInfoItem(@Param("equipmentTypeCd") String equipmentTypeCd,
-                                     @Param("plantCd") String plantCd,
-                                     @Param("checkItemNo") String checkItemNo,
-                                     @Param("equipmentCheckTypeCd") String equipmentCheckTypeCd,
-                                     @Param("checkMethodCd") String checkMethodCd);
-    int deleteEquipmentClassInfoItemAll(@Param("equipmentTypeCd") String equipmentTypeCd,
-						            @Param("plantCd") String plantCd);
 }
 

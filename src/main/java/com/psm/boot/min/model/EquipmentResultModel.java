@@ -15,9 +15,6 @@ public class EquipmentResultModel extends BaseModel {
     // 검사항목 명
     private String checkItemName;
 
-    // 검사방법 명
-    private String checkWayName;
-
     // 점검 결과
     private String checkResult;
 
@@ -25,12 +22,32 @@ public class EquipmentResultModel extends BaseModel {
     private String judgmentResultTypeCd;
     private String judgmentResultTypeName;
 
-    // 점검항목명
-    private String checkItemNm;
-    // 적합/부적합
-    private String checkCaution;
-    // 적합/부적합
+    // 판정기준
     private String decisionBasis;
+
+    // 점검시 안전사항
+    private String checkCaution;
+
+    // 검사방법
+    private String checkMethodCd;
+    private String checkMethodName;
+
+    // 경고 상한값
+    private Long gaugeWarnUcl;
+
+    // 부품명
+    private String checkItemPartName;
+
+    // 경고 하한값
+    private Long gaugeWarnLcl;
+
+    // 실행 상한값
+    private Long gaugeExecUcl;
+
+    // 실행 하한값
+    private Long gaugeExecLcl;
+
+
     private String mergeSet;
 
 
@@ -45,5 +62,7 @@ public class EquipmentResultModel extends BaseModel {
 
     // 개선툴팁
     private String ibmTooltip;
+
+    private int sortOrder;
 
 }

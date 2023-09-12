@@ -47,6 +47,32 @@ public class DailyResultModel extends BaseModel {
     private String cycle2;
     private String cycle3;
 
+    // 경고 상한값
+   	private float gaugeWarnUcl;
+
+   	// 경고 하한값
+   	private float gaugeWarnLcl;
+
+   	// 실행 상한값
+   	private float gaugeExecUcl;
+
+   	// 실행 하한값
+   	private float gaugeExecLcl;
+
+   	// 순번
+   	private String sortOrder;
+
+    // 개선번호(,구분자)
+    private String sopImprovementIds;
+
+    // 개선진행상태(,구분자)
+    private String ibmStepNames;
+
+    // 즉시조치, 요청 구분
+    private String ibmClassCds;
+
+    private String ibmTooltip;
+
     // 점검항목 id
     private String day1;
     private String day2;

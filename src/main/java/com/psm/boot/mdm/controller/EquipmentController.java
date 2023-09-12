@@ -84,12 +84,23 @@ public class EquipmentController {
 	 * @param EquipmentModel
 	 * @return
 	 */
-    @PutMapping(value="/equipment/resetitem")
+    @PutMapping(value="/equipment/resetitem/daily")
 	public ResponseEntity<EquipmentModel> resetEquipmentDailyItemByEquipmentCd(@RequestBody EquipmentModel model) throws Exception {
     	equipmentService.resetEquipmentDailyItemByEquipmentCd(model);
 		return ResponseEntity.ok(model);
 	}
-	
+
+	/**
+	 * 설비마스터 점검항목 초기화
+	 * @param EquipmentModel
+	 * @return
+	 */
+    @PutMapping(value="/equipment/resetitem/deterior")
+	public ResponseEntity<EquipmentModel> resetEquipmentDeteriorItemByEquipmentCd(@RequestBody EquipmentModel model) throws Exception {
+    	equipmentService.resetEquipmentDeteriorItemByEquipmentCd(model);
+		return ResponseEntity.ok(model);
+	}
+
 	/**
 	 * 설비마스터별 세부항목 목록
 	 * @param 

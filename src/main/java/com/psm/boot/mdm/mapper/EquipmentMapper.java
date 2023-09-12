@@ -21,7 +21,9 @@ public interface EquipmentMapper {
 	int insertEquipment(EquipmentModel model) throws Exception;
 	int updateEquipment(EquipmentModel model) throws Exception;
 	int deleteEquipmentDailyItemByEquipmentCd(@Param("equipmentCd") String equipmentCd) throws Exception;
+	int deleteEquipmentDeteriorItemByEquipmentCd(@Param("equipmentCd") String equipmentCd) throws Exception;
 	int insertEquipmentDailyItem(EquipmentModel model) throws Exception;
+	int insertEquipmentDeteriorItem(EquipmentModel model) throws Exception;
 
 	List<EquipmentSpecModel> getEquipmentSpecs(EquipmentCriteria defaultParam) throws Exception;
 	int insertEquipmentSpec(EquipmentSpecModel model) throws Exception;

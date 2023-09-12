@@ -15,6 +15,7 @@ public class EquipmentInspectionCriteria extends ParamModel {
 	private String year;
 	private String[] relatedLawList;
 	private String equipmentCd;
+	private String minEquipmentCheckId;
 	private String checkDate;
 	private String checkStatusCd;
 	private String equipmentCheckKindCd;
@@ -24,7 +25,6 @@ public class EquipmentInspectionCriteria extends ParamModel {
 	private String startSchYmd;
 	private String endSchYmd;
 	private String equipmentTypeCd;
-	private String minEquipmentCheckId;
 	private String month;
 
 	private String targetYn;
@@ -35,6 +35,7 @@ public class EquipmentInspectionCriteria extends ParamModel {
 	private String selfCycleCd;
 
 	private String workDeptCd;
+	private String imprFlag;
 	private String[] plantDts;
 
 }

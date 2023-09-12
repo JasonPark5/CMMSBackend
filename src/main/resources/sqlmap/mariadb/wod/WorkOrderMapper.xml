@@ -203,6 +203,12 @@
 				#{item}
 			   </foreach>
 			</if>
+			<if test='dailyCheckId != null and !"".equals(dailyCheckId)'>
+				and wwpm.daily_check_id = #{dailyCheckId}
+			</if>
+			<if test='minEquipmentCheckId != null and !"".equals(minEquipmentCheckId)'>
+				and wwpm.min_equipment_check_id = #{minEquipmentCheckId}
+			</if>
 			<if test='workDeptCd != null and !"".equals(workDeptCd)'>
 				and wwpm.work_dept_cd = #{workDeptCd}
 			</if>
@@ -273,7 +279,9 @@
 		    , wwpm.plan_start_dt as start
 		    , wwpm.plan_start_dt as end
 		    , wwpm.copy_flag
-		  from wod_work_plan_mst wwpm 
+		    , wwpm.daily_check_id
+		    , wwpm.min_equipment_check_id
+		  from wod_work_plan_mst wwpm
 		 inner join sys_code_mst plant 
 		    on wwpm.plant_cd = plant.code 
 		   and plant.code_grp_cd = 'PLANT_CD'
@@ -339,6 +347,8 @@
 		    , wwr.plan_end_time
 		    , wwr.mdm_sws_id
 		    , wwr.copy_flag
+		    , wwr.daily_check_id
+		    , wwr.min_equipment_check_id
 			-- [S]결재현황확인용 값
 			, appr.sys_approval_request_id
 			, appr.approval_type_cd
@@ -410,6 +420,8 @@
 		    , plan_end_dt
 		    , plan_end_time
 		    , mdm_sws_id
+		    , daily_check_id
+		    , min_equipment_check_id
 		    , reg_user_id
 		    , reg_dt
 		    , copy_flag
@@ -437,6 +449,8 @@
 		    , #{planEndDt}
 		    , #{planEndTime}
 		    , #{mdmSwsId}
+		    , #{dailyCheckId}
+		    , #{minEquipmentCheckId}
 		    , #{regUserId}
 		    , #{regDt}
 		    , 'N'

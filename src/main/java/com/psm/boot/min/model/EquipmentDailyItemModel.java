@@ -51,4 +51,13 @@ public class EquipmentDailyItemModel extends BaseModel {
     // 순번
     private int sortOrder;
 
+    // 검사방법
+    private String checkMethodCd;
+
+    // 판정기준
+    private String decisionBasis;
+
+    // 점검시 안전사항
+    private String checkCaution;
+
 }
