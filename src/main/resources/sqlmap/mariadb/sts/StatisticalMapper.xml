@@ -179,58 +179,58 @@
 
 	<select id="getEquipmentMttrMtbf" resultType="HashMap">
      /* StatisticalMapper.getEquipmentMttrMtbf */
-	 	select
-			AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_time ELSE 0 END) as mttr1
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_time ELSE 0 END) as mttr2
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_time ELSE 0 END) as mttr3
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN wwrb.breakdown_time ELSE 0 END) as mttr4
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN wwrb.breakdown_time ELSE 0 END) as mttr5
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN wwrb.breakdown_time ELSE 0 END) as mttr6
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN wwrb.breakdown_time ELSE 0 END) as mttr7
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN wwrb.breakdown_time ELSE 0 END) as mttr8
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN wwrb.breakdown_time ELSE 0 END) as mttr9
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN wwrb.breakdown_time ELSE 0 END) as mttr10
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_time ELSE 0 END) as mttr11
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_time ELSE 0 END) as mttr12
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf1
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf2
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf3
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf4
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf5
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf6
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf7
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf8
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf9
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf10
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf11
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_mttf ELSE 0 END) as mttf12
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_time ELSE 0 END)
-			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf1
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_time ELSE 0 END)
-			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf2
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_time ELSE 0 END)
-			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf3
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN wwrb.breakdown_time ELSE 0 END)
-			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf4
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN wwrb.breakdown_time ELSE 0 END)
-			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf5
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN wwrb.breakdown_time ELSE 0 END)
-			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf6
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN wwrb.breakdown_time ELSE 0 END)
-			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf7
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN wwrb.breakdown_time ELSE 0 END)
-			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf8
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN wwrb.breakdown_time ELSE 0 END)
-			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf9
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN wwrb.breakdown_time ELSE 0 END)
-			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf10
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_time ELSE 0 END)
-			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf11
-			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_time ELSE 0 END)
-			 + AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_mttf ELSE 0 END) as mtbf12
-	 from wod_work_result_breakdown wwrb
-  	 where wwrb.equipment_cd = #{equipmentCd}
-	 group by wwrb.equipment_cd
+	 select
+	 	  me.equipment_name
+		 ,CONCAT(ROUND(SUM(meb.breakdown_time) / COUNT(*), 1), '시간')  as mttr_str
+		 ,CONCAT(ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 1), '시간')  as mttf_str
+		 ,CONCAT(ROUND(SUM(meb.breakdown_time) / COUNT(*), 1) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 1), '시간') as mtbf_str
+		 ,CONCAT(ROUND(ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)), 3), '%') as availability_str
+		 ,CONCAT(ROUND(COUNT(*) / SUM(meb.breakdown_mttf), 3), '%') as fix_percent_str
+	 	 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3)  as mttr
+	 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)  as mttf
+	 	 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) as mtbf
+	 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)) as availability
+	 	 ,ROUND(COUNT(*) / SUM(meb.breakdown_mttf), 3) as fix_percent
+	 	 from mdm_equipment me
+	 	 inner join mdm_equipment_breakdown meb
+	 	  on meb.equipment_cd = me.equipment_cd
+		<where>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+				and me.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+		</where>
+	 	 group by me.equipment_cd
+	 </select>
+
+	<select id="getEquipmentMttrMtbfGraph" resultType="HashMap">
+     /* StatisticalMapper.getEquipmentMttrMtbfGraph */
+	   select
+	 	  me.equipment_name
+		 ,CONCAT(ROUND(SUM(meb.breakdown_time) / COUNT(*), 1), '시간')  as mttr_str
+		 ,CONCAT(ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 1), '시간')  as mttf_str
+		 ,CONCAT(ROUND(SUM(meb.breakdown_time) / COUNT(*), 1) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 1), '시간') as mtbf_str
+		 ,CONCAT(ROUND(ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)), 3), '%') as availability_str
+		 ,CONCAT(ROUND(COUNT(*) / SUM(meb.breakdown_mttf), 3), '%') as fix_percent_str
+	 	 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3)  as mttr
+	 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)  as mttf
+	 	 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) as mtbf
+	 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)) as availability
+	 	 ,ROUND(COUNT(*) / SUM(meb.breakdown_mttf), 3) as fix_percent
+	 	 from mdm_equipment me
+	 	 inner join mdm_equipment_breakdown meb
+	 	  on meb.equipment_cd = me.equipment_cd
+		<where>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+				and me.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+		</where>
+	 	 group by me.equipment_cd
 	 </select>
 
 	<select id="getPmYearGraph" resultType="HashMap">

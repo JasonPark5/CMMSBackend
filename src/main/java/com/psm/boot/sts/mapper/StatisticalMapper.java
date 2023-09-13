@@ -16,6 +16,7 @@ public interface StatisticalMapper {
     List<StatisticalModel> getMonthRepairCost(StatisticalCriteria defaultParam) throws Exception;
     List<StatisticalModel> getMonthBreakTime(StatisticalCriteria defaultParam) throws Exception;
     List<HashMap<String, Object>> getEquipmentMttrMtbf(StatisticalCriteria defaultParam) throws Exception;
+    List<HashMap<String, Object>> getEquipmentMttrMtbfGraph(StatisticalCriteria defaultParam) throws Exception;
     List<HashMap<String, Object>> getPmYearGraph(StatisticalCriteria defaultParam) throws Exception;
     List<HashMap<String, Object>> getPmMonthGraph(StatisticalCriteria defaultParam) throws Exception;
     List<HashMap<String, Object>> getPmDept(StatisticalCriteria defaultParam) throws Exception;

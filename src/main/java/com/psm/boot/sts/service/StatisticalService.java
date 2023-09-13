@@ -30,6 +30,9 @@ public class StatisticalService {
     public List<HashMap<String, Object>> getEquipmentMttrMtbf(StatisticalCriteria defaultParam) throws Exception {
         return statisticalMapper.getEquipmentMttrMtbf(defaultParam);
     }
+    public List<HashMap<String, Object>> getEquipmentMttrMtbfGraph(StatisticalCriteria defaultParam) throws Exception {
+        return statisticalMapper.getEquipmentMttrMtbfGraph(defaultParam);
+    }
     public List<HashMap<String, Object>> getPmYearGraph(StatisticalCriteria defaultParam) throws Exception {
         return statisticalMapper.getPmYearGraph(defaultParam);
     }

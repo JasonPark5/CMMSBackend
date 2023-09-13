@@ -69,6 +69,15 @@ public class StatisticalController {
 	public ResponseEntity<List<HashMap<String, Object>>> getEquipmentMttrMtbf(@ModelAttribute StatisticalCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(statisticalService.getEquipmentMttrMtbf(defaultParam));
 	}
+	/**
+	 * 설비별 MTBF 성과지표 그래프
+	 * @param
+	 * @return
+	 */
+    @GetMapping(value = "/wha/mttrmtbf/graph")
+	public ResponseEntity<List<HashMap<String, Object>>> getEquipmentMttrMtbfGraph(@ModelAttribute StatisticalCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(statisticalService.getEquipmentMttrMtbfGraph(defaultParam));
+	}
 
 	/**
 	 * PM 이행율 년도별 그래프
