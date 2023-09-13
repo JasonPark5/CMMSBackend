@@ -8,7 +8,6 @@
             , plant.code_name as plant_name
 		    , me.equipment_type_cd
             , eqt.equipment_type_name as equipment_type_name
-            , ranks.grade as equip_grade_cd
 		    , code1.code_name as equip_grade_name
 		    , me.equipment_cd
 		    , me.equipment_no
@@ -40,6 +39,8 @@
 			, me.recent_self_date
 		    , me.outsourcing_vendor
 		    , me.cost_center_cd
+		    , me.equip_grade_cd
+		    , me.mainten_vendor_cd
 		    , mcc.cost_center_no
 		    , mcc.cost_center_name
           FROM mdm_equipment me
@@ -121,7 +122,6 @@
             , plant.code_name as plant_name
 		    , me.equipment_type_cd
             , eqt.equipment_type_name as equipment_type_name
-            , ranks.grade as equip_grade_cd
 			, fn_GetCommCdNm('MDM_EQUIP_GRADE_CD',ranks.grade,#{lang}) as equip_grade_name
 			, me.equipment_cd
 		    , me.equipment_no
@@ -153,6 +153,8 @@
 		    , me.predictive_flag
 		    , me.cm_flag
 		    , me.oper_flag
+			, me.equip_grade_cd
+	  		, me.mainten_vendor_cd
 			, (select max(m.check_date) from min_equipment_check m
 				where m.equipment_cd = me.equipment_cd
 			  ) as recent_inspection_date
@@ -219,6 +221,8 @@
 		    , recent_inspection_date
 		    , outsourcing_vendor
 		    , cost_center_cd
+			, equip_grade_cd
+  			, mainten_vendor_cd
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -255,6 +259,8 @@
 		    , #{recentInspectionDate}
 		    , #{outsourcingVendor}
 		    , #{costCenterCd}
+		    , #{equipGradeCd}
+		    , #{maintenVendorCd}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -292,6 +298,8 @@
 		    , recent_inspection_date = #{recentInspectionDate}
 		    , outsourcing_vendor = #{outsourcingVendor}
 		    , cost_center_cd = #{costCenterCd}
+			, equip_grade_cd = #{equipGradeCd}
+    		, mainten_vendor_cd = #{maintenVendorCd}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where plant_cd = #{plantCd}
@@ -626,4 +634,127 @@
 		  from mdm_equipment_type_check_item_deter
 		 where equipment_type_cd=#{equipmentTypeCd}
 	</insert>
+	
+	<select id="getPrevBreakdownDate" resultType="com.psm.boot.mdm.model.EquipmentBreakdownModel">
+     /* EquipmentMapper.getPrevBreakdownDate */
+		select
+		   breakdown_end_dt
+		   , breakdown_end_time
+		   , concat(breakdown_end_dt, ' ', breakdown_end_time) as breakdown_end_dtm
+		 from mdm_equipment_breakdown
+		where equipment_cd = #{equipmentCd}
+		  and DATE_FORMAT(concat(breakdown_end_dt,' ',breakdown_end_time), '%Y-%m-%d %H:%m') <![CDATA[<]]> DATE_FORMAT(concat(#{breakdownStartDt},' ',#{breakdownStartTime}), '%Y-%m-%d %H:%m')
+		order by concat(breakdown_end_dt, ' ', breakdown_end_time) desc
+		limit 1
+	 </select>
+
+ 	<select id="getEquipmentBreakdowns" resultType="com.psm.boot.mdm.model.EquipmentBreakdownModel">
+		 /* EquipmentMapper.getEquipmentBreakdowns */
+		select
+			equipment_breakdown_id
+		   , equipment_cd
+		   , breakdown_flag
+		   , concat(breakdown_start_dt, ' ', breakdown_start_time) as breakdown_start_dtm
+		   , breakdown_start_dt
+		   , breakdown_start_time
+		   , concat(breakdown_end_dt, ' ', breakdown_end_time) as breakdown_end_dtm
+		   , breakdown_end_dt
+		   , breakdown_end_time
+		   , breakdown_time
+		   , breakdown_mttf
+		   , remark
+		   , break_remark
+		 from  mdm_equipment_breakdown
+		where equipment_cd = #{equipmentCd}
+		order by breakdown_end_dt desc
+	 </select>
+
+	 <select id="getEquipmentBreakdownCodes" resultType="com.psm.boot.mdm.model.EquipmentBreakdownCodeModel">
+		 /* EquipmentMapper.getEquipmentBreakdownCodes */
+		select
+			equipment_breakdown_id
+		   , breakdown_result_type_cd
+		   , result_type_cd
+		 from mdm_equipment_breakdown_code
+		where equipment_breakdown_id = #{equipmentBreakdownId}
+		  and breakdown_result_type_cd = #{breakdownResultTypeCd}
+	 </select>
+	<insert id="insertEquipmentBreakdown">
+	/* EquipmentMapper.insertEquipmentBreakdown */
+		 <selectKey keyProperty="equipmentBreakdownId" resultType="String" order="BEFORE">
+			 select seq_nextval('EQUIPMENT_BREAKDOWN_ID')
+		 </selectKey>
+		insert into mdm_equipment_breakdown
+		(
+		    equipment_breakdown_id
+		    , equipment_cd
+		    , breakdown_flag
+		    , breakdown_start_dt
+		    , breakdown_start_time
+		    , breakdown_end_dt
+		    , breakdown_end_time
+		    , breakdown_time
+		    , breakdown_mttf
+		    , remark
+		    , reg_user_id
+		    , reg_dt
+		    , break_remark
+		)
+		 values (
+		    #{equipmentBreakdownId}
+		    , #{equipmentCd}
+		    , #{breakdownFlag}
+		    , #{breakdownStartDt}
+		    , #{breakdownStartTime}
+		    , #{breakdownEndDt}
+		    , #{breakdownEndTime}
+		    , #{breakdownTime}
+		    , #{breakdownMttf}
+		    , #{remark}
+		    , #{regUserId}
+		    , #{regDt}
+		    , #{breakRemark}
+		)
+	</insert>
+	<update id="updateEquipmentBreakdown">
+	/* EquipmentMapper.updateEquipmentBreakdown */
+		update mdm_equipment_breakdown
+		   set breakdown_flag = #{breakdownFlag}
+			, breakdown_start_dt = #{breakdownStartDt}
+			, breakdown_start_time = #{breakdownStartTime}
+			, breakdown_end_dt = #{breakdownEndDt}
+			, breakdown_end_time = #{breakdownEndTime}
+			, breakdown_time = #{breakdownTime}
+			, breakdown_mttf = #{breakdownMttf}
+			, remark = #{remark}
+			, chg_user_id = #{chgUserId}
+			, chg_dt = #{chgDt}
+			, break_remark = #{breakRemark}
+		 where equipment_breakdown_id = #{equipmentBreakdownId}
+		   and equipment_cd = #{equipmentCd}
+	</update>
+	<delete id="deleteEquipmentBreakdown">
+	/* EquipmentMapper.deleteEquipmentBreakdown */
+		delete from mdm_equipment_breakdown
+		where equipment_breakdown_id = #{equipmentBreakdownId}
+	</delete>
+	<insert id="insertEquipmentBreakdownCode">
+		insert into mdm_equipment_breakdown_code
+		(
+		    equipment_breakdown_id
+		    , breakdown_result_type_cd
+		    , result_type_cd
+		)
+		 values (
+		    #{equipmentBreakdownId}
+		    , #{breakdownResultTypeCd}
+		    , #{resultTypeCd}
+		)
+	</insert>
+	<delete id="deleteEquipmentBreakdownCode">
+	/* EquipmentMapper.deleteEquipmentBreakdownCode */
+		delete from mdm_equipment_breakdown_code
+		where equipment_breakdown_id = #{equipmentBreakdownId}
+	</delete>
+	
 </mapper>

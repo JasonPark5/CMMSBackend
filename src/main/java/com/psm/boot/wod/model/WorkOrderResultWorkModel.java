@@ -4,6 +4,8 @@ import com.psm.boot.base.model.BaseModel;
 
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 public class WorkOrderResultWorkModel extends BaseModel {
 	// 작업결과번호
@@ -54,4 +56,13 @@ public class WorkOrderResultWorkModel extends BaseModel {
 	private int vendorWorkerCnt;
 	
 	private String[] workUsers;
+
+	private String materialNames;
+	private String vendorNames;
+	private String workpermitTypeNames;
+
+	private List<WorkOrderResultMaterialModel> materialList;
+	private List<WorkOrderResultMaterialModel> deleteMaterialList;
+	private List<WorkOrderResultServiceModel> serviceList;
+	private List<WorkOrderResultServiceModel> deleteServiceList;
 }

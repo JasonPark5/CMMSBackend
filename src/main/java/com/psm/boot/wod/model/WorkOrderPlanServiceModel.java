@@ -39,4 +39,9 @@ public class WorkOrderPlanServiceModel extends BaseModel {
 
 	// 합계
 	private int sumCost;
+
+	private String workOprTypeName;
+	private String workPlanWorkName;
+	private String sortOrder;
+	private String workDtsStr;
 }

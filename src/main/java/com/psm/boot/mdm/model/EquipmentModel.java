@@ -116,4 +116,6 @@ public class EquipmentModel extends BaseModel {
 	private String selfCycleName;
 
 	private String hazardousFlag;
+
+	private String maintenVendorCd;
 }

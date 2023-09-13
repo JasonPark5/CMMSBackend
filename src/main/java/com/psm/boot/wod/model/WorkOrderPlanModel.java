@@ -20,6 +20,7 @@ public class WorkOrderPlanModel extends BaseModel {
 
 	// 작업지시번호
 	private String workPlanId;
+	private String workResultId;
 	private String workOrderNo;
 
 	// 작업명
@@ -112,7 +113,16 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String dailyCheckId;
 	private String minEquipmentCheckId;
 
+	private String woRequestDt;
+	private String approvalDt;
+
+	private String workDepts;
+
 	private List<WorkOrderPlanEquipModel> equipList;
 
 	private List<WorkOrderPlanCostModel> costList;
+
+	private List<WorkOrderPlanWorkModel> workList;
+
+
 }

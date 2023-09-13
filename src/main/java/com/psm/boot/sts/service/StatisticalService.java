@@ -27,8 +27,8 @@ public class StatisticalService {
     public List<StatisticalModel> getMonthBreakTime(StatisticalCriteria defaultParam) throws Exception {
         return statisticalMapper.getMonthBreakTime(defaultParam);
     }
-    public List<HashMap<String, Object>> getMonthMttrMtbf(StatisticalCriteria defaultParam) throws Exception {
-        return statisticalMapper.getMonthMttrMtbf(defaultParam);
+    public List<HashMap<String, Object>> getEquipmentMttrMtbf(StatisticalCriteria defaultParam) throws Exception {
+        return statisticalMapper.getEquipmentMttrMtbf(defaultParam);
     }
     public List<HashMap<String, Object>> getPmYearGraph(StatisticalCriteria defaultParam) throws Exception {
         return statisticalMapper.getPmYearGraph(defaultParam);

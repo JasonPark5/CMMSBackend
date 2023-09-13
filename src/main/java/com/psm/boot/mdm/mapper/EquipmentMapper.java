@@ -2,16 +2,11 @@ package com.psm.boot.mdm.mapper;
 
 import java.util.List;
 
+import com.psm.boot.mdm.model.*;
 import org.apache.ibatis.annotations.Param;
 
 import com.psm.boot.base.database.annotation.DefaultConnMapper;
 import com.psm.boot.mdm.controller.EquipmentCriteria;
-import com.psm.boot.mdm.model.EquipmentLicenseModel;
-import com.psm.boot.mdm.model.EquipmentMaterialModel;
-import com.psm.boot.mdm.model.EquipmentModel;
-import com.psm.boot.mdm.model.EquipmentPsmModel;
-import com.psm.boot.mdm.model.EquipmentRankModel;
-import com.psm.boot.mdm.model.EquipmentSpecModel;
 
 @DefaultConnMapper
 public interface EquipmentMapper {
@@ -24,6 +19,15 @@ public interface EquipmentMapper {
 	int deleteEquipmentDeteriorItemByEquipmentCd(@Param("equipmentCd") String equipmentCd) throws Exception;
 	int insertEquipmentDailyItem(EquipmentModel model) throws Exception;
 	int insertEquipmentDeteriorItem(EquipmentModel model) throws Exception;
+
+	EquipmentBreakdownModel getPrevBreakdownDate(EquipmentCriteria defaultParam) throws Exception;
+	List<EquipmentBreakdownModel> getEquipmentBreakdowns(EquipmentCriteria defaultParam) throws Exception;
+	List<EquipmentBreakdownCodeModel> getEquipmentBreakdownCodes(@Param("equipmentBreakdownId") String equipmentBreakdownId, @Param("breakdownResultTypeCd") String breakdownResultTypeCd) throws Exception;
+	int insertEquipmentBreakdown(EquipmentBreakdownModel model) throws Exception;
+	int updateEquipmentBreakdown(EquipmentBreakdownModel model) throws Exception;
+	int deleteEquipmentBreakdown(EquipmentBreakdownModel model) throws Exception;
+	int deleteEquipmentBreakdownCode(EquipmentBreakdownModel model) throws Exception;
+	int insertEquipmentBreakdownCode(EquipmentBreakdownCodeModel model) throws Exception;
 
 	List<EquipmentSpecModel> getEquipmentSpecs(EquipmentCriteria defaultParam) throws Exception;
 	int insertEquipmentSpec(EquipmentSpecModel model) throws Exception;

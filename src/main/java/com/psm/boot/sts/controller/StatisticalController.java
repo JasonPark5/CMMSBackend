@@ -66,8 +66,8 @@ public class StatisticalController {
 	 * @return
 	 */
     @GetMapping(value = "/wha/mttrmtbf")
-	public ResponseEntity<List<HashMap<String, Object>>> getMonthMttrMtbf(@ModelAttribute StatisticalCriteria defaultParam) throws Exception {
-		return ResponseEntity.ok().body(statisticalService.getMonthMttrMtbf(defaultParam));
+	public ResponseEntity<List<HashMap<String, Object>>> getEquipmentMttrMtbf(@ModelAttribute StatisticalCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(statisticalService.getEquipmentMttrMtbf(defaultParam));
 	}
 
 	/**

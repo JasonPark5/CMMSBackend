@@ -29,7 +29,9 @@ public class EquipmentCriteria extends ParamModel {
 	private String discardFlag;
 	
 	private String lawEquipmentFlag;
-	
+
+	private String equipmentBreakdownId;
+
 
 	// 설비명
 	private String equipmentName;
@@ -42,5 +44,9 @@ public class EquipmentCriteria extends ParamModel {
 
 	private String hazardousFlag;
 	private String funcLocationCd;
+
+	private String userId;
+	private String breakdownStartDt;
+	private String breakdownStartTime;
 
 }

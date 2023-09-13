@@ -4,27 +4,27 @@
     <select id="getPmMsts" resultType="com.psm.boot.pm.model.PmMstModel">
         /* PmMstMapper.getPmMsts */
 		select
-		    pm.plant_cd
-		    , code1.code_name as plant_name
-		    , pm.pm_mst_id
-		    , pm.pm_mst_name
+			pm.plant_cd
+			, code1.code_name as plant_name
+			, pm.pm_mst_id
+			, pm.pm_mst_name
 			, pm.func_location_cd
 			, mfl.func_location_name
-		    , me.equipment_no
-		    , concat(me.equipment_no, ' / ',  me.equipment_name) as equipment_name
-		    , pm.work_dept_cd
-		    , workDept.dept_name as work_dept_name
+			, me.equipment_no
+			, concat(me.equipment_no, ' / ',  me.equipment_name) as equipment_name
+			, pm.work_dept_cd
+			, workDept.dept_name as work_dept_name
 			, pm.plan_user_id
-		    , planUser.user_name as plan_user_name
-		    , pm.pm_type_cd
-		    , code2.code_name as pm_type_name
-		    , pm.pm_cycle_term
-		    , pm.pm_cycle_unit_cd
-		    , CONCAT(pm.pm_cycle_term, code3.code_name)  as pm_cycle_unit_name
-		    , pm.pm_first_dt
+			, planUser.user_name as plan_user_name
+			, pm.pm_type_cd
+			, code2.code_name as pm_type_name
+			, pm.pm_cycle_term
+			, pm.pm_cycle_unit_cd
+			, CONCAT(pm.pm_cycle_term, code3.code_name)  as pm_cycle_unit_name
+			, pm.pm_first_dt
 			, wodPlan.plan_end_dt as pm_recent_dt
-		    , pm.use_flag
-		    , case when pm.use_flag = 'Y' then '사용' else '미사용' end as use_flag_name
+			, pm.use_flag
+			, case when pm.use_flag = 'Y' then '사용' else '미사용' end as use_flag_name
 			, case
 				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY)
 				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term * 7 DAY)
@@ -45,14 +45,14 @@
 				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term MONTH), INTERVAL - pm.pm_base_date DAY)
 				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term YEAR), INTERVAL - pm.pm_base_date DAY)
 			end as pm_order_date
-		    , pm.remark
-		    , pm.plan_period
+			, pm.remark
+			, pm.plan_period
 			, pm.pm_base_date
-	  		, pm.permit_flag
-		    , pm.pre_work_plan_id
-		    , pm.cost_center_cd
-		    , ccc.cost_center_no
-		    , ccc.cost_center_name
+			, pm.permit_flag
+			, pm.pre_work_plan_id
+			, pm.cost_center_cd
+			, ccc.cost_center_no
+			, ccc.cost_center_name
 		  from pm_mst pm
 		 left outer join(
 				select max(wwpm.plan_end_dt) as plan_end_dt
@@ -100,7 +100,9 @@
 			, pm.plan_period
 			, pm.pm_base_date
 			, pm.permit_flag
+			, pm.produce_flag
 			, pm.remark
+			, wodPlan.plan_end_dt as pm_recent_dt
 			, case
 				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY)
 				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term * 7 DAY)
@@ -153,6 +155,7 @@
 		    , plan_period
 		    , pm_base_date
 		    , permit_flag
+		    , produce_flag
 		    , remark
 		    , reg_user_id
 		    , reg_dt
@@ -174,6 +177,7 @@
 		    , #{planPeriod}
 		    , #{pmBaseDate}
 		    , #{permitFlag}
+		    , #{produceFlag}
 		    , #{remark}
 		    , #{regUserId}
 		    , #{regDt}
@@ -197,6 +201,7 @@
 		    , plan_period = #{planPeriod}
 		    , pm_base_date = #{pmBaseDate}
 		    , permit_flag = #{permitFlag}
+		    , produce_flag = #{produceFlag}
 		    , remark = #{remark}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}

@@ -3,25 +3,14 @@ package com.psm.boot.wod.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.psm.boot.wod.model.*;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.mapper.WorkOrderResultMapper;
-import com.psm.boot.wod.model.WorkOrderResultBreakdownCodeModel;
-import com.psm.boot.wod.model.WorkOrderResultBreakdownModel;
-import com.psm.boot.wod.model.WorkOrderResultCostModel;
-import com.psm.boot.wod.model.WorkOrderResultEquipModel;
-import com.psm.boot.wod.model.WorkOrderResultInnerWorkerDailyModel;
-import com.psm.boot.wod.model.WorkOrderResultInnerWorkerModel;
-import com.psm.boot.wod.model.WorkOrderResultInoutModel;
-import com.psm.boot.wod.model.WorkOrderResultMaintanenceCostModel;
-import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
-import com.psm.boot.wod.model.WorkOrderResultModel;
-import com.psm.boot.wod.model.WorkOrderResultServiceModel;
-import com.psm.boot.wod.model.WorkOrderResultWorkDailyModel;
-import com.psm.boot.wod.model.WorkOrderResultWorkModel;
 
 @Service
 public class WorkOrderResultService {
@@ -74,10 +63,13 @@ public class WorkOrderResultService {
     	}
     	String[] sArrays = (String[]) mList.toArray(new String[mList.size()]);
     	model.setWorkUsers(sArrays);
+
+		model.setMaterialList(workOrderMapper.getWorkOrderResultMaterials(defaultParam));
+		model.setServiceList(workOrderMapper.getWorkOrderResultServices(defaultParam));
     	return model;
     }
 	@Transactional
-	public int insertWorkOrderResultWork(WorkOrderResultWorkModel model) throws Exception {
+	public String insertWorkOrderResultWork(WorkOrderResultWorkModel model) throws Exception {
 		model.setWorkStartDt(model.getWorkDts()[0]);
 		model.setWorkEndDt(model.getWorkDts()[1]);
 		int result = workOrderMapper.insertWorkOrderResultWork(model);
@@ -93,10 +85,11 @@ public class WorkOrderResultService {
 				}
 			}
 		}
-		return result;
+		this.subSave(model);
+		return model.getWorkResultWorkId();
 	}
 	@Transactional
-	public int updateWorkOrderResultWork(WorkOrderResultWorkModel model) throws Exception {
+	public String updateWorkOrderResultWork(WorkOrderResultWorkModel model) throws Exception {
 		model.setWorkStartDt(model.getWorkDts()[0]);
 		model.setWorkEndDt(model.getWorkDts()[1]);
 		int result =workOrderMapper.updateWorkOrderResultWork(model);
@@ -113,7 +106,40 @@ public class WorkOrderResultService {
 				}
 			}
 		}
-		return result;
+		this.subSave(model);
+		return model.getWorkResultWorkId();
+	}
+	public void subSave(WorkOrderResultWorkModel model) throws Exception {
+		if (CollectionUtils.isNotEmpty(model.getMaterialList())) {
+			for (WorkOrderResultMaterialModel materialModel : model.getMaterialList()) {
+				if ("C".equals(materialModel.getEditFlag())) {
+					materialModel.setWorkResultWorkId(model.getWorkResultWorkId());
+					workOrderMapper.insertWorkOrderResultMaterial(materialModel);
+				} else if ("U".equals(materialModel.getEditFlag())) {
+					workOrderMapper.updateWorkOrderResultMaterial(materialModel);
+				}
+			}
+		}
+		if (CollectionUtils.isNotEmpty(model.getDeleteMaterialList())) {
+			for (WorkOrderResultMaterialModel materialModel : model.getMaterialList()) {
+				workOrderMapper.deleteWorkOrderResultMaterial(materialModel);
+			}
+		}
+		if (CollectionUtils.isNotEmpty(model.getServiceList())) {
+			for (WorkOrderResultServiceModel serviceModel : model.getServiceList()) {
+				if ("C".equals(serviceModel.getEditFlag())) {
+					serviceModel.setWorkResultWorkId(model.getWorkResultWorkId());
+					workOrderMapper.insertWorkOrderResultService(serviceModel);
+				} else if ("U".equals(serviceModel.getEditFlag())) {
+					workOrderMapper.updateWorkOrderResultService(serviceModel);
+				}
+			}
+		}
+		if (CollectionUtils.isNotEmpty(model.getDeleteServiceList())) {
+			for (WorkOrderResultServiceModel serviceModel : model.getDeleteServiceList()) {
+				workOrderMapper.deleteWorkOrderResultService(serviceModel);
+			}
+		}
 	}
 	@Transactional
 	public int deleteWorkOrderResultWork(String workResultWorkId) throws Exception {
@@ -330,4 +356,10 @@ public class WorkOrderResultService {
     public List<WorkOrderResultMaintanenceCostModel> getWorkOrderResultMaintanenceCosts(WorkOrderCriteria defaultParam) throws Exception {
 		return workOrderMapper.getWorkOrderResultMaintanenceCosts(defaultParam);
     }
+	public WorkOrderResultWorkSubModel getWorkOrderResultAllSubs(WorkOrderCriteria defaultParam) throws Exception {
+		WorkOrderResultWorkSubModel subModel = new WorkOrderResultWorkSubModel();
+		subModel.setMaterialList(workOrderMapper.getWorkOrderResultAllMaterials(defaultParam));
+		subModel.setServiceList(workOrderMapper.getWorkOrderResultAllServices(defaultParam));
+		return subModel;
+	}
 }

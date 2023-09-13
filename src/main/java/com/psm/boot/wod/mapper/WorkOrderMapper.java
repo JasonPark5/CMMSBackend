@@ -51,11 +51,13 @@ public interface WorkOrderMapper {
 	int deleteWorkOrderPlanInnerWork(WorkOrderPlanWorkModel model) throws Exception;
 
 	List<WorkOrderPlanMaterialModel> getWorkOrderPlanMaterials(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderPlanMaterialModel> getWorkOrderPlanAllMaterials(WorkOrderCriteria defaultParam) throws Exception;
 	int insertWorkOrderPlanMaterial(WorkOrderPlanMaterialModel model) throws Exception;
 	int updateWorkOrderPlanMaterial(WorkOrderPlanMaterialModel model) throws Exception;
 	int deleteWorkOrderPlanMaterial(WorkOrderPlanMaterialModel model) throws Exception;
 
 	List<WorkOrderPlanServiceModel> getWorkOrderPlanServices(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderPlanServiceModel> getWorkOrderPlanAllServices(WorkOrderCriteria defaultParam) throws Exception;
 	int insertWorkOrderPlanService(WorkOrderPlanServiceModel model) throws Exception;
 	int updateWorkOrderPlanService(WorkOrderPlanServiceModel model) throws Exception;
 	int deleteWorkOrderPlanService(WorkOrderPlanServiceModel model) throws Exception;

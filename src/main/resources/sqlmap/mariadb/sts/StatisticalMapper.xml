@@ -177,8 +177,8 @@
 		order by me.equipment_no
 	 </select>
 
-	<select id="getMonthMttrMtbf" resultType="HashMap">
-     /* StatisticalMapper.getMonthMttrMtbf */
+	<select id="getEquipmentMttrMtbf" resultType="HashMap">
+     /* StatisticalMapper.getEquipmentMttrMtbf */
 	 	select
 			AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_time ELSE 0 END) as mttr1
 			, AVG(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_time ELSE 0 END) as mttr2

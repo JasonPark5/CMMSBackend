@@ -4,6 +4,8 @@ import com.psm.boot.base.model.BaseModel;
 
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 public class WorkOrderPlanWorkModel extends BaseModel {
 	// 정비오더 일련번호
@@ -48,11 +50,21 @@ public class WorkOrderPlanWorkModel extends BaseModel {
 	private String vendorName;
 
 	private String workHolidayFlag;
-	
+
+	private String materialNames;
+	private String vendorNames;
+	private String workpermitTypeNames;
+
 	
 
 	// 협력업체 작업인원
 	private int vendorWorkerCnt;
 	
 	private String[] workUsers;
+
+	private List<WorkOrderPlanMaterialModel> materialList;
+	private List<WorkOrderPlanMaterialModel> deleteMaterialList;
+	private List<WorkOrderPlanServiceModel> serviceList;
+	private List<WorkOrderPlanServiceModel> deleteServiceList;
+
 }

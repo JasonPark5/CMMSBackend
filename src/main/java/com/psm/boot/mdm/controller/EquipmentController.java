@@ -2,6 +2,9 @@ package com.psm.boot.mdm.controller;
 
 import java.util.List;
 
+import com.psm.boot.mdm.model.*;
+import com.psm.boot.wod.controller.WorkOrderCriteria;
+import com.psm.boot.wod.model.WorkOrderResultBreakdownModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,12 +17,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.psm.boot.mdm.model.EquipmentLicenseModel;
-import com.psm.boot.mdm.model.EquipmentMaterialModel;
-import com.psm.boot.mdm.model.EquipmentModel;
-import com.psm.boot.mdm.model.EquipmentPsmModel;
-import com.psm.boot.mdm.model.EquipmentRankModel;
-import com.psm.boot.mdm.model.EquipmentSpecModel;
 import com.psm.boot.mdm.service.EquipmentService;
 
 @RestController
@@ -210,4 +207,36 @@ public class EquipmentController {
 	public ResponseEntity<String> getQrUrl() throws Exception {
 		return ResponseEntity.ok().body(equipmentService.getQrUrl());
 	}
+	/**
+	 * 설비별 고장정보
+	 * @param
+	 * @return
+	 */
+    @GetMapping(value = "/equipment/breakdown")
+	public ResponseEntity<List<EquipmentBreakdownModel>> getEquipmentBreakdowns(@ModelAttribute EquipmentCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(equipmentService.getEquipmentBreakdowns(defaultParam));
+	}
+    @GetMapping(value = "/equipment/breakdown/prev")
+	public ResponseEntity<EquipmentBreakdownModel> getPrevBreakdownDate(@ModelAttribute EquipmentCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(equipmentService.getPrevBreakdownDate(defaultParam));
+	}
+	/**
+	 * 설비별 고장정보 저장
+	 * @param
+	 * @return
+	 */
+	@PutMapping(value="/equipment/breakdown")
+	public ResponseEntity<Integer> saveEquipmentBreakdown(@RequestBody List<EquipmentBreakdownModel> model) throws Exception {
+		return ResponseEntity.ok(equipmentService.saveEquipmentBreakdown(model));
+	}
+	/**
+	 * 설비마스터별 자재 삭제
+	 * @param EquipmentBreakdownModel
+	 * @return
+	 */
+	@DeleteMapping(value="/equipment/breakdown")
+	public ResponseEntity<Integer> deleteEquipmentBreakdown(@RequestBody List<EquipmentBreakdownModel> model) throws Exception {
+		return ResponseEntity.ok(equipmentService.deleteEquipmentBreakdown(model));
+	}
+
 }

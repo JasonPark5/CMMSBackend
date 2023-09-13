@@ -55,11 +55,13 @@ public interface WorkOrderResultMapper {
 	int deleteWorkOrderResultInnerWork(WorkOrderResultWorkModel model) throws Exception;
 
 	List<WorkOrderResultMaterialModel> getWorkOrderResultMaterials(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderResultMaterialModel> getWorkOrderResultAllMaterials(WorkOrderCriteria defaultParam) throws Exception;
 	int insertWorkOrderResultMaterial(WorkOrderResultMaterialModel model) throws Exception;
 	int updateWorkOrderResultMaterial(WorkOrderResultMaterialModel model) throws Exception;
 	int deleteWorkOrderResultMaterial(WorkOrderResultMaterialModel model) throws Exception;
 
 	List<WorkOrderResultServiceModel> getWorkOrderResultServices(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderResultServiceModel> getWorkOrderResultAllServices(WorkOrderCriteria defaultParam) throws Exception;
 	int insertWorkOrderResultService(WorkOrderResultServiceModel model) throws Exception;
 	int updateWorkOrderResultService(WorkOrderResultServiceModel model) throws Exception;
 	int deleteWorkOrderResultService(WorkOrderResultServiceModel model) throws Exception;

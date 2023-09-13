@@ -2,6 +2,7 @@ package com.psm.boot.wod.controller;
 
 import java.util.List;
 
+import com.psm.boot.wod.model.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,16 +15,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.psm.boot.wod.model.WorkOrderResultBreakdownModel;
-import com.psm.boot.wod.model.WorkOrderResultCostModel;
-import com.psm.boot.wod.model.WorkOrderResultEquipModel;
-import com.psm.boot.wod.model.WorkOrderResultInoutModel;
-import com.psm.boot.wod.model.WorkOrderResultMaintanenceCostModel;
-import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
-import com.psm.boot.wod.model.WorkOrderResultModel;
-import com.psm.boot.wod.model.WorkOrderResultServiceModel;
-import com.psm.boot.wod.model.WorkOrderResultWorkDailyModel;
-import com.psm.boot.wod.model.WorkOrderResultWorkModel;
 import com.psm.boot.wod.service.WorkOrderResultService;
 
 @RestController
@@ -110,16 +101,26 @@ public class WorkOrderResultController {
 	 * @return
 	 */
 	@PostMapping(value="/result/work")
-	public ResponseEntity<Integer> insertWorkOrderResultWork(@RequestBody WorkOrderResultWorkModel model) throws Exception {
+	public ResponseEntity<String> insertWorkOrderResultWork(@RequestBody WorkOrderResultWorkModel model) throws Exception {
 		return ResponseEntity.ok(workOrderService.insertWorkOrderResultWork(model));
 	}
 	@PutMapping(value="/result/work")
-	public ResponseEntity<Integer> updateWorkOrderResultWork(@RequestBody WorkOrderResultWorkModel model) throws Exception {
+	public ResponseEntity<String> updateWorkOrderResultWork(@RequestBody WorkOrderResultWorkModel model) throws Exception {
 		return ResponseEntity.ok(workOrderService.updateWorkOrderResultWork(model));
 	}
 	@DeleteMapping(value="/result/work/{workPlanWorkId}")
 	public ResponseEntity<Integer> deleteWorkOrderResultWork(@PathVariable String workPlanWorkId) throws Exception {
 		return ResponseEntity.ok(workOrderService.deleteWorkOrderResultWork(workPlanWorkId));
+	}
+
+	/**
+	 * 작업계획 서비스
+	 * @param
+	 * @return
+	 */
+    @GetMapping(value = "/result/allsubs")
+	public ResponseEntity<WorkOrderResultWorkSubModel> getWorkOrderResultAllSubs(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultAllSubs(defaultParam));
 	}
 
 	/**
@@ -247,4 +248,5 @@ public class WorkOrderResultController {
 	public ResponseEntity<List<WorkOrderResultMaintanenceCostModel>> getWorkOrderResultMaintanenceCosts(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultMaintanenceCosts(defaultParam));
 	}
+
 }

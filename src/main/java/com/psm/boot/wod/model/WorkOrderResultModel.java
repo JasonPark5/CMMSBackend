@@ -102,5 +102,7 @@ public class WorkOrderResultModel extends BaseModel {
 	private String planUserId;
 	private String planUserName;
 
+	private String workDepts;
+
 	private List<WorkOrderResultCostModel> costList;
 }

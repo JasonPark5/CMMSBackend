@@ -75,6 +75,10 @@ public class PmMstModel extends BaseModel {
 
 		private String pmOrderDate;
 
+		private String produceFlag;
+		private String produceFlagName;
+		private String pmRecentDt;
+
 		private List<PmMstWorkModel> workList;
 		private List<PmMstWorkModel> deleteWorkList;
 }

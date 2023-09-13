@@ -28,4 +28,9 @@ public class WorkOrderPlanMaterialModel extends BaseModel {
 
 	// 소계
 	private int priceCost;
+
+	private String workOprTypeName;
+	private String workPlanWorkName;
+	private String sortOrder;
+	private String workDtsStr;
 }

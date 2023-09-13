@@ -4,6 +4,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.psm.boot.common.model.UploadModel;
+import com.psm.boot.common.service.UploadService;
+import com.psm.boot.mdm.model.*;
+import com.psm.boot.wod.model.WorkOrderResultBreakdownCodeModel;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -13,13 +18,6 @@ import com.psm.boot.mdm.controller.EquipmentCriteria;
 import com.psm.boot.mdm.mapper.EquipmentBomMapper;
 import com.psm.boot.mdm.mapper.EquipmentMapper;
 import com.psm.boot.mdm.mapper.ProcessMapper;
-import com.psm.boot.mdm.model.EquipmentBomModel;
-import com.psm.boot.mdm.model.EquipmentLicenseModel;
-import com.psm.boot.mdm.model.EquipmentMaterialModel;
-import com.psm.boot.mdm.model.EquipmentModel;
-import com.psm.boot.mdm.model.EquipmentPsmModel;
-import com.psm.boot.mdm.model.EquipmentRankModel;
-import com.psm.boot.mdm.model.EquipmentSpecModel;
 
 @Service
 public class EquipmentService {
@@ -31,6 +29,8 @@ public class EquipmentService {
 	private EquipmentBomMapper equipmentBomMapper;
 	@Value("${frontendmobile.url}")
 	private String frontEndMobileUrl;
+	@Autowired
+	private UploadService uploadService;
 
     public List<EquipmentModel> getEquipments(EquipmentCriteria defaultParam) throws Exception {
 		return equipmentMapper.getEquipments(defaultParam);
@@ -175,5 +175,67 @@ public class EquipmentService {
 		_itemmodel.setEquipmentTypeCd(model.getEquipmentTypeCd());
 		_itemmodel.setRegUserId(model.getRegUserId());
 		equipmentMapper.insertEquipmentDeteriorItem(_itemmodel);
+	}
+	public EquipmentBreakdownModel getPrevBreakdownDate(EquipmentCriteria defaultParam) throws Exception {
+		return equipmentMapper.getPrevBreakdownDate(defaultParam);
+	}
+
+	// 작업결과 고장정보
+	public List<EquipmentBreakdownModel> getEquipmentBreakdowns(EquipmentCriteria defaultParam) throws Exception {
+		List<EquipmentBreakdownModel> models = equipmentMapper.getEquipmentBreakdowns(defaultParam);
+
+		if (CollectionUtils.isNotEmpty(models)) {
+			for (EquipmentBreakdownModel model: models) {
+				defaultParam.setEquipmentBreakdownId(model.getEquipmentBreakdownId());
+				model.setActionList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "ACTION"));
+				model.setCauseList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "CAUSE"));
+				model.setPhenomenonList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "PHENOMENON"));
+				model.setActions(new String[] {});
+				model.setCauses(new String[] {});
+				model.setPhenomenons(new String[] {});
+			}
+		}
+		return models;
+	 }
+
+	@Transactional
+	public int saveEquipmentBreakdown(List<EquipmentBreakdownModel> models) throws Exception {
+		if (CollectionUtils.isNotEmpty(models)) {
+			for (EquipmentBreakdownModel model : models) {
+				if ("C".equals(model.getEditFlag())) {
+					String tempKey = model.getEquipmentBreakdownId();
+					equipmentMapper.insertEquipmentBreakdown(model);
+					String key = model.getEquipmentBreakdownId();
+					uploadService.updateTaskKeyForTable(new UploadModel("EQUIPMENT_RESULT_FILE", key, tempKey));
+				} else {
+					equipmentMapper.updateEquipmentBreakdown(model);
+				}
+				equipmentMapper.deleteEquipmentBreakdownCode(model);
+				for(EquipmentBreakdownCodeModel dom: model.getActionList()) {
+					dom.setEquipmentBreakdownId(model.getEquipmentBreakdownId());
+					equipmentMapper.insertEquipmentBreakdownCode(dom);
+				}
+				for(EquipmentBreakdownCodeModel dom: model.getCauseList()) {
+					dom.setEquipmentBreakdownId(model.getEquipmentBreakdownId());
+					equipmentMapper.insertEquipmentBreakdownCode(dom);
+				}
+				for(EquipmentBreakdownCodeModel dom: model.getPhenomenonList()) {
+					dom.setEquipmentBreakdownId(model.getEquipmentBreakdownId());
+					equipmentMapper.insertEquipmentBreakdownCode(dom);
+				}
+			}
+		}
+		return 1;
+	}
+
+	@Transactional
+	public int deleteEquipmentBreakdown(List<EquipmentBreakdownModel> models) throws Exception {
+		if (CollectionUtils.isNotEmpty(models)) {
+			for (EquipmentBreakdownModel model : models) {
+				equipmentMapper.deleteEquipmentBreakdown(model);
+				equipmentMapper.deleteEquipmentBreakdownCode(model);
+			}
+		}
+		return 1;
 	}
 }

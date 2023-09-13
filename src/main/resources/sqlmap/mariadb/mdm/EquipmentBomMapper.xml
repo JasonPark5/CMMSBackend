@@ -32,10 +32,12 @@
         </if>
         <if test='equipmentBomTypeCd != null and !"".equals(equipmentBomTypeCd)'>
           and meb.equipment_bom_type_cd = #{equipmentBomTypeCd}
-            and meb.equipment_cd in 
-           <foreach collection="equipmentCds" item="item" index="index" open="(" close=")" separator=",">
-		    #{item}
-		   </foreach>
+			<if test='equipmentCds != null and equipmentCds.length > 0'>
+				and meb.equipment_cd in
+			   <foreach collection="equipmentCds" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
         </if>
          order by meb.sort_order
     </select>

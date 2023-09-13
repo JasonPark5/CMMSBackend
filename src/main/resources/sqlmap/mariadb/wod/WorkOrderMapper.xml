@@ -112,7 +112,7 @@
         <if test='mainFlag != null and "Y".equals(mainFlag)'>
         	and tt.work_dt = DATE_FORMAT(NOW(), '%Y-%m-%d')
         </if>
-		 order by wwpm.plant_cd, wwpm.work_plan_id desc, wwpw.work_result_work_id, tt.work_dt
+		 order by tt.work_dt desc, wwpm.plant_cd, wwpm.work_plan_id desc, wwpw.work_result_work_id
     </select>
     
     <select id="getWorkOrderPlanByRequest" resultType="com.psm.boot.wod.model.WorkOrderPlanModel">
@@ -151,6 +151,7 @@
 		    , wwpm.plan_user_id
 		    , mu2.user_name as plan_user_name
 		    , wwpm.wo_request_id
+		    , wwrm.work_result_id
 		    , wwpm.req_dept_cd
 		    , md1.dept_name as req_dept_name
 		    , wwpm.req_user_id
@@ -172,12 +173,28 @@
 		    , wwpm.mdm_sws_id
 		    , wwpm.copy_flag
 			, wwpm.pm_mst_id
-		  from wod_work_plan_mst wwpm 
+			, wwpm.work_depts
+			, wwr.wo_request_dt
+			, DATE_FORMAT(appr.approval_dt, '%Y-%m-%d') as approval_dt
+		  from wod_work_plan_mst wwpm
+		-- [S]결재현황확인용 join
+		left outer join (
+			select
+				max(sal.approval_dt) as approval_dt
+				,sac.approval_conn_id
+			from sys_approval_line sal inner join sys_approval_connect sac
+			on sac.sys_approval_request_id = sal.sys_approval_request_id
+			and sac.approval_type_cd = 'APTC000005'
+			group by sac.approval_conn_id
+		 ) appr
+		on wwpm.work_plan_id = appr.approval_conn_id
 		 inner join sys_code_mst plant 
 		    on wwpm.plant_cd = plant.code 
 		   and plant.code_grp_cd = 'PLANT_CD'
 		 left outer join wod_work_result_mst wwrm 
 		 	on wwpm.work_plan_id  = wwrm.work_plan_id
+		 left outer join wod_work_request wwr
+	 		on wwr.wo_request_id  = wwpm.wo_request_id
 		 left outer join mdm_func_location mfl 
 		    on wwpm.func_location_cd = mfl.func_location_cd
 		 left outer join mdm_equipment me 
@@ -348,6 +365,7 @@
 		    , wwr.mdm_sws_id
 		    , wwr.copy_flag
 		    , wwr.daily_check_id
+			, wwr.work_depts
 		    , wwr.min_equipment_check_id
 			-- [S]결재현황확인용 값
 			, appr.sys_approval_request_id
@@ -422,6 +440,7 @@
 		    , mdm_sws_id
 		    , daily_check_id
 		    , min_equipment_check_id
+			, work_depts
 		    , reg_user_id
 		    , reg_dt
 		    , copy_flag
@@ -451,6 +470,7 @@
 		    , #{mdmSwsId}
 		    , #{dailyCheckId}
 		    , #{minEquipmentCheckId}
+		    , #{workDepts}
 		    , #{regUserId}
 		    , #{regDt}
 		    , 'N'
@@ -478,6 +498,7 @@
 		    , plan_end_dt = #{planEndDt}
 		    , plan_end_time = #{planEndTime}
 		    , mdm_sws_id = #{mdmSwsId}
+		    , work_depts = #{workDepts}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where work_plan_id = #{workPlanId}
@@ -595,15 +616,30 @@
 		    , wwpw.sop_work_permit_id
 		    , wwpw.work_risk_factors
 		    , wwpw.work_dept_cd
+			, md.dept_name as work_dept_name
 		    , wwpw.vendor_cd
 		    , mv.vendor_name 
+		    , wwpw.work_holiday_flag
 		    , wwpw.vendor_worker_cnt
+			, fn_GetSplitName('SOP_WORK_TYPE_CD', wwpw.workpermit_types) as workpermit_type_names
+			, (select group_concat(mm.material_name)
+				from wod_work_plan_material wwpm
+				inner join mdm_material mm
+				 on wwpm.material_cd = mm.material_cd
+				where wwpm.work_plan_work_id = wwpw.work_plan_work_id) as material_names
+			, (select group_concat(mv.vendor_name)
+				from wod_work_plan_service wwps
+				inner join mdm_vendor mv
+				 on mv.vendor_cd = wwps.vendor_cd
+				where wwps.work_plan_work_id = wwpw.work_plan_work_id) as vendor_names
 		  from wod_work_plan_work wwpw
 		 inner join sys_code_mst scm
 		    on wwpw.work_opr_type_cd = scm.code
 		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
 		  left outer join mdm_vendor mv 
 		    on wwpw.vendor_cd = mv.vendor_cd
+		  left outer join mdm_dept md
+	    	on wwpw.work_dept_cd = md.dept_cd
 		 where wwpw.work_plan_id = #{workPlanId}
 		 order by wwpw.work_plan_work_id
     </select>
@@ -751,9 +787,50 @@
 		  from wod_work_plan_material wwpm
 		 inner join mdm_material mm
 		    on wwpm.material_cd = mm.material_cd
-		 where wwpm.work_plan_id = #{workPlanId}
-		   and wwpm.work_plan_work_id = #{workPlanWorkId}
+		<where>
+			<if test='workPlanId != null and !"".equals(workPlanId)'>
+				and wwpm.work_plan_id = #{workPlanId}
+		   </if>
+			<if test='workPlanWorkId != null and !"".equals(workPlanWorkId)'>
+				and wwpm.work_plan_work_id = #{workPlanWorkId}
+		   </if>
+		</where>
 		 order by wwpm.reg_dt asc
+    </select>
+
+    <select id="getWorkOrderPlanAllMaterials" resultType="com.psm.boot.wod.model.WorkOrderPlanMaterialModel">
+        /* WorkOrderMapper.getWorkOrderPlanAllMaterials */
+		select
+		    wwpm.work_plan_id
+		    , wwpm.work_plan_work_id
+		    , wwpm.material_cd
+		    , mm.material_no
+		    , mm.material_name
+		    , wwpm.material_desc
+		    , wwpm.unit_price
+		    , wwpm.unit_ea
+		    , wwpm.price_cost
+		    , wwpw.sort_order
+			, wwpw.work_plan_work_name
+			, scm.code_name as work_opr_type_name
+			, case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
+		  from wod_work_plan_material wwpm
+		 inner join mdm_material mm
+		    on wwpm.material_cd = mm.material_cd
+		inner join wod_work_plan_work wwpw
+	    	on wwpw.work_plan_work_id = wwpm.work_plan_work_id
+		 inner join sys_code_mst scm
+			on wwpw.work_opr_type_cd = scm.code
+		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		<where>
+			<if test='workPlanId != null and !"".equals(workPlanId)'>
+				and wwpm.work_plan_id = #{workPlanId}
+		   </if>
+			<if test='workPlanWorkId != null and !"".equals(workPlanWorkId)'>
+				and wwpm.work_plan_work_id = #{workPlanWorkId}
+		   </if>
+		</where>
+		 order by wwpw.sort_order, wwpw.work_start_dt
     </select>
 	<insert id="insertWorkOrderPlanMaterial">
 		/* WorkOrderMapper.insertWorkOrderPlanMaterial */
@@ -821,9 +898,54 @@
 		  from wod_work_plan_service wwps
 		 inner join mdm_vendor mv
 		    on wwps.vendor_cd = mv.vendor_cd
-		 where wwps.work_plan_id = #{workPlanId}
-		   and wwps.work_plan_work_id = #{workPlanWorkId}
+		<where>
+			<if test='workPlanId != null and !"".equals(workPlanId)'>
+				and wwps.work_plan_id = #{workPlanId}
+		   </if>
+			<if test='workPlanWorkId != null and !"".equals(workPlanWorkId)'>
+				and wwps.work_plan_work_id = #{workPlanWorkId}
+		   </if>
+		</where>
 		 order by wwps.reg_dt asc
+    </select>
+
+    <select id="getWorkOrderPlanAllServices" resultType="com.psm.boot.wod.model.WorkOrderPlanServiceModel">
+        /* WorkOrderMapper.getWorkOrderPlanAllServices */
+		select
+			wwps.work_plan_id
+			, wwps.work_plan_work_id
+			, wwps.vendor_cd
+			, mv.vendor_name
+			, wwps.work_contents
+			, wwps.work_contents
+			, wwps.work_dt
+			, wwps.man_cnt
+			, wwps.price_cost
+			, wwps.cost_factor_cd
+			, wwps.man_cost
+			, wwps.material_cost
+			, wwps.sum_cost
+			, wwpw.work_plan_work_name
+			, wwpw.sort_order
+			, scm.code_name as work_opr_type_name
+			, case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
+		  from wod_work_plan_service wwps
+		 inner join mdm_vendor mv
+			on wwps.vendor_cd = mv.vendor_cd
+		 inner join wod_work_plan_work wwpw
+			on wwpw.work_plan_work_id = wwps.work_plan_work_id
+		 inner join sys_code_mst scm
+			on wwpw.work_opr_type_cd = scm.code
+		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		<where>
+			<if test='workPlanId != null and !"".equals(workPlanId)'>
+				and wwps.work_plan_id = #{workPlanId}
+		   </if>
+			<if test='workPlanWorkId != null and !"".equals(workPlanWorkId)'>
+				and wwps.work_plan_work_id = #{workPlanWorkId}
+		   </if>
+		</where>
+		 order by wwpw.sort_order, wwpw.work_start_dt
     </select>
 	<insert id="insertWorkOrderPlanService">
 		/* WorkOrderMapper.insertWorkOrderPlanService */

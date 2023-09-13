@@ -18,6 +18,7 @@
 		    , wo_work_type_cd
 		    , equipment_cd
 		    , func_location_cd
+		    , work_depts
 		    , remark
 		    , swp_flag
 		    , wo_work_plan_step_cd
@@ -122,6 +123,7 @@
 		    , wwr.wo_work_type_cd
 		    , wwr.equipment_cd
 		    , wwr.func_location_cd
+			, wwr.work_depts
 		    , wwr.remark
 		    , wwpm.wo_work_plan_step_cd
 		    , wwpm2.wo_work_plan_step_cd as pre_wo_work_plan_step_cd
@@ -190,6 +192,7 @@
 		    , result_start_dt
 		    , result_end_dt
 		    , plan_user_id
+		    , work_depts
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -218,6 +221,7 @@
 		    , #{resultStartDt}
 		    , #{resultEndDt}
 		    , #{planUserId}
+		    , #{workDepts}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -300,13 +304,30 @@
 		    , wwpw.sop_work_permit_id
 		    , wwpw.work_risk_factors
 		    , wwpw.work_dept_cd
+			, md.dept_name as work_dept_name
 		    , wwpw.vendor_cd
+			, mv.vendor_name
 		    , wwpw.vendor_worker_cnt
 		    , wwpw.work_holiday_flag
+			, fn_GetSplitName('SOP_WORK_TYPE_CD', wwpw.workpermit_types) as workpermit_type_names
+			, (select group_concat(mm.material_name)
+				from wod_work_result_material wwpm
+				inner join mdm_material mm
+				 on wwpm.material_cd = mm.material_cd
+				where wwpm.work_result_work_id = wwpw.work_result_work_id) as material_names
+			, (select group_concat(mv.vendor_name)
+				from wod_work_result_service wwps
+				inner join mdm_vendor mv
+				 on mv.vendor_cd = wwps.vendor_cd
+				where wwps.work_result_work_id = wwpw.work_result_work_id) as vendor_names
 		  from wod_work_result_work wwpw
 		 inner join sys_code_mst scm
 		    on wwpw.work_opr_type_cd = scm.code
 		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		 left outer join mdm_vendor mv
+	    	on wwpw.vendor_cd = mv.vendor_cd
+		 left outer join mdm_dept md
+			on wwpw.work_dept_cd = md.dept_cd
 		 where wwpw.work_result_id = #{workResultId}
 		 order by wwpw.work_result_work_id
     </select>
@@ -454,9 +475,49 @@
 		  from wod_work_result_material wwpm
 		 inner join mdm_material mm
 		    on wwpm.material_cd = mm.material_cd
-		 where wwpm.work_result_id = #{workResultId}
-		   and wwpm.work_result_work_id = #{workResultWorkId}
+		<where>
+			<if test='workResultId != null and !"".equals(workResultId)'>
+				and wwpm.work_result_id = #{workResultId}
+		   </if>
+			<if test='workResultWorkId != null and !"".equals(workResultWorkId)'>
+				and wwpm.work_result_work_id = #{workResultWorkId}
+		   </if>
+		</where>
 		 order by wwpm.reg_dt asc
+    </select>
+    <select id="getWorkOrderResultAllMaterials" resultType="com.psm.boot.wod.model.WorkOrderResultMaterialModel">
+        /* WorkOrderResultMapper.getWorkOrderResultAllMaterials */
+		select
+		    wwpm.work_result_id
+		    , wwpm.work_result_work_id
+		    , wwpm.material_cd
+		    , mm.material_no
+		    , mm.material_name
+		    , wwpm.material_desc
+		    , wwpm.unit_price
+		    , wwpm.unit_ea
+		    , wwpm.price_cost
+		    , wwpw.sort_order
+			, wwpw.work_result_work_name
+			, scm.code_name as work_opr_type_name
+			, case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
+		  from wod_work_result_material wwpm
+		 inner join mdm_material mm
+		    on wwpm.material_cd = mm.material_cd
+		inner join wod_work_result_work wwpw
+	    	on wwpw.work_result_work_id = wwpm.work_result_work_id
+		 inner join sys_code_mst scm
+			on wwpw.work_opr_type_cd = scm.code
+		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		<where>
+			<if test='workResultId != null and !"".equals(workResultId)'>
+				and wwpm.work_result_id = #{workResultId}
+		   </if>
+			<if test='workResultWorkId != null and !"".equals(workResultWorkId)'>
+				and wwpm.work_result_work_id = #{workResultWorkId}
+		   </if>
+		</where>
+		order by wwpw.sort_order, wwpw.work_start_dt
     </select>
 	<insert id="insertWorkOrderResultMaterial">
 		/* WorkOrderResultMapper.insertWorkOrderResultMaterial */
@@ -524,9 +585,54 @@
 		  from wod_work_result_service wwps
 		 inner join mdm_vendor mv
 		    on wwps.vendor_cd = mv.vendor_cd
-		 where wwps.work_result_id = #{workResultId}
-		   and wwps.work_result_work_id = #{workResultWorkId}
+		<where>
+			<if test='workResultId != null and !"".equals(workResultId)'>
+				and wwps.work_result_id = #{workResultId}
+		   </if>
+			<if test='workResultWorkId != null and !"".equals(workResultWorkId)'>
+				and wwps.work_result_work_id = #{workResultWorkId}
+		   </if>
+		</where>
 		 order by wwps.reg_dt asc
+    </select>
+
+    <select id="getWorkOrderResultAllServices" resultType="com.psm.boot.wod.model.WorkOrderResultServiceModel">
+        /* WorkOrderResultMapper.getWorkOrderResultAllServices */
+		select
+		    wwps.work_result_id
+		    , wwps.work_result_work_id
+		    , wwps.vendor_cd
+		    , mv.vendor_name
+		    , wwps.work_contents
+		    , wwps.work_contents
+		    , wwps.work_dt
+		    , wwps.man_cnt
+		    , wwps.price_cost
+		    , wwps.cost_factor_cd
+		    , wwps.man_cost
+		    , wwps.material_cost
+		    , wwps.sum_cost
+			, wwpw.work_result_work_name
+			, wwpw.sort_order
+			, scm.code_name as work_opr_type_name
+			, case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
+		  from wod_work_result_service wwps
+		 inner join mdm_vendor mv
+			on wwps.vendor_cd = mv.vendor_cd
+		 inner join wod_work_result_work wwpw
+			on wwpw.work_result_work_id = wwps.work_result_work_id
+		 inner join sys_code_mst scm
+			on wwpw.work_opr_type_cd = scm.code
+		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		<where>
+			<if test='workResultId != null and !"".equals(workResultId)'>
+				and wwps.work_result_id = #{workResultId}
+		   </if>
+			<if test='workResultWorkId != null and !"".equals(workResultWorkId)'>
+				and wwps.work_result_work_id = #{workResultWorkId}
+		   </if>
+		</where>
+		order by wwpw.sort_order, wwpw.work_start_dt
     </select>
 	<insert id="insertWorkOrderResultService">
 		/* WorkOrderResultMapper.insertWorkOrderResultService */
@@ -618,6 +724,7 @@
 		    , breakdown_time
 		    , breakdown_mttf
 		    , remark
+		    , break_remark
 		  from wod_work_result_breakdown
 		 where work_result_id = #{workResultId}
 		   and equipment_cd = #{equipmentCd}
@@ -651,6 +758,7 @@
 		    , breakdown_time
 		    , breakdown_mttf
 		    , remark
+			, break_remark
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -666,6 +774,7 @@
 		    , #{breakdownTime}
 		    , #{breakdownMttf}
 		    , #{remark}
+		    , #{breakRemark}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -681,6 +790,7 @@
 		    , breakdown_time = #{breakdownTime}
 		    , breakdown_mttf = #{breakdownMttf}
 		    , remark = #{remark}
+		    , break_remark = #{breakRemark}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where work_result_breakdown_id = #{workResultBreakdownId}
