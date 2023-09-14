@@ -25,5 +25,6 @@ public interface StatisticalMapper {
     List<StatisticalModel> getMonthEquipTypeBreakCount(StatisticalCriteria defaultParam) throws Exception;
     List<StatisticalModel> getMonthBreakTypeBreakCount(StatisticalCriteria defaultParam) throws Exception;
     List<HashMap<String, Object>> getMonthEquipBreakCount(StatisticalCriteria defaultParam) throws Exception;
+    List<HashMap<String, Object>> getEquipCheckStatus(StatisticalCriteria defaultParam) throws Exception;
 
 }

@@ -1,39 +1,33 @@
 <?xml version= "1.0" encoding= "UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace= "com.psm.boot.sts.mapper.StatisticalMapper">
-    <select id="getWOMonthCount" resultType="com.psm.boot.sts.model.StatisticalModel">
+    <select id="getWOMonthCount" resultType="HashMap">
         /* StatisticalMapper.getWOMonthCount */
 		select
 			wp.plant_cd
 			, plant.code_name as plant_name
-			, wp.plan_start_dt
-			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '01' THEN 1 END) as mon1
-			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '02' THEN 1 END) as mon2
-			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '03' THEN 1 END) as mon3
-			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '04' THEN 1 END) as mon4
-			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '05' THEN 1 END) as mon5
-			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '06' THEN 1 END) as mon6
-			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '07' THEN 1 END) as mon7
-			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '08' THEN 1 END) as mon8
-			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '09' THEN 1 END) as mon9
-			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '10' THEN 1 END) as mon10
-			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '11' THEN 1 END) as mon11
-			, COUNT(CASE WHEN DATE_FORMAT(wp.plan_start_dt, '%m') = '12' THEN 1 END) as mon12
+			, DATE_FORMAT(wp.plan_start_dt, '%Y-%m') as plan_start_dt
+			, COUNT(*) as plan_count
+			, SUM(CASE WHEN wp.wo_work_plan_step_cd = 'WWPSC00009' then 1 else 0 end) as complete_count
 		  from wod_work_plan_mst wp
 		 inner join sys_code_mst plant on wp.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
         <where>
 			(wp.plan_start_dt IS NOT NULL or wp.plan_start_dt != '')
+			<if test='months != null and months.length>0'>
+				and DATE_FORMAT(wp.plan_start_dt, '%Y-%m') in
+			   <foreach collection="months" item="item" index="index" open="(" close=")" separator=",">
+				   #{item}
+			   </foreach>
+			</if>
 			<if test='plantCd != null and !"".equals(plantCd)'>
 				and wp.plant_cd in
 			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
 				#{item}
 			   </foreach>
 			</if>
-			<if test='year != null and !"".equals(year)'>
-				and DATE_FORMAT(wp.plan_start_dt, '%Y') = #{year}
-			</if>
         </where>
-		group by wp.plant_cd
+		GROUP BY DATE_FORMAT(wp.plan_start_dt, '%Y-%m')
+		ORDER BY DATE_FORMAT(wp.plan_start_dt, '%Y-%m')
     </select>
     <select id="getCheckStatus" resultType="com.psm.boot.sts.model.CheckStatusModel">
         /* StatisticalMapper.getCheckStatus */
@@ -154,7 +148,7 @@
 			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_time ELSE 0 END)
 			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_time ELSE 0 END) as sum
 		 from mdm_equipment me
-		 inner join wod_work_result_breakdown wwrb on wwrb.equipment_cd = me.equipment_cd
+		 inner join mdm_equipment_breakdown wwrb on wwrb.equipment_cd = me.equipment_cd
 		 inner join sys_code_mst plant on me.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
 		 <where>
 			 <if test='plantCd != null and !"".equals(plantCd)'>
@@ -179,21 +173,36 @@
 
 	<select id="getEquipmentMttrMtbf" resultType="HashMap">
      /* StatisticalMapper.getEquipmentMttrMtbf */
-	 select
-	 	  me.equipment_name
-		 ,CONCAT(ROUND(SUM(meb.breakdown_time) / COUNT(*), 1), '시간')  as mttr_str
-		 ,CONCAT(ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 1), '시간')  as mttf_str
-		 ,CONCAT(ROUND(SUM(meb.breakdown_time) / COUNT(*), 1) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 1), '시간') as mtbf_str
-		 ,CONCAT(ROUND(ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)), 3), '%') as availability_str
-		 ,CONCAT(ROUND(COUNT(*) / SUM(meb.breakdown_mttf), 3), '%') as fix_percent_str
-	 	 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3)  as mttr
-	 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)  as mttf
-	 	 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) as mtbf
-	 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)) as availability
-	 	 ,ROUND(COUNT(*) / SUM(meb.breakdown_mttf), 3) as fix_percent
-	 	 from mdm_equipment me
-	 	 inner join mdm_equipment_breakdown meb
-	 	  on meb.equipment_cd = me.equipment_cd
+		select
+		 	  me.equipment_name
+		 	 ,me.equipment_cd as equipmentCd
+		 	 ,me.plant_cd as plantCd
+		 	 ,plant.code_name as plant_name
+		 	 ,fn_GetSplitName('RELATED_DEPT',me.management_depts) as management_dept_name
+		 	 ,mfl.func_location_name
+		 	 ,me.equipment_no
+		 	 ,eqt.equipment_type_name
+			 ,CONCAT(ROUND(SUM(meb.breakdown_time) / COUNT(*), 1), '시간')  as mttr_str
+			 ,CONCAT(ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 1), '시간')  as mttf_str
+			 ,CONCAT(ROUND(SUM(meb.breakdown_time) / COUNT(*), 1) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 1), '시간') as mtbf_str
+			 ,CONCAT(ROUND(ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)), 3), '%') as availability_str
+			 ,CONCAT(ROUND(COUNT(*) / SUM(meb.breakdown_mttf), 5), '%') as fix_percent_str
+		 	 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3)  as mttr
+		 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)  as mttf
+		 	 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) as mtbf
+		 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)) as availability
+		 	 ,ROUND(COUNT(*) / SUM(meb.breakdown_mttf), 5) as fix_percent
+			 ,CONCAT(COUNT(*) + 0, '건') as fix_count
+	 		 ,max(meb.breakdown_start_dt) as breakdown_date
+		 from mdm_equipment me
+		 inner join mdm_equipment_breakdown meb
+		  on meb.equipment_cd = me.equipment_cd
+		 INNER JOIN mdm_equipment_type eqt
+		  ON eqt.equipment_type_cd = me.equipment_type_cd
+		 left outer join mdm_func_location mfl
+		  on me.func_location_cd=mfl.func_location_cd
+		 INNER JOIN sys_code_mst plant
+		  ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
 		<where>
 			<if test='plantCd != null and !"".equals(plantCd)'>
 				and me.plant_cd in
@@ -201,8 +210,21 @@
 				#{item}
 			   </foreach>
 			</if>
+			<if test='equipmentTypeCd != null and !"".equals(equipmentTypeCd)'>
+			   AND eqt.equipment_type_cd = #{equipmentTypeCd}
+		   </if>
+			<if test='managementDepts != null and !"".equals(managementDepts)'>
+			   AND me.management_depts like concat('%',#{managementDepts},'%')
+		   </if>
+			<if test='funcLocationCd != null and !"".equals(funcLocationCd)'>
+			   AND me.func_location_cd = #{funcLocationCd}
+		   </if>
 		</where>
 	 	 group by me.equipment_cd
+		 order by max(meb.breakdown_end_dt) desc
+		<if test='isMain != null and "Y".equals(isMain)'>
+			limit 10;
+		</if>
 	 </select>
 
 	<select id="getEquipmentMttrMtbfGraph" resultType="HashMap">
@@ -541,8 +563,7 @@
 		 from mdm_equipment_type met
 		 inner join mdm_equipment me on me.equipment_type_cd = met.equipment_type_cd
 		 inner join sys_code_mst plant on me.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
-		 left outer join wod_work_result_mst wwrm on wwrm.equipment_cd = me.equipment_cd
-		 left outer join wod_work_result_breakdown wwrb on wwrb.work_result_id = wwrm.work_result_id
+		 left outer join mdm_equipment_breakdown wwrb on wwrb.equipment_cd = me.equipment_cd
 		 <where>
 			 <if test='plantCd != null and !"".equals(plantCd)'>
 				 AND me.plant_cd in
@@ -564,7 +585,7 @@
 	<select id="getMonthBreakTypeBreakCount" resultType="com.psm.boot.sts.model.StatisticalModel">
      /* StatisticalMapper.getMonthBreakTypeBreakCount */
 		select
-			wwrm.plant_cd
+			me.plant_cd
 			, breakType.code_name as break_type_name
 			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN 1 ELSE 0 END) as mon1
 			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN 1 ELSE 0 END) as mon2
@@ -590,13 +611,13 @@
 			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN 1 ELSE 0 END)
 			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN 1 ELSE 0 END)
 			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN 1 ELSE 0 END) as sum
-		 from wod_work_result_breakdown_code wwrbc
-		 left outer join wod_work_result_breakdown wwrb on wwrb.work_result_breakdown_id = wwrbc.work_result_breakdown_id
-		 left outer join wod_work_result_mst wwrm on wwrb.work_result_id = wwrm.work_result_id
+		 from mdm_equipment_breakdown_code wwrbc
+		 left outer join mdm_equipment_breakdown wwrb on wwrb.equipment_breakdown_id = wwrbc.equipment_breakdown_id
+		 left outer join mdm_equipment me on me.equipment_cd = wwrb.equipment_cd
 		 inner join sys_code_mst breakType on wwrbc.result_type_cd = breakType.code and breakType.code_grp_cd = #{breakTypeCd}
 		 <where>
 			 <if test='plantCd != null and !"".equals(plantCd)'>
-					and wwrm.plant_cd in
+					and me.plant_cd in
 			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
 				#{item}
 			   </foreach>
@@ -611,7 +632,7 @@
 	<select id="getMonthEquipBreakCount" resultType="HashMap">
      /* StatisticalMapper.getMonthEquipBreakCount */
 		select
-			wwrm.plant_cd
+			me.plant_cd
 			, plant.code_name as plant_name
 			, wwrb.equipment_cd
 			, me.equipment_num
@@ -669,16 +690,15 @@
 				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000008' THEN 1 END)
 				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC999999' THEN 1 END)
 			as sum
-		 from wod_work_result_breakdown wwrb
-		 inner join wod_work_result_breakdown_code wwrbc on wwrbc.work_result_breakdown_id = wwrb.work_result_breakdown_id
-		 inner join wod_work_result_mst wwrm on wwrm.work_result_id = wwrb.work_result_id
-		 inner join sys_code_mst plant on wwrm.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
+		 from mdm_equipment_breakdown wwrb
+		 inner join mdm_equipment_breakdown_code wwrbc on wwrb.equipment_breakdown_id = wwrbc.equipment_breakdown_id
 		 inner join sys_code_mst breakTypeCd on wwrbc.result_type_cd = breakTypeCd.code and
 					(breakTypeCd.code_grp_cd = 'WO_BD_CAUSE_CD' or breakTypeCd.code_grp_cd = 'WO_BD_PHENOMENON_CD' or breakTypeCd.code_grp_cd = 'WO_BD_ACTION_CD')
-		 inner join mdm_equipment me on me.equipment_cd = wwrm.equipment_cd
+		 inner join mdm_equipment me on me.equipment_cd = wwrb.equipment_cd
+		 inner join sys_code_mst plant on me.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
 		 <where>
 			 <if test='plantCd != null and !"".equals(plantCd)'>
-					and wwrm.plant_cd in
+					and me.plant_cd in
 			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
 				#{item}
 			   </foreach>
@@ -689,5 +709,112 @@
 		 </where>
 		group by wwrb.equipment_cd
 		order by wwrb.equipment_cd
+	 </select>
+	<select id="getEquipCheckStatus" resultType="HashMap">
+     /* StatisticalMapper.getEquipCheckStatus */
+		WITH A as (select
+		            wwpm.plant_cd
+				    , plant.code_name as plant_name
+				    , '정비' as name
+					, 'Y' as status_type_cd
+		            , CONCAT(me.equipment_name, '(', me.equipment_no, ')')  as equipment_cd_name
+				    , wwpm.wo_work_plan_step_cd as type_cd
+				    , code2.code_name as type_name
+				    , md1.dept_name as dept_name
+				    , mu1.user_name as user_name
+				    , md2.dept_name as real_dept_name
+				    , mu2.user_name as real_user_name
+				    , code1.code_name as  work_type_name
+				    , case when wwpm.plan_start_dt = wwpm.plan_end_dt then wwpm.plan_start_dt else CONCAT_WS('~', wwpm.plan_start_dt, wwpm.plan_end_dt) end as plan_dts_str
+				    , case when wwrm.result_start_dt = wwrm.result_end_dt then wwrm.result_start_dt else CONCAT_WS('~', wwrm.result_start_dt, wwrm.result_end_dt) end as result_dts_str
+				    , me.equipment_cd
+				  from wod_work_plan_mst wwpm
+				 inner join sys_code_mst plant
+					on wwpm.plant_cd = plant.code
+				   and plant.code_grp_cd = 'PLANT_CD'
+				 left outer join wod_work_result_mst wwrm
+					on wwpm.work_plan_id  = wwrm.work_plan_id
+				 left outer join wod_work_request wwr
+					on wwr.wo_request_id  = wwpm.wo_request_id
+				 left outer join mdm_func_location mfl
+					on wwpm.func_location_cd = mfl.func_location_cd
+				 left outer join mdm_equipment me
+					on wwpm.equipment_cd = me.equipment_cd
+				 left outer join mdm_user mu1
+					on wwpm.req_user_id = mu1.user_id
+				 left outer join mdm_user mu2
+					on wwpm.plan_user_id = mu2.user_id
+				 left outer join mdm_dept md1
+					on wwpm.req_dept_cd = md1.dept_cd
+				 left outer join mdm_dept md2
+					on wwpm.work_dept_cd = md2.dept_cd
+				 inner join sys_code_mst code1
+					on wwpm.wo_work_type_cd = code1.code
+				   and code1.code_grp_cd = 'WO_WORK_TYPE_CD'
+				 inner join sys_code_mst code2
+					on wwpm.wo_work_plan_step_cd = code2.code
+				   and code2.code_grp_cd = 'WO_WORK_PLAN_STEP_CD'
+				WHERE 1=1
+				<if test= "startYmd != null and !startYmd.equals('') and endYmd != null and !endYmd.equals('')">
+					AND wwrm.result_end_dt &gt;= #{startYmd}
+					 AND wwrm.result_start_dt &lt;= #{endYmd}
+				</if>
+				UNION ALL
+				select
+					mec.plant_cd
+					, plant.code_name as plant_name
+					, '점검' as name
+					, 'N' as status_type_cd
+					, CONCAT(me.equipment_name, '(', me.equipment_no, ')')  as equipment_cd_name
+					, case when (ifnull(mec.check_date, '') = '') and (mec.check_schedule_date  <![CDATA[<]]>  DATE_FORMAT(now(), '%Y-%m-%d') )
+						then 'MCSC000020' else mec.check_status_cd end as type_cd
+					, status.stepper_mst_nm as type_name
+					, md2.dept_name
+					, mu2.user_name
+					, md.dept_name as real_date_name
+					, mu.user_name as real_user_name
+					, '예방점검' as  work_type_name
+					, mec.check_schedule_date
+					, mec.check_date
+					, me.equipment_cd
+				from min_equipment_check mec
+				INNER JOIN mdm_equipment me ON me.equipment_cd = mec.equipment_cd
+				INNER JOIN mdm_equipment_type met ON me.equipment_type_cd = met.equipment_type_cd
+				LEFT OUTER JOIN mdm_dept md ON md.dept_cd = mec.check_dept_cd
+				LEFT OUTER JOIN mdm_user mu ON mu.user_id = mec.check_user_id
+				LEFT OUTER JOIN mdm_user mu2 ON mu2.user_id = mec.check_schedule_user_id
+				LEFT OUTER JOIN mdm_dept md2 ON md.dept_cd = mu2.user_id
+				INNER JOIN sys_code_mst plant ON mec.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+				INNER JOIN sys_stepper_mst status ON mec.check_status_cd = status.stepper_mst_cd AND status.stepper_grp_cd = 'MIM_CHECK_STATUS_CD'
+				INNER JOIN sys_code_mst kind ON mec.equipment_check_kind_cd = kind.code AND kind.code_grp_cd = 'MDM_CHECK_KIND_CD'
+				LEFT OUTER JOIN sys_code_mst result ON mec.check_result_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+				LEFT OUTER JOIN sys_code_mst cycle2 ON me.inspection_cycle_cd = cycle2.code AND cycle2.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
+				WHERE 1=1
+				<if test= "startYmd != null and !startYmd.equals('') and endYmd != null and !endYmd.equals('')">
+				   AND DATE_FORMAT(mec.check_date, '%Y-%m-%d') BETWEEN  DATE_FORMAT(#{startYmd}, '%Y-%m-%d') and DATE_FORMAT(#{endYmd}, '%Y-%m-%d')
+				</if>
+		    	)
+		SELECT * FROM A
+		<where>
+			 <if test='plantCd != null and !"".equals(plantCd)'>
+					and plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+			<if test='equipmentCd != null and !"".equals(equipmentCd)'>
+			   AND equipment_cd = #{equipmentCd}
+		    </if>
+			<if test='equipmentType != null and !"".equals(equipmentType)'>
+			   <choose>
+				   <when test='equipmentType.equals("1")'>
+					   AND statusTypeCd = 'Y'
+				   </when>
+				   <when test='equipmentType.equals("2")'>
+					   AND statusTypeCd = 'N'
+				   </when>
+			   </choose>
+		   </if>
+		 </where>
 	 </select>
 </mapper>

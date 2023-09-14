@@ -160,4 +160,14 @@ public class StatisticalController {
 	public ResponseEntity<List<HashMap<String, Object>>> getMonthEquipBreakCount(@ModelAttribute StatisticalCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(statisticalService.getMonthEquipBreakCount(defaultParam));
 	}
+
+	/**
+	 * 설비 유지관리 현황
+	 * @param
+	 * @return
+	 */
+    @GetMapping(value = "/eck/equipcheck")
+	public ResponseEntity<List<HashMap<String, Object>>> getEquipCheckStatus(@ModelAttribute StatisticalCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(statisticalService.getEquipCheckStatus(defaultParam));
+	}
 }

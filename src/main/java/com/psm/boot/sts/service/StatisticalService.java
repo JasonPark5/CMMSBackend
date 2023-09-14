@@ -57,4 +57,7 @@ public class StatisticalService {
     public List<HashMap<String, Object>> getMonthEquipBreakCount(StatisticalCriteria defaultParam) throws Exception {
         return statisticalMapper.getMonthEquipBreakCount(defaultParam);
     }
+    public List<HashMap<String, Object>> getEquipCheckStatus(StatisticalCriteria defaultParam) throws Exception {
+        return statisticalMapper.getEquipCheckStatus(defaultParam);
+    }
 }
