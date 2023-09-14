@@ -91,6 +91,12 @@
         <if test='woWorkReqStepCd != null and !"".equals(woWorkReqStepCd)'>
         	and wwr.wo_work_req_step_cd = #{woWorkReqStepCd}
         </if>
+		<if test='dailyCheckId != null and !"".equals(dailyCheckId)'>
+			and wwr.daily_check_id = #{dailyCheckId}
+		</if>
+		<if test='minEquipmentCheckId != null and !"".equals(minEquipmentCheckId)'>
+			and wwr.min_equipment_check_id = #{minEquipmentCheckId}
+		</if>
         <if test='requestDts != null and requestDts.length > 0 and requestDts[0] != null and requestDts[1] != null'>
           and wwr.wo_request_dt between 
           <foreach collection="requestDts" item="requestDt" index= "index">
@@ -125,6 +131,8 @@
 		    , wwr.moc_id
 		    , wwr.moc_name
 		    , wwr.refusal_reason
+			, wwr.daily_check_id
+			, wwr.min_equipment_check_id
 		    , wwr.companion_flag
 			-- [S]결재현황확인용 값
 			, appr.sys_approval_request_id
@@ -177,6 +185,8 @@
 		    , cost_center_cd
 		    , refusal_reason
 		    , companion_flag
+			, daily_check_id
+  			, min_equipment_check_id
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -199,6 +209,8 @@
 		    , #{costCenterCd}
 		    , #{refusalReason}
 		    , 'N'
+			, #{dailyCheckId}
+	  		, #{minEquipmentCheckId}
 		    , #{regUserId}
 		    , #{regDt}
 		)

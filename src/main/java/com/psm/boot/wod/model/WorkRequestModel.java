@@ -57,7 +57,10 @@ public class WorkRequestModel extends BaseModel {
 	private String emergencyReason;
 	private String mocId;
 	private String mocName;
-	
+
+	private String dailyCheckId;
+	private String minEquipmentCheckId;
+
 	private String refusalReason;
 	private String companionFlag;
 

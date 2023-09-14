@@ -15,5 +15,7 @@ public class WorkRequestCriteria extends ParamModel {
 	public String funcLocationCd;
 	public String requestUserId;
 	public String woWorkReqStepCd;
+	public String dailyCheckId;
+	public String minEquipmentCheckId;
 	public String[] requestDts;
 }
