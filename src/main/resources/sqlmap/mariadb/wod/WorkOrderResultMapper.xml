@@ -1052,8 +1052,10 @@
 		    , material.price_cost as price_cost_material
 		    , services.sum_cost as price_cost_service
 		    , (material.price_cost + services.sum_cost) as total_cost
-		    , cost.cost_center_name
 		    , wwpm.wo_work_plan_step_cd
+		    , cost.cost_center_name
+		    , cost.calculate_percent
+		    , (material.price_cost + services.sum_cost) * (cost.calculate_percent / 100) as calculate_cost
 		  from wod_work_plan_mst wwpm 
 		 inner join sys_code_mst plant 
 		    on wwpm.plant_cd = plant.code 
@@ -1095,11 +1097,11 @@
 		 left outer join (
 			 select
 				 wwrc.work_result_id 
-				 , GROUP_CONCAT(concat(' ',mcc.cost_center_no,'/',mcc.cost_center_name,'(',wwrc.calculate_percent ,'%)')) as cost_center_name 
+				 , concat(mcc.cost_center_no,'/',mcc.cost_center_name) as cost_center_name
+				 , wwrc.calculate_percent
 			   from wod_work_result_cost wwrc
 			  inner join mdm_cost_center mcc 
 			     on wwrc.cost_center_cd = mcc.cost_center_cd 
-			  group by wwrc.work_result_id
 		 ) cost
 		 on wwrm.work_result_id = cost.work_result_id
          WHERE wwpm.wo_work_plan_step_cd = 'WWPSC00009'

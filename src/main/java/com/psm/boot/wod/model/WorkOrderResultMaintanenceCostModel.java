@@ -44,4 +44,8 @@ public class WorkOrderResultMaintanenceCostModel extends BaseModel {
 	private String totalCost;
 	
 	private String woWorkPlanStepCd;
+	
+	private String calculatePercent;
+	
+	private String calculateCost;
 }
