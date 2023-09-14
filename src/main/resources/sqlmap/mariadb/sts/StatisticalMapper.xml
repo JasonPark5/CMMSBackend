@@ -157,6 +157,9 @@
 				#{item}
 			   </foreach>
 			</if>
+		 	<if test='year != null and !"".equals(year)'>
+				and DATE_FORMAT(wwrb.breakdown_start_dt, '%Y') = #{year}
+			</if>
 			<if test='equipmentTypeCd != null and !"".equals(equipmentTypeCd)'>
 			   AND eqt.equipment_type_cd = #{equipmentTypeCd}
 			</if>
@@ -377,7 +380,7 @@
 		   , COUNT(CASE WHEN ordRslt.start_date = '10' and ordRslt.name = 'RSLT' THEN 1 END) as ord10
 		   , COUNT(CASE WHEN ordRslt.start_date = '11' and ordRslt.name = 'RSLT' THEN 1 END) as ord11
 		   , COUNT(CASE WHEN ordRslt.start_date = '12' and ordRslt.name = 'RSLT' THEN 1 END) as ord12
-			<foreach item="item" index="index" collection="months">
+			<foreach item="item" index="index" collection="yearMonths">
 			   , CASE WHEN COUNT(CASE WHEN ordRslt.start_date = #{item} and ordRslt.name = 'ORD' THEN 1 END) = 0
 			       		or COUNT(CASE WHEN ordRslt.start_date = #{item} and ordRslt.name = 'RSLT' THEN 1 END) = 0
 	   				 THEN 0
@@ -722,7 +725,7 @@
 				    , code2.code_name as type_name
 				    , md1.dept_name as dept_name
 				    , mu1.user_name as user_name
-				    , md2.dept_name as real_dept_name
+				    , fn_GetSplitName('RELATED_DEPT',wwpm.work_depts) as real_dept_name
 				    , mu2.user_name as real_user_name
 				    , code1.code_name as  work_type_name
 				    , case when wwpm.plan_start_dt = wwpm.plan_end_dt then wwpm.plan_start_dt else CONCAT_WS('~', wwpm.plan_start_dt, wwpm.plan_end_dt) end as plan_dts_str
@@ -771,7 +774,7 @@
 					, status.stepper_mst_nm as type_name
 					, md2.dept_name
 					, mu2.user_name
-					, md.dept_name as real_date_name
+					, md.dept_name as real_dept_name
 					, mu.user_name as real_user_name
 					, '예방점검' as  work_type_name
 					, mec.check_schedule_date
@@ -808,13 +811,14 @@
 			<if test='equipmentType != null and !"".equals(equipmentType)'>
 			   <choose>
 				   <when test='equipmentType.equals("1")'>
-					   AND statusTypeCd = 'Y'
+					   AND status_type_cd = 'Y'
 				   </when>
 				   <when test='equipmentType.equals("2")'>
-					   AND statusTypeCd = 'N'
+					   AND status_type_cd = 'N'
 				   </when>
 			   </choose>
 		   </if>
 		 </where>
+		order by equipment_cd, status_type_cd
 	 </select>
 </mapper>

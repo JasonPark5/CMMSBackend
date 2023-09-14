@@ -50,6 +50,7 @@ public class AuthService {
     	Map<String, Object> criteria = new HashMap<String, Object>();
     	criteria.put("lang", defaultParam.getLang());
     	criteria.put("empNo", defaultParam.getEmpNo());
+		criteria.put("menuViewMethod", defaultParam.getMenuViewMethod());
     	if (!StringUtil.isEmpty(defaultParam.getDeviceTypeCd())) {
         	criteria.put("sysAuthGrpIds", defaultParam.getSysAuthGrpIds());
         	criteria.put("loginFlag", loginFlag);

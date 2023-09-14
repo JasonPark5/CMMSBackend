@@ -2,6 +2,8 @@ package com.psm.boot.sys.service;
 
 import java.util.List;
 
+import com.psm.boot.base.utils.EnviromentVal;
+import com.psm.boot.sys.model.EnvSetMstModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +18,8 @@ public class UserMenuService {
     private UserMenuMapper userMenuMapper;
     @Autowired
     private AuthService authService;
+	@Autowired
+	private EnvSetMstService envSetMstService;
 
     public List<AuthMenuModel> getUserMenus(String empNo, UserMenuCriteria defaultParam) throws Exception {
     	defaultParam.setEmpNo(empNo);
@@ -26,6 +30,16 @@ public class UserMenuService {
     	}
     	_cre.setLang(defaultParam.getLang());
     	_cre.setEmpNo(empNo);
+
+		String menuViewMethod = new String("");
+		EnvSetMstModel menuEnv = envSetMstService.getEnvSetMst(EnviromentVal.MENU_VIEW_METHOD);
+		if (menuEnv != null) {
+			menuViewMethod = menuEnv.getAttrVal01();
+		} else {
+			menuViewMethod = "default";
+		}
+		_cre.setMenuViewMethod(menuViewMethod);
+
         return authService.getAuthMenus(_cre, "Y");
     }
 }

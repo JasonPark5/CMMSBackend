@@ -88,9 +88,8 @@
 		          </foreach>
 		        </if>
 		       ) else '' end) not like concat('%',DATE_FORMAT(tt.work_dt,'%Y-%m-%d'),'%')
-		  and wpm.wo_work_plan_step_cd = 'WWPSC00003'  
         <if test='plantCd != null and !"".equals(plantCd)'>
-            and wwpm.plant_cd in 
+            and wwpm.plant_cd in
            <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
 		    #{item}
 		   </foreach>

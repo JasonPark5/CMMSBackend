@@ -19,4 +19,5 @@ public class AuthCriteria extends ParamModel {
 	private String authId;
 	private String[] sysAuthGrpIds;
 	private String deviceTypeCd;
+	private String menuViewMethod;
 }

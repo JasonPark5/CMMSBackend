@@ -135,6 +135,7 @@
 			, case when MAX(sm.user_write_flag) is null then 'N' else MAX(sm.user_write_flag) end as user_write_flag
 			, case when MAX(sm.dept_write_flag) is null then 'N' else MAX(sm.dept_write_flag) end as dept_write_flag
         </if>
+			, #{menuViewMethod} as menuViewMethod
 		  from sys_menu mm
 		  inner join (
 		  	select
