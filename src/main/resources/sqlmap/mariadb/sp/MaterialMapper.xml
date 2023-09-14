@@ -212,19 +212,40 @@
 		 where material_in_cd = #{materialInCd}
 	</delete>
 	
+    <select id="getMaterialOutTargets" resultType="com.psm.boot.sp.model.MaterialOutModel">
+        /* MaterialMapper.getMaterialOutTargets */
+		select
+			wwrm.plant_cd 
+			, wwrm2.material_cd 
+			, wwrm.result_end_dt as out_dt
+	        , wwrm2.work_result_work_id as work_order_name
+			, wwrm.work_plan_id as work_order_cd
+			, wwrm2.unit_ea as out_stock
+		    , wwrm2.reg_user_id 
+		  from wod_work_result_mst wwrm
+		 inner join wod_work_result_material wwrm2 
+		    on wwrm.work_result_id = wwrm2.work_result_id 
+		 where wwrm.work_plan_id = #{workPlanId}
+    </select>
     <select id="getMaterialOuts" resultType="com.psm.boot.sp.model.MaterialOutModel">
         /* MaterialMapper.getMaterialOuts */
 		select
-		    plant_cd
-		    , material_out_cd
-		    , material_cd
-		    , out_dt
-		    , work_order_name
-		    , work_order_cd
-		    , out_stock
-		  from mdm_material_out
-		 where material_cd = #{materialCd}
-		 order by out_dt desc
+		    mmo.plant_cd
+		    , mmo.material_out_cd
+		    , mmo.material_cd
+		    , mmo.out_dt
+		    , wwrm.work_result_name as work_order_name
+		    , mmo.work_order_cd
+		    , mmo.out_stock
+		    , wwrm.work_plan_id 
+		    , wwrm.work_result_id 
+		    , wwrm.wo_work_plan_step_cd 
+		    , wwrm.wo_request_id 
+		  from mdm_material_out mmo
+		 inner join wod_work_result_mst wwrm 
+		    on mmo.work_order_cd = wwrm.work_plan_id 
+		 where mmo.material_cd = #{materialCd}
+		 order by mmo.out_dt desc
     </select>
 	<insert id="insertMaterialOut">
 		/* MaterialMapper.insertMaterialOut */

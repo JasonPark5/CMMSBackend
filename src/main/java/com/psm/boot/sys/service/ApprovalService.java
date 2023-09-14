@@ -14,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.psm.boot.base.security.util.StringUtil;
 import com.psm.boot.min.mapper.EquipmentPlanMapper;
 import com.psm.boot.sop.mapper.WorkPermitMapper;
+import com.psm.boot.sp.mapper.MaterialMapper;
+import com.psm.boot.sp.model.MaterialOutModel;
 import com.psm.boot.sys.controller.ApprovalCriteria;
 import com.psm.boot.sys.mapper.ApprovalMapper;
 import com.psm.boot.sys.model.ApprovalConnectModel;
@@ -57,6 +59,9 @@ public class ApprovalService {
 	private WorkOrderMapper workOrderMapper;
 	@Autowired
 	private WorkOrderResultMapper workOrderResultMapper;
+
+	@Autowired
+	private MaterialMapper materialMapper;
 	
 
 	// 결재유형관리
@@ -336,6 +341,12 @@ public class ApprovalService {
         			_step3.setWoWorkPlanStepCd("WWPSC00009"); //  작업완료
         			_step3.setChgUserId(model.getRegUserId());
         			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
+        			
+        			// 자재출고 이력 저장
+        			for(MaterialOutModel _out:  materialMapper.getMaterialOutTargets(_modelRequest.getApprovalConnId())) {
+        				materialMapper.insertMaterialOut(_out);
+        				materialMapper.updateMaterialStock(_out.getMaterialCd());
+        			}
         			break;
         	}
         	

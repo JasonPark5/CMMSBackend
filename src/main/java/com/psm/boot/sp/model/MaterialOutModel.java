@@ -31,4 +31,8 @@ public class MaterialOutModel extends BaseModel {
 
 	// 출고수량
 	private float outStock;
+
+	private String workPlanId;
+	private String woWorkPlanStepCd;
+	private String woRequestId;
 }

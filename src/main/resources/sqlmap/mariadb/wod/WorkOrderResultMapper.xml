@@ -1039,9 +1039,12 @@
 		    , wwrm.work_result_name
 		    , wwpm.work_dept_cd
 		    , md.dept_name as work_dept_name
+		    , ddp.work_dept_nm as wo_dept_name
 		    , wwpm.equipment_cd
 		    , me.equipment_no
 		    , me.equipment_name
+		    , me.equipment_type_cd 
+		    , met.equipment_type_name 
 		    , wwpm.func_location_cd
 		    , mfl.func_location_name
 		    , case when wwrm.result_start_dt = wwrm.result_end_dt then wwrm.result_start_dt else CONCAT_WS('~', wwrm.result_start_dt, wwrm.result_end_dt) end as result_dts_str
@@ -1056,10 +1059,20 @@
 		   and plant.code_grp_cd = 'PLANT_CD'
 		 left outer join wod_work_result_mst wwrm 
 		 	on wwpm.work_plan_id  = wwrm.work_plan_id
+		 left outer join (
+			 select work_result_id, GROUP_CONCAT(md.dept_name) as work_dept_nm from wod_work_result_work wwrw
+			 left outer join mdm_dept md 
+			   on wwrw.work_dept_cd = md.dept_cd 
+			 where case when work_dept_cd = null then '' else work_dept_cd end != ''
+			 group by work_result_id
+		 ) ddp
+		    on wwrm.work_result_id = ddp.work_result_id
 		 left outer join mdm_func_location mfl 
 		    on wwpm.func_location_cd = mfl.func_location_cd
 		 left outer join mdm_equipment me 
 		    on wwpm.equipment_cd = me.equipment_cd
+		 left outer join mdm_equipment_type met 
+		    on me.equipment_type_cd = met.equipment_type_cd 
 		 left outer join mdm_dept md
 		    on wwpm.work_dept_cd = md.dept_cd
 		 left outer join (

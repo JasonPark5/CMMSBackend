@@ -25,6 +25,8 @@ public class WorkOrderResultMaintanenceCostModel extends BaseModel {
 	// 작업부서
 	private String workDeptCd;
 	private String workDeptName;
+	private String woDeptName;
+	private String equipmentTypeName;
 
 	// 대상 설비
 	private String equipmentCd;

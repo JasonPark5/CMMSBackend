@@ -35,11 +35,12 @@ public class MaterialService {
 	@Transactional
 	public void insertMaterial(MaterialModel model) throws Exception {
 		materialMapper.insertMaterial(model);
-		saveMaterialIn(model.getMaterialInData());
-		saveMaterialOut(model.getMaterialOutData());
+//		saveMaterialIn(model.getMaterialInData());
+//		saveMaterialOut(model.getMaterialOutData());
 		// 입고 저장
 		 if (CollectionUtils.isNotEmpty(model.getMaterialInData())) {
 			for (MaterialInModel dom : model.getMaterialInData()) {
+				dom.setMaterialCd(model.getMaterialCd());
 				if (dom.getEditFlag().equals("C")) {
 					materialMapper.insertMaterialIn(dom);
 				} else if (dom.getEditFlag().equals("U")) {
@@ -47,19 +48,21 @@ public class MaterialService {
 				}
 			}
 		 }
-		 if (CollectionUtils.isNotEmpty(model.getMaterialOutData())) {
-			 for(MaterialOutModel out : model.getMaterialOutData()) {
-				 if (out.getEditFlag().equals("C")) {
-					materialMapper.insertMaterialOut(out);
-				 } else if (out.getEditFlag().equals("U")) {
-					materialMapper.updateMaterialOut(out);
-				 }
-			 }
-		 }
+//		 if (CollectionUtils.isNotEmpty(model.getMaterialOutData())) {
+//			 for(MaterialOutModel out : model.getMaterialOutData()) {
+//				 out.setMaterialCd(model.getMaterialCd());
+//				 if (out.getEditFlag().equals("C")) {
+//					materialMapper.insertMaterialOut(out);
+//				 } else if (out.getEditFlag().equals("U")) {
+//					materialMapper.updateMaterialOut(out);
+//				 }
+//			 }
+//		 }
 		//실재고 업데이트
-		if (model.getMaterialInData().size() > 0 || model.getMaterialOutData().size() > 0 ) {
+//		if (model.getMaterialInData().size() > 0 || model.getMaterialOutData().size() > 0 ) {
+//		if (model.getMaterialInData().size() > 0) {
 			materialMapper.updateMaterialStock(model.getMaterialCd());
-		}
+//		}
 	}	
 
 	@Transactional
@@ -68,6 +71,7 @@ public class MaterialService {
 		// 입고 저장
 		 if (CollectionUtils.isNotEmpty(model.getMaterialInData())) {
 			for (MaterialInModel dom : model.getMaterialInData()) {
+				dom.setMaterialCd(model.getMaterialCd());
 				if (dom.getEditFlag().equals("C")) {
 					materialMapper.insertMaterialIn(dom);
 				} else if (dom.getEditFlag().equals("U")) {
@@ -75,20 +79,22 @@ public class MaterialService {
 				}
 			}
 		 } 
-		 if (CollectionUtils.isNotEmpty(model.getMaterialOutData())) {
-			 for(MaterialOutModel out : model.getMaterialOutData()) {
-				 if (out.getEditFlag().equals("C")) {
-					materialMapper.insertMaterialOut(out);
-				 } else if (out.getEditFlag().equals("U")) {
-					materialMapper.updateMaterialOut(out);
-				 }
-			 }
-		 }
+//		 if (CollectionUtils.isNotEmpty(model.getMaterialOutData())) {
+//			 for(MaterialOutModel out : model.getMaterialOutData()) {
+//				 out.setMaterialCd(model.getMaterialCd());
+//				 if (out.getEditFlag().equals("C")) {
+//					materialMapper.insertMaterialOut(out);
+//				 } else if (out.getEditFlag().equals("U")) {
+//					materialMapper.updateMaterialOut(out);
+//				 }
+//			 }
+//		 }
 	 
 		//실재고 업데이트
-		if (model.getMaterialInData().size() > 0 || model.getMaterialOutData().size() > 0) {
+//			if (model.getMaterialInData().size() > 0 || model.getMaterialOutData().size() > 0) {
+//		if (model.getMaterialInData().size() > 0) {
 			materialMapper.updateMaterialStock(model.getMaterialCd());
-		}
+//		}
 	}	
 	@Transactional
 	public int deleteMaterial(String materialCd) throws Exception {
