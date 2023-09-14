@@ -155,6 +155,9 @@
 		    , me.oper_flag
 			, me.equip_grade_cd
 	  		, me.mainten_vendor_cd
+	  		, me.holiday_flag
+	  		, me.operate_time
+	  		, me.plan_non_operate
 			, (select max(m.check_date) from min_equipment_check m
 				where m.equipment_cd = me.equipment_cd
 			  ) as recent_inspection_date
@@ -223,6 +226,9 @@
 		    , cost_center_cd
 			, equip_grade_cd
   			, mainten_vendor_cd
+			, holiday_flag
+			, operate_time
+			, plan_non_operate
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -261,6 +267,9 @@
 		    , #{costCenterCd}
 		    , #{equipGradeCd}
 		    , #{maintenVendorCd}
+		    , #{holidayFlag}
+		    , #{operateTime}
+		    , #{planNonOperate}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -283,6 +292,9 @@
 		    , check_pass_date = #{checkPassDate}
 		    , discard_flag = #{discardFlag}
 		    , discard_date = #{discardDate}
+		    , holiday_flag = #{holidayFlag}
+		    , operate_time = #{operateTime}
+		    , plan_non_operate = #{planNonOperate}
 		    , psm_flag = #{psmFlag}
 		    , law_equipment_flag = #{lawEquipmentFlag}
 		    , amount = #{amount}

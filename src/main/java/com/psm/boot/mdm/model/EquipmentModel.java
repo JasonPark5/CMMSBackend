@@ -118,4 +118,8 @@ public class EquipmentModel extends BaseModel {
 	private String hazardousFlag;
 
 	private String maintenVendorCd;
+
+	private String holidayFlag;
+	private String operateTime;
+	private String planNonOperate;
 }
