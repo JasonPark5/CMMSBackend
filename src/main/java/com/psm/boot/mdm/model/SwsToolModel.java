@@ -6,15 +6,25 @@ import lombok.Data;
 
 @Data
 public class SwsToolModel extends BaseModel {
-	// 안전작업 표준 일련번호
+	// 작업지시번호
 	private String mdmSwsId;
 
-	// 작업공구 일련번호
-	private String mdmSwsToolId;
+	// 작업계획일련번호
+	private String mdmSwsWorkId;
 
-	// 공구명
+	// 공기구 일련번호
+	private String toolId;
+
+	// 공기구 번호
+	private String toolNo;
+
+	// 공기구 명
 	private String toolName;
 
-	// 예상 사용개수
-	private int toolCnt;
+	// 공기구 수량
+	private String toolCnt;
+
+	// 규격
+	private String toolStandard;
+
 }

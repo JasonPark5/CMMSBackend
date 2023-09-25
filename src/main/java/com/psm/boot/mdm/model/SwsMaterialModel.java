@@ -6,23 +6,27 @@ import lombok.Data;
 
 @Data
 public class SwsMaterialModel extends BaseModel {
-	// 안전작업 표준 일련번호
+	// 작업지시번호
 	private String mdmSwsId;
+
+	// 작업계획일련번호
+	private String mdmSwsWorkId;
 
 	// 작업자재 일련번호
 	private String materialCd;
+	private String materialNo;
 	private String materialName;
 
 	// 작업자재 용도
 	private String materialDesc;
 	private String materialUnitName;
 
-	// 안전재고량
-	private float safetyStock;
+	// 단가
+	private int unitPrice;
 
-	// 현재재고량
-	private float realStock;
+	// 수량
+	private int unitEa;
 
-	// 재주문점(ROP)
-	private float ropStock;
+	// 소계
+	private int priceCost;
 }

@@ -1028,7 +1028,287 @@
 		 where work_result_id = #{workResultId}
 		   and cost_center_cd = #{costCenterCd}
 	</delete>
-	
+
+
+	<select id="getWorkOrderResultToolByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultToolModel">
+		/* WorkOrderResultMapper.getWorkOrderResultToolByPlan */
+		select
+		    #{workResultId} as work_result_id
+		    , #{workResultWorkId} as work_result_work_id
+			, tool_id
+		    , tool_cnt
+		  from wod_work_plan_tool
+		 where work_plan_id = #{workPlanId}
+		   and work_plan_work_id = #{workPlanWorkId}
+	</select>
+
+	<select id="getWorkOrderResultTools" resultType="com.psm.boot.wod.model.WorkOrderResultToolModel">
+     /* WorkOrderMapper.getWorkOrderResultTools */
+		select
+			wwpt.work_result_id
+		   , wwpt.work_result_work_id
+		   , wwpt.tool_id
+		   , wwpt.tool_cnt
+		   , mt.tool_name
+		   , mt.tool_standard
+		from wod_work_result_tool wwpt
+		inner join mdm_tool mt
+		on mt.tool_id = wwpt.tool_id
+		where wwpt.work_result_work_id = #{workResultWorkId}
+	 </select>
+	<insert id="insertWorkOrderResultTool">
+		/* WorkOrderMapper.insertWorkOrderResultTool */
+		insert into wod_work_result_tool
+		(
+		   work_result_id
+		   , work_result_work_id
+		   , tool_id
+		   , tool_cnt
+		   , reg_user_id
+		   , reg_dt
+		)
+		values (
+		   #{workResultId}
+		   , #{workResultWorkId}
+		   , #{toolId}
+		   , #{toolCnt}
+		   , #{regUserId}
+		   , #{regDt}
+		)
+	</insert>
+	<update id="updateWorkOrderResultTool">
+		/* WorkOrderMapper.updateWorkOrderResultTool */
+		update wod_work_result_tool
+		  set tool_cnt = #{toolCnt}
+		   , chg_user_id = #{chgUserId}
+		   , chg_dt = #{chgDt}
+		where work_result_id = #{workResultId}
+		  and work_result_work_id = #{workResultWorkId}
+		  and tool_id = #{toolId}
+	</update>
+	<delete id="deleteWorkOrderResultTool">
+		/* WorkOrderMapper.deleteWorkOrderResultTool */
+		delete from  wod_work_result_tool
+		where work_result_id = #{workResultId}
+		  and work_result_work_id = #{workResultWorkId}
+		  and tool_id = #{toolId}
+	</delete>
+
+
+	<select id="getWorkOrderResultSpareByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultSpareModel">
+		/* WorkOrderResultMapper.getWorkOrderResultSpareByPlan */
+		select
+		    #{workResultId} as work_result_id
+		    , #{workResultWorkId} as work_result_work_id
+			, spare_name
+		    , spare_cnt
+		  from wod_work_plan_spare
+		 where work_plan_id = #{workPlanId}
+		   and work_plan_work_id = #{workPlanWorkId}
+	</select>
+	 <select id="getWorkOrderResultSpares" resultType="com.psm.boot.wod.model.WorkOrderResultSpareModel">
+			 /* WorkOrderMapper.getWorkOrderResultSpares */
+		select
+			wwps.work_result_id
+		   , wwps.work_result_work_id
+		   , wwps.work_result_spare_id
+		   , wwps.spare_name
+		   , wwps.spare_cnt
+		 from wod_work_result_spare wwps
+		where wwps.work_result_work_id = #{workResultWorkId}
+	 </select>
+	<insert id="insertWorkOrderResultSpare">
+		/* WorkOrderMapper.insertWorkOrderResultSpare */
+		<selectKey keyProperty="workResultSpareId" resultType="String" order="BEFORE">
+			select seq_nextval('WORK_PLAN_SPARE_ID')
+		</selectKey>
+		insert into wod_work_result_spare
+		(
+		   work_result_id
+		   , work_result_work_id
+		   , work_result_spare_id
+		   , spare_name
+		   , spare_cnt
+		)
+		values (
+		   #{workResultId}
+		   , #{workResultWorkId}
+		   , #{workResultSpareId}
+		   , #{spareName}
+		   , #{spareCnt}
+		)
+	</insert>
+	<update id="updateWorkOrderResultSpare">
+		/* WorkOrderMapper.updateWorkOrderResultSpare */
+		update wod_work_result_spare
+		  set spare_name = #{spareName}
+		   , spare_cnt = #{spareCnt}
+		where work_result_spare_id = #{workResultSpareId}
+	</update>
+	<delete id="deleteWorkOrderResultSpare">
+		/* WorkOrderMapper.deleteWorkOrderResultSpare */
+		delete from wod_work_result_spare
+		where work_result_spare_id = #{workResultSpareId}
+	</delete>
+
+	<select id="getWorkOrderResultWorkerByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultWorkerModel">
+		/* WorkOrderResultMapper.getWorkOrderResultWorkerByPlan */
+		select
+		    #{workResultId} as work_result_id
+		    , #{workResultWorkId} as work_result_work_id
+			, work_plan_worker_id
+			, worker_name
+   			, skill_name
+		  from wod_work_plan_worker
+		 where work_plan_id = #{workPlanId}
+		   and work_plan_work_id = #{workPlanWorkId}
+	</select>
+	 <select id="getWorkOrderResultWorkers" resultType="com.psm.boot.wod.model.WorkOrderResultWorkerModel">
+			 /* WorkOrderMapper.getWorkOrderResultWorkers */
+		select
+		   work_result_id
+		   , work_result_work_id
+		   , work_result_worker_id
+		   , worker_name
+		   , skill_name
+		 from wod_work_result_worker
+		 where work_result_work_id = #{workResultWorkId}
+	 </select>
+	 <select id="getWorkOrderResultAllWorkers" resultType="com.psm.boot.wod.model.WorkOrderResultWorkerModel">
+			 /* WorkOrderMapper.getWorkOrderResultAllWorkers */
+		 select
+			worker.work_result_id
+			, worker.work_result_work_id
+			, worker.work_result_worker_id
+			, worker.worker_name
+			, worker.skill_name
+			, wwpw.work_result_work_name
+			, wwpw.sort_order
+			, wwpw.work_start_dt
+			, wwpw.work_end_dt
+			, scm.code_name as work_opr_type_name
+			, case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
+		  from wod_work_result_worker worker
+		 inner join wod_work_result_work wwpw
+			on wwpw.work_result_work_id = worker.work_result_work_id
+		 inner join sys_code_mst scm
+			on wwpw.work_opr_type_cd = scm.code
+		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		  where worker.work_result_id = #{workResultId}
+		order by wwpw.sort_order, wwpw.work_start_dt
+	 </select>
+	 <select id="getWorkOrderResultWorkerAndDaily" resultType="com.psm.boot.wod.model.WorkOrderResultWorkerModel">
+			 /* WorkOrderMapper.getWorkOrderResultWorkerAndDaily */
+		 select
+		   wwrw.work_result_id
+		   , wwrw.work_result_work_id
+		   , wwrw.work_result_worker_id
+		   , wwrw.worker_name
+		   , wwrw.skill_name
+		   , wwrwd.work_date
+		   , wwrwd.work_time
+		   , wwrwd.work_result_daily_id
+		   , case when ifnull(wwrwd.work_result_daily_id, '') = '' then 'C' else 'U' end as edit_flag
+		 from wod_work_result_worker wwrw
+		 left outer join wod_work_result_worker_daily wwrwd
+		  on wwrw.work_result_worker_id = wwrwd.work_result_worker_id
+		  and wwrwd.work_date = #{workDt}
+		 where wwrw.work_result_work_id = #{workResultWorkId}
+	 </select>
+	<insert id="insertWorkOrderResultWorker">
+		/* WorkOrderMapper.insertWorkOrderResultWorker */
+		<selectKey keyProperty="workResultWorkerId" resultType="String" order="BEFORE">
+			select seq_nextval('WORK_RESULT_WORKER_ID')
+		</selectKey>
+		insert into wod_work_result_worker
+		(
+		   work_result_id
+		   , work_result_work_id
+		   , work_result_worker_id
+		   , worker_name
+		   , skill_name
+		)
+		values (
+		   #{workResultId}
+		   , #{workResultWorkId}
+		   , #{workResultWorkerId}
+		   , #{workerName}
+		   , #{skillName}
+		)
+	</insert>
+	<update id="updateWorkOrderResultWorker">
+		/* WorkOrderMapper.updateWorkOrderResultWorker */
+		update wod_work_result_worker
+		  set worker_name = #{workerName}
+		   , skill_name = #{skillName}
+		where work_result_worker_id = #{workResultWorkerId}
+	</update>
+	<delete id="deleteWorkOrderResultWorker">
+		/* WorkOrderMapper.deleteWorkOrderResultWorker */
+		delete from wod_work_result_worker
+		where work_result_worker_id = #{workResultWorkerId}
+	</delete>
+
+	<select id="getWorkOrderResultWorkerDailyByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultWorkerDailyModel">
+		/* WorkOrderResultMapper.getWorkOrderResultWorkerDailyByPlan */
+		select
+		    #{workResultId} as work_result_id
+		    , #{workResultWorkId} as work_result_work_id
+			, work_date
+   			, work_time
+		  from wod_work_plan_worker_daily
+		where work_plan_worker_id = #{workPlanWorkerId}
+	</select>
+	 <select id="getWorkOrderResultDailies" resultType="com.psm.boot.wod.model.WorkOrderResultWorkerDailyModel">
+			 /* WorkOrderMapper.getWorkOrderResultDailies */
+		select
+		   work_result_daily_id
+		   , work_result_worker_id
+			, work_result_work_id
+		   , work_date
+		   , work_time
+		 from wod_work_result_worker_daily
+		 where work_result_worker_id = #{workResultWorkerId}
+	 </select>
+	<insert id="insertWorkOrderResultDaily">
+		/* WorkOrderMapper.insertWorkOrderResultDaily */
+		<selectKey keyProperty="workResultDailyId" resultType="String" order="BEFORE">
+			select seq_nextval('WORK_RESULT_DAILY_ID')
+		</selectKey>
+		insert into wod_work_result_worker_daily
+		(
+		   work_result_daily_id
+		   , work_result_worker_id
+			, work_result_work_id
+		   , work_date
+		   , work_time
+		)
+		values (
+		   #{workResultDailyId}
+		   , #{workResultWorkerId}
+			, #{workResultWorkId}
+		   , #{workDate}
+		   , #{workTime}
+		)
+	</insert>
+	<update id="updateWorkOrderResultDaily">
+		/* WorkOrderMapper.updateWorkOrderResultDaily */
+		update wod_work_result_worker_daily
+		  set work_date = #{workDate}
+		   , work_time = #{workTime}
+		where work_result_daily_id = #{workResultDailyId}
+	</update>
+	<delete id="deleteWorkOrderResultDailies">
+		/* WorkOrderMapper.deleteWorkOrderResultDailies */
+		delete from wod_work_result_worker_daily
+		where work_result_worker_id  = #{workResultWorkerId}
+	</delete>
+	<delete id="deleteWorkOrderResultDaily">
+		/* WorkOrderMapper.deleteWorkOrderResultDaily */
+		delete from wod_work_result_worker_daily
+		where work_result_daily_id = #{workResultDailyId}
+	</delete>
+
 	<select id="getWorkOrderResultMaintanenceCosts" resultType="com.psm.boot.wod.model.WorkOrderResultMaintanenceCostModel">
 		/* WorkOrderResultMapper.getWorkOrderResultMaintanenceCosts */
 		select

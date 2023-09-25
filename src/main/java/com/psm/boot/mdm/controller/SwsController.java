@@ -15,11 +15,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.psm.boot.mdm.model.SwsEquipmentModel;
-import com.psm.boot.mdm.model.SwsLocationModel;
 import com.psm.boot.mdm.model.SwsMaterialModel;
 import com.psm.boot.mdm.model.SwsModel;
 import com.psm.boot.mdm.model.SwsServiceModel;
-import com.psm.boot.mdm.model.SwsStepModel;
+import com.psm.boot.mdm.model.SwsWorkModel;
 import com.psm.boot.mdm.model.SwsToolModel;
 import com.psm.boot.mdm.model.SwsWorkerModel;
 import com.psm.boot.mdm.service.SwsService;
@@ -70,7 +69,17 @@ public class SwsController {
 	public ResponseEntity<SwsModel> updateSws(@RequestBody SwsModel model) throws Exception {
     	swsService.updateSws(model);
 		return ResponseEntity.ok(model);
-	}	
+	}
+	/**
+	 * 안전작업표준 저장
+	 * @param
+	 * @return
+	 */
+    @PostMapping(value="/sws/copy")
+	public ResponseEntity<SwsModel> copySws(@RequestBody SwsModel model) throws Exception {
+    	swsService.copySws(model);
+		return ResponseEntity.ok(model);
+	}
 	/**
 	 * 안전작업표준 삭제
 	 * @param 
@@ -82,31 +91,49 @@ public class SwsController {
 	}
 	
 	/**
-	 * 안전작업표준 작업단계 목록
+	 * 안전작업표준 작업계획 목록
 	 * @param 
 	 * @return
 	 */
-    @GetMapping(value = "/steps")
-	public ResponseEntity<List<SwsStepModel>> getSwsSteps(@ModelAttribute SwsCriteria defaultParam) throws Exception {
-		return ResponseEntity.ok().body(swsService.getSwsSteps(defaultParam));
+    @GetMapping(value = "/works")
+	public ResponseEntity<List<SwsWorkModel>> getSwsWorks(@ModelAttribute SwsCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(swsService.getSwsWorks(defaultParam));
 	}
 	/**
-	 * 안전작업표준 작업단계 저장
-	 * @param 
+	 * 안전작업표준 작업계획 목록
+	 * @param
 	 * @return
 	 */
-	@PostMapping(value="/step")
-	public ResponseEntity<Integer> saveSwpStep(@RequestBody List<SwsStepModel> model) throws Exception {
-		return ResponseEntity.ok(swsService.saveSwpStep(model));
+    @GetMapping(value = "/work")
+	public ResponseEntity<SwsWorkModel> getSwsWork(@ModelAttribute SwsCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(swsService.getSwsWork(defaultParam));
 	}
 	/**
-	 * 안전작업표준 작업단계 삭제
+	 * 안전작업표준 작업계획 저장
 	 * @param 
 	 * @return
 	 */
-	@DeleteMapping(value="/step")
-	public ResponseEntity<Integer> deleteSwsStep(@RequestBody List<SwsStepModel> model) throws Exception {
-		return ResponseEntity.ok(swsService.deleteSwsStep(model));
+	@PostMapping(value="/work")
+	public ResponseEntity<String> insertSwpWork(@RequestBody SwsWorkModel model) throws Exception {
+		return ResponseEntity.ok(swsService.insertSwpWork(model));
+	}
+	/**
+	 * 안전작업표준 작업계획 저장
+	 * @param
+	 * @return
+	 */
+	@PutMapping(value="/work")
+	public ResponseEntity<String> updateSwpWork(@RequestBody SwsWorkModel model) throws Exception {
+		return ResponseEntity.ok(swsService.updateSwpWork(model));
+	}
+	/**
+	 * 안전작업표준 작업계획 삭제
+	 * @param 
+	 * @return
+	 */
+	@DeleteMapping(value="/work/{mdmSwsWorkId}")
+	public ResponseEntity<Integer> deleteSwsWork(@PathVariable("mdmSwsWorkId") String mdmSwsWorkId) throws Exception {
+		return ResponseEntity.ok(swsService.deleteSwsWork(mdmSwsWorkId));
 	}
 
 	/**
@@ -135,34 +162,6 @@ public class SwsController {
 	@DeleteMapping(value="/equip")
 	public ResponseEntity<Integer> deleteSwsEquipment(@RequestBody List<SwsEquipmentModel> model) throws Exception {
 		return ResponseEntity.ok(swsService.deleteSwsEquipment(model));
-	}
-
-	/**
-	 * 안전작업표준 장소 목록
-	 * @param 
-	 * @return
-	 */
-    @GetMapping(value = "/locs")
-	public ResponseEntity<List<SwsLocationModel>> getSwsLocations(@ModelAttribute SwsCriteria defaultParam) throws Exception {
-		return ResponseEntity.ok().body(swsService.getSwsLocations(defaultParam));
-	}
-	/**
-	 * 안전작업표준 장소 저장
-	 * @param 
-	 * @return
-	 */
-	@PostMapping(value="/loc")
-	public ResponseEntity<Integer> insertSwsLocation(@RequestBody List<SwsLocationModel> model) throws Exception {
-		return ResponseEntity.ok(swsService.insertSwsLocation(model));
-	}
-	/**
-	 * 안전작업표준 장소 삭제
-	 * @param 
-	 * @return
-	 */
-	@DeleteMapping(value="/loc")
-	public ResponseEntity<Integer> deleteSwsLocation(@RequestBody List<SwsLocationModel> model) throws Exception {
-		return ResponseEntity.ok(swsService.deleteSwsLocation(model));
 	}
 
 	/**

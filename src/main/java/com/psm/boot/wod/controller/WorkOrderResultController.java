@@ -124,6 +124,16 @@ public class WorkOrderResultController {
 	}
 
 	/**
+	 * 작업계획 인력 가용성
+	 * @param
+	 * @return
+	 */
+    @GetMapping(value = "/result/workers")
+	public ResponseEntity<List<WorkOrderResultWorkerModel>> getWorkOrderResultAllWorkers(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultAllWorkers(defaultParam));
+	}
+
+	/**
 	 * 작업결과 작업자재
 	 * @param 
 	 * @return

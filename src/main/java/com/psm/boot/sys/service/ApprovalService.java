@@ -6,6 +6,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.psm.boot.wod.model.*;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -31,16 +32,6 @@ import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.mapper.WorkOrderMapper;
 import com.psm.boot.wod.mapper.WorkOrderResultMapper;
 import com.psm.boot.wod.mapper.WorkRequestMapper;
-import com.psm.boot.wod.model.WorkOrderPlanEquipModel;
-import com.psm.boot.wod.model.WorkOrderPlanModel;
-import com.psm.boot.wod.model.WorkOrderResultCostModel;
-import com.psm.boot.wod.model.WorkOrderResultEquipModel;
-import com.psm.boot.wod.model.WorkOrderResultInnerWorkerModel;
-import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
-import com.psm.boot.wod.model.WorkOrderResultModel;
-import com.psm.boot.wod.model.WorkOrderResultServiceModel;
-import com.psm.boot.wod.model.WorkOrderResultWorkModel;
-import com.psm.boot.wod.model.WorkRequestModel;
 
 @Service
 @Transactional
@@ -321,10 +312,6 @@ public class ApprovalService {
             			param.setWorkPlanWorkId(_work.getWorkPlanWorkId());
         				workOrderResultMapper.insertWorkOrderResultWork(_work);
             			param.setWorkResultWorkId(_work.getWorkResultWorkId());
-            			// 작업계획별 작업자(내부) 저장
-            			for(WorkOrderResultInnerWorkerModel _innerwork: workOrderResultMapper.getWorkOrderResultInnerWorkerByPlan(param)) {
-            				workOrderResultMapper.saveWorkOrderResultInnerWork(_innerwork);
-            			}
             			// 작업계획별 소요자재 저장
             			for(WorkOrderResultMaterialModel _material: workOrderResultMapper.getWorkOrderResultMaterialByPlan(param)) {
             				workOrderResultMapper.insertWorkOrderResultMaterial(_material);
@@ -332,6 +319,24 @@ public class ApprovalService {
             			// 작업계획별 서비스(외주) 저장
             			for(WorkOrderResultServiceModel _service: workOrderResultMapper.getWorkOrderResultServiceByPlan(param)) {
             				workOrderResultMapper.insertWorkOrderResultService(_service);
+            			}
+            			// 작업계획별 공기구 저장
+            			for(WorkOrderResultToolModel _tool: workOrderResultMapper.getWorkOrderResultToolByPlan(param)) {
+            				workOrderResultMapper.insertWorkOrderResultTool(_tool);
+            			}
+            			// 작업계획별 예비품 저장
+            			for(WorkOrderResultSpareModel _spare: workOrderResultMapper.getWorkOrderResultSpareByPlan(param)) {
+            				workOrderResultMapper.insertWorkOrderResultSpare(_spare);
+            			}
+            			// 작업계획별 작업자 저장
+            			for(WorkOrderResultWorkerModel _worker: workOrderResultMapper.getWorkOrderResultWorkerByPlan(param)) {
+            				workOrderResultMapper.insertWorkOrderResultWorker(_worker);
+							param.setWorkPlanWorkerId(_worker.getWorkPlanWorkerId());
+							for (WorkOrderResultWorkerDailyModel _daily : workOrderResultMapper.getWorkOrderResultWorkerDailyByPlan(param)) {
+								_daily.setWorkResultWorkerId(_worker.getWorkResultWorkerId());
+								_daily.setWorkResultWorkId(_work.getWorkResultWorkId());
+								workOrderResultMapper.insertWorkOrderResultDaily(_daily);
+							}
             			}
         			}
         			break;

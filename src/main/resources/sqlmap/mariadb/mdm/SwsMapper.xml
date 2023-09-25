@@ -4,19 +4,27 @@
     <select id="getSwss" resultType="com.psm.boot.mdm.model.SwsModel">
         /* SwsMapper.getSwss */
 		select
-		    ROW_NUMBER() OVER() as idx
+			ROW_NUMBER() OVER() as idx
 		    , ms.mdm_sws_id
 		    , ms.plant_cd
-		    , scm.code_name as plant_name
+			, scm.code_name as plant_name
 		    , ms.sws_no
 		    , ms.sws_name
-		    , ms.purpose
+		    , ms.work_depts
+		    , ms.work_dept_cd
+		    , ms.wo_work_type_cd
+		    , ms.equipment_cd
+		    , ms.func_location_cd
+		    , ms.remark
 		    , ms.work_important_cd
-		    , scm2.code_name as work_important_name
-		    , ms.term_tm
+			, scm2.code_name as work_important_name
 		    , ms.swp_flag
 		    , ms.use_flag
+		    , ms.sys_revision
+		    , ms.group_id
+			, ms.work_depts
 		    , ms.revision_num
+		    , ms.revision_content
 		  from mdm_sws ms
 		  inner join sys_code_mst scm 
 		    on scm.code_grp_cd = 'PLANT_CD'
@@ -25,19 +33,19 @@
 		    on scm2.code_grp_cd = 'WORK_IMPORTANT_CD'
 		   and ms.work_important_cd = scm2.code
 		  inner join (select group_id, max(sys_revision) as sys_revision
-		  from mdm_sws
-		<where>
-        <if test='plantCd != null and !"".equals(plantCd)'>
-            and plant_cd in 
-           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-		    #{item}
-		   </foreach>
-        </if>
-        <if test='useFlag != null and !"".equals(useFlag)'>
-		    and use_flag = #{useFlag}
-        </if>
-        </where>
-		  group by group_id) rev
+					  from mdm_sws
+					<where>
+						<if test='plantCd != null and !"".equals(plantCd)'>
+							and plant_cd in
+						   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+							#{item}
+						   </foreach>
+						</if>
+						<if test='useFlag != null and !"".equals(useFlag)'>
+							and use_flag = #{useFlag}
+						</if>
+					</where>
+		  			group by group_id) rev
 		    on ms.group_id = rev.group_id
 		   and ms.sys_revision = rev.sys_revision
 		<where>
@@ -78,15 +86,15 @@
 		    , ms.plant_cd
 		    , ms.sws_no
 		    , ms.sws_name
-		    , ms.purpose
-		    , ms.work_important_cd
-		    , ms.term_tm
+			, ms.work_depts
+			, ms.work_dept_cd
+			, ms.wo_work_type_cd
+			, ms.equipment_cd
+			, ms.func_location_cd
+			, ms.remark
+			, ms.work_important_cd
 		    , ms.swp_flag
 		    , ms.use_flag
-		    , ms.reg_user_id
-		    , ms.reg_dt
-		    , ms.chg_user_id
-		    , ms.chg_dt
 		    , ms.reg_dt as reg_dt_str
 		    , reg.user_name as reg_user_name
 		    , ms.sys_revision
@@ -109,49 +117,62 @@
 		    , plant_cd
 		    , sws_no
 		    , sws_name
-		    , purpose
+		    , work_depts
+		    , work_dept_cd
+		    , wo_work_type_cd
+		    , equipment_cd
+		    , func_location_cd
+		    , remark
 		    , work_important_cd
-		    , term_tm
 		    , swp_flag
 		    , use_flag
-		    , reg_user_id
-		    , reg_dt
 		    , sys_revision
 		    , group_id
 		    , revision_num
 		    , revision_content
+		    , reg_user_id
+		    , reg_dt
 		)
 		 values (
 		    #{mdmSwsId}
 		    , #{plantCd}
 		    , #{swsNo}
 		    , #{swsName}
-		    , #{purpose}
+		    , #{workDepts}
+		    , #{workDeptCd}
+		    , #{woWorkTypeCd}
+		    , #{equipmentCd}
+		    , #{funcLocationCd}
+		    , #{remark}
 		    , #{workImportantCd}
-		    , #{termTm}
 		    , #{swpFlag}
 		    , #{useFlag}
+			, #{sysRevision}
+			  <if test='sysRevision == 1'>
+			  , #{mdmSwsId}
+			  </if>
+			  <if test='sysRevision > 1'>
+			  , #{groupId}
+			  </if>
+			, #{revisionNum}
+			, #{revisionContent}
 		    , #{regUserId}
 		    , #{regDt}
-		    , #{sysRevision}
-		    <if test='sysRevision == 1'>
-		    , #{mdmSwsId}
-		    </if>
-		    <if test='sysRevision > 1'>
-		    , #{groupId}
-		    </if>
-		    , #{revisionNum}
-		    , #{revisionContent}
 		)
 	</insert>
 	<update id="updateSws">
 		/* SwsMapper.updateSws */
 		update mdm_sws
-		   set sws_no = #{swsNo}
+		   set plant_cd = #{plantCd}
+		    , sws_no = #{swsNo}
 		    , sws_name = #{swsName}
-		    , purpose = #{purpose}
+		    , work_depts = #{workDepts}
+		    , work_dept_cd = #{workDeptCd}
+		    , wo_work_type_cd = #{woWorkTypeCd}
+		    , equipment_cd = #{equipmentCd}
+		    , func_location_cd = #{funcLocationCd}
+		    , remark = #{remark}
 		    , work_important_cd = #{workImportantCd}
-		    , term_tm = #{termTm}
 		    , swp_flag = #{swpFlag}
 		    , use_flag = #{useFlag}
 		    , chg_user_id = #{chgUserId}
@@ -160,83 +181,146 @@
 	</update>
 	<delete id="deleteSws">
 		/* SwsMapper.deleteSws */
-		delete from mdm_sws_equipment
+		delete from mdm_sws
 		 where mdm_sws_id = #{mdmSwsId};
-		delete from mdm_sws_location
+		delete from mdm_sws_work
+		 where mdm_sws_id = #{mdmSwsId};
+		delete from mdm_sws_equip
 		 where mdm_sws_id = #{mdmSwsId};
 		delete from mdm_sws_material
 		 where mdm_sws_id = #{mdmSwsId};
 		delete from mdm_sws_service
 		 where mdm_sws_id = #{mdmSwsId};
-		delete from mdm_sws_step
-		 where mdm_sws_id = #{mdmSwsId};
 		delete from mdm_sws_tool
 		 where mdm_sws_id = #{mdmSwsId};
 		delete from mdm_sws_worker
 		 where mdm_sws_id = #{mdmSwsId};
-		delete from mdm_sws
-		 where mdm_sws_id = #{mdmSwsId};
 	</delete>
 	
-    <select id="getSwsSteps" resultType="com.psm.boot.mdm.model.SwsStepModel">
-        /* SwsMapper.getSwsSteps */
+    <select id="getSwsWorks" resultType="com.psm.boot.mdm.model.SwsWorkModel">
+        /* SwsMapper.getSwsWorks */
+		select
+			msw.mdm_sws_id
+		    , msw.mdm_sws_work_id
+		    , msw.mdm_sws_work_name
+		    , msw.sort_order
+		    , msw.work_opr_type_cd
+			, scm.code_name as work_opr_type_name
+		    , msw.workpermit_types
+		    , msw.sop_work_permit_id
+		    , msw.work_risk_factors
+		    , msw.work_dept_cd
+			, md.dept_name as work_dept_name
+		    , msw.vendor_cd
+			, mv.vendor_name
+		    , msw.vendor_worker_cnt
+			, fn_GetSplitName('SOP_WORK_TYPE_CD', msw.workpermit_types) as workpermit_type_names
+			, (select group_concat(mm.material_name)
+				from mdm_sws_material msm
+				inner join mdm_material mm
+				 on msm.material_cd = mm.material_cd
+				where msm.mdm_sws_work_id = msw.mdm_sws_work_id) as material_names
+			, (select group_concat(mv.vendor_name)
+				from mdm_sws_service mss
+				inner join mdm_vendor mv
+				 on mv.vendor_cd = mss.vendor_cd
+				where mss.mdm_sws_work_id = msw.mdm_sws_work_id) as vendor_names
+		  from mdm_sws_work msw
+	     inner join sys_code_mst scm
+			on msw.work_opr_type_cd = scm.code
+		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		 left outer join mdm_vendor mv
+	    	on msw.vendor_cd = mv.vendor_cd
+		 left outer join mdm_dept md
+    		on msw.work_dept_cd = md.dept_cd
+		 where msw.mdm_sws_id = #{mdmSwsId}
+		 order by msw.sort_order
+    </select>
+
+    <select id="getSwsWork" resultType="com.psm.boot.mdm.model.SwsWorkModel">
+        /* SwsMapper.getSwsWork */
 		select
 		    mdm_sws_id
-		    , mdm_sws_step_id
-		    , mdm_sws_step_name
-		    , term_tm
-		    , use_flag
+		    , mdm_sws_work_id
+		    , mdm_sws_work_name
 		    , sort_order
-		    , reg_user_id
-		    , reg_dt
-		    , chg_user_id
-		    , chg_dt
-		  from mdm_sws_step
-		 where mdm_sws_id = #{mdmSwsId}
+		    , work_opr_type_cd
+		    , workpermit_types
+		    , sop_work_permit_id
+		    , work_risk_factors
+		    , work_dept_cd
+		    , vendor_cd
+		    , vendor_worker_cnt
+		  from mdm_sws_work
+		 where mdm_sws_work_id = #{mdmSwsWorkId}
 		 order by sort_order
     </select>
-	<insert id="insertSwsStep">
-        /* SwsMapper.insertSwsStep */
-        <selectKey keyProperty="mdmSwsStepId" resultType="String" order="BEFORE">
+	<insert id="insertSwsWork">
+        /* SwsMapper.insertSwsWork */
+        <selectKey keyProperty="mdmSwsWorkId" resultType="String" order="BEFORE">
             select seq_nextval('MDM_SWS_STEP_ID')
         </selectKey>
-		insert into mdm_sws_step
+		insert into mdm_sws_work
 		(
 		    mdm_sws_id
-		    , mdm_sws_step_id
-		    , mdm_sws_step_name
-		    , term_tm
-		    , use_flag
+		    , mdm_sws_work_id
+		    , mdm_sws_work_name
 		    , sort_order
+		    , work_opr_type_cd
+		    , workpermit_types
+		    , sop_work_permit_id
+		    , work_risk_factors
+		    , work_dept_cd
+		    , vendor_cd
+		    , vendor_worker_cnt
 		    , reg_user_id
 		    , reg_dt
 		)
 		 values (
 		    #{mdmSwsId}
-		    , #{mdmSwsStepId}
-		    , #{mdmSwsStepName}
-		    , #{termTm}
-		    , #{useFlag}
+		    , #{mdmSwsWorkId}
+		    , #{mdmSwsWorkName}
 		    , #{sortOrder}
+		    , #{workOprTypeCd}
+		    , #{workpermitTypes}
+		    , #{sopWorkPermitId}
+		    , #{workRiskFactors}
+		    , #{workDeptCd}
+		    , #{vendorCd}
+		    , #{vendorWorkerCnt}
 		    , #{regUserId}
 		    , #{regDt}
 		)
 	</insert>
-	<update id="updateSwsStep">
-        /* SwsMapper.updateSwsStep */
-		update mdm_sws_step
-		   set mdm_sws_step_name = #{mdmSwsStepName}
-		    , term_tm = #{termTm}
-		    , use_flag = #{useFlag}
+	<update id="updateSwsWork">
+        /* SwsMapper.updateSwsWork */
+		update mdm_sws_work
+		   set mdm_sws_work_name = #{mdmSwsWorkName}
 		    , sort_order = #{sortOrder}
+		    , work_opr_type_cd = #{workOprTypeCd}
+		    , workpermit_types = #{workpermitTypes}
+		    , sop_work_permit_id = #{sopWorkPermitId}
+		    , work_risk_factors = #{workRiskFactors}
+		    , work_dept_cd = #{workDeptCd}
+		    , vendor_cd = #{vendorCd}
+		    , vendor_worker_cnt = #{vendorWorkerCnt}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
-		 where mdm_sws_step_id = #{mdmSwsStepId}
+		 where mdm_sws_id = #{mdmSwsId}
+		   and mdm_sws_work_id = #{mdmSwsWorkId}
 	</update>
-	<delete id="deleteSwsStep">
-        /* SwsMapper.deleteSwsStep */
-		delete from mdm_sws_step
-		 where mdm_sws_step_id = #{mdmSwsStepId}
+	<delete id="deleteSwsWork">
+        /* SwsMapper.deleteSwsWork */
+		delete from mdm_sws_work
+		where mdm_sws_work_id = #{mdmSwsWorkId};
+		delete from mdm_sws_tool
+		where mdm_sws_work_id = #{mdmSwsWorkId};
+		delete from mdm_sws_service
+		where mdm_sws_work_id = #{mdmSwsWorkId};
+		delete from mdm_sws_material
+		where mdm_sws_work_id = #{mdmSwsWorkId};
+		delete from mdm_sws_worker
+		where mdm_sws_work_id = #{mdmSwsWorkId};
 	</delete>
 	
     <select id="getSwsEquipments" resultType="com.psm.boot.mdm.model.SwsEquipmentModel">
@@ -244,29 +328,31 @@
 		select
 		    mse.mdm_sws_id
 		    ,  mse.equipment_cd
+		    ,  mse.main_equip_flag
 		    ,  me.equipment_name
 		    ,  me.equipment_type_cd
 		    ,  eqt.equipment_type_name
-		    ,  mse.reg_user_id
-		    ,  mse.reg_dt
-		    ,  mse.chg_user_id
-		    ,  mse.chg_dt
-		  from mdm_sws_equipment mse join mdm_equipment me
+		    ,  me.equipment_no
+		    ,  me.equipment_num
+			, case when mse.main_equip_flag = 'Y' then true else false end as disable
+		  from mdm_sws_equip mse join mdm_equipment me
 		    on mse.equipment_cd = me.equipment_cd
 		 inner join mdm_equipment_type eqt on me.equipment_type_cd = eqt.equipment_type_cd
 		 where mse.mdm_sws_id = #{mdmSwsId}
     </select>
 	<insert id="insertSwsEquipment">
         /* SwsMapper.insertSwsEquipment */
-		insert into mdm_sws_equipment
+		insert into mdm_sws_equip
 		(
 		    mdm_sws_id
+		    , main_equip_flag
 		    , equipment_cd
 		    , reg_user_id
 		    , reg_dt
 		)
 		 values (
 		    #{mdmSwsId}
+		    , #{mainEquipFlag}
 		    , #{equipmentCd}
 		    , #{regUserId}
 		    , #{regDt}
@@ -274,81 +360,114 @@
 	</insert>
 	<delete id="deleteSwsEquipment">
         /* SwsMapper.deleteSwsEquipment */
-		delete from mdm_sws_equipment
+		delete from mdm_sws_equip
 		 where mdm_sws_id = #{mdmSwsId}
 		   and equipment_cd = #{equipmentCd}
 	</delete>
-	
-    <select id="getSwsLocations" resultType="com.psm.boot.mdm.model.SwsLocationModel">
-        /* SwsMapper.getSwsLocations */
+	<delete id="deleteSwsEquipByMain">
+		/* SwsMapper.deleteSwsEquipByMain */
+		delete from mdm_sws_equip
+		where mdm_sws_id = #{mdmSwsId}
+		   and main_equip_flag = 'Y'
+	</delete>
+
+    <select id="getSwsCosts" resultType="com.psm.boot.mdm.model.SwsCostModel">
+        /* SwsMapper.getSwsCosts */
 		select
-		    mse.mdm_sws_id
-		    , mse.func_location_cd
-		    , me.func_location_name
-		    , mse.reg_user_id
-		    , mse.reg_dt
-		    , mse.chg_user_id
-		    , mse.chg_dt
-		  from mdm_sws_location mse join mdm_func_location me
-		    on mse.func_location_cd = me.func_location_cd
-		 where mse.mdm_sws_id = #{mdmSwsId}
+			msc.mdm_sws_id
+		    , msc.cost_center_cd
+		    , msc.calculate_percent
+		    , msc.calculate_cost
+			, mcc.cost_center_name
+   			, mcc.cost_center_no
+		    , msc.remark
+		  from mdm_sws_cost msc
+	   	  inner join mdm_cost_center mcc
+			on msc.cost_center_cd = mcc.cost_center_cd
+		 where msc.mdm_sws_id = #{mdmSwsId}
     </select>
-	<insert id="insertSwsLocation">
-        /* SwsMapper.insertSwsLocation */
-		insert into mdm_sws_location
+	<insert id="insertSwsCost">
+        /* SwsMapper.insertSwsCost */
+		insert into mdm_sws_cost
 		(
 		    mdm_sws_id
-		    , func_location_cd
+		    , cost_center_cd
+		    , calculate_percent
+		    , calculate_cost
+		    , remark
 		    , reg_user_id
 		    , reg_dt
 		)
 		 values (
 		    #{mdmSwsId}
-		    , #{funcLocationCd}
+		    , #{costCenterCd}
+		    , #{calculatePercent}
+		    , #{calculateCost}
+		    , #{remark}
 		    , #{regUserId}
 		    , #{regDt}
 		)
 	</insert>
-	<delete id="deleteSwsLocation">
-        /* SwsMapper.deleteSwsLocation */
-		delete from mdm_sws_location
+	<update id="updateSwsCost">
+        /* SwsMapper.updateSwsCost */
+		update mdm_sws_cost
+		   set calculate_percent = #{calculatePercent}
+		    , calculate_cost = #{calculateCost}
+		    , remark = #{remark}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
 		 where mdm_sws_id = #{mdmSwsId}
-		   and func_location_cd = #{funcLocationCd}
+		   and cost_center_cd = #{costCenterCd}
+	</update>
+	<delete id="deleteSwsCost">
+        /* SwsMapper.deleteSwsCost */
+		delete from mdm_sws_cost
+		 where mdm_sws_id = #{mdmSwsId}
+		   and cost_center_cd = #{costCenterCd}
 	</delete>
-	
+
     <select id="getSwsMaterials" resultType="com.psm.boot.mdm.model.SwsMaterialModel">
         /* SwsMapper.getSwsMaterials */
 		select
 		    mse.mdm_sws_id
+		    , mse.mdm_sws_work_id
 		    , mse.material_cd
+			, me.material_no
 		    , me.material_name
 		    , mse.material_desc
 		    , fn_GetCommCdNm('MATERIAL_UNIT_CD',me.material_unit_cd,#{lang}) as material_unit_name
-		    , mse.reg_user_id
-		    , mse.reg_dt
-		    , mse.chg_user_id
-		    , mse.chg_dt
 		    , me.rop_stock
 		    , me.safety_stock
 		    , me.real_stock
+			, mse.unit_price
+		    , mse.unit_ea
+		    , mse.price_cost
 		  from mdm_sws_material mse join mdm_material me
 		    on mse.material_cd = me.material_cd
-		 where mse.mdm_sws_id = #{mdmSwsId}
+		where mse.mdm_sws_work_id = #{mdmSwsWorkId}
     </select>
 	<insert id="insertSwsMaterial">
         /* SwsMapper.insertSwsMaterial */
 		insert into mdm_sws_material
 		(
 		    mdm_sws_id
+		    , mdm_sws_work_id
 		    , material_cd
 		    , material_desc
+		    , unit_price
+		    , unit_ea
+		    , price_cost
 		    , reg_user_id
 		    , reg_dt
 		)
 		 values (
 		    #{mdmSwsId}
+		    , #{mdmSwsWorkId}
 		    , #{materialCd}
 		    , #{materialDesc}
+		    , #{unitPrice}
+		    , #{unitEa}
+		    , #{priceCost}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -357,50 +476,72 @@
         /* SwsMapper.updateSwsMaterial */
 		update mdm_sws_material
 		   set material_desc = #{materialDesc}
+		    , unit_price = #{unitPrice}
+		    , unit_ea = #{unitEa}
+		    , price_cost = #{priceCost}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where mdm_sws_id = #{mdmSwsId}
+		   and mdm_sws_work_id = #{mdmSwsWorkId}
 		   and material_cd = #{materialCd}
 	</update>
 	<delete id="deleteSwsMaterial">
         /* SwsMapper.deleteSwsMaterial */
 		delete from mdm_sws_material
-		 where mdm_sws_id = #{mdmSwsId}
+		where mdm_sws_id = #{mdmSwsId}
+		   and mdm_sws_work_id = #{mdmSwsWorkId}
 		   and material_cd = #{materialCd}
 	</delete>
 	
     <select id="getSwsServices" resultType="com.psm.boot.mdm.model.SwsServiceModel">
         /* SwsMapper.getSwsServices */
 		select
-		    mse.mdm_sws_id
-		    , mse.mdm_sws_vendor_cd
+			mse.mdm_sws_id
+			, mse.mdm_sws_work_id
+			, mse.vendor_cd
 		    , me.vendor_name
-		    , mse.work_contents
-		    , mse.man_cnt
-		    , mse.reg_user_id
-		    , mse.reg_dt
-		    , mse.chg_user_id
-		    , mse.chg_dt
+			, mse.work_contents
+			, mse.work_dt
+			, mse.man_cnt
+			, mse.price_cost
+			, mse.cost_factor_cd
+			, mse.man_cost
+			, mse.material_cost
+			, mse.sum_cost
 		  from mdm_sws_service mse join mdm_vendor me
-		    on mse.mdm_sws_vendor_cd = me.vendor_cd
-		 where mse.mdm_sws_id = #{mdmSwsId}
+		    on mse.vendor_cd = me.vendor_cd
+		where mse.mdm_sws_work_id = #{mdmSwsWorkId}
     </select>
 	<insert id="insertSwsService">
         /* SwsMapper.insertSwsService */
 		insert into mdm_sws_service
 		(
 		    mdm_sws_id
-		    , mdm_sws_vendor_cd
+		    , mdm_sws_work_id
+		    , vendor_cd
 		    , work_contents
+		    , work_dt
 		    , man_cnt
+		    , price_cost
+		    , cost_factor_cd
+		    , man_cost
+		    , material_cost
+		    , sum_cost
 		    , reg_user_id
 		    , reg_dt
 		)
 		 values (
 		    #{mdmSwsId}
-		    , #{mdmSwsVendorCd}
+		    , #{mdmSwsWorkId}
+		    , #{vendorCd}
 		    , #{workContents}
+		    , #{workDt}
 		    , #{manCnt}
+		    , #{priceCost}
+		    , #{costFactorCd}
+		    , #{manCost}
+		    , #{materialCost}
+		    , #{sumCost}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -409,51 +550,56 @@
         /* SwsMapper.updateSwsService */
 		update mdm_sws_service
 		   set work_contents = #{workContents}
+		    , work_dt = #{workDt}
 		    , man_cnt = #{manCnt}
+		    , price_cost = #{priceCost}
+		    , cost_factor_cd = #{costFactorCd}
+		    , man_cost = #{manCost}
+		    , material_cost = #{materialCost}
+		    , sum_cost = #{sumCost}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where mdm_sws_id = #{mdmSwsId}
-		   and mdm_sws_vendor_cd = #{mdmSwsVendorCd}
+		   and mdm_sws_work_id = #{mdmSwsWorkId}
+		   and vendor_cd = #{vendorCd}
 	</update>
 	<delete id="deleteSwsService">
         /* SwsMapper.deleteSwsService */
 		delete from mdm_sws_service
-		 where mdm_sws_id = #{mdmSwsId}
-		   and mdm_sws_vendor_cd = #{mdmSwsVendorCd}
+		where mdm_sws_id = #{mdmSwsId}
+		   and mdm_sws_work_id = #{mdmSwsWorkId}
+		   and vendor_cd = #{vendorCd}
 	</delete>
 	
     <select id="getSwsTools" resultType="com.psm.boot.mdm.model.SwsToolModel">
         /* SwsMapper.getSwsTools */
 		select
-		    mdm_sws_id
-		    , mdm_sws_tool_id
-		    , tool_name
-		    , tool_cnt
-		    , reg_user_id
-		    , reg_dt
-		    , chg_user_id
-		    , chg_dt
-		  from mdm_sws_tool
-		 where mdm_sws_id = #{mdmSwsId}
+			mst.mdm_sws_id
+		    , mst.mdm_sws_work_id
+		    , mst.tool_id
+		    , mst.tool_cnt
+			, mt.tool_name
+			, mt.tool_standard
+		  from mdm_sws_tool mst
+		  inner join mdm_tool mt
+		   on mt.tool_id = mst.tool_id
+		where mst.mdm_sws_work_id = #{mdmSwsWorkId}
     </select>
 	<insert id="insertSwsTool">
         /* SwsMapper.insertSwsTool */
-        <selectKey keyProperty="mdmSwsToolId" resultType="String" order="BEFORE">
-            select seq_nextval('MDM_SWS_TOOL_ID')
-        </selectKey>
 		insert into mdm_sws_tool
 		(
 		    mdm_sws_id
-		    , mdm_sws_tool_id
-		    , tool_name
+		    , mdm_sws_work_id
+		    , tool_id
 		    , tool_cnt
 		    , reg_user_id
 		    , reg_dt
 		)
 		 values (
 		    #{mdmSwsId}
-		    , #{mdmSwsToolId}
-		    , #{toolName}
+		    , #{mdmSwsWorkId}
+		    , #{toolId}
 		    , #{toolCnt}
 		    , #{regUserId}
 		    , #{regDt}
@@ -462,30 +608,29 @@
 	<update id="updateSwsTool">
         /* SwsMapper.updateSwsTool */
 		update mdm_sws_tool
-		   set tool_name = #{toolName}
-		    , tool_cnt = #{toolCnt}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where mdm_sws_tool_id = #{mdmSwsToolId}
+		   set tool_cnt = #{toolCnt}
+		 where mdm_sws_id = #{mdmSwsId}
+		   and mdm_sws_work_id = #{mdmSwsWorkId}
+		   and tool_id = #{toolId}
 	</update>
 	<delete id="deleteSwsTool">
         /* SwsMapper.deleteSwsTool */
 		delete from mdm_sws_tool
-		 where mdm_sws_tool_id = #{mdmSwsToolId}
+		where mdm_sws_id = #{mdmSwsId}
+		   and mdm_sws_work_id = #{mdmSwsWorkId}
+		   and mdm_sws_tool_id = #{mdmSwsToolId}
 	</delete>
 	
     <select id="getSwsWorkers" resultType="com.psm.boot.mdm.model.SwsWorkerModel">
         /* SwsMapper.getSwsWorkers */
 		select
 		    mdm_sws_id
+		    , mdm_sws_work_id
 		    , mdm_sws_worker_id
-		    , job_kind_cd
-		    , job_kind_grade_cd
-            , fn_GetCommCdNm('JOB_KIND_CD',job_kind_cd,#{lang})  as job_kind_name
-            , fn_GetCommCdNm('JOB_KIND_GRADE_CD',job_kind_grade_cd,#{lang})  as job_kind_grade_name
-		    , term_tm
+		    , worker_name
+		    , skill_name
 		  from mdm_sws_worker
-		 where mdm_sws_id = #{mdmSwsId}
+		 where mdm_sws_work_id = #{mdmSwsWorkId}
     </select>
 	<insert id="insertSwsWorker">
         /* SwsMapper.insertSwsWorker */
@@ -495,36 +640,31 @@
 		insert into mdm_sws_worker
 		(
 		    mdm_sws_id
+		    , mdm_sws_work_id
 		    , mdm_sws_worker_id
-		    , job_kind_cd
-		    , job_kind_grade_cd
-		    , term_tm
-		    , reg_user_id
-		    , reg_dt
+		    , worker_name
+		    , skill_name
 		)
 		 values (
 		    #{mdmSwsId}
+		    , #{mdmSwsWorkId}
 		    , #{mdmSwsWorkerId}
-		    , #{jobKindCd}
-		    , #{jobKindGradeCd}
-		    , #{termTm}
-		    , #{regUserId}
-		    , #{regDt}
+		    , #{workerName}
+		    , #{skillName}
 		)
 	</insert>
-	<update id="updateSwsWorker">
+
+	<insert id="updateSwsWorker">
         /* SwsMapper.updateSwsWorker */
 		update mdm_sws_worker
-		   set job_kind_cd = #{jobKindCd}
-		    , job_kind_grade_cd = #{jobKindGradeCd}
-		    , term_tm = #{termTm}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where mdm_sws_worker_id = #{mdmSwsWorkerId}
-	</update>
+		   set worker_name = #{workerName}
+		    , skill_name = #{skillName}
+		where mdm_sws_worker_id = #{mdmSwsWorkerId}
+	</insert>
+
 	<delete id="deleteSwsWorker">
         /* SwsMapper.deleteSwsWorker */
 		delete from mdm_sws_worker
-		 where mdm_sws_worker_id = #{mdmSwsWorkerId}
+		where mdm_sws_worker_id = #{mdmSwsWorkerId}
 	</delete>
 </mapper>

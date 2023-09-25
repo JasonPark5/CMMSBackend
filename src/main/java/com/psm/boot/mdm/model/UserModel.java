@@ -32,6 +32,7 @@ public class UserModel extends BaseModel {
     public String jobKindName;
     public String jobKindGradeCd;
     public String jobKindGradeName;
+    private String skillName;
 
     public String oripassword;
     public String password;

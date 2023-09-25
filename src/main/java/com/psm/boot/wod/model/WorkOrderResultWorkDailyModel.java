@@ -4,6 +4,8 @@ import com.psm.boot.base.model.BaseModel;
 
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 public class WorkOrderResultWorkDailyModel extends BaseModel {
 	// 일일작업결과 일련번호
@@ -45,5 +47,5 @@ public class WorkOrderResultWorkDailyModel extends BaseModel {
 	// 작업완료여부
 	private String workEndFlag;
 	
-	private String[] workUserList;
+	private List<WorkOrderResultWorkerModel> workerList;
 }

@@ -30,10 +30,7 @@
               ,mu.retire_flag
               ,mu.retire_date
               ,mu.checkup_cycle_cd
-              ,mu.reg_user_id
-              ,mu.reg_dt
-              ,mu.chg_user_id
-              ,mu.chg_dt
+              ,mu.skill_name
           FROM mdm_user mu
          INNER JOIN mdm_dept md ON mu.dept_cd = md.dept_cd
          INNER JOIN sys_code_mst plant ON md.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
@@ -83,10 +80,7 @@
               ,mu.retire_date
               ,mu.job_kind_cd
               ,mu.job_kind_grade_cd
-              ,mu.reg_user_id
-              ,mu.reg_dt
-              ,mu.chg_user_id
-              ,mu.chg_dt
+              ,mu.skill_name
               ,fn_GetAuthPlant(mu.user_id) as plant_cds
               ,dass.dashboard_id
               ,dass.url
@@ -174,6 +168,7 @@
              ,mu.retire_flag
              ,mu.retire_date
              ,mu.checkup_cycle_cd
+             ,mu.skill_name
              ,group_concat(senior.senior_name) as senior_name
         FROM mdm_user mu
                  INNER JOIN mdm_dept md ON mu.dept_cd = md.dept_cd
@@ -216,6 +211,7 @@
 		    , retire_flag
 		    , retire_date
             , change_pwd_date
+            , skill_name
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -237,6 +233,7 @@
 		    , #{retireFlag}
 		    , #{retireDate}
             , DATE_FORMAT(NOW(), '%Y-%m-%d') 
+		    , #{skillName}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -258,6 +255,7 @@
             , job_kind_grade_cd = #{jobKindGradeCd}
 		    , retire_flag = #{retireFlag}
 		    , retire_date = #{retireDate}
+		    , skill_name = #{skillName}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where user_id = #{userId}

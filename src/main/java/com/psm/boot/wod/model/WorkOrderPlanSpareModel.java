@@ -1,0 +1,22 @@
+package com.psm.boot.wod.model;
+
+import com.psm.boot.base.model.BaseModel;
+import lombok.Data;
+
+@Data
+public class WorkOrderPlanSpareModel extends BaseModel {
+	// 작업지시번호
+	private String workPlanId;
+
+	// 작업계획일련번호
+	private String workPlanWorkId;
+
+	// 예비품 일련번호
+	private String workPlanSpareId;
+
+	// 예비품
+	private String spareName;
+
+	// 예비품 개수
+	private String spareCnt;
+}

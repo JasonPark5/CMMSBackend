@@ -2,23 +2,11 @@ package com.psm.boot.wod.mapper;
 
 import java.util.List;
 
+import com.psm.boot.wod.model.*;
 import org.apache.ibatis.annotations.Param;
 
 import com.psm.boot.base.database.annotation.DefaultConnMapper;
 import com.psm.boot.wod.controller.WorkOrderCriteria;
-import com.psm.boot.wod.model.WorkOrderResultBreakdownCodeModel;
-import com.psm.boot.wod.model.WorkOrderResultBreakdownModel;
-import com.psm.boot.wod.model.WorkOrderResultCostModel;
-import com.psm.boot.wod.model.WorkOrderResultEquipModel;
-import com.psm.boot.wod.model.WorkOrderResultInnerWorkerDailyModel;
-import com.psm.boot.wod.model.WorkOrderResultInnerWorkerModel;
-import com.psm.boot.wod.model.WorkOrderResultInoutModel;
-import com.psm.boot.wod.model.WorkOrderResultMaintanenceCostModel;
-import com.psm.boot.wod.model.WorkOrderResultMaterialModel;
-import com.psm.boot.wod.model.WorkOrderResultModel;
-import com.psm.boot.wod.model.WorkOrderResultServiceModel;
-import com.psm.boot.wod.model.WorkOrderResultWorkDailyModel;
-import com.psm.boot.wod.model.WorkOrderResultWorkModel;
 
 @DefaultConnMapper
 public interface WorkOrderResultMapper {
@@ -29,6 +17,10 @@ public interface WorkOrderResultMapper {
 	List<WorkOrderResultInnerWorkerModel> getWorkOrderResultInnerWorkerByPlan(WorkOrderCriteria defaultParam) throws Exception;
 	List<WorkOrderResultMaterialModel> getWorkOrderResultMaterialByPlan(WorkOrderCriteria defaultParam) throws Exception;
 	List<WorkOrderResultServiceModel> getWorkOrderResultServiceByPlan(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderResultToolModel> getWorkOrderResultToolByPlan(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderResultSpareModel> getWorkOrderResultSpareByPlan(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderResultWorkerModel> getWorkOrderResultWorkerByPlan(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderResultWorkerDailyModel> getWorkOrderResultWorkerDailyByPlan(WorkOrderCriteria defaultParam) throws Exception;
 	List<WorkOrderResultCostModel> getWorkOrderResultCostByPlan(WorkOrderCriteria defaultParam) throws Exception;
 	
 	// 작업결과
@@ -85,6 +77,29 @@ public interface WorkOrderResultMapper {
 	int insertWorkOrderResultCost(WorkOrderResultCostModel model) throws Exception;
 	int updateWorkOrderResultCost(WorkOrderResultCostModel model) throws Exception;
 	int deleteWorkOrderResultCost(WorkOrderResultCostModel model) throws Exception;
+
+	List<WorkOrderResultToolModel> getWorkOrderResultTools(WorkOrderCriteria defaultParam) throws Exception;
+	int insertWorkOrderResultTool(WorkOrderResultToolModel model) throws Exception;
+	int updateWorkOrderResultTool(WorkOrderResultToolModel model) throws Exception;
+	int deleteWorkOrderResultTool(WorkOrderResultToolModel model) throws Exception;
+
+	List<WorkOrderResultSpareModel> getWorkOrderResultSpares(WorkOrderCriteria defaultParam) throws Exception;
+	int insertWorkOrderResultSpare(WorkOrderResultSpareModel model) throws Exception;
+	int updateWorkOrderResultSpare(WorkOrderResultSpareModel model) throws Exception;
+	int deleteWorkOrderResultSpare(WorkOrderResultSpareModel model) throws Exception;
+
+	List<WorkOrderResultWorkerModel> getWorkOrderResultWorkers(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderResultWorkerModel> getWorkOrderResultAllWorkers(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderResultWorkerModel> getWorkOrderResultWorkerAndDaily(WorkOrderCriteria defaultParam) throws Exception;
+	int insertWorkOrderResultWorker(WorkOrderResultWorkerModel model) throws Exception;
+	int updateWorkOrderResultWorker(WorkOrderResultWorkerModel model) throws Exception;
+	int deleteWorkOrderResultWorker(WorkOrderResultWorkerModel model) throws Exception;
+
+	List<WorkOrderResultWorkerDailyModel> getWorkOrderResultDailies(WorkOrderCriteria defaultParam) throws Exception;
+	int insertWorkOrderResultDaily(WorkOrderResultWorkerDailyModel model) throws Exception;
+	int updateWorkOrderResultDaily(WorkOrderResultWorkerDailyModel model) throws Exception;
+	int deleteWorkOrderResultDailies(@Param("workResultWorkerId") String workResultWorkerId) throws Exception;
+	int deleteWorkOrderResultDaily(WorkOrderResultWorkerDailyModel model) throws Exception;
 
 	List<WorkOrderResultMaintanenceCostModel> getWorkOrderResultMaintanenceCosts(WorkOrderCriteria defaultParam) throws Exception;
 	

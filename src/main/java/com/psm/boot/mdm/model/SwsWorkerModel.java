@@ -6,15 +6,19 @@ import lombok.Data;
 
 @Data
 public class SwsWorkerModel extends BaseModel {
-	// 안전작업 표준 일련번호
+	// 작업계획 일련번호
 	private String mdmSwsId;
+
+	// 작업계획 일련번호
+	private String mdmSwsWorkId;
+
+	// 작업자 일련번호
 	private String mdmSwsWorkerId;
 
-	private String jobKindCd;
-	private String jobKindName;
-	private String jobKindGradeCd;
-	private String jobKindGradeName;
+	// 작업자
+	private String workerName;
 
-	// 예상 소요시간
-	private String termTm;
+	// 작업자 일련번호
+	private String skillName;
+
 }

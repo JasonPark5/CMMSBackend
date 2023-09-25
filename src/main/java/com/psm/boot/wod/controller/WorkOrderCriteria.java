@@ -41,4 +41,6 @@ public class WorkOrderCriteria extends ParamModel {
 	public String pmFlag;
 	public String dailyCheckId;
 	public String minEquipmentCheckId;
+	public String workPlanWorkerId;
+	public String workResultWorkerId;
 }

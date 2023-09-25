@@ -65,4 +65,10 @@ public class WorkOrderResultWorkModel extends BaseModel {
 	private List<WorkOrderResultMaterialModel> deleteMaterialList;
 	private List<WorkOrderResultServiceModel> serviceList;
 	private List<WorkOrderResultServiceModel> deleteServiceList;
+	private List<WorkOrderResultToolModel> toolList;
+	private List<WorkOrderResultToolModel> deleteToolList;
+	private List<WorkOrderResultSpareModel> spareList;
+	private List<WorkOrderResultSpareModel> deleteSpareList;
+	private List<WorkOrderResultWorkerModel> workerList;
+	private List<WorkOrderResultWorkerModel> deleteWorkerList;
 }

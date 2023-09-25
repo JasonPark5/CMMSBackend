@@ -14,7 +14,7 @@ public class SwsCriteria extends ParamModel {
     public String materialCd;
     public String workImportantCd;
     public String mdmSwsVendorCd;
-    public String mdmSwsStepId;
+    public String mdmSwsWorkId;
     public String mdmSwsToolId;
     public String mdmSwsWorkerId;
 	public String groupId;

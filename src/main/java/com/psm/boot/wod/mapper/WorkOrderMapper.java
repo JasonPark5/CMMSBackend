@@ -4,15 +4,8 @@ import java.util.List;
 
 import com.psm.boot.base.database.annotation.DefaultConnMapper;
 import com.psm.boot.wod.controller.WorkOrderCriteria;
-import com.psm.boot.wod.model.WorkOrderDailyPlanModel;
-import com.psm.boot.wod.model.WorkOrderPlanCalendarModel;
-import com.psm.boot.wod.model.WorkOrderPlanCostModel;
-import com.psm.boot.wod.model.WorkOrderPlanEquipModel;
-import com.psm.boot.wod.model.WorkOrderPlanInnerWorkerModel;
-import com.psm.boot.wod.model.WorkOrderPlanMaterialModel;
-import com.psm.boot.wod.model.WorkOrderPlanModel;
-import com.psm.boot.wod.model.WorkOrderPlanServiceModel;
-import com.psm.boot.wod.model.WorkOrderPlanWorkModel;
+import com.psm.boot.wod.model.*;
+import org.apache.ibatis.annotations.Param;
 
 @DefaultConnMapper
 public interface WorkOrderMapper {
@@ -66,4 +59,26 @@ public interface WorkOrderMapper {
 	int insertWorkOrderPlanCost(WorkOrderPlanCostModel model) throws Exception;
 	int updateWorkOrderPlanCost(WorkOrderPlanCostModel model) throws Exception;
 	int deleteWorkOrderPlanCost(WorkOrderPlanCostModel model) throws Exception;
+
+	List<WorkOrderPlanToolModel> getWorkOrderPlanTools(WorkOrderCriteria defaultParam) throws Exception;
+	int insertWorkOrderPlanTool(WorkOrderPlanToolModel model) throws Exception;
+	int updateWorkOrderPlanTool(WorkOrderPlanToolModel model) throws Exception;
+	int deleteWorkOrderPlanTool(WorkOrderPlanToolModel model) throws Exception;
+
+	List<WorkOrderPlanSpareModel> getWorkOrderPlanSpares(WorkOrderCriteria defaultParam) throws Exception;
+	int insertWorkOrderPlanSpare(WorkOrderPlanSpareModel model) throws Exception;
+	int updateWorkOrderPlanSpare(WorkOrderPlanSpareModel model) throws Exception;
+	int deleteWorkOrderPlanSpare(WorkOrderPlanSpareModel model) throws Exception;
+
+	List<WorkOrderPlanWorkerModel> getWorkOrderPlanWorkers(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderPlanWorkerModel> getWorkOrderPlanAllWorkers(WorkOrderCriteria defaultParam) throws Exception;
+	int insertWorkOrderPlanWorker(WorkOrderPlanWorkerModel model) throws Exception;
+	int updateWorkOrderPlanWorker(WorkOrderPlanWorkerModel model) throws Exception;
+	int deleteWorkOrderPlanWorker(WorkOrderPlanWorkerModel model) throws Exception;
+
+	List<WorkOrderPlanWorkerDailyModel> getWorkOrderPlanDailies(WorkOrderCriteria defaultParam) throws Exception;
+	int insertWorkOrderPlanDaily(WorkOrderPlanWorkerDailyModel model) throws Exception;
+	int updateWorkOrderPlanDaily(WorkOrderPlanWorkerDailyModel model) throws Exception;
+	int deleteWorkOrderPlanDailies(@Param("workPlanWorkerId") String workPlanWorkerId) throws Exception;
+	int deleteWorkOrderPlanDaily(WorkOrderPlanWorkerDailyModel model) throws Exception;
 }

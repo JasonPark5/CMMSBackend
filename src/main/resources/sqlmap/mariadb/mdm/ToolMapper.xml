@@ -1,0 +1,106 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.mdm.mapper.ToolMapper">
+    <select id="getTools" resultType="com.psm.boot.mdm.model.ToolModel">
+        /* ToolMapper.getTools */
+		select
+			mt.plant_cd
+		    , mt.tool_id
+		    , mt.tool_no
+		    , mt.tool_name
+		    , mt.tool_cnt
+		    , mt.tool_standard
+		    , mt.tool_date
+		    , mt.tool_price
+		    , mt.remark
+		    , mt.use_flag
+		  from mdm_tool mt
+		 inner join sys_code_mst scm
+		    on mt.plant_cd = scm.code
+		   and scm.code_grp_cd = 'PLANT_CD'
+		<where>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+				and mt.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+			<if test='useFlag != null and !"".equals(useFlag)'>
+				and mt.use_flag = #{useFlag}
+			</if>
+        </where>
+        order by mt.plant_cd, mt.tool_id
+    </select>
+    <select id="getTool" resultType="com.psm.boot.mdm.model.ToolModel">
+        /* ToolMapper.getTool */
+		select
+		    plant_cd
+		    , tool_id
+		    , tool_no
+		    , tool_name
+		    , tool_cnt
+		    , tool_standard
+		    , tool_date
+		    , tool_price
+		    , remark
+		    , use_flag
+		  from mdm_tool
+		where tool_id = #{toolId}
+    </select>
+	<insert id="insertTool">
+        /* ToolMapper.insertTool */
+        <selectKey keyProperty="toolId" resultType="String" order="BEFORE">
+            select seq_nextval('TOOL_ID')
+        </selectKey>
+		insert into mdm_tool
+		(
+		    plant_cd
+		    , tool_id
+		    , tool_no
+		    , tool_name
+		    , tool_cnt
+		    , tool_standard
+		    , tool_date
+		    , tool_price
+		    , remark
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{plantCd}
+		    , #{toolId}
+		    , #{toolNo}
+		    , #{toolName}
+		    , #{toolCnt}
+		    , #{toolStandard}
+		    , #{toolDate}
+		    , #{toolPrice}
+		    , #{remark}
+		    , #{useFlag}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateTool">
+        /* ToolMapper.updateTool */
+		update mdm_tool
+		   set plant_cd = #{plantCd}
+		    , tool_no = #{toolNo}
+		    , tool_name = #{toolName}
+		    , tool_cnt = #{toolCnt}
+		    , tool_standard = #{toolStandard}
+		    , tool_date = #{toolDate}
+		    , tool_price = #{toolPrice}
+		    , remark = #{remark}
+		    , use_flag = #{useFlag}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where tool_id = #{toolId}
+	</update>
+	<delete id="deleteTool">
+        /* ToolMapper.deleteTool */
+		delete from mdm_tool
+		where tool_id = #{toolId}
+	</delete>
+</mapper>

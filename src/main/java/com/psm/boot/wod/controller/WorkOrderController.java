@@ -86,7 +86,17 @@ public class WorkOrderController {
     public ResponseEntity<WorkOrderPlanModel> getWorkOrderPlan(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
     	return ResponseEntity.ok().body(workOrderService.getWorkOrderPlan(defaultParam));
     }
-	
+
+    /**
+     * 정비오더 정보
+     * @param
+     * @return
+     */
+    @GetMapping(value = "/plan/copy")
+    public ResponseEntity<WorkOrderPlanModel> getWorkOrderCopyPlan(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+    	return ResponseEntity.ok().body(workOrderService.getWorkOrderCopyPlan(defaultParam));
+    }
+
 	/**
 	 * 정비오더 저장
 	 * @param 
@@ -250,5 +260,14 @@ public class WorkOrderController {
     @GetMapping(value = "/plan/allsubs")
 	public ResponseEntity<WorkOrderPlanWorkSubModel> getWorkOrderPlanAllSubs(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(workOrderService.getWorkOrderPlanAllSubs(defaultParam));
+	}
+	/**
+	 * 작업계획 인력 가용성
+	 * @param
+	 * @return
+	 */
+    @GetMapping(value = "/plan/workers")
+	public ResponseEntity<List<WorkOrderPlanWorkerModel>> getWorkOrderPlanAllWorkers(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderPlanAllWorkers(defaultParam));
 	}
 }
