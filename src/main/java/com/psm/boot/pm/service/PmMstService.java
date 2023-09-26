@@ -2,6 +2,7 @@ package com.psm.boot.pm.service;
 
 import java.util.List;
 
+import com.psm.boot.pm.model.PmCalendarModel;
 import com.psm.boot.pm.model.PmMstWorkModel;
 import com.psm.boot.pm.model.PmMstTempModel;
 import org.apache.commons.collections4.CollectionUtils;
@@ -21,8 +22,11 @@ public class PmMstService {
     public List<PmMstModel> getPmMsts(PmMstCriteria defaultParam) throws Exception {
 		return pmMstMapper.getPmMsts(defaultParam);
     }
-    public List<PmMstModel> getPmMstsCalendar(PmMstCriteria defaultParam) throws Exception {
-		return pmMstMapper.getPmMstsCalendar(defaultParam);
+    public PmCalendarModel getPmMstsCalendar(PmMstCriteria defaultParam) throws Exception {
+		PmCalendarModel model = new PmCalendarModel();
+		model.setCalendarList(pmMstMapper.getPmMstsCalendar(defaultParam));
+		model.setWorkOrderList(pmMstMapper.getPmWorkOrderCalendar(defaultParam));
+		return model;
     }
     public PmMstModel getPmMst(PmMstCriteria defaultParam) throws Exception {
     	PmMstModel model = pmMstMapper.getPmMst(defaultParam);

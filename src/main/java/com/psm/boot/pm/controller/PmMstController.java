@@ -2,6 +2,7 @@ package com.psm.boot.pm.controller;
 
 import java.util.List;
 
+import com.psm.boot.pm.model.PmCalendarModel;
 import com.psm.boot.pm.model.PmMstWorkModel;
 import com.psm.boot.pm.model.PmMstTempModel;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,7 +42,7 @@ public class PmMstController {
 	 * @return
 	 */
     @GetMapping(value = "/msts/calendar")
-	public ResponseEntity<List<PmMstModel>> getPmMstsCalendar(@ModelAttribute PmMstCriteria defaultParam) throws Exception {
+	public ResponseEntity<PmCalendarModel> getPmMstsCalendar(@ModelAttribute PmMstCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(pmMstService.getPmMstsCalendar(defaultParam));
 	}
 
