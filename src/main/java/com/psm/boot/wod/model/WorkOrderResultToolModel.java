@@ -26,4 +26,10 @@ public class WorkOrderResultToolModel extends BaseModel {
 	// 규격
 	private String toolStandard;
 
+	// 사용시작일
+	private String toolStartDt;
+
+	// 사용종료일
+	private String toolEndDt;
+
 }

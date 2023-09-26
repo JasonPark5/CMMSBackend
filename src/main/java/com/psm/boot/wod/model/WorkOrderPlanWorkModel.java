@@ -22,6 +22,7 @@ public class WorkOrderPlanWorkModel extends BaseModel {
 
 	private String workDeptCd;
 	private String workDeptName;
+
 	// 작업제어구분
 	private String workOprTypeCd;
 	private String workOprTypeName;
@@ -55,8 +56,6 @@ public class WorkOrderPlanWorkModel extends BaseModel {
 	private String vendorNames;
 	private String workpermitTypeNames;
 
-	
-
 	// 협력업체 작업인원
 	private int vendorWorkerCnt;
 	
@@ -72,5 +71,4 @@ public class WorkOrderPlanWorkModel extends BaseModel {
 	private List<WorkOrderPlanSpareModel> deleteSpareList;
 	private List<WorkOrderPlanWorkerModel> workerList;
 	private List<WorkOrderPlanWorkerModel> deleteWorkerList;
-
 }

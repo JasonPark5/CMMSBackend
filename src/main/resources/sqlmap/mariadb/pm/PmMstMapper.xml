@@ -81,6 +81,74 @@
         </where>
 		 order by pm.pm_mst_id desc
     </select>
+    <select id="getPmMstsCalendar" resultType="com.psm.boot.pm.model.PmMstModel">
+        /* PmMstMapper.getPmMstsCalendar */
+		select
+			pm.plant_cd
+			, code1.code_name as plant_name
+			, pm.pm_mst_id
+			, pm.pm_mst_name
+			, me.equipment_no
+			, concat(me.equipment_no, ' / ',  me.equipment_name) as equipment_name
+			, pm.pm_type_cd
+			, code2.code_name as pm_type_name
+			, pm.pm_cycle_term
+			, pm.pm_cycle_unit_cd
+			, CONCAT(pm.pm_cycle_term, code3.code_name)  as pm_cycle_unit_name
+			, pm.pm_first_dt
+			, wwpm.plan_end_dt as pm_recent_dt
+			, case
+				when ifnull(wwpm.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY)
+				when ifnull(wwpm.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term * 7 DAY)
+				when ifnull(wwpm.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term MONTH)
+				when ifnull(wwpm.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term YEAR)
+				when ifnull(wwpm.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(wwpm.plan_end_dt, INTERVAL  pm_cycle_term DAY)
+				when ifnull(wwpm.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(wwpm.plan_end_dt, INTERVAL  pm_cycle_term * 7 DAY)
+				when ifnull(wwpm.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(wwpm.plan_end_dt, INTERVAL  pm_cycle_term MONTH)
+				when ifnull(wwpm.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(wwpm.plan_end_dt, INTERVAL  pm_cycle_term YEAR)
+			end as pm_next_dt
+			, case
+				when ifnull(wwpm.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wwpm.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term * 7 DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wwpm.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term MONTH), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wwpm.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term YEAR), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wwpm.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(DATE_ADD(wwpm.plan_end_dt, INTERVAL  pm_cycle_term DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wwpm.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(DATE_ADD(wwpm.plan_end_dt, INTERVAL  pm_cycle_term * 7 DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wwpm.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(DATE_ADD(wwpm.plan_end_dt, INTERVAL  pm_cycle_term MONTH), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wwpm.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(DATE_ADD(wwpm.plan_end_dt, INTERVAL  pm_cycle_term YEAR), INTERVAL - pm.pm_base_date DAY)
+			end as pm_order_date
+			, wwpm.work_plan_name as title
+			, workDept.dept_name as work_dept_name
+			, case when ifnull(wwrm.result_start_dt, '') = '' then wwpm.plan_start_dt else wwrm.result_start_dt end as start
+			, case when ifnull(wwrm.result_end_dt, '') = '' then wwpm.plan_end_dt else wwrm.result_end_dt end as end
+			, fn_GetCommCdNm('WO_WORK_TYPE_CD',wwpm.wo_work_type_cd,'kr') as wo_work_type_name
+			, wwpm.wo_work_plan_step_cd
+			, wwpm.wo_request_id
+			, wwpm.work_plan_id
+			, me.equipment_name
+			, wwpm.copy_flag
+			, fn_GetCommCdNm('WO_WORK_PLAN_STEP_CD',wwpm.wo_work_plan_step_cd,'kr') as wo_work_plan_step_name
+		  from pm_mst pm
+		 left outer join wod_work_plan_mst wwpm on wwpm.pm_mst_id = pm.pm_mst_id
+		 left outer join wod_work_result_mst wwrm on wwpm.work_plan_id  = wwrm.work_plan_id
+		 inner join sys_code_mst code1 on pm.plant_cd = code1.code and code1.code_grp_cd = 'PLANT_CD'
+		 left outer join sys_code_mst code2 on pm.pm_type_cd = code2.code and code2.code_grp_cd = 'PM_TYPE_CD'
+		 left outer join sys_code_mst code3 on pm.pm_cycle_unit_cd = code3.code and code3.code_grp_cd = 'PM_CYCLE_UNIT_CD'
+		 inner join mdm_dept workDept on pm.work_dept_cd = workDept.dept_cd
+		 left outer join mdm_equipment me on pm.equipment_cd = me.equipment_cd
+        <where>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+				and pm.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+			<if test='workDeptCd != null and !"".equals(workDeptCd)'>
+				and pm.work_dept_cd = #{workDeptCd}
+			</if>
+        </where>
+		 order by pm.pm_mst_id desc
+    </select>
     <select id="getPmMst" resultType="com.psm.boot.pm.model.PmMstModel">
         /* PmMstMapper.getPmMst */
 		select

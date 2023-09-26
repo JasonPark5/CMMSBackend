@@ -79,6 +79,16 @@ public class PmMstModel extends BaseModel {
 		private String produceFlagName;
 		private String pmRecentDt;
 
+		private String workPlanName;
+		private String start;
+		private String end;
+		private String woWorkTypeName;
+		private String woWorkPlanStepCd;
+		private String woWorkPlanStepName;
+		private String woRequestId;
+		private String workPlanId;
+		private String title;
+
 		private List<PmMstWorkModel> workList;
 		private List<PmMstWorkModel> deleteWorkList;
 }

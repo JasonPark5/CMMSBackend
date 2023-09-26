@@ -34,7 +34,17 @@ public class PmMstController {
 	public ResponseEntity<List<PmMstModel>> getPmMsts(@ModelAttribute PmMstCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(pmMstService.getPmMsts(defaultParam));
 	}
-    
+
+	/**
+	 * PM마스터 목록 (캘린더)
+	 * @param
+	 * @return
+	 */
+    @GetMapping(value = "/msts/calendar")
+	public ResponseEntity<List<PmMstModel>> getPmMstsCalendar(@ModelAttribute PmMstCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(pmMstService.getPmMstsCalendar(defaultParam));
+	}
+
     /**
      * PM마스터 정보
      * @param 

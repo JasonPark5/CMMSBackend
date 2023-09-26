@@ -21,6 +21,9 @@ public class PmMstService {
     public List<PmMstModel> getPmMsts(PmMstCriteria defaultParam) throws Exception {
 		return pmMstMapper.getPmMsts(defaultParam);
     }
+    public List<PmMstModel> getPmMstsCalendar(PmMstCriteria defaultParam) throws Exception {
+		return pmMstMapper.getPmMstsCalendar(defaultParam);
+    }
     public PmMstModel getPmMst(PmMstCriteria defaultParam) throws Exception {
     	PmMstModel model = pmMstMapper.getPmMst(defaultParam);
 		model.setWorkList(pmMstMapper.getPmWorks(defaultParam));

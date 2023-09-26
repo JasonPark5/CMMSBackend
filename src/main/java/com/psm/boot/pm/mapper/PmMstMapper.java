@@ -14,6 +14,7 @@ import com.psm.boot.pm.model.PmMstModel;
 public interface PmMstMapper {
 	
 	List<PmMstModel> getPmMsts(PmMstCriteria defaultParam) throws Exception;
+	List<PmMstModel> getPmMstsCalendar(PmMstCriteria defaultParam) throws Exception;
 	PmMstModel getPmMst(PmMstCriteria defaultParam) throws Exception;
 	int insertPmMst(PmMstModel model) throws Exception;
 	int updatePmMst(PmMstModel model) throws Exception;
