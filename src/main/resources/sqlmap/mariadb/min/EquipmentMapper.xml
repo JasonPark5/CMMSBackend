@@ -163,6 +163,10 @@
 			  ) as recent_inspection_date
 		    , me.outsourcing_vendor
 		    , me.cost_center_cd
+		    , fn_GetUserInfo(me.reg_user_id) as reg_user_name
+		    , fn_GetUserInfo(me.chg_user_id) as chg_user_name
+			, date_format(me.reg_dt, '%Y-%m-%d %H:%i:%S') as reg_dt_str_time
+			, date_format(me.chg_dt, '%Y-%m-%d %H:%i:%S') as chg_dt_str_time
           FROM mdm_equipment me
          INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
          INNER JOIN mdm_equipment_type eqt ON eqt.equipment_type_cd = me.equipment_type_cd

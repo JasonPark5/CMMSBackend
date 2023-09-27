@@ -33,8 +33,10 @@ public class BaseModel {
 	// 최초등록일
     private String regDt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
     private String regDtStr;
+    private String regDtStrTime;
     
 	// 최종변경일
     private String chgDt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
     private String chgDtStr;
+    private String chgDtStrTime;
 }
