@@ -140,8 +140,11 @@
 			, appr.approval_status_cd
 	        , fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,'kr') as approval_status_name
 			-- [E]결재현황확인용 값
-			, md.user_name as chg_user_name
 			, wwr.chg_dt as chg_dt_str
+		    , fn_GetUserInfo(wwr.reg_user_id) as reg_user_name
+		    , fn_GetUserInfo(wwr.chg_user_id) as chg_user_name
+			, date_format(wwr.reg_dt, '%Y-%m-%d %H:%i:%S') as reg_dt_str_time
+			, date_format(wwr.chg_dt, '%Y-%m-%d %H:%i:%S') as chg_dt_str_time
 		  from wod_work_request wwr
 		-- [S]결재현황확인용 join
 		left outer join (
@@ -155,8 +158,6 @@
 			and sac.approval_type_cd = 'APTC000004'
 		) appr
 		on wwr.wo_request_id = appr.approval_conn_id
-		left outer join mdm_user md
-		  on wwr.chg_user_id = md.user_id
 		-- [E]결재현황확인용 join
          where wo_request_id = #{woRequestId}
     </select>

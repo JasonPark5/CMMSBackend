@@ -60,6 +60,10 @@
 		    , real_stock
 		    , del_flag
 		    , price
+		    , fn_GetUserInfo(reg_user_id) as reg_user_name
+		    , fn_GetUserInfo(chg_user_id) as chg_user_name
+			, date_format(reg_dt, '%Y-%m-%d %H:%i:%S') as reg_dt_str_time
+			, date_format(chg_dt, '%Y-%m-%d %H:%i:%S') as chg_dt_str_time
 		  from mdm_material
          where material_cd = #{materialCd}
     </select>
@@ -331,6 +335,10 @@
 		    , conduct_end_dt
 		    , dept_cd
 		    , remark
+		    , fn_GetUserInfo(reg_user_id) as reg_user_name
+		    , fn_GetUserInfo(chg_user_id) as chg_user_name
+			, date_format(reg_dt, '%Y-%m-%d %H:%i:%S') as reg_dt_str_time
+			, date_format(chg_dt, '%Y-%m-%d %H:%i:%S') as chg_dt_str_time
 		  from mdm_material_conduct
          where conduct_id = #{conductId}
     </select>
