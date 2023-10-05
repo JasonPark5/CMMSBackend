@@ -2,9 +2,7 @@ package com.psm.boot.pm.controller;
 
 import java.util.List;
 
-import com.psm.boot.pm.model.PmCalendarModel;
-import com.psm.boot.pm.model.PmMstWorkModel;
-import com.psm.boot.pm.model.PmMstTempModel;
+import com.psm.boot.pm.model.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.psm.boot.pm.model.PmMstModel;
 import com.psm.boot.pm.service.PmMstService;
 
 @RestController
@@ -84,6 +81,26 @@ public class PmMstController {
     @DeleteMapping(value="/mst/{pmMstId}")
 	public ResponseEntity<Integer> deletePmMst(@PathVariable String pmMstId) throws Exception {
 		return ResponseEntity.ok(pmMstService.deletePmMst(pmMstId));
+	}
+
+	/**
+	 * 작업지시 추천목록 예방점검
+	 * @param
+	 * @return
+	 */
+    @GetMapping(value="/recomm/check")
+	public ResponseEntity<List<PmRecommCheckModel>> recommPmCheck(@ModelAttribute PmMstCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok(pmMstService.recommPmCheck(defaultParam));
+	}
+
+	/**
+	 * 작업지시 추천목록 일상점검
+	 * @param
+	 * @return
+	 */
+    @GetMapping(value="/recomm/daily")
+	public ResponseEntity<List<PmRecommDailyModel>> recommPmDaily(@ModelAttribute PmMstCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok(pmMstService.recommPmDaily(defaultParam));
 	}
 
 //    /**

@@ -163,11 +163,30 @@ public class EquipmentPlanService {
     public int insertPlan(List<EquipmentPlanModel> equipmentPlans) throws Exception {
         int result = 0;
         if (CollectionUtils.isNotEmpty(equipmentPlans)) {
+            EquipmentInspectionCriteria defaultParam = new EquipmentInspectionCriteria();
             for(EquipmentPlanModel equipmentPlan : equipmentPlans) {
                 if ("C".equals(equipmentPlan.getEditFlag())) {
                     result += equipmentPlanMapper.insertPlan(equipmentPlan);
                 } else if ("U".equals(equipmentPlan.getEditFlag())){
                     result += equipmentPlanMapper.updatePlan(equipmentPlan);
+                }
+                defaultParam.setCbmFlag("N");
+                defaultParam.setEquipmentCd(equipmentPlan.getEquipmentCd());
+                List<EquipmentResultModel> resultModels =  equipmentPlanMapper.getNewResults(defaultParam);
+                if (CollectionUtils.isNotEmpty(resultModels)) {
+                   for (EquipmentResultModel resultModel : resultModels) {
+                       resultModel.setMinEquipmentCheckId(equipmentPlan.getMinEquipmentCheckId());
+                       equipmentPlanMapper.insertResult(resultModel);
+                   }
+                }
+
+                defaultParam.setCbmFlag("Y");
+                List<EquipmentResultModel> resultModels2 =  equipmentPlanMapper.getNewResults(defaultParam);
+                if (CollectionUtils.isNotEmpty(resultModels2)) {
+                   for (EquipmentResultModel resultModel : resultModels2) {
+                       resultModel.setMinEquipmentCheckId(equipmentPlan.getMinEquipmentCheckId());
+                       equipmentPlanMapper.insertResult(resultModel);
+                   }
                 }
             }
         }
@@ -225,6 +244,10 @@ public class EquipmentPlanService {
     public List<EquipmentResultModel> getResultItems(EquipmentInspectionCriteria defaultParam, String equipmentCd) throws Exception {
         defaultParam.setEquipmentCd(equipmentCd);
         return equipmentPlanMapper.getNewResults(defaultParam);
+    }
+
+    public List<EquipmentResultImproveModel> getResultImproves(EquipmentInspectionCriteria defaultParam) throws Exception {
+        return equipmentPlanMapper.getResultImproves(defaultParam);
     }
 
     public String insertResult(EquipmentPlanModel equipmentPlan) throws Exception {

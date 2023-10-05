@@ -22,4 +22,13 @@ public class PmMstCriteria extends ParamModel {
 	public String pmWorkPlanToolId;
 	public String reqDeptCd;
 	public String useFlag;
+
+	public String woRequestId;
+	public String workTypeCd;
+	public String funcLocationCd;
+	public String requestUserId;
+	public String woWorkReqStepCd;
+	public String dailyCheckId;
+	public String minEquipmentCheckId;
+	public String[] requestDts;
 }

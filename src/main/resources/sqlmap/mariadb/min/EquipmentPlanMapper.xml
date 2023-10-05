@@ -761,6 +761,50 @@
         </if>
     </select>
 
+
+    <select id="getResultImproves" resultType="com.psm.boot.min.model.EquipmentResultImproveModel">
+        /* EquipmentPlanMapper.getResultImproves */
+        SELECT si.sop_improvement_id
+              ,si.plant_cd
+              ,plant.code_name as plant_name
+              ,si.ibm_class_cd
+              ,ibmClass.code_name as ibm_class_name
+              ,si.ibm_title
+              ,si.improve_request_dept_cd
+              ,fn_GetDeptName(si.improve_request_dept_cd, 'Y') as improve_request_dept_name
+              ,si.improve_request_user_id
+              ,fn_GetUserName(si.improve_request_user_id) as improve_request_user_name
+              ,si.improve_request_contents
+              ,concat_ws(' / ', fn_GetDeptName(si.improve_request_dept_cd, 'Y'), fn_GetUserName(si.improve_request_user_id), DATE_FORMAT(si.reg_dt, '%Y-%m-%d')) as improve_request
+              ,si.ibm_step_cd
+              ,ibmStep.stepper_mst_nm as ibm_step_name
+              ,ibmStep.color_class as step_color_class
+              ,si.relation_vendor
+              ,si.action_schedule_date
+              ,si.action_complete_request_date
+              ,si.review_complete_request_date
+              ,si.action_complete_date
+              ,si.action_flag
+              ,si.action_vendor_cd
+              ,actionVendor.vendor_name as action_vendor_name
+              ,si.action_dept_cd
+              ,actionDept.dept_name as action_dept_name
+              ,IFNULL(actionDept.dept_name, actionVendor.vendor_name) AS action_name
+              ,si.action_contents
+              ,si.review_contents
+          FROM sop_improvement si
+         inner join sys_code_mst plant on si.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
+         INNER JOIN sys_code_mst ibmClass ON si.ibm_class_cd = ibmClass.code
+                                         AND ibmClass.code_grp_cd = 'IBM_CLASS_CD'
+         INNER JOIN sys_stepper_mst ibmStep ON si.ibm_step_cd = ibmStep.stepper_mst_cd
+                                           AND ibmStep.stepper_grp_cd = 'IBM_STEP_CD'
+          LEFT OUTER JOIN mdm_dept actionDept ON si.action_dept_cd = actionDept.dept_cd
+          LEFT OUTER JOIN mdm_vendor actionVendor ON si.action_vendor_cd = actionVendor.vendor_cd
+         where si.relation_table_key = #{relationTableKey}
+           and si.ibm_task_type_cd = 'ITT0000055'
+        ORDER BY si.ibm_class_cd, si.sop_improvement_id
+    </select>
+
     <insert id="insertResult" parameterType="com.psm.boot.min.model.EquipmentResultModel">
         /* EquipmentPlanMapper.insertResult */
         <selectKey keyProperty="minEquipmentTypeCheckItemId" resultType="String" order="BEFORE">

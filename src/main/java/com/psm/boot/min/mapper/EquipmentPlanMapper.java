@@ -28,6 +28,7 @@ public interface EquipmentPlanMapper {
     int deletePlan(@Param("minEquipmentCheckId") String minEquipmentCheckId) throws Exception;
     List<EquipmentResultModel> getResults(EquipmentInspectionCriteria defaultPara) throws Exception;
     List<EquipmentResultModel> getNewResults(EquipmentInspectionCriteria defaultPara) throws Exception;
+    List<EquipmentResultImproveModel> getResultImproves(EquipmentInspectionCriteria defaultPara) throws Exception;
     int insertResult(EquipmentResultModel equipmentResult) throws Exception;
     int updateResult(EquipmentResultModel equipmentResult) throws Exception;
     int deleteResult(@Param("minEquipmentCheckId") String minEquipmentCheckId) throws Exception;

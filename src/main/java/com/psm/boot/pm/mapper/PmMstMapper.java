@@ -3,7 +3,8 @@ package com.psm.boot.pm.mapper;
 import java.util.List;
 
 import com.psm.boot.pm.model.PmMstWorkModel;
-import com.psm.boot.pm.model.PmMstTempModel;
+import com.psm.boot.pm.model.PmRecommCheckModel;
+import com.psm.boot.pm.model.PmRecommDailyModel;
 import org.apache.ibatis.annotations.Param;
 
 import com.psm.boot.base.database.annotation.DefaultConnMapper;
@@ -25,6 +26,9 @@ public interface PmMstMapper {
 	int insertPmWork(PmMstWorkModel model) throws Exception;
 	int updatePmWork(PmMstWorkModel model) throws Exception;
 	int deletePmWork(@Param("pmMstWorkId") String pmMstWorkId) throws Exception;
+
+	List<PmRecommCheckModel> recommPmCheck(PmMstCriteria defaultParam) throws Exception;
+	List<PmRecommDailyModel> recommPmDaily(PmMstCriteria defaultParam) throws Exception;
 
 //	List<PmMstWorkModel> getPmActivities(PmMstCriteria defaultParam) throws Exception;
 //	int insertPmActivity(PmMstWorkModel model) throws Exception;

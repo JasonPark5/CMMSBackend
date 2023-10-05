@@ -2,9 +2,7 @@ package com.psm.boot.pm.service;
 
 import java.util.List;
 
-import com.psm.boot.pm.model.PmCalendarModel;
-import com.psm.boot.pm.model.PmMstWorkModel;
-import com.psm.boot.pm.model.PmMstTempModel;
+import com.psm.boot.pm.model.*;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -12,7 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.psm.boot.pm.controller.PmMstCriteria;
 import com.psm.boot.pm.mapper.PmMstMapper;
-import com.psm.boot.pm.model.PmMstModel;
 
 @Service
 public class PmMstService {
@@ -68,6 +65,13 @@ public class PmMstService {
 		}
 	}
 
+	public List<PmRecommCheckModel> recommPmCheck(PmMstCriteria defaultParam) throws Exception {
+		return pmMstMapper.recommPmCheck(defaultParam);
+	}
+
+	public List<PmRecommDailyModel> recommPmDaily(PmMstCriteria defaultParam) throws Exception {
+		return pmMstMapper.recommPmDaily(defaultParam);
+	}
 //	public List<PmMstWorkModel> getPmActivities(PmMstCriteria defaultParam) throws Exception {
 //		return pmMstMapper.getPmActivities(defaultParam);
 //	 }

@@ -165,6 +165,16 @@ public class EquipmentPlanController {
     }
 
     /**
+     * 설비점검결과별 개선사항 목록
+     * @param EquipmentInspectionCriteria
+     * @return
+     */
+    @GetMapping(value="/result/improves")
+    public ResponseEntity<List<EquipmentResultImproveModel>> getResultImproves(@ModelAttribute EquipmentInspectionCriteria defaultParam) throws Exception {
+        return ResponseEntity.ok(equipmentPlanService.getResultImproves(defaultParam));
+    }
+
+    /**
      * 설비점검계획 등록
      * @param defaultParam
      * @return

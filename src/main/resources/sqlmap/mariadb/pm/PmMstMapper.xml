@@ -455,4 +455,188 @@
 		where pm_mst_work_id = #{pmMstWorkId}
 	</delete>
 
+
+	<select id="recommPmCheck" resultType="com.psm.boot.pm.model.PmRecommCheckModel">
+     /* PmMstMapper.recommPmCheck */
+		select
+			wwr.plant_cd
+			, plant.code_name as plant_name
+			, wwr.wo_request_id
+			, wwr.wo_request_name
+			, fn_GetCommCdNm('WO_WORK_TYPE_CD',wwr.wo_work_type_cd,'kr') as wo_work_type_name
+			, wwr.dept_cd
+			, md.dept_name
+			, depts.dept_cds
+			, depts.dept_names
+			, wwr.wo_work_type_cd
+			, CONCAT(me.equipment_name, '(', me.equipment_no, ')')  as equipment_cd_name
+			, me.equipment_name
+			, me.equipment_no
+			, wwr.func_location_cd
+			, fn_GetCommCdNm('WO_WORK_REQ_STEP_CD',wwr.wo_work_req_step_cd,'kr') as wo_work_req_step_name
+			, wwr.wo_work_req_step_cd
+			, mfl.func_location_name
+			, wwr.remark
+			, wwr.user_id
+			, mu.user_name
+			, wwr.wo_request_dt
+			, case when wwr.emergency_flag = 'Y' then '긴급' else '' end as emergency_flag_name
+			, mec.check_date
+			, mec.check_schedule_date
+			, md2.dept_name as check_dept_name
+			, mu2.user_name as check_user_name
+			, mec.check_schedule_user_id
+			, mu3.user_name as check_schedule_user_name
+			, case when (ifnull(mec.check_date, '') = '') and (mec.check_schedule_date <![CDATA[<]]> DATE_FORMAT(now(), '%Y-%m-%d') )
+				then 'MCSC000020' else mec.check_status_cd end as check_status_cd
+			, mec.min_equipment_check_id
+			, result.code_name as check_result_name
+		  from wod_work_request wwr
+		 inner join min_equipment_check mec
+			on mec.min_equipment_check_id = wwr.min_equipment_check_id
+		 inner join mdm_equipment me
+			on mec.equipment_cd = me.equipment_cd
+		 inner join sys_code_mst plant
+			on wwr.plant_cd = plant.code
+		   and plant.code_grp_cd = 'PLANT_CD'
+		LEFT OUTER JOIN sys_code_mst result
+		    ON mec.check_result_cd = result.code
+		    AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+		 inner join mdm_user mu
+			on wwr.user_id = mu.user_id
+		 inner join mdm_dept md
+			on wwr.dept_cd = md.dept_cd
+		LEFT OUTER JOIN mdm_dept md2 ON md2.dept_cd = mec.check_dept_cd
+		LEFT OUTER JOIN mdm_user mu2 ON mu2.user_id = mec.check_user_id
+		LEFT OUTER JOIN mdm_user mu3 ON mu3.user_id = mec.check_schedule_user_id
+		 left outer join mdm_func_location mfl
+			on wwr.func_location_cd = mfl.func_location_cd
+		 left outer join (
+			select
+				wo_request_id
+				, GROUP_CONCAT(wwri.dept_cd) as dept_cds
+				, GROUP_CONCAT(md.dept_name) as dept_names
+			from wod_work_request_dept wwri
+		   inner join mdm_dept md
+			  on wwri.dept_cd = md.dept_cd
+			group by wo_request_id
+		 ) depts
+		on wwr.wo_request_id = depts.wo_request_id
+		<where>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+				and wwr.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+			<if test='workDeptCd != null and !"".equals(workDeptCd)'>
+				and depts.dept_cds like concat('%',#{workDeptCd},'%')
+			</if>
+			<if test='reqDeptCd != null and !"".equals(reqDeptCd)'>
+				and wwr.dept_cd = #{reqDeptCd}
+			</if>
+			<if test='woWorkReqStepCd != null and !"".equals(woWorkReqStepCd)'>
+				and wwr.wo_work_req_step_cd = #{woWorkReqStepCd}
+			</if>
+			<if test='requestDts != null and requestDts.length > 0 and requestDts[0] != null and requestDts[1] != null'>
+			  and wwr.wo_request_dt between
+			  <foreach collection="requestDts" item="requestDt" index= "index">
+				<if test='0 eq index'>
+				  #{requestDt}
+				</if>
+				<if test='1 eq index'>
+				  and #{requestDt}
+				</if>
+			  </foreach>
+			</if>
+		</where>
+		 order by wwr.reg_dt desc
+	 </select>
+
+	<select id="recommPmDaily" resultType="com.psm.boot.pm.model.PmRecommDailyModel">
+     /* PmMstMapper.recommPmDaily */
+		select
+			wwr.plant_cd
+			, plant.code_name as plant_name
+			, wwr.wo_request_id
+			, wwr.wo_request_name
+			, fn_GetCommCdNm('WO_WORK_TYPE_CD',wwr.wo_work_type_cd,'kr') as wo_work_type_name
+			, wwr.dept_cd
+			, md.dept_name
+			, depts.dept_cds
+			, depts.dept_names
+			, wwr.wo_work_type_cd
+			, CONCAT(me.equipment_name, '(', me.equipment_no, ')')  as equipment_cd_name
+			, me.equipment_name
+			, me.equipment_no
+			, wwr.func_location_cd
+			, fn_GetCommCdNm('WO_WORK_REQ_STEP_CD',wwr.wo_work_req_step_cd,'kr') as wo_work_req_step_name
+			, wwr.wo_work_req_step_cd
+			, mfl.func_location_name
+			, wwr.remark
+			, wwr.user_id
+			, mu.user_name
+			, wwr.wo_request_dt
+			, medc.daily_name
+			, medc.daily_check_id
+			, medc.check_date
+			, md2.dept_name as check_dept_name
+			, case when wwr.emergency_flag = 'Y' then '긴급' else '' end as emergency_flag_name
+		  from wod_work_request wwr
+		 inner join min_equipment_daily_check medc
+			on medc.daily_check_id = wwr.daily_check_id
+		 inner join mdm_dept md2
+			on md2.dept_cd = medc.check_dept_cd
+		 inner join mdm_equipment me
+			on wwr.equipment_cd = me.equipment_cd
+		 inner join sys_code_mst plant
+			on wwr.plant_cd = plant.code
+		   and plant.code_grp_cd = 'PLANT_CD'
+		 inner join mdm_user mu
+			on wwr.user_id = mu.user_id
+		 inner join mdm_dept md
+			on wwr.dept_cd = md.dept_cd
+		 left outer join mdm_func_location mfl
+			on wwr.func_location_cd = mfl.func_location_cd
+		 left outer join (
+			select
+				wo_request_id
+				, GROUP_CONCAT(wwri.dept_cd) as dept_cds
+				, GROUP_CONCAT(md.dept_name) as dept_names
+			from wod_work_request_dept wwri
+		   inner join mdm_dept md
+			  on wwri.dept_cd = md.dept_cd
+			group by wo_request_id
+		 ) depts
+			on wwr.wo_request_id = depts.wo_request_id
+		<where>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+				and wwr.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+			<if test='workDeptCd != null and !"".equals(workDeptCd)'>
+				and depts.dept_cds like concat('%',#{workDeptCd},'%')
+			</if>
+			<if test='reqDeptCd != null and !"".equals(reqDeptCd)'>
+				and wwr.dept_cd = #{reqDeptCd}
+			</if>
+			<if test='woWorkReqStepCd != null and !"".equals(woWorkReqStepCd)'>
+				and wwr.wo_work_req_step_cd = #{woWorkReqStepCd}
+			</if>
+			<if test='requestDts != null and requestDts.length > 0 and requestDts[0] != null and requestDts[1] != null'>
+			  and wwr.wo_request_dt between
+			  <foreach collection="requestDts" item="requestDt" index= "index">
+				<if test='0 eq index'>
+				  #{requestDt}
+				</if>
+				<if test='1 eq index'>
+				  and #{requestDt}
+				</if>
+			  </foreach>
+			</if>
+		</where>
+		 order by wwr.reg_dt desc
+	 </select>
 </mapper>
