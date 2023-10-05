@@ -59,7 +59,9 @@ public class WorkRequestModel extends BaseModel {
 	private String mocName;
 
 	private String dailyCheckId;
+	private String dailyCheckResultId;
 	private String minEquipmentCheckId;
+	private String minEquipmentTypeCheckItemId;
 
 	private String refusalReason;
 	private String companionFlag;

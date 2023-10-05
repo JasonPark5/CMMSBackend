@@ -3,6 +3,7 @@ package com.psm.boot.min.controller;
 import java.util.List;
 
 import com.psm.boot.min.model.*;
+import com.psm.boot.sop.model.ImprovementModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -250,6 +251,17 @@ public class EquipmentPlanController {
     @GetMapping(value="/daily/plan/{dailyCheckId}")
     public ResponseEntity<DailyModel> getDailyPlan(@ModelAttribute DailyCriteria defaultParam, @PathVariable("dailyCheckId") String dailyCheckId) throws Exception {
         return ResponseEntity.ok(equipmentPlanService.getDailyPlan(defaultParam, dailyCheckId));
+    }
+
+    /**
+     * 일상점검 개선 상세
+     * @param dailyCheckId
+     * @return
+     */
+    @GetMapping(value="/daily/plan/improve/{dailyCheckResultId}/{colKey}")
+    public ResponseEntity<List<ImprovementModel>> getDailyImproves(@ModelAttribute DailyCriteria defaultParam
+            , @PathVariable("dailyCheckResultId") String dailyCheckResultId, @PathVariable("colKey") String colKey) throws Exception {
+        return ResponseEntity.ok(equipmentPlanService.getDailyImproves(defaultParam, dailyCheckResultId, colKey));
     }
 
 

@@ -60,4 +60,10 @@ public class EquipmentDailyItemModel extends BaseModel {
     // 점검시 안전사항
     private String checkCaution;
 
+    // CBM 종류(관찰, 수치)
+    private String cbmTypeCd;
+
+    // CBM여부
+    private String cbmFlag;
+
 }

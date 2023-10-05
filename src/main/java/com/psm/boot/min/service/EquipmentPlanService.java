@@ -14,6 +14,7 @@ import com.psm.boot.min.controller.EquipmentCausePreventionCriteria;
 import com.psm.boot.min.model.*;
 import com.psm.boot.sop.controller.ImprovementCriteria;
 import com.psm.boot.sop.mapper.ImprovementMapper;
+import com.psm.boot.sop.model.ImprovementModel;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -139,10 +140,18 @@ public class EquipmentPlanService {
     public EquipmentPlanModel getPlan(EquipmentInspectionCriteria defaultParam) throws Exception {
         EquipmentPlanModel equipmentPlan = equipmentPlanMapper.getPlan(defaultParam);
 
+        defaultParam.setCbmFlag("N");
         if (CollectionUtils.isNotEmpty(equipmentPlanMapper.getResults(defaultParam))) {
             equipmentPlan.setEquipmentResultList(equipmentPlanMapper.getResults(defaultParam));
         } else {
             equipmentPlan.setEquipmentResultList(equipmentPlanMapper.getNewResults(defaultParam));
+        }
+
+        defaultParam.setCbmFlag("Y");
+        if (CollectionUtils.isNotEmpty(equipmentPlanMapper.getResults(defaultParam))) {
+            equipmentPlan.setEquipmentResultCbmList(equipmentPlanMapper.getResults(defaultParam));
+        } else {
+            equipmentPlan.setEquipmentResultCbmList(equipmentPlanMapper.getNewResults(defaultParam));
         }
         return equipmentPlan;
     }
@@ -160,7 +169,6 @@ public class EquipmentPlanService {
                 } else if ("U".equals(equipmentPlan.getEditFlag())){
                     result += equipmentPlanMapper.updatePlan(equipmentPlan);
                 }
-
             }
         }
         return result;
@@ -253,6 +261,16 @@ public class EquipmentPlanService {
                         }
                     }
                 }
+                if (CollectionUtils.isNotEmpty(equipmentPlan.getEquipmentResultCbmList())) {
+                    for (EquipmentResultModel equipmentResult : equipmentPlan.getEquipmentResultCbmList()) {
+                        equipmentResult.setMinEquipmentCheckId(equipmentPlan.getMinEquipmentCheckId());
+                        if ("C".equals(equipmentResult.getEditFlag())) {
+                            result += equipmentPlanMapper.insertResult(equipmentResult);
+                        } else if ("U".equals(equipmentResult.getEditFlag())){
+                            result += equipmentPlanMapper.updateResult(equipmentResult);
+                        }
+                    }
+                }
             }
 
         }
@@ -260,6 +278,7 @@ public class EquipmentPlanService {
     }
 
     public String updateResult(EquipmentPlanModel equipmentPlan) throws Exception {
+        int result = 0;
         if (equipmentPlan != null) {
             equipmentPlan.setCheckStatusCd(CodeVal.MIN_CHECK_STATUS_TYPE_2);
             equipmentPlanMapper.updatePlan(equipmentPlan);
@@ -267,9 +286,19 @@ public class EquipmentPlanService {
                 for (EquipmentResultModel equipmentResult : equipmentPlan.getEquipmentResultList()) {
                     equipmentResult.setMinEquipmentCheckId(equipmentPlan.getMinEquipmentCheckId());
                     if ("C".equals(equipmentResult.getEditFlag())) {
-                        equipmentPlanMapper.insertResult(equipmentResult);
+                        result += equipmentPlanMapper.insertResult(equipmentResult);
                     } else if ("U".equals(equipmentResult.getEditFlag())){
-                        equipmentPlanMapper.updateResult(equipmentResult);
+                        result += equipmentPlanMapper.updateResult(equipmentResult);
+                    }
+                }
+            }
+            if (CollectionUtils.isNotEmpty(equipmentPlan.getEquipmentResultCbmList())) {
+                for (EquipmentResultModel equipmentResult : equipmentPlan.getEquipmentResultCbmList()) {
+                    equipmentResult.setMinEquipmentCheckId(equipmentPlan.getMinEquipmentCheckId());
+                    if ("C".equals(equipmentResult.getEditFlag())) {
+                        result += equipmentPlanMapper.insertResult(equipmentResult);
+                    } else if ("U".equals(equipmentResult.getEditFlag())){
+                        result += equipmentPlanMapper.updateResult(equipmentResult);
                     }
                 }
             }
@@ -364,6 +393,10 @@ public class EquipmentPlanService {
         return dailyModel;
     }
 
+    public List<ImprovementModel> getDailyImproves(DailyCriteria defaultParam, String dailyCheckResultId, String colKey) throws Exception {
+        return improvementMapper.getImprovements(new ImprovementCriteria(
+                        "ITT0000070", dailyCheckResultId+"/" +colKey));
+    }
 
     public DailyModel getMobileDailyPlan(DailyCriteria defaultParam) throws Exception {
         DailyModel dailyModel = equipmentPlanMapper.getDailyPlan(defaultParam);

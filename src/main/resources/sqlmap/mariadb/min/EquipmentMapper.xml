@@ -614,6 +614,8 @@
 			, gauge_warn_lcl
 			, gauge_exec_ucl
 			, gauge_exec_lcl
+			, cbm_type_cd
+			, cbm_flag
 			, sort_order
 			, #{regUserId}
 			, reg_dt
@@ -642,6 +644,8 @@
 			, gauge_warn_lcl
 			, gauge_exec_ucl
 			, gauge_exec_lcl
+			, cbm_type_cd
+			, cbm_flag
 			, sort_order
 			, #{regUserId}
 			, reg_dt

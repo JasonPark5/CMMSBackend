@@ -65,4 +65,9 @@ public class EquipmentResultModel extends BaseModel {
 
     private int sortOrder;
 
+    private String cbmTypeCd;
+    private String cbmTypeName;
+
+    private String cbmFlag;
+    private String cbmValue;
 }

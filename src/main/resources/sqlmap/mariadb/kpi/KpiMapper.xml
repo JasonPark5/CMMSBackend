@@ -1,0 +1,203 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.kpi.mapper.KpiMapper">
+	<select id="getKpiMsts" resultType="com.psm.boot.kpi.model.KpiMstDetailModel">
+        /* KpiMapper.getKpiMsts */ 
+        SELECT  kmd.kpi_mst_detail_id
+              , kmd.kpi_mst_id
+              , km.plant_cd
+              , plant.code_name as plant_name
+              , km.kpi_type_name
+              , km.use_flag
+			  , kmd.kpi
+			  , kmd.kpi_calculation
+			  , kmd.kpi_target
+			  , kmd.cycle_cd
+			  , kmd.sort_order
+			  , kpiCycle.code_name as cycle_name
+			  , kmd.remark
+          FROM kpi_mst km
+          INNER JOIN kpi_mst_detail kmd
+                ON kmd.kpi_mst_id = km.kpi_mst_id
+          INNER JOIN sys_code_mst plant ON km.plant_cd = plant.code
+                                      AND plant.code_grp_cd = 'PLANT_CD'
+          INNER JOIN sys_code_mst kpiCycle ON kmd.cycle_cd = kpiCycle.code
+                                      AND kpiCycle.code_grp_cd = 'KPI_CYCLE_CD'
+         <where>
+          <if test='plantCd != null and !"".equals(plantCd)'>
+             AND km.plant_cd in 
+             <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+               #{item}
+             </foreach>
+          </if>
+          <if test='useFlag != null and !"".equals(useFlag)'>
+             AND kmd.use_flag = #{useFlag}
+          </if>
+         </where>
+        order by km.kpi_mst_id, kmd.sort_order
+    </select>
+    
+    <insert id="insertKpiMst" parameterType="com.psm.boot.kpi.model.KpiMstModel">
+        /* KpiMapper.insertKpiMst */
+		<selectKey keyProperty="kpiMstId" resultType="String"  order="BEFORE">
+		  SELECT seq_nextval('KPI_MST_ID') as kpiMstId
+	   </selectKey>
+		insert into kpi_mst
+		(
+		    kpi_mst_id
+		    , plant_cd
+		    , kpi_type_name
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{kpiMstId}
+		    , #{plantCd}
+		    , #{kpiTypeName}
+		    , #{useFlag}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+    </insert>
+  
+    <update id="updateKpiMst" parameterType="com.psm.boot.kpi.model.KpiMstModel">
+        /* KpiMapper.updateKpiMst */
+		update kpi_mst
+		   set plant_cd = #{plantCd}
+		    , kpi_type_name = #{kpiTypeName}
+		    , use_flag = #{useFlag}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where kpi_mst_id = #{kpiMstId}
+    </update>
+    
+    <select id="getKpiMstDetails" resultType="com.psm.boot.kpi.model.KpiMstDetailModel">
+        /* KpiMapper.getKpiMstDetails */
+        SELECT kmd.kpi_mst_detail_id
+			  , kmd.kpi_mst_id
+			  , km.plant_cd
+			  , plant.code_name as plant_name
+			  , km.kpi_type_name
+			  , km.use_flag
+			  , kmd.kpi
+			  , kmd.kpi_calculation
+			  , kmd.kpi_target
+			  , kmd.cycle_cd
+			  , kpiCycle.code_name as cycle_name
+			  , kmd.remark
+          FROM kpi_mst_detail kmd 
+         INNER JOIN kpi_mst km ON kmd.kpi_mst_id = km.kpi_mst_id
+         INNER JOIN sys_code_mst plant ON km.plant_cd = plant.code
+                                      AND plant.code_grp_cd = 'PLANT_CD'
+		INNER JOIN sys_code_mst kpiCycle ON kmd.cycle_cd = kpiCycle.code
+                              AND kpiCycle.code_grp_cd = 'KPI_CYCLE_CD'
+         <where>
+          <if test='kpiMstId != null and !"".equals(kpiMstId)'>
+            AND kmd.kpi_mst_id = #{kpiMstId}
+          </if>
+          <if test='useFlag != null and !"".equals(useFlag)'>
+             AND kmd.use_flag = #{useFlag}
+          </if>
+         </where>
+         ORDER BY kmd.kpi_mst_id, kmd.kpi_mst_detail_id
+    </select>
+    
+    <insert id="insertKpiMstDetail" parameterType="com.psm.boot.kpi.model.KpiMstDetailModel">
+        /* KpiMapper.insertKpiMstDetail */
+		<selectKey keyProperty="kpiMstDetailId" resultType="String"  order="BEFORE">
+		  SELECT seq_nextval('KPI_MST_DETAIL_ID') as kpiMstDetailId
+	   </selectKey>
+		insert into kpi_mst_detail
+		(
+		    kpi_mst_detail_id
+		    , kpi_mst_id
+		    , kpi
+		    , kpi_calculation
+		    , kpi_target
+		    , cycle_cd
+		    , remark
+		    , sort_order
+		    , use_flag
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{kpiMstDetailId}
+		    , #{kpiMstId}
+		    , #{kpi}
+		    , #{kpiCalculation}
+		    , #{kpiTarget}
+		    , #{cycleCd}
+		    , #{remark}
+		    , #{sortOrder}
+		    , #{useFlag}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+    </insert>
+  
+    <update id="updateKpiMstDetail" parameterType="com.psm.boot.kpi.model.KpiMstDetailModel">
+        /* KpiMapper.updateKpiMstDetail */
+		update kpi_mst_detail
+		   set kpi = #{kpi}
+		    , kpi_calculation = #{kpiCalculation}
+		    , kpi_target = #{kpiTarget}
+		    , cycle_cd = #{cycleCd}
+		    , remark = #{remark}
+		    , sort_order = #{sortOrder}
+		    , use_flag = #{useFlag}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where kpi_mst_detail_id = #{kpiMstDetailId}
+    </update>
+
+    <select id="getOperationRate" resultType="HashMap">
+        /* KpiMapper.getOperationRate */
+		select
+			  me.equipment_name
+			 ,me.equipment_cd as equipmentCd
+			 ,me.plant_cd as plantCd
+			 ,plant.code_name as plant_name
+			 ,fn_GetSplitName('RELATED_DEPT',me.management_depts) as management_dept_name
+			 ,mfl.func_location_name
+			 ,me.equipment_no
+			 ,eqt.equipment_type_name
+			 ,CONCAT(ROUND(SUM(meb.breakdown_time) / COUNT(*), 1), '시간')  as mttr_str
+			 ,CONCAT(ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 1), '시간')  as mttf_str
+			 ,CONCAT(ROUND(SUM(meb.breakdown_time) / COUNT(*), 1) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 1), '시간') as mtbf_str
+			 ,CONCAT(ROUND(ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)) * 100, 3), '%') as availability_str
+			 ,CONCAT(ROUND(COUNT(*) / SUM(meb.breakdown_mttf), 5), '%') as fix_percent_str
+			 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3)  as mttr
+			 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)  as mttf
+			 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) as mtbf
+			 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)) * 100 as availability
+			 ,ROUND(COUNT(*) / SUM(meb.breakdown_mttf), 5) as fix_percent
+			 ,CONCAT(COUNT(*) + 0, '건') as fix_count
+			 ,max(meb.breakdown_start_dt) as breakdown_date
+		 from mdm_equipment me
+		 inner join mdm_equipment_breakdown meb
+		  on meb.equipment_cd = me.equipment_cd
+		 INNER JOIN mdm_equipment_type eqt
+		  ON eqt.equipment_type_cd = me.equipment_type_cd
+		 left outer join mdm_func_location mfl
+		  on me.func_location_cd=mfl.func_location_cd
+		 INNER JOIN sys_code_mst plant
+		  ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+		<where>
+			<if test='months != null and months.length>0'>
+				and DATE_FORMAT(wp.plan_start_dt, '%Y-%m') in
+			   <foreach collection="months" item="item" index="index" open="(" close=")" separator=",">
+				   #{item}
+			   </foreach>
+			</if>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+				and mcc.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+        </where>
+        order by mcc.plant_cd, mcc.cost_center_cd
+    </select>
+</mapper>

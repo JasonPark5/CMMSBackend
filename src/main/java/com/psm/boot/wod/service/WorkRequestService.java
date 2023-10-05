@@ -56,9 +56,11 @@ public class WorkRequestService {
 		model.setWoRequestId(woRequestId);
 
 		ApprovalExistModel existModel = approvalMapper.getApprovalExist("APTC000004", woRequestId);
-		approvalMapper.deleteApprovalRequest(existModel.getSysApprovalRequestId());
-		approvalMapper.deleteApprovalConnect(existModel.getSysApprovalRequestId());
-		approvalMapper.deleteApprovalLine(existModel.getSysApprovalRequestId());
+		if (existModel != null) {
+			approvalMapper.deleteApprovalRequest(existModel.getSysApprovalRequestId());
+			approvalMapper.deleteApprovalConnect(existModel.getSysApprovalRequestId());
+			approvalMapper.deleteApprovalLine(existModel.getSysApprovalRequestId());
+		}
 		return workRequestMapper.deleteWorkRequest(model);
 	}
 

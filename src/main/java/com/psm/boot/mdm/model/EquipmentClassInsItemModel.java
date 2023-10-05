@@ -45,4 +45,10 @@ public class EquipmentClassInsItemModel extends BaseModel {
 
     // 순번
     private int sortOrder;
+
+    // CBM 종류(관찰, 수치)
+    private String cbmTypeCd;
+
+    // CBM여부
+    private String cbmFlag;
 }

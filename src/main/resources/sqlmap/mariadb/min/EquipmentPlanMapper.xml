@@ -359,6 +359,8 @@
             , plant.code_name as plant_name
             , mec.equipment_cd
             , me.equipment_name
+            , me.func_location_cd
+            , me.cost_center_cd
             , CONCAT(me.equipment_name, '(', me.equipment_no, ')')  as equipment_cd_name
             , case when (ifnull(mec.check_date, '') = '') and (mec.check_schedule_date <![CDATA[<]]> DATE_FORMAT(now(), '%Y-%m-%d') )
                 then 'MCSC000020' else mec.check_status_cd end as check_status_cd
@@ -478,6 +480,8 @@
             , plant.code_name as plant_name
             , mec.equipment_cd
             , me.equipment_name
+            , me.func_location_cd
+            , me.cost_center_cd
             , CONCAT(me.equipment_name, '(', me.equipment_no, ')')  as equipment_cd_name
             , mec.check_status_cd
             , mec.equipment_type_cd
@@ -680,6 +684,10 @@
             , mecir.gauge_warn_lcl
             , mecir.gauge_exec_ucl
             , mecir.gauge_exec_lcl
+            , mecir.cbm_type_cd
+            , cbmType.code_name as cbm_type_name
+            , mecir.cbm_flag
+            , mecir.cbm_value
             , mecir.sort_order
              ,(SELECT GROUP_CONCAT(si.sop_improvement_id ORDER BY si.sop_improvement_id)
                FROM sop_improvement si
@@ -703,6 +711,9 @@
         LEFT OUTER JOIN sys_code_mst met
             ON mecir.check_method_cd = met.code
             AND met.code_grp_cd = 'MDM_METHOD_CHECK_CD'
+        LEFT OUTER JOIN sys_code_mst cbmType
+             ON mecir.cbm_type_cd = cbmType.code
+             AND cbmType.code_grp_cd = 'CBM_TYPE_CD'
         WHERE min_equipment_check_id = #{minEquipmentCheckId}
         <if test='imprFlag != null and !"".equals(imprFlag)'>
             AND EXISTS (SELECT 1
@@ -710,6 +721,9 @@
                        WHERE mecir.min_equipment_type_check_item_id = si.relation_table_key
                         AND si.ibm_task_type_cd = 'ITT0000055'
                       )
+        </if>
+        <if test='cbmFlag != null and !"".equals(cbmFlag)'>
+            AND mecir.cbm_flag = #{cbmFlag}
         </if>
         ORDER BY mecir.sort_order, min_equipment_type_check_item_id
     </select>
@@ -728,14 +742,23 @@
               , meci.gauge_warn_lcl
               , meci.gauge_exec_ucl
               , meci.gauge_exec_lcl
+              , meci.cbm_type_cd
+              , cbmType.code_name as cbm_type_name
+              , meci.cbm_flag
               , meci.sort_order
               , "C" as edit_flag
           FROM mdm_equipment_check_item meci
           LEFT OUTER JOIN sys_code_mst met
            ON meci.check_method_cd = met.code
            AND met.code_grp_cd = 'MDM_METHOD_CHECK_CD'
+          LEFT OUTER JOIN sys_code_mst cbmType
+           ON meci.cbm_type_cd = cbmType.code
+           AND cbmType.code_grp_cd = 'CBM_TYPE_CD'
           WHERE meci.check_item_part_cd = 'CIPC000002'
             and meci.equipment_cd = #{equipmentCd}
+        <if test='cbmFlag != null and !"".equals(cbmFlag)'>
+            AND meci.cbm_flag = #{cbmFlag}
+        </if>
     </select>
 
     <insert id="insertResult" parameterType="com.psm.boot.min.model.EquipmentResultModel">
@@ -758,6 +781,9 @@
             , gauge_warn_lcl
             , gauge_exec_ucl
             , gauge_exec_lcl
+            , cbm_type_cd
+            , cbm_flag
+            , cbm_value
             , sort_order
         )
          values (
@@ -774,6 +800,9 @@
             , #{gaugeWarnLcl}
             , #{gaugeExecUcl}
             , #{gaugeExecLcl}
+            , #{cbmTypeCd}
+            , #{cbmFlag}
+            , #{cbmValue}
             , #{sortOrder}
         )
     </insert>
@@ -792,6 +821,9 @@
             , gauge_warn_lcl = #{gaugeWarnLcl}
             , gauge_exec_ucl = #{gaugeExecUcl}
             , gauge_exec_lcl = #{gaugeExecLcl}
+            , cbm_type_cd = #{cbmTypeCd}
+            , cbm_flag = #{cbmFlag}
+            , cbm_value = #{cbmValue}
             , sort_order = #{sortOrder}
          where min_equipment_check_id = #{minEquipmentCheckId}
            and min_equipment_type_check_item_id = #{minEquipmentTypeCheckItemId}
@@ -1048,6 +1080,9 @@
             , medcr.gauge_warn_lcl
             , medcr.gauge_exec_ucl
             , medcr.gauge_exec_lcl
+            , medcr.cbm_type_cd
+            , cbmType.code_name as cbm_type_name
+            , medcr.cbm_flag
             , medcr.sort_order
             , day1
             , day2
@@ -1173,9 +1208,15 @@
             , case when
             ifnull(code31.code_name, '') = ''
             then day31 else code31.code_name end as day31_name
+            ,(SELECT GROUP_CONCAT(substring_index(si.relation_table_key, '/', -1)  order by si.sop_improvement_id)
+               FROM sop_improvement si
+               WHERE medcr.daily_check_result_id = substring_index(si.relation_table_key, '/', 1)
+                 AND si.ibm_task_type_cd = 'ITT0000070'
+        ) as table_keys
         from min_equipment_daily_check_result medcr
          inner join min_equipment_daily_check medc on medc.daily_check_id = medcr.daily_check_id
          inner join mdm_equipment me on me.equipment_cd = medcr.equipment_cd
+         left outer join sys_code_mst cbmType on medcr.cbm_type_cd = cbmType.code and cbmType.code_grp_cd = 'CBM_TYPE_CD'
          left outer join sys_code_mst code0 on medcr.check_item_cycle_cd = code0.code and code0.code_grp_cd = 'MDM_CHECK_CYCLE_CD'
          left outer join sys_code_mst code1 on day1 = code1.code and code1.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
          left outer join sys_code_mst code2 on day2 = code2.code and code2.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
@@ -1240,6 +1281,8 @@
         , gauge_warn_lcl
         , gauge_exec_ucl
         , gauge_exec_lcl
+        , cbm_type_cd
+        , cbm_flag
         , sort_order
         , reg_user_id
         , reg_dt
@@ -1290,6 +1333,8 @@
         , #{gaugeWarnLcl}
         , #{gaugeExecUcl}
         , #{gaugeExecLcl}
+        , #{cbmTypeCd}
+        , #{cbmFlag}
         , #{sortOrder}
         , #{regUserId}
         , #{regDt}
@@ -1393,7 +1438,7 @@
              , case when med.check_item_cycle_cd = 'MCC0000010' then 'Y' else 'N' end as cycle3
              , med.check_item_id
              , med.check_item_cycle_cd
-             , fn_GetCommCdNm('MDM_CHECK_CYCLE_CD',med.check_item_cycle_cd,'kr') as check_item_cycle_name
+             , cycle.code_name as check_item_cycle_name
              , 'C' as edit_flag
              , concat(me.equipment_name, '\n(', me.equipment_no, ')') as equipment_name
              , med.gauge_warn_ucl
@@ -1401,10 +1446,16 @@
              , med.gauge_warn_lcl
              , med.gauge_exec_ucl
              , med.gauge_exec_lcl
+             , med.cbm_type_cd
+             , cbmtype.code_name as cbm_type_name
+             , med.cbm_flag
              , med.sort_order
         from mdm_equipment me
          inner join mdm_equipment_check_item med on me.equipment_cd = med.equipment_cd
+         inner join sys_code_mst cycle on med.check_item_cycle_cd = cycle.code and cycle.code_grp_cd = 'MDM_CHECK_CYCLE_CD'
+         left outer join sys_code_mst cbmtype on med.cbm_type_cd = cbmtype.code and cbmtype.code_grp_cd = 'CBM_TYPE_CD'
         <where>
+            med.check_item_part_cd = 'CIPC000001'
             <if test='processCd != null and !"".equals(processCd)'>
                 and me.sub_process_cd like concat('%',#{processCd},'%')
             </if>
@@ -1433,6 +1484,8 @@
             , case when medcr.check_item_cycle_cd = 'MCC0000010' then 'Y' else 'N' end as cycle3
             , medcr.check_item_method
             , me.equipment_cd
+            , me.func_location_cd
+            , me.cost_center_cd
             , me.equipment_no
             , concat(me.equipment_name, '\n(', me.equipment_no, ')') as equipment_name
             , code0.code_name as check_item_cycle_name
@@ -1440,6 +1493,9 @@
             , medcr.gauge_warn_lcl
             , medcr.gauge_exec_ucl
             , medcr.gauge_exec_lcl
+            , medcr.cbm_type_cd
+            , cbmType.code_name as cbm_type_name
+            , medcr.cbm_flag
             , medcr.sort_order
             , day1
             , day2
@@ -1595,6 +1651,7 @@
         from min_equipment_daily_check_result medcr
          inner join min_equipment_daily_check medc on medc.daily_check_id = medcr.daily_check_id
          inner join mdm_equipment me on me.equipment_cd = medcr.equipment_cd
+         left outer join sys_code_mst cbmType on medcr.cbm_type_cd = cbmType.code and cbmType.code_grp_cd = 'CBM_TYPE_CD'
          left outer join sys_code_mst code0 on medcr.check_item_cycle_cd = code0.code and code0.code_grp_cd = 'MDM_CHECK_CYCLE_CD'
          left outer join sys_code_mst code1 on day1 = code1.code and code1.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
          left outer join sys_code_mst code2 on day2 = code2.code and code2.code_grp_cd = 'MIM_DETERIOR_DAILY_CD'
@@ -1630,6 +1687,9 @@
         <where>
             <if test='dailyCheckId != null and !"".equals(dailyCheckId)'>
                 AND medcr.daily_check_id = #{dailyCheckId}
+            </if>
+            <if test='cbmFlag != null and !"".equals(cbmFlag)'>
+                AND medcr.cbm_flag = #{cbmFlag}
             </if>
             <if test= "equipList != null and equipList.length > 0">
                 AND medcr.equipment_cd in
@@ -1745,6 +1805,12 @@
         inner join mdm_equipment me
           on me.equipment_cd = medcr.equipment_cd
         <where>
+            <if test='dailyCheckId != null and !"".equals(dailyCheckId)'>
+                AND medcr.daily_check_id = #{dailyCheckId}
+            </if>
+            <if test='dailyCheckResultId != null and !"".equals(dailyCheckResultId)'>
+                AND medcr.daily_check_result_id = #{dailyCheckResultId}
+            </if>
             <if test='dailyCheckId != null and !"".equals(dailyCheckId)'>
                 AND medcr.daily_check_id = #{dailyCheckId}
             </if>

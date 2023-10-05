@@ -25,6 +25,9 @@ public class EquipmentPlanModel extends BaseModel {
     private String equipmentCd;
     private String equipmentName;
 
+    private String funcLocationCd;
+    private String costCenterCd;
+
     private String equipmentCdName;
 
     // 계획수립/점검중/점검완료
@@ -106,6 +109,7 @@ public class EquipmentPlanModel extends BaseModel {
     private String statusCd;
     // 점검항목별 결과
     private List<EquipmentResultModel> equipmentResultList;
+    private List<EquipmentResultModel> equipmentResultCbmList;
     // 설비점검 개선
     private List<EquipmentImproveModel> equipmentImproveModels;
 

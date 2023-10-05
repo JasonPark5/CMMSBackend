@@ -188,12 +188,12 @@
 			 ,CONCAT(ROUND(SUM(meb.breakdown_time) / COUNT(*), 1), '시간')  as mttr_str
 			 ,CONCAT(ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 1), '시간')  as mttf_str
 			 ,CONCAT(ROUND(SUM(meb.breakdown_time) / COUNT(*), 1) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 1), '시간') as mtbf_str
-			 ,CONCAT(ROUND(ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)), 3), '%') as availability_str
+			 ,CONCAT(ROUND(ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)) * 100, 3), '%') as availability_str
 			 ,CONCAT(ROUND(COUNT(*) / SUM(meb.breakdown_mttf), 5), '%') as fix_percent_str
 		 	 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3)  as mttr
 		 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)  as mttf
 		 	 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) as mtbf
-		 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)) as availability
+		 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)) * 100 as availability
 		 	 ,ROUND(COUNT(*) / SUM(meb.breakdown_mttf), 5) as fix_percent
 			 ,CONCAT(COUNT(*) + 0, '건') as fix_count
 	 		 ,max(meb.breakdown_start_dt) as breakdown_date

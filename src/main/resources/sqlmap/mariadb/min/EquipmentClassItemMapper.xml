@@ -18,6 +18,8 @@
 		     , gauge_exec_ucl
 		     , gauge_exec_lcl
 	         , sort_order
+             , cbm_type_cd
+             , cbm_flag
 	         , reg_user_id
 	         , chg_user_id
 	    from mdm_equipment_type_check_item_daily
@@ -48,6 +50,8 @@
             , gauge_warn_lcl
             , gauge_exec_ucl
             , gauge_exec_lcl
+            , cbm_type_cd
+            , cbm_flag
             , sort_order
             , reg_user_id
             , reg_dt
@@ -66,6 +70,8 @@
             , #{gaugeWarnLcl}
             , #{gaugeExecUcl}
             , #{gaugeExecLcl}
+            , #{cbmTypeCd}
+            , #{cbmFlag}
             , #{sortOrder}
             , #{regUserId}
             , #{regDt}
@@ -87,6 +93,8 @@
             , gauge_warn_lcl = #{gaugeWarnLcl}
             , gauge_exec_ucl = #{gaugeExecUcl}
             , gauge_exec_lcl = #{gaugeExecLcl}
+            , cbm_type_cd = #{cbmTypeCd}
+            , cbm_flag = #{cbmFlag}
             , sort_order = #{sortOrder}
             , chg_user_id = #{chgUserId}
             , chg_dt = #{chgDt}
@@ -118,6 +126,8 @@
 		     , gauge_warn_lcl
 		     , gauge_exec_ucl
 		     , gauge_exec_lcl
+             , cbm_type_cd
+             , cbm_flag
 	         , sort_order
 	         , reg_user_id
 	         , chg_user_id
@@ -136,47 +146,51 @@
         </selectKey>
         insert into mdm_equipment_check_item
         (
-        check_item_id
-        , plant_cd
-        , equipment_cd
-        , check_item_part_cd
-        , check_item_part_name
-        , check_item_name
-        , check_standard
-        , check_item_method
-        , check_item_cycle_cd
-        , check_method_cd
-        , decision_basis
-        , check_caution
-	    , gauge_warn_ucl
-	    , gauge_warn_lcl
-	    , gauge_exec_ucl
-	    , gauge_exec_lcl
-        , sort_order
-        , reg_user_id
-        , reg_dt
-        )
+            check_item_id
+            , plant_cd
+            , equipment_cd
+            , check_item_part_cd
+            , check_item_part_name
+            , check_item_name
+            , check_standard
+            , check_item_method
+            , check_item_cycle_cd
+            , check_method_cd
+            , decision_basis
+            , check_caution
+            , gauge_warn_ucl
+            , gauge_warn_lcl
+            , gauge_exec_ucl
+            , gauge_exec_lcl
+            , cbm_type_cd
+            , cbm_flag
+            , sort_order
+            , reg_user_id
+            , reg_dt
+            )
         values (
-        #{checkItemId}
-        , #{plantCd}
-        , #{equipmentCd}
-        , #{checkItemPartCd}
-        , #{checkItemPartName}
-        , #{checkItemName}
-        , #{checkStandard}
-        , #{checkItemMethod}
-        , #{checkItemCycleCd}
-        , #{checkMethodCd}
-        , #{decisionBasis}
-        , #{checkCaution}
-	    , #{gaugeWarnUcl}
-	    , #{gaugeWarnLcl}
-	    , #{gaugeExecUcl}
-	    , #{gaugeExecLcl}
-        , #{sortOrder}
-        , #{regUserId}
-        , #{regDt}
-        )
+            #{checkItemId}
+            , #{plantCd}
+            , #{equipmentCd}
+            , #{checkItemPartCd}
+            , #{checkItemPartName}
+            , #{checkItemName}
+            , #{checkStandard}
+            , #{checkItemMethod}
+            , #{checkItemCycleCd}
+            , #{checkMethodCd}
+            , #{decisionBasis}
+            , #{checkCaution}
+            , #{gaugeWarnUcl}
+            , #{gaugeWarnLcl}
+            , #{gaugeExecUcl}
+            , #{gaugeExecLcl}
+            , #{cbmTypeCd}
+            , #{cbmFlag}
+            , #{sortOrder}
+            , #{regUserId}
+            , #{regDt}
+            )
     </insert>
 
     <update id="updateEquipmentByItem" parameterType="com.psm.boot.min.model.EquipmentDailyItemModel">
@@ -196,6 +210,8 @@
 	      , gauge_warn_lcl = #{gaugeWarnLcl}
 	      , gauge_exec_ucl = #{gaugeExecUcl}
 	      , gauge_exec_lcl = #{gaugeExecLcl}
+          , cbm_type_cd = #{cbmTypeCd}
+          , cbm_flag = #{cbmFlag}
           , sort_order = #{sortOrder}
           , chg_user_id = #{chgUserId}
           , chg_dt = #{chgDt}
@@ -300,6 +316,8 @@
             , gauge_warn_lcl
             , gauge_exec_ucl
             , gauge_exec_lcl
+            , cbm_type_cd
+            , cbm_flag
             , sort_order
              ,concat(check_item_id,'-',case when check_method_cd is null then '' else check_method_cd end) as rowkey
         FROM mdm_equipment_type_check_item_deter
@@ -326,6 +344,8 @@
             , gauge_warn_lcl
             , gauge_exec_ucl
             , gauge_exec_lcl
+            , cbm_type_cd
+            , cbm_flag
             , sort_order
         )
          values (
@@ -341,6 +361,8 @@
             , #{gaugeWarnLcl}
             , #{gaugeExecUcl}
             , #{gaugeExecLcl}
+            , #{cbmTypeCd}
+            , #{cbmFlag}
             , #{sortOrder}
         )
     </insert>
@@ -359,6 +381,8 @@
             , gauge_warn_lcl = #{gaugeWarnLcl}
             , gauge_exec_ucl = #{gaugeExecUcl}
             , gauge_exec_lcl = #{gaugeExecLcl}
+            , cbm_type_cd = #{cbmTypeCd}
+            , cbm_flag = #{cbmFlag}
             , sort_order = #{sortOrder}
          where check_item_id = #{checkItemId}
     </update>

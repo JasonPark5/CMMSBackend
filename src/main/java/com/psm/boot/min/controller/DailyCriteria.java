@@ -20,4 +20,5 @@ public class DailyCriteria extends ParamModel {
 	private String utilityFlag;
 	private String[] equipList;
 	private String colKey;
+	private String cbmFlag;
 }

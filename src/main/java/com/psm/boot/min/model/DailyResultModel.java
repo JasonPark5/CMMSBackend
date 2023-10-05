@@ -19,6 +19,9 @@ public class DailyResultModel extends BaseModel {
     private String equipmentCd;
     private String equipmentName;
 
+    private String funcLocationCd;
+    private String costCenterCd;
+
     // 열화관리 파트 cd
     private String checkItemPartCd;
 
@@ -72,6 +75,13 @@ public class DailyResultModel extends BaseModel {
     private String ibmClassCds;
 
     private String ibmTooltip;
+
+    private String cbmTypeCd;
+    private String cbmTypeName;
+
+    private String cbmFlag;
+
+    private String tableKeys;
 
     // 점검항목 id
     private String day1;
