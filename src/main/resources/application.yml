@@ -43,34 +43,7 @@ globals:
 ## Jasper      
 jasper:
   sheetNameExp: "[:\\\\/*?:\"]"
-  hazop: static/jasper/hazop/hazop_main.jrxml
-  hazopImpr: static/jasper/hazop/hazop_improve_main.jrxml
-  hazopSub: static/jasper/hazop/
-  jsa: static/jasper/jsa/jsa_main.jrxml
-  jsaImpr: static/jasper/jsa/jsa_improve_main.jrxml
-  jsaSub: static/jasper/jsa/
-  kras: static/jasper/kras/kras_main.jrxml
-  krasImpr: static/jasper/kras/kras_improve_main.jrxml
-  krasSub: static/jasper/kras/
-  kpsr: static/jasper/kpsr/kpsr_main.jrxml
-  kpsrImpr: static/jasper/kpsr/kpsr_improve_main.jrxml
-  kpsrSub: static/jasper/kpsr/
-  fm: static/jasper/4m/fm_main.jrxml
-  fmImpr: static/jasper/4m/fm_improve_main.jrxml
-  fmVendor: static/jasper/4m/fm_vendor_main.jrxml
-  fmImprVendor: static/jasper/4m/fm_improve_vendor_main.jrxml
-  fmSub: static/jasper/4m/
-  charm: static/jasper/charm/charm_main.jrxml
-  charmImpr: static/jasper/charm/charm_improve_main.jrxml
-  charmSub: static/jasper/charm/
-  checklist: static/jasper/checklist/checklist_main.jrxml
-  checklistImpr: static/jasper/checklist/checklist_improve_main.jrxml
-  checklistSub: static/jasper/checklist/
-  preStartup: static/jasper/preStartup/preStartup_main.jrxml
-  preStartupSub: static/jasper/preStartup/
   impr: static/jasper/impr/impr_main.jrxml
-  safeHealSurvey: static/jasper/safeHealSurvey/safe_heal_survey_main.jrxml
-  safeHealSurveySub: static/jasper/safeHealSurvey/
   accident: static/jasper/accident/accident_main.jrxml
   accidentSub: static/jasper/accident/
   workPermitNormal: static/jasper/work/work_permit_main.jrxml
@@ -101,8 +74,6 @@ jasper:
   educationResultSub: static/jasper/edu/
   educationTargetUsers: static/jasper/edu/edu_targetusers_main.jrxml
   educationSecTargetUsers: static/jasper/edu/sec/edu_targetusers_main.jrxml
-  inout: static/jasper/inout/inout_main.jrxml
-  inoutSub: static/jasper/inout/
   save: static/jasper/save/save_main.jrxml
   saveSub: static/jasper/save/
 
