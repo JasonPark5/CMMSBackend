@@ -2,18 +2,12 @@ package com.psm.boot.wod.controller;
 
 import java.util.List;
 
+import com.psm.boot.base.utils.Methods;
+import com.psm.boot.sop.controller.WorkPermitCriteria;
 import com.psm.boot.wod.model.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.psm.boot.wod.service.WorkOrderService;
 
@@ -270,4 +264,17 @@ public class WorkOrderController {
 	public ResponseEntity<List<WorkOrderPlanWorkerModel>> getWorkOrderPlanAllWorkers(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(workOrderService.getWorkOrderPlanAllWorkers(defaultParam));
 	}
+
+	/**
+	 * 작업허가서 출력
+	 * @param sopWorkPermitId
+	 * @return
+	 */
+	@GetMapping(value="/plan/{workPlanId}")
+	public @ResponseBody
+	byte[] printWorkOrder(@ModelAttribute WorkOrderCriteria defaultParam
+			, @PathVariable("workPlanId") String workPlanId) throws Exception {
+		return Methods.getFileToBytes(workOrderService.printWorkOrder(defaultParam, workPlanId));
+	}
+
 }

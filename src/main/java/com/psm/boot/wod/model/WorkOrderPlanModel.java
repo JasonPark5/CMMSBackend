@@ -117,6 +117,7 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String approvalDt;
 
 	private String workDepts;
+	private String workDeptsName;
 
 	private List<WorkOrderPlanEquipModel> equipList;
 

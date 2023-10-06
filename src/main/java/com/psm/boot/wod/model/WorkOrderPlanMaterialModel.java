@@ -22,12 +22,14 @@ public class WorkOrderPlanMaterialModel extends BaseModel {
 
 	// 단가
 	private int unitPrice;
+	private String unitPriceStr;
 
 	// 수량
 	private int unitEa;
 
 	// 소계
 	private int priceCost;
+	private String priceCostStr;
 
 	private String workOprTypeName;
 	private String workPlanWorkName;

@@ -27,18 +27,23 @@ public class WorkOrderPlanServiceModel extends BaseModel {
 
 	// 단가
 	private int priceCost;
+	private String priceCostStr;
 
 	// 원가요소
 	private String costFactorCd;
+	private String costFactorName;
 
 	// 인건비
 	private int manCost;
+	private String manCostStr;
 
 	// 자재비
 	private int materialCost;
+	private String materialCostStr;
 
 	// 합계
 	private int sumCost;
+	private String sumCostStr;
 
 	private String workOprTypeName;
 	private String workPlanWorkName;

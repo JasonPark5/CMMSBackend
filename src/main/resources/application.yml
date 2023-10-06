@@ -76,6 +76,8 @@ jasper:
   educationSecTargetUsers: static/jasper/edu/sec/edu_targetusers_main.jrxml
   save: static/jasper/save/save_main.jrxml
   saveSub: static/jasper/save/
+  workInstruction: static/jasper/order/work_instruction_main.jrxml
+  workInstructionSub: static/jasper/order/
 
 mail:
   userName: ""

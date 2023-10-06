@@ -340,20 +340,26 @@
 		    , wwr.work_order_no
 		    , wwr.work_plan_name
 		    , wwr.plan_user_id
+			, mu2.user_name as plan_user_name
 		    , wwr.work_dept_cd
+			, md2.dept_name as work_dept_name
 		    , wwr.wo_request_id
 		    , wwr.req_dept_cd
 		    , wwr.req_user_id
 		    , wwr.req_dt
 		    , wwr.wo_work_type_cd
+			, code1.code_name as wo_work_type_name
 		    , wwr.equipment_cd
+		    , me.equipment_name
 		    , wwr.func_location_cd
+			, mfl.func_location_name
 		    , mcc.cost_center_cd
 		    , mcc.cost_center_no
 		    , mcc.cost_center_name
 		    , wwr.remark
 		    , wwr.swp_flag
 		    , wwr.wo_work_plan_step_cd
+			, case when wwr.plan_start_dt = wwr.plan_end_dt then wwr.plan_start_dt else CONCAT_WS('~', wwr.plan_start_dt, wwr.plan_end_dt) end as plan_dts_str
 		    , code2.code_name as wo_work_plan_step_name
 		    , wwpm.wo_work_plan_step_cd as pre_wo_work_plan_step_cd
 		    , wwr.plan_start_dt
@@ -364,6 +370,7 @@
 		    , wwr.copy_flag
 		    , wwr.daily_check_id
 			, wwr.work_depts
+			, fn_GetSplitName('RELATED_DEPT',wwr.work_depts) as work_depts_name
 		    , wwr.min_equipment_check_id
 			-- [S]결재현황확인용 값
 			, appr.sys_approval_request_id
@@ -391,19 +398,30 @@
 		on wwr.work_plan_id = appr.approval_conn_id
 		left outer join mdm_user md
 		  on wwr.chg_user_id = md.user_id
-		 inner join sys_code_mst code2 
-		    on wwr.wo_work_plan_step_cd = code2.code 
-		   and code2.code_grp_cd = 'WO_WORK_PLAN_STEP_CD'
+		inner join mdm_equipment me
+		  on wwr.equipment_cd = me.equipment_cd
+		left outer join mdm_func_location mfl
+	      on wwr.func_location_cd = mfl.func_location_cd
+		inner join sys_code_mst code2
+		  on wwr.wo_work_plan_step_cd = code2.code
+		  and code2.code_grp_cd = 'WO_WORK_PLAN_STEP_CD'
+		inner join sys_code_mst code1
+		  on wwr.wo_work_type_cd = code1.code
+		  and code1.code_grp_cd = 'WO_WORK_TYPE_CD'
 		left outer join wod_work_plan_mst wwpm
 		  on wwr.pre_work_plan_id = wwpm.work_plan_id
 		left outer join wod_work_request wwr2
 		  on wwr.wo_request_id = wwr2.wo_request_id 
 		left outer join mdm_cost_center mcc 
-		  on wwr2.cost_center_cd = mcc.cost_center_cd 
+		  on wwr2.cost_center_cd = mcc.cost_center_cd
+		left outer join mdm_user mu2
+	      on wwr.plan_user_id = mu2.user_id
 		left outer join pm_mst pm
 		  on wwr.pm_mst_id  = pm.pm_mst_id 
 		left outer join mdm_cost_center mcc2 
-		  on pm.cost_center_cd = mcc2.cost_center_cd 
+		  on pm.cost_center_cd = mcc2.cost_center_cd
+		left outer join mdm_dept md2
+	      on wwr.work_dept_cd = md2.dept_cd
 		 where wwr.work_plan_id = #{workPlanId}
     </select>
 	<insert id="insertWorkOrderPlan">
@@ -806,6 +824,32 @@
 		 order by wwpm.reg_dt asc
     </select>
 
+    <select id="getWorkOrderPlanMaterialsPrint" resultType="com.psm.boot.wod.model.WorkOrderPlanMaterialModel">
+        /* WorkOrderMapper.getWorkOrderPlanMaterialsPrint */
+		select
+		    wwpm.work_plan_id
+		    , wwpm.work_plan_work_id
+		    , wwpm.material_cd
+		    , mm.material_no
+		    , mm.material_name
+		    , wwpm.material_desc
+		    , concat(format(wwpm.unit_price, 0), '원') as unit_price_str
+		    , wwpm.unit_ea
+		    , concat(format(wwpm.price_cost, 0), '원') as price_cost_str
+		  from wod_work_plan_material wwpm
+		 inner join mdm_material mm
+		    on wwpm.material_cd = mm.material_cd
+		<where>
+			<if test='workPlanId != null and !"".equals(workPlanId)'>
+				and wwpm.work_plan_id = #{workPlanId}
+		   </if>
+			<if test='workPlanWorkId != null and !"".equals(workPlanWorkId)'>
+				and wwpm.work_plan_work_id = #{workPlanWorkId}
+		   </if>
+		</where>
+		 order by wwpm.reg_dt asc
+    </select>
+
     <select id="getWorkOrderPlanAllMaterials" resultType="com.psm.boot.wod.model.WorkOrderPlanMaterialModel">
         /* WorkOrderMapper.getWorkOrderPlanAllMaterials */
 		select
@@ -900,10 +944,49 @@
 		    , wwps.man_cnt
 		    , wwps.price_cost
 		    , wwps.cost_factor_cd
+		    , scm.code_name as cost_factor_name
 		    , wwps.man_cost
 		    , wwps.material_cost
 		    , wwps.sum_cost
 		  from wod_work_plan_service wwps
+		 left outer join sys_code_mst scm
+		 	on scm.code = wwps.cost_factor_cd
+		    and scm.code_grp_cd = 'WO_COST_FACOTR_CD'
+		 inner join mdm_vendor mv
+		    on wwps.vendor_cd = mv.vendor_cd
+		<where>
+			<if test='workPlanId != null and !"".equals(workPlanId)'>
+				and wwps.work_plan_id = #{workPlanId}
+		   </if>
+			<if test='workPlanWorkId != null and !"".equals(workPlanWorkId)'>
+				and wwps.work_plan_work_id = #{workPlanWorkId}
+		   </if>
+		</where>
+		 order by wwps.reg_dt asc
+    </select>
+
+
+    <select id="getWorkOrderPlanServicesPrint" resultType="com.psm.boot.wod.model.WorkOrderPlanServiceModel">
+        /* WorkOrderMapper.getWorkOrderPlanServicesPrint */
+		select
+		    wwps.work_plan_id
+		    , wwps.work_plan_work_id
+		    , wwps.vendor_cd
+		    , mv.vendor_name
+		    , wwps.work_contents
+		    , wwps.work_contents
+		    , wwps.work_dt
+		    , wwps.man_cnt
+		    , concat(format(wwps.price_cost, 0), '원') as price_cost_str
+		    , wwps.cost_factor_cd
+		    , scm.code_name as cost_factor_name
+		    , concat(format(wwps.man_cost, 0), '원') as man_cost_str
+		    , concat(format(wwps.material_cost, 0), '원') as material_cost_str
+		    , concat(format(wwps.sum_cost, 0), '원') as sum_cost_str
+		  from wod_work_plan_service wwps
+		 left outer join sys_code_mst scm
+		 	on scm.code = wwps.cost_factor_cd
+		    and scm.code_grp_cd = 'WO_COST_FACOTR_CD'
 		 inner join mdm_vendor mv
 		    on wwps.vendor_cd = mv.vendor_cd
 		<where>

@@ -1,10 +1,23 @@
 package com.psm.boot.wod.service;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.regex.Pattern;
 
+import com.psm.boot.base.config.JasperSettings;
+import com.psm.boot.base.utils.Methods;
+import com.psm.boot.min.controller.EquipmentInspectionCriteria;
+import com.psm.boot.min.model.EquipmentImportantCycleModel;
 import com.psm.boot.wod.model.*;
+import net.sf.jasperreports.engine.*;
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
+import net.sf.jasperreports.engine.export.ooxml.JRXlsxExporter;
+import net.sf.jasperreports.export.SimpleExporterInput;
+import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
+import net.sf.jasperreports.export.SimpleXlsxReportConfiguration;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +38,9 @@ public class WorkOrderService {
 	private ApprovalMapper approvalMapper;
 	@Autowired
 	private WorkOrderResultMapper workOrderResultMapper;
+	@Autowired
+	private JasperSettings jasperSettings;
+
 
 	// 일일작업계획 목록
     public List<WorkOrderDailyPlanModel> getWorkOrderDailyPlans(WorkOrderCriteria defaultParam) throws Exception {
@@ -443,4 +459,72 @@ public class WorkOrderService {
 		}
 		return workList;
 	}
+
+	public File printWorkOrder(WorkOrderCriteria defaultParam, String workPlanId) throws Exception {
+
+	   defaultParam.setWorkPlanId(workPlanId);
+	   WorkOrderPlanModel data = workOrderMapper.getWorkOrderPlan(defaultParam);
+
+       String outputFileName = "";
+       JasperPrint sheet = new JasperPrint();
+       String sheetName = new String();
+       if (data != null) {
+
+
+           sheetName = Pattern.compile(jasperSettings.getSheetNameExp()).matcher("작업지시서")
+                   .replaceAll(" ");
+
+           // 파일경로 setting
+           String reportPath = jasperSettings.getWorkInstruction();
+           String subReportDir = jasperSettings.getWorkInstructionSub();
+
+           String fileName = FilenameUtils.getBaseName(reportPath);
+           String fileExt = "." + FilenameUtils.getExtension(reportPath);
+
+           File file = Methods.getFileFixedBase64(reportPath, fileName, fileExt);
+           String reportFileName = file.getAbsolutePath();
+           outputFileName = Methods.getStoreFilePath() + File.separator + fileName + "_"
+                   + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()) + ".pdf";
+
+           // Compile the Jasper report from .jrxml to .japser
+           JasperReport jasperReport = JasperCompileManager.compileReport(reportFileName);
+
+		   List<WorkOrderPlanModel> mstList = new ArrayList<>();
+		   mstList.add(data);
+		   JRDataSource datasource = new JRBeanCollectionDataSource(mstList);
+		   // 작업계획
+           List<WorkOrderPlanWorkModel> workList = workOrderMapper.getWorkOrderPlanWorks(defaultParam);
+           JRDataSource datasourceWork = new JRBeanCollectionDataSource(workList);
+		   // 서비스
+		   List<WorkOrderPlanServiceModel> serviceList = workOrderMapper.getWorkOrderPlanServicesPrint(defaultParam);
+		   JRDataSource datasourceService = new JRBeanCollectionDataSource(serviceList);
+		   // 자재
+		   List<WorkOrderPlanMaterialModel> materialList = workOrderMapper.getWorkOrderPlanMaterialsPrint(defaultParam);
+		   JRDataSource datasourceMaterial = new JRBeanCollectionDataSource(materialList);
+           // 파라미터값
+           Map<String, Object> parameters = new HashMap<String, Object>();
+           parameters.put("subreport_dir", subReportDir);
+           parameters.put("datasourceWork", datasourceWork);
+           parameters.put("datasourceService", datasourceService);
+           parameters.put("datasourceMaterial", datasourceMaterial);
+
+//            // Fill the report
+           JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, datasource);
+
+           JRXlsxExporter exporter = new JRXlsxExporter();
+           exporter.setExporterInput(new SimpleExporterInput(jasperPrint));
+           exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(new File(outputFileName)));
+           SimpleXlsxReportConfiguration configuration = new SimpleXlsxReportConfiguration();
+           configuration.setOnePagePerSheet(false); // remove that it break on new page
+           configuration.setDetectCellType(true);
+           configuration.setAutoFitPageHeight(true);
+           exporter.setConfiguration(configuration);
+           exporter.exportReport();
+
+           return new File(outputFileName);
+       } else {
+           return null;
+       }
+   }
+
 }
