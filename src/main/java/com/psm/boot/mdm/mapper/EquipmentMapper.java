@@ -11,6 +11,7 @@ import com.psm.boot.mdm.controller.EquipmentCriteria;
 @DefaultConnMapper
 public interface EquipmentMapper {
 	List<EquipmentModel> getEquipments(EquipmentCriteria defaultParam) throws Exception;
+	List<EquipmentModel> getEquipmentRevs(EquipmentCriteria defaultParam) throws Exception;
 	EquipmentModel getEquipment(EquipmentCriteria defaultParam) throws Exception;
 	int checkEquipment(EquipmentCriteria defaultParam) throws Exception;
 	int insertEquipment(EquipmentModel model) throws Exception;

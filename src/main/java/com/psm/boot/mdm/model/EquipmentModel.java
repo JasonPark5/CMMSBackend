@@ -122,4 +122,19 @@ public class EquipmentModel extends BaseModel {
 	private String holidayFlag;
 	private String operateTime;
 	private String planNonOperate;
+
+	// 일련번호 키
+	private String groupId;
+
+	// 시스템 리비전번호
+	private int sysRevision = 1;
+
+	// 리비전번호
+	private String revisionNum;
+
+	// 개정 변경내용
+	private String revisionContent;
+
+	private String revisionFlag;
+
 }

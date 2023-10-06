@@ -5,8 +5,14 @@ import java.util.List;
 import java.util.Map;
 
 import com.psm.boot.common.model.UploadModel;
+import com.psm.boot.common.service.CommService;
 import com.psm.boot.common.service.UploadService;
+import com.psm.boot.mdm.controller.EquipmentBomCriteria;
+import com.psm.boot.mdm.controller.EquipmentClassItemCriteria;
+import com.psm.boot.mdm.controller.SwsCriteria;
+import com.psm.boot.mdm.mapper.EquipmentClassItemMapper;
 import com.psm.boot.mdm.model.*;
+import com.psm.boot.min.model.EquipmentDailyItemModel;
 import com.psm.boot.wod.model.WorkOrderResultBreakdownCodeModel;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,14 +33,23 @@ public class EquipmentService {
 	private ProcessMapper processMapper;
 	@Autowired
 	private EquipmentBomMapper equipmentBomMapper;
+	@Autowired
+	private EquipmentClassItemMapper equipmentClassItemMapper;
 	@Value("${frontendmobile.url}")
 	private String frontEndMobileUrl;
 	@Autowired
 	private UploadService uploadService;
+	@Autowired
+	private CommService commService;
 
     public List<EquipmentModel> getEquipments(EquipmentCriteria defaultParam) throws Exception {
 		return equipmentMapper.getEquipments(defaultParam);
     }
+
+    public List<EquipmentModel> getEquipmentRevs(EquipmentCriteria defaultParam) throws Exception {
+		return equipmentMapper.getEquipmentRevs(defaultParam);
+    }
+
     public EquipmentModel getEquipment(EquipmentCriteria defaultParam) throws Exception {
     	EquipmentModel _model = equipmentMapper.getEquipment(defaultParam);
 		if (_model != null) {
@@ -50,31 +65,96 @@ public class EquipmentService {
     }
 	@Transactional
 	public void insertEquipment(EquipmentModel model) throws Exception {
+		if (model.getSysRevision() == 1) {
+			model.setRevisionNum(commService.getRevisoinNum(""));
+		}
+		String _preEquipmentCd = model.getEquipmentCd();
 		equipmentMapper.insertEquipment(model);
-		
-		// 설비 일상점검 항목 초기 저장
-		EquipmentModel _itemmodel = new EquipmentModel();
-		_itemmodel.setEquipmentCd(model.getEquipmentCd());
-		_itemmodel.setEquipmentTypeCd(model.getEquipmentTypeCd());
-		_itemmodel.setRegUserId(model.getRegUserId());
-		equipmentMapper.insertEquipmentDailyItem(_itemmodel);
-		// 설비 일상점검 항목 초기 저장
-		EquipmentModel _itemmodel2 = new EquipmentModel();
-		_itemmodel2.setEquipmentCd(model.getEquipmentCd());
-		_itemmodel2.setEquipmentTypeCd(model.getEquipmentTypeCd());
-		_itemmodel2.setRegUserId(model.getRegUserId());
-		equipmentMapper.insertEquipmentDeteriorItem(_itemmodel2);
-		// 설비 BOM 상위설비 저장
-		EquipmentBomModel _bommodel = new EquipmentBomModel();
-		_bommodel.setPlantCd(model.getPlantCd());
-		_bommodel.setEquipmentCd(model.getEquipmentCd());
-		_bommodel.setEquipmentBomTypeCd("EBTC000001"); // 설비
-		_bommodel.setEquipmentBomName(model.getEquipmentName());
-		_bommodel.setEquipmentBomConnCd(model.getEquipmentCd());
-		_bommodel.setUseFlag("Y");
-		_bommodel.setSortOrder(1);
-		_bommodel.setRegUserId(model.getRegUserId());
-		equipmentBomMapper.insertEquipmentBom(_bommodel);
+
+		if (model.getRevisionFlag().equals("Y")) {
+			EquipmentCriteria defaultParam = new EquipmentCriteria();
+			EquipmentClassItemCriteria itemDefaultParam = new EquipmentClassItemCriteria();
+			EquipmentBomCriteria bomDefaultParam = new EquipmentBomCriteria();
+
+			defaultParam.setEquipmentCd(_preEquipmentCd);
+			itemDefaultParam.setEquipmentCd(_preEquipmentCd);
+			bomDefaultParam.setEquipmentCd(_preEquipmentCd);
+
+
+			// 점검항목 (일상점검)
+			itemDefaultParam.setCheckItemPartCd("CIPC000001");
+			List<EquipmentDailyItemModel> _model1 = equipmentClassItemMapper.getEquipmentDailyItems(itemDefaultParam);
+			if (CollectionUtils.isNotEmpty(_model1)) {
+				for (EquipmentDailyItemModel _dom1 : _model1) {
+					_dom1.setEquipmentCd(model.getEquipmentCd());
+					_dom1.setRegUserId(model.getRegUserId());
+					equipmentClassItemMapper.insertEquipmentDailyItem(_dom1);
+				}
+			}
+			// 점검항목 (예방점검)
+			itemDefaultParam.setCheckItemPartCd("CIPC000002");
+			List<EquipmentDailyItemModel> _model2 = equipmentClassItemMapper.getEquipmentDailyItems(itemDefaultParam);
+			if (CollectionUtils.isNotEmpty(_model2)) {
+				for (EquipmentDailyItemModel _dom1 : _model2) {
+					_dom1.setEquipmentCd(model.getEquipmentCd());
+					_dom1.setRegUserId(model.getRegUserId());
+					equipmentClassItemMapper.insertEquipmentDailyItem(_dom1);
+				}
+			}
+
+			// 설비사양
+			List<EquipmentSpecModel> _model3 = equipmentMapper.getEquipmentSpecs(defaultParam);
+			if (CollectionUtils.isNotEmpty(_model3)) {
+				for (EquipmentSpecModel _dom3 : _model3) {
+					_dom3.setEquipmentCd(model.getEquipmentCd());
+					_dom3.setRegUserId(model.getRegUserId());
+					equipmentMapper.insertEquipmentSpec(_dom3);
+				}
+			}
+			// bom
+			List<EquipmentBomModel> _model4 = equipmentBomMapper.getEquipmentBoms(bomDefaultParam);
+			if (CollectionUtils.isNotEmpty(_model4)) {
+				for (EquipmentBomModel _dom4 : _model4) {
+					_dom4.setEquipmentCd(model.getEquipmentCd());
+					_dom4.setRegUserId(model.getRegUserId());
+					equipmentBomMapper.insertEquipmentBom(_dom4);
+				}
+			}
+			// 고장정보
+			List<EquipmentBreakdownModel> _model5 = equipmentMapper.getEquipmentBreakdowns(defaultParam);
+			if (CollectionUtils.isNotEmpty(_model5)) {
+				for (EquipmentBreakdownModel _dom4 : _model5) {
+					_dom4.setEquipmentCd(model.getEquipmentCd());
+					_dom4.setRegUserId(model.getRegUserId());
+					equipmentMapper.insertEquipmentBreakdown(_dom4);
+				}
+			}
+
+		} else {
+			// 설비 일상점검 항목 초기 저장
+			EquipmentModel _itemmodel = new EquipmentModel();
+			_itemmodel.setEquipmentCd(model.getEquipmentCd());
+			_itemmodel.setEquipmentTypeCd(model.getEquipmentTypeCd());
+			_itemmodel.setRegUserId(model.getRegUserId());
+			equipmentMapper.insertEquipmentDailyItem(_itemmodel);
+			// 설비 일상점검 항목 초기 저장
+			EquipmentModel _itemmodel2 = new EquipmentModel();
+			_itemmodel2.setEquipmentCd(model.getEquipmentCd());
+			_itemmodel2.setEquipmentTypeCd(model.getEquipmentTypeCd());
+			_itemmodel2.setRegUserId(model.getRegUserId());
+			equipmentMapper.insertEquipmentDeteriorItem(_itemmodel2);
+			// 설비 BOM 상위설비 저장
+			EquipmentBomModel _bommodel = new EquipmentBomModel();
+			_bommodel.setPlantCd(model.getPlantCd());
+			_bommodel.setEquipmentCd(model.getEquipmentCd());
+			_bommodel.setEquipmentBomTypeCd("EBTC000001"); // 설비
+			_bommodel.setEquipmentBomName(model.getEquipmentName());
+			_bommodel.setEquipmentBomConnCd(model.getEquipmentCd());
+			_bommodel.setUseFlag("Y");
+			_bommodel.setSortOrder(1);
+			_bommodel.setRegUserId(model.getRegUserId());
+			equipmentBomMapper.insertEquipmentBom(_bommodel);
+		}
 	}	
 	public void updateEquipment(EquipmentModel model) throws Exception {
 		equipmentMapper.updateEquipment(model);

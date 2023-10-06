@@ -34,6 +34,16 @@ public class EquipmentController {
 	public ResponseEntity<List<EquipmentModel>> getEquipments(@ModelAttribute EquipmentCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(equipmentService.getEquipments(defaultParam));
 	}
+
+	/**
+	 * 설비마스터 목록
+	 * @param
+	 * @return
+	 */
+    @GetMapping(value = "/equipment/revs")
+	public ResponseEntity<List<EquipmentModel>> getEquipmentRevs(@ModelAttribute EquipmentCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(equipmentService.getEquipmentRevs(defaultParam));
+	}
     /**
      * 설비마스터 정보
      * @param 
