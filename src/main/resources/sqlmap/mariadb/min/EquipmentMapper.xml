@@ -18,7 +18,7 @@
 		    , me.equipment_location
 		    , me.func_location_cd
 		    , mfl.func_location_name
-		    , code2.code_name  as discard_flag_name
+		    , case when me.discard_flag = 'N' then '가동중' else '폐기' end as discard_flag_name
 		    , me.discard_flag
 		    , me.inspection_cycle_cd
 		    , me.pm_cycle_cd
@@ -55,7 +55,6 @@
        on rk.plant_cd = rd.plant_cd and rk.equipment_cd = rd.equipment_cd and rk.record_no = rd.record_no) ranks ON ranks.equipment_cd = me.equipment_cd and me.plant_cd = ranks.plant_cd
          left outer join mdm_func_location mfl on me.func_location_cd=mfl.func_location_cd
          left outer JOIN sys_code_mst code1 ON ranks.grade = code1.code AND code1.code_grp_cd = 'MDM_EQUIP_GRADE_CD'
-         left outer JOIN sys_code_mst code2 ON me.discard_flag = code2.code AND code2.code_grp_cd = 'WO_EQUIP_STOP_CD'
          left outer JOIN sys_code_mst code3 ON me.pm_cycle_cd = code3.code AND code3.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
          left outer JOIN sys_code_mst code4 ON me.inspection_cycle_cd = code4.code AND code4.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
          left outer JOIN sys_code_mst code5 ON me.self_cycle_cd = code5.code AND code5.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
@@ -211,19 +210,6 @@
 		   select plant_cd, equipment_cd, max(record_no) record_no from mdm_equipment_rank group by plant_cd, equipment_cd ) rd
 		   on rk.plant_cd = rd.plant_cd and rk.equipment_cd = rd.equipment_cd and rk.record_no = rd.record_no) ranks ON ranks.equipment_cd = me.equipment_cd and me.plant_cd = ranks.plant_cd
          LEFT OUTER JOIN mdm_process mp on me.sub_process_cd = mp.process_cd
-		inner join (select group_id, max(sys_revision) as sys_revision
-			  from mdm_equipment
-			<where>
-				<if test='plantCd != null and !"".equals(plantCd)'>
-					and plant_cd in
-				   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-					#{item}
-				   </foreach>
-				</if>
-			</where>
-  			group by group_id) rev
-		on me.group_id = rev.group_id
-	   and me.sys_revision = rev.sys_revision
         where me.equipment_cd = #{equipmentCd}
         <if test='plantCd != null and !"".equals(plantCd)'>
            AND me.plant_cd in 
@@ -286,6 +272,10 @@
 			, group_id
 			, revision_num
 			, revision_content
+			, operation_start_date
+			, lapse_time
+			, operation_sum_time
+			, operation_percent
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -328,7 +318,6 @@
 		    , #{operateTime}
 		    , #{planNonOperate}
 			, #{sysRevision}
-			, #{groupId}
 			<if test='sysRevision == 1'>
 	  		, #{equipmentCd}
 		  	</if>
@@ -337,6 +326,10 @@
 		  	</if>
 			, #{revisionNum}
 			, #{revisionContent}
+			, #{operationStartDate}
+			, #{lapseTime}
+			, #{operationSumTime}
+			, #{operationPercent}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -383,6 +376,69 @@
 		    , chg_dt = #{chgDt}
 		 where plant_cd = #{plantCd}
 		   and equipment_cd = #{equipmentCd}
+	</update>
+
+	<select id="getEquipmentOperationRevs" resultType="com.psm.boot.mdm.model.EquipmentModel">
+		/* EquipmentMapper.getEquipmentOperationRevs */
+		select
+		    me.equipment_cd
+		    , me.operate_time
+		    , me.holiday_flag
+		    , me.operation_start_date
+			, me.lapse_time
+		    , me.operation_sum_time
+		    , me.operation_percent
+			, (select max(operation_start_date) as before_start_date
+				from mdm_equipment me2
+				where me2.group_id = me.group_id
+				and me.sys_revision = (
+					select max(sys_revision)
+					from mdm_equipment me3
+					where me3.group_id = me2.group_id
+					and me3.sys_revision <![CDATA[<]]> me2.sys_revision
+					)
+				) as end_date
+          FROM mdm_equipment me
+        where 1=1
+		<if test='groupId != null and !"".equals(groupId)'>
+			and exists (
+					select 1 from mdm_equipment me2
+					where me2.group_id = me.group_id
+					and me2.equipment_cd = #{groupId}
+				)
+	  	</if>
+		order by me.operation_start_date
+	</select>
+
+	<select id="getEquipmentOperation" resultType="com.psm.boot.mdm.model.EquipmentModel">
+		/* EquipmentMapper.getEquipmentOperation */
+		select
+		    me.equipment_cd
+		    , me.operate_time
+		    , me.holiday_flag
+		    , me.operation_start_date
+			, me.lapse_time
+		    , me.operation_sum_time
+		    , me.operation_percent
+          FROM mdm_equipment me
+        where 1=1
+		<if test='equipmentCd != null and !"".equals(equipmentCd)'>
+			AND me.equipment_cd = #{equipmentCd}
+	  	</if>
+		order by me.operation_start_date desc
+	</select>
+	<update id="updateEquipmentMstOperation">
+		/* EquipmentMapper.updateEquipmentMstOperation */
+		update mdm_equipment
+		   set operation_start_date = #{operationStartDate}
+		    , operate_time = #{operateTime}
+		    , holiday_flag = #{holidayFlag}
+			, lapse_time = #{lapseTime}
+			, operation_sum_time = #{operationSumTime}
+			, operation_percent = #{operationPercent}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where equipment_cd = #{equipmentCd}
 	</update>
 	
 	<select id="getEquipmentSpecs" resultType="com.psm.boot.mdm.model.EquipmentSpecModel">
@@ -838,6 +894,84 @@
 	/* EquipmentMapper.deleteEquipmentBreakdownCode */
 		delete from mdm_equipment_breakdown_code
 		where equipment_breakdown_id = #{equipmentBreakdownId}
+	</delete>
+
+	<select id="getEquipmentOperations" resultType="com.psm.boot.mdm.model.EquipmentOperationModel">
+	 /* EquipmentMapper.getEquipmentOperations */
+		 select
+			 equipment_operation_id
+			 , equipment_cd
+			 , break_name
+			 , break_start_dt
+			 , break_end_dt
+			 , break_no
+			 , break_start_time
+			 , break_end_time
+			 , break_time
+			 , remark
+			 , break_type_cd
+	    from mdm_equipment_operation
+		where equipment_cd = #{equipmentCd}
+	 </select>
+	<insert id="insertEquipmentOperation">
+		/* EquipmentMapper.insertEquipmentOperation */
+		 <selectKey keyProperty="equipmentOperationId" resultType="String" order="BEFORE">
+			 select seq_nextval('EQUIPMENT_OPERATION_ID')
+		 </selectKey>
+		insert into mdm_equipment_operation
+		(
+		    equipment_operation_id
+		    , equipment_cd
+		    , break_name
+		    , break_start_dt
+		    , break_end_dt
+		    , break_no
+		    , break_start_time
+		    , break_end_time
+		    , break_time
+		    , remark
+		    , break_type_cd
+		    , reg_user_id
+		    , reg_dt
+		)
+		 values (
+		    #{equipmentOperationId}
+		    , #{equipmentCd}
+		    , #{breakName}
+		    , #{breakStartDt}
+		    , #{breakEndDt}
+		    , #{breakNo}
+		    , #{breakStartTime}
+		    , #{breakEndTime}
+		    , #{breakTime}
+		    , #{remark}
+		    , #{breakTypeCd}
+		    , #{regUserId}
+		    , #{regDt}
+		)
+	</insert>
+	<update id="updateEquipmentOperation">
+	/* EquipmentMapper.updateEquipmentOperation */
+		update mdm_equipment_operation
+		   set break_name = #{breakName}
+			, break_start_dt = #{breakStartDt}
+			, break_end_dt = #{breakEndDt}
+			, break_no = #{breakNo}
+			, break_start_time = #{breakStartTime}
+			, break_end_time = #{breakEndTime}
+			, break_time = #{breakTime}
+			, remark = #{remark}
+			, break_type_cd = #{breakTypeCd}
+			, chg_user_id = #{chgUserId}
+			, chg_dt = #{chgDt}
+		 where equipment_operation_id = #{equipmentOperationId}
+		   and equipment_cd = #{equipmentCd}
+	</update>
+	<delete id="deleteEquipmentOperation">
+	/* EquipmentMapper.deleteEquipmentOperation */
+		delete from mdm_equipment_operation
+		where equipment_operation_id = #{equipmentOperationId}
+	   		and equipment_cd = #{equipmentCd}
 	</delete>
 	
 </mapper>

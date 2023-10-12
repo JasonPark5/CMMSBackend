@@ -53,7 +53,6 @@ public class EquipmentController {
     public ResponseEntity<EquipmentModel> getEquipment(@ModelAttribute EquipmentCriteria defaultParam) throws Exception {
     	return ResponseEntity.ok().body(equipmentService.getEquipment(defaultParam));
     }
-
     /**
      * 설비마스터 중복체크
      * @param defaultParam
@@ -83,6 +82,36 @@ public class EquipmentController {
     @PutMapping(value="/equipment")
 	public ResponseEntity<EquipmentModel> updateEquipment(@RequestBody EquipmentModel model) throws Exception {
     	equipmentService.updateEquipment(model);
+		return ResponseEntity.ok(model);
+	}
+
+	/**
+	 * 설비마스터 목록
+	 * @param
+	 * @return
+	 */
+    @GetMapping(value = "/equipment/operation/revs")
+	public ResponseEntity<List<EquipmentModel>> getEquipmentOperationRevs(@ModelAttribute EquipmentCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(equipmentService.getEquipmentOperationRevs(defaultParam));
+	}
+	/**
+	  * 설비마스터 정보
+	  * @param
+	  * @return
+	  */
+	 @GetMapping(value = "/equipment/operation")
+	 public ResponseEntity<EquipmentModel> getEquipmentOperation(@ModelAttribute EquipmentCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(equipmentService.getEquipmentOperation(defaultParam));
+	 }
+
+	/**
+	 * 설비마스터 가동시간 수정
+	 * @param EquipmentModel
+	 * @return
+	 */
+    @PutMapping(value="/equipment/operation")
+	public ResponseEntity<EquipmentModel> updateEquipmentOperation(@RequestBody EquipmentModel model) throws Exception {
+    	equipmentService.updateEquipmentOperation(model);
 		return ResponseEntity.ok(model);
 	}
 	

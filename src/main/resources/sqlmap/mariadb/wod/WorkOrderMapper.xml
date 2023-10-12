@@ -187,16 +187,16 @@
 			group by sac.approval_conn_id
 		 ) appr
 		on wwpm.work_plan_id = appr.approval_conn_id
-		 inner join sys_code_mst plant 
-		    on wwpm.plant_cd = plant.code 
+		 inner join sys_code_mst plant
+		    on wwpm.plant_cd = plant.code
 		   and plant.code_grp_cd = 'PLANT_CD'
-		 left outer join wod_work_result_mst wwrm 
+		 left outer join wod_work_result_mst wwrm
 		 	on wwpm.work_plan_id  = wwrm.work_plan_id
 		 left outer join wod_work_request wwr
 	 		on wwr.wo_request_id  = wwpm.wo_request_id
-		 left outer join mdm_func_location mfl 
+		 left outer join mdm_func_location mfl
 		    on wwpm.func_location_cd = mfl.func_location_cd
-		 left outer join mdm_equipment me 
+		 left outer join mdm_equipment me
 		    on wwpm.equipment_cd = me.equipment_cd
 		 left outer join mdm_user mu1
 		    on wwpm.req_user_id = mu1.user_id
@@ -206,11 +206,11 @@
 		    on wwpm.req_dept_cd = md1.dept_cd
 		 left outer join mdm_dept md2
 		    on wwpm.work_dept_cd = md2.dept_cd
-		 inner join sys_code_mst code1 
-		    on wwpm.wo_work_type_cd = code1.code 
+		 inner join sys_code_mst code1
+		    on wwpm.wo_work_type_cd = code1.code
 		   and code1.code_grp_cd = 'WO_WORK_TYPE_CD'
-		 inner join sys_code_mst code2 
-		    on wwpm.wo_work_plan_step_cd = code2.code 
+		 inner join sys_code_mst code2
+		    on wwpm.wo_work_plan_step_cd = code2.code
 		   and code2.code_grp_cd = 'WO_WORK_PLAN_STEP_CD'
         <where>
 			<if test='plantCd != null and !"".equals(plantCd)'>

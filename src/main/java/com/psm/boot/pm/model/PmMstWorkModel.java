@@ -3,11 +3,10 @@ package com.psm.boot.pm.model;
 import com.psm.boot.base.model.BaseModel;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 public class PmMstWorkModel extends BaseModel {
-	// PM 작업별 activity
-	private String pmMstActivityId;
-
 	// PM 작업 일련번호
 	private String pmMstWorkId;
 
@@ -23,6 +22,7 @@ public class PmMstWorkModel extends BaseModel {
 
 	// 작업제어구분
 	private String workOprTypeCd;
+	private String workOprTypeName;
 
 	// 작업허가서 종류
 	private String workpermitTypes;
@@ -35,15 +35,26 @@ public class PmMstWorkModel extends BaseModel {
 
 	// 작업부서
 	private String workDeptCd;
+	private String workDeptName;
 
 	// 협력업체
 	private String vendorCd;
+	private String vendorName;
 
 	// 협력업체 작업인원
 	private int vendorWorkerCnt;
 
-	private String workUsers;
+	private String materialNames;
+	private String vendorNames;
+	private String workpermitTypeNames;
 
-	// 사용여부
-	private String useFlag;
+	private List<PmMstMaterialModel> materialList;
+	private List<PmMstMaterialModel> deleteMaterialList;
+	private List<PmMstServiceModel> serviceList;
+	private List<PmMstServiceModel> deleteServiceList;
+	private List<PmMstToolModel> toolList;
+	private List<PmMstToolModel> deleteToolList;
+	private List<PmMstWorkerModel> workerList;
+	private List<PmMstWorkerModel> deleteWorkerList;
+
 }

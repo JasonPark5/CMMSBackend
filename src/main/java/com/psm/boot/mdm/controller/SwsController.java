@@ -2,6 +2,7 @@ package com.psm.boot.mdm.controller;
 
 import java.util.List;
 
+import com.psm.boot.mdm.model.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,13 +15,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.psm.boot.mdm.model.SwsEquipmentModel;
-import com.psm.boot.mdm.model.SwsMaterialModel;
-import com.psm.boot.mdm.model.SwsModel;
-import com.psm.boot.mdm.model.SwsServiceModel;
-import com.psm.boot.mdm.model.SwsWorkModel;
-import com.psm.boot.mdm.model.SwsToolModel;
-import com.psm.boot.mdm.model.SwsWorkerModel;
 import com.psm.boot.mdm.service.SwsService;
 
 @RestController
@@ -162,6 +156,25 @@ public class SwsController {
 	@DeleteMapping(value="/equip")
 	public ResponseEntity<Integer> deleteSwsEquipment(@RequestBody List<SwsEquipmentModel> model) throws Exception {
 		return ResponseEntity.ok(swsService.deleteSwsEquipment(model));
+	}
+//	/**
+//	 * 안전작업표준 비용정산 저장
+//	 * @param
+//	 * @return
+//	 */
+//	@PostMapping(value="/equip")
+//	public ResponseEntity<Integer> insertSwsCost(@RequestBody List<SwsCostModel> model) throws Exception {
+//		return ResponseEntity.ok(swsService.insertSwsCost(model));
+//	}
+
+	/**
+	 * 안전작업표준 비용정산 삭제
+	 * @param
+	 * @return
+	 */
+	@DeleteMapping(value="/cost")
+	public ResponseEntity<Integer> deleteSwsCost(@RequestBody List<SwsCostModel> model) throws Exception {
+		return ResponseEntity.ok(swsService.deleteSwsCost(model));
 	}
 
 	/**

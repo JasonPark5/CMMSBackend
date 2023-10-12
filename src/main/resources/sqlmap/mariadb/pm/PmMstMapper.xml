@@ -9,6 +9,7 @@
 			, pm.pm_mst_id
 			, pm.pm_mst_name
 			, pm.func_location_cd
+			, pm.operation_time
 			, mfl.func_location_name
 			, me.equipment_no
 			, concat(me.equipment_no, ' / ',  me.equipment_name) as equipment_name
@@ -22,6 +23,7 @@
 			, pm.pm_cycle_unit_cd
 			, CONCAT(pm.pm_cycle_term, code3.code_name)  as pm_cycle_unit_name
 			, pm.pm_first_dt
+			, pm.produce_flag
 			, wodPlan.plan_end_dt as pm_recent_dt
 			, pm.use_flag
 			, case when pm.use_flag = 'Y' then '사용' else '미사용' end as use_flag_name
@@ -51,6 +53,7 @@
 			, pm.permit_flag
 			, pm.pre_work_plan_id
 			, pm.cost_center_cd
+			, pm.operation_sum_time
 			, ccc.cost_center_no
 			, ccc.cost_center_name
 		  from pm_mst pm
@@ -247,6 +250,9 @@
 			, pm.permit_flag
 			, pm.produce_flag
 			, pm.remark
+			, pm.work_depts
+			, pm.operation_time
+			, pm.operation_sum_time
 			, wodPlan.plan_end_dt as pm_recent_dt
 			, case
 				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY)
@@ -305,6 +311,9 @@
 		    , pm_base_date
 		    , permit_flag
 		    , produce_flag
+		    , work_depts
+		    , operation_time
+		    , operation_sum_time
 		    , remark
 		    , reg_user_id
 		    , reg_dt
@@ -327,6 +336,9 @@
 		    , #{pmBaseDate}
 		    , #{permitFlag}
 		    , #{produceFlag}
+		    , #{workDepts}
+		    , #{operationTime}
+		    , #{operationSumTime}
 		    , #{remark}
 		    , #{regUserId}
 		    , #{regDt}
@@ -351,7 +363,10 @@
 		    , pm_base_date = #{pmBaseDate}
 		    , permit_flag = #{permitFlag}
 		    , produce_flag = #{produceFlag}
+		    , work_depts = #{workDepts}
 		    , remark = #{remark}
+		    , operation_time = #{operationTime}
+		    , operation_sum_time = #{operationSumTime}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where pm_mst_id = #{pmMstId}
@@ -362,97 +377,490 @@
 		 where pm_mst_id = #{pmMstId};
 		delete from pm_mst_work
 		 where pm_mst_id = #{pmMstId};
-		delete from pm_mst_activity
+		delete from pm_mst_cost
+		 where pm_mst_id = #{pmMstId};
+		delete from pm_mst_equip
+		 where pm_mst_id = #{pmMstId};
+		delete from pm_mst_material
+		 where pm_mst_id = #{pmMstId};
+		delete from pm_mst_service
+		 where pm_mst_id = #{pmMstId};
+		delete from pm_mst_tool
+		 where pm_mst_id = #{pmMstId};
+		delete from pm_mst_worker
 		 where pm_mst_id = #{pmMstId};
 	</delete>
 
-    <select id="getPmWorks" resultType="com.psm.boot.pm.model.PmMstWorkModel">
-        /* PmMstMapper.getPmWorks */
+
+	<select id="getPmMstWorks" resultType="com.psm.boot.pm.model.PmMstWorkModel">
+     /* PmMstMapper.getPmMstWorks */
 		select
-		    pm_mst_work_id
-		    , pm_mst_id
-		    , pm_mst_work_name
-		    , work_plan_work_name
-		    , sort_order
-		    , work_opr_type_cd
-		    , workpermit_types
-		    , sop_work_permit_id
-		    , work_risk_factors
-		    , work_dept_cd
-		    , vendor_cd
-		    , work_users
-		    , vendor_worker_cnt
-		    , use_flag
-		  from pm_mst_work
-		where pm_mst_id = #{pmMstId}
-    </select>
-	<insert id="insertPmWork">
-		/* PmMstMapper.insertPmWork */
-        <selectKey keyProperty="pmMstWorkId" resultType="String" order="BEFORE">
-            select seq_nextval('PM_MST_WORK_ID')
-        </selectKey>
+			msw.pm_mst_id
+		   , msw.pm_mst_work_id
+		   , msw.pm_mst_work_name
+		   , msw.sort_order
+		   , msw.work_opr_type_cd
+		   , scm.code_name as work_opr_type_name
+		   , msw.workpermit_types
+		   , msw.sop_work_permit_id
+		   , msw.work_risk_factors
+		   , msw.work_dept_cd
+		   , md.dept_name as work_dept_name
+		   , msw.vendor_cd
+		   , mv.vendor_name
+		   , msw.vendor_worker_cnt
+			, fn_GetSplitName('SOP_WORK_TYPE_CD', msw.workpermit_types) as workpermit_type_names
+			, (select group_concat(mm.material_name)
+				from pm_mst_material msm
+				inner join mdm_material mm
+				 on msm.material_cd = mm.material_cd
+				where msm.pm_mst_work_id = msw.pm_mst_work_id) as material_names
+			, (select group_concat(mv.vendor_name)
+				from pm_mst_service mss
+				inner join mdm_vendor mv
+				 on mv.vendor_cd = mss.vendor_cd
+				where mss.pm_mst_work_id = msw.pm_mst_work_id) as vendor_names
+		from pm_mst_work msw
+	    inner join sys_code_mst scm
+		 on msw.work_opr_type_cd = scm.code
+		  and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		left outer join mdm_vendor mv
+		 on msw.vendor_cd = mv.vendor_cd
+		left outer join mdm_dept md
+		 on msw.work_dept_cd = md.dept_cd
+		where msw.pm_mst_id = #{pmMstId}
+		order by msw.sort_order
+	 </select>
+
+	 <select id="getPmMstWork" resultType="com.psm.boot.pm.model.PmMstWorkModel">
+		 /* PmMstMapper.getPmMstWork */
+		select
+		   pm_mst_id
+		   , pm_mst_work_id
+		   , pm_mst_work_name
+		   , sort_order
+		   , work_opr_type_cd
+		   , workpermit_types
+		   , sop_work_permit_id
+		   , work_risk_factors
+		   , work_dept_cd
+		   , vendor_cd
+		   , vendor_worker_cnt
+		 from pm_mst_work
+		where pm_mst_work_id = #{pmMstWorkId}
+		order by sort_order
+	 </select>
+	<insert id="insertPmMstWork">
+		 /* PmMstMapper.insertPmMstWork */
+		 <selectKey keyProperty="pmMstWorkId" resultType="String" order="BEFORE">
+			 select seq_nextval('PM_MST_WORK_ID')
+		 </selectKey>
 		insert into pm_mst_work
 		(
-		    pm_mst_work_id
-		    , pm_mst_id
-		    , pm_mst_work_name
-		    , work_plan_work_name
-		    , sort_order
-		    , work_opr_type_cd
-		    , workpermit_types
-		    , sop_work_permit_id
-		    , work_risk_factors
-		    , work_dept_cd
-		    , vendor_cd
-		    , vendor_worker_cnt
-		    , work_users
-		    , use_flag
-		    , reg_user_id
-		    , reg_dt
+		   pm_mst_id
+		   , pm_mst_work_id
+		   , pm_mst_work_name
+		   , sort_order
+		   , work_opr_type_cd
+		   , workpermit_types
+		   , sop_work_permit_id
+		   , work_risk_factors
+		   , work_dept_cd
+		   , vendor_cd
+		   , vendor_worker_cnt
+		   , reg_user_id
+		   , reg_dt
 		)
-		 values (
-		    #{pmMstWorkId}
-		    , #{pmMstId}
-		    , #{pmMstWorkName}
-		    , #{workPlanWorkName}
-		    , #{sortOrder}
-		    , #{workOprTypeCd}
-		    , #{workpermitTypes}
-		    , #{sopWorkPermitId}
-		    , #{workRiskFactors}
-		    , #{workDeptCd}
-		    , #{vendorCd}
-		    , #{vendorWorkerCnt}
-		    , #{workUsers}
-		    , #{useFlag}
-		    , #{regUserId}
-		    , #{regDt}
+		values (
+		   #{pmMstId}
+		   , #{pmMstWorkId}
+		   , #{pmMstWorkName}
+		   , #{sortOrder}
+		   , #{workOprTypeCd}
+		   , #{workpermitTypes}
+		   , #{sopWorkPermitId}
+		   , #{workRiskFactors}
+		   , #{workDeptCd}
+		   , #{vendorCd}
+		   , #{vendorWorkerCnt}
+		   , #{regUserId}
+		   , #{regDt}
 		)
 	</insert>
-	<update id="updatePmWork">
-		/* PmMstMapper.updatePmWork */
+	<update id="updatePmMstWork">
+		 /* PmMstMapper.updatePmMstWork */
 		update pm_mst_work
-		   set pm_mst_id = #{pmMstId}
-		    , pm_mst_work_name = #{pmMstWorkName}
-		    , work_plan_work_name = #{workPlanWorkName}
-		    , sort_order = #{sortOrder}
-		    , work_opr_type_cd = #{workOprTypeCd}
-		    , workpermit_types = #{workpermitTypes}
-		    , sop_work_permit_id = #{sopWorkPermitId}
-		    , work_risk_factors = #{workRiskFactors}
-		    , work_dept_cd = #{workDeptCd}
-		    , vendor_cd = #{vendorCd}
-		    , vendor_worker_cnt = #{vendorWorkerCnt}
-		    , work_users = #{workUsers}
-		    , use_flag = #{useFlag}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where pm_mst_work_id = #{pmMstWorkId}
+		  set pm_mst_work_name = #{pmMstWorkName}
+		   , sort_order = #{sortOrder}
+		   , work_opr_type_cd = #{workOprTypeCd}
+		   , workpermit_types = #{workpermitTypes}
+		   , sop_work_permit_id = #{sopWorkPermitId}
+		   , work_risk_factors = #{workRiskFactors}
+		   , work_dept_cd = #{workDeptCd}
+		   , vendor_cd = #{vendorCd}
+		   , vendor_worker_cnt = #{vendorWorkerCnt}
+		   , chg_user_id = #{chgUserId}
+		   , chg_dt = #{chgDt}
+		where pm_mst_id = #{pmMstId}
+		  and pm_mst_work_id = #{pmMstWorkId}
 	</update>
-	<delete id="deletePmWork">
-		/* PmMstMapper.deletePmWork */
+	<delete id="deletePmMstWork">
+		 /* PmMstMapper.deletePmMstWork */
 		delete from pm_mst_work
+		where pm_mst_work_id = #{pmMstWorkId};
+		delete from pm_mst_tool
+		where pm_mst_work_id = #{pmMstWorkId};
+		delete from pm_mst_service
+		where pm_mst_work_id = #{pmMstWorkId};
+		delete from pm_mst_material
+		where pm_mst_work_id = #{pmMstWorkId};
+		delete from pm_mst_worker
+		where pm_mst_work_id = #{pmMstWorkId};
+	</delete>
+
+	 <select id="getPmMstEquipments" resultType="com.psm.boot.pm.model.PmMstEquipModel">
+		 /* PmMstMapper.getPmMstEquipments */
+		select
+		   mse.pm_mst_id
+		   ,  mse.equipment_cd
+		   ,  mse.main_equip_flag
+		   ,  me.equipment_name
+		   ,  me.equipment_type_cd
+		   ,  eqt.equipment_type_name
+		   ,  me.equipment_no
+		   ,  me.equipment_num
+		, case when mse.main_equip_flag = 'Y' then true else false end as disable
+		 from pm_mst_equip mse join mdm_equipment me
+		   on mse.equipment_cd = me.equipment_cd
+		inner join mdm_equipment_type eqt on me.equipment_type_cd = eqt.equipment_type_cd
+		where mse.pm_mst_id = #{pmMstId}
+	 </select>
+	<insert id="insertPmMstEquipment">
+		 /* PmMstMapper.insertPmMstEquipment */
+		insert into pm_mst_equip
+		(
+		   pm_mst_id
+		   , main_equip_flag
+		   , equipment_cd
+		   , reg_user_id
+		   , reg_dt
+		)
+		values (
+		   #{pmMstId}
+		   , #{mainEquipFlag}
+		   , #{equipmentCd}
+		   , #{regUserId}
+		   , #{regDt}
+		)
+	</insert>
+	<delete id="deletePmMstEquipment">
+		 /* PmMstMapper.deletePmMstEquipment */
+		delete from pm_mst_equip
+		where pm_mst_id = #{pmMstId}
+		  and equipment_cd = #{equipmentCd}
+	</delete>
+	<delete id="deletePmMstEquipByMain">
+	/* PmMstMapper.deletePmMstEquipByMain */
+		delete from pm_mst_equip
+		where pm_mst_id = #{pmMstId}
+		  and main_equip_flag = 'Y'
+	</delete>
+
+	 <select id="getPmMstCosts" resultType="com.psm.boot.pm.model.PmMstCostModel">
+		 /* PmMstMapper.getPmMstCosts */
+		select
+		msc.pm_mst_id
+		   , msc.cost_center_cd
+		   , msc.calculate_percent
+		   , msc.calculate_cost
+		, mcc.cost_center_name
+					, mcc.cost_center_no
+		   , msc.remark
+		 from pm_mst_cost msc
+			  inner join mdm_cost_center mcc
+		on msc.cost_center_cd = mcc.cost_center_cd
+		where msc.pm_mst_id = #{pmMstId}
+	 </select>
+	<insert id="insertPmMstCost">
+		 /* PmMstMapper.insertPmMstCost */
+		insert into pm_mst_cost
+		(
+		   pm_mst_id
+		   , cost_center_cd
+		   , calculate_percent
+		   , calculate_cost
+		   , remark
+		   , reg_user_id
+		   , reg_dt
+		)
+		values (
+		   #{pmMstId}
+		   , #{costCenterCd}
+		   , #{calculatePercent}
+		   , #{calculateCost}
+		   , #{remark}
+		   , #{regUserId}
+		   , #{regDt}
+		)
+	</insert>
+	<update id="updatePmMstCost">
+		 /* PmMstMapper.updatePmMstCost */
+		update pm_mst_cost
+		  set calculate_percent = #{calculatePercent}
+		   , calculate_cost = #{calculateCost}
+		   , remark = #{remark}
+		   , chg_user_id = #{chgUserId}
+		   , chg_dt = #{chgDt}
+		where pm_mst_id = #{pmMstId}
+		  and cost_center_cd = #{costCenterCd}
+	</update>
+	<delete id="deletePmMstCost">
+		 /* PmMstMapper.deletePmMstCost */
+		delete from pm_mst_cost
+		where pm_mst_id = #{pmMstId}
+		  and cost_center_cd = #{costCenterCd}
+	</delete>
+
+	 <select id="getPmMstMaterials" resultType="com.psm.boot.pm.model.PmMstMaterialModel">
+		 /* PmMstMapper.getPmMstMaterials */
+		select
+		   mse.pm_mst_id
+		   , mse.pm_mst_work_id
+		   , mse.material_cd
+			, me.material_no
+		   , me.material_name
+		   , mse.material_desc
+		   , fn_GetCommCdNm('MATERIAL_UNIT_CD',me.material_unit_cd,#{lang}) as material_unit_name
+		   , me.rop_stock
+		   , me.safety_stock
+		   , me.real_stock
+			, mse.unit_price
+		   , mse.unit_ea
+		   , mse.price_cost
+		 from pm_mst_material mse join mdm_material me
+		   on mse.material_cd = me.material_cd
+		where mse.pm_mst_work_id = #{pmMstWorkId}
+	 </select>
+	<insert id="insertPmMstMaterial">
+		 /* PmMstMapper.insertPmMstMaterial */
+		insert into pm_mst_material
+		(
+		   pm_mst_id
+		   , pm_mst_work_id
+		   , material_cd
+		   , material_desc
+		   , unit_price
+		   , unit_ea
+		   , price_cost
+		   , reg_user_id
+		   , reg_dt
+		)
+		values (
+		   #{pmMstId}
+		   , #{pmMstWorkId}
+		   , #{materialCd}
+		   , #{materialDesc}
+		   , #{unitPrice}
+		   , #{unitEa}
+		   , #{priceCost}
+		   , #{regUserId}
+		   , #{regDt}
+		)
+	</insert>
+	<update id="updatePmMstMaterial">
+		 /* PmMstMapper.updatePmMstMaterial */
+		update pm_mst_material
+		  set material_desc = #{materialDesc}
+		   , unit_price = #{unitPrice}
+		   , unit_ea = #{unitEa}
+		   , price_cost = #{priceCost}
+		   , chg_user_id = #{chgUserId}
+		   , chg_dt = #{chgDt}
+		where pm_mst_id = #{pmMstId}
+		  and pm_mst_work_id = #{pmMstWorkId}
+	  	  and material_cd = #{materialCd}
+	</update>
+	<delete id="deletePmMstMaterial">
+		 /* PmMstMapper.deletePmMstMaterial */
+		delete from pm_mst_material
+		where pm_mst_id = #{pmMstId}
+		  and pm_mst_work_id = #{pmMstWorkId}
+		  and material_cd = #{materialCd}
+	</delete>
+
+	 <select id="getPmMstServices" resultType="com.psm.boot.pm.model.PmMstServiceModel">
+		 /* PmMstMapper.getPmMstServices */
+		select
+			mse.pm_mst_id
+			, mse.pm_mst_work_id
+			, mse.vendor_cd
+			, me.vendor_name
+			, mse.work_contents
+			, mse.work_dt
+			, mse.man_cnt
+			, mse.price_cost
+			, mse.cost_factor_cd
+			, mse.man_cost
+			, mse.material_cost
+			, mse.sum_cost
+		 from pm_mst_service mse join mdm_vendor me
+		   on mse.vendor_cd = me.vendor_cd
+		where mse.pm_mst_work_id = #{pmMstWorkId}
+	 </select>
+	<insert id="insertPmMstService">
+		 /* PmMstMapper.insertPmMstService */
+		insert into pm_mst_service
+		(
+		   pm_mst_id
+		   , pm_mst_work_id
+		   , vendor_cd
+		   , work_contents
+		   , work_dt
+		   , man_cnt
+		   , price_cost
+		   , cost_factor_cd
+		   , man_cost
+		   , material_cost
+		   , sum_cost
+		   , reg_user_id
+		   , reg_dt
+		)
+		values (
+		   #{pmMstId}
+		   , #{pmMstWorkId}
+		   , #{vendorCd}
+		   , #{workContents}
+		   , #{workDt}
+		   , #{manCnt}
+		   , #{priceCost}
+		   , #{costFactorCd}
+		   , #{manCost}
+		   , #{materialCost}
+		   , #{sumCost}
+		   , #{regUserId}
+		   , #{regDt}
+		)
+	</insert>
+	<update id="updatePmMstService">
+		 /* PmMstMapper.updatePmMstService */
+		update pm_mst_service
+		  set work_contents = #{workContents}
+		   , work_dt = #{workDt}
+		   , man_cnt = #{manCnt}
+		   , price_cost = #{priceCost}
+		   , cost_factor_cd = #{costFactorCd}
+		   , man_cost = #{manCost}
+		   , material_cost = #{materialCost}
+		   , sum_cost = #{sumCost}
+		   , chg_user_id = #{chgUserId}
+		   , chg_dt = #{chgDt}
+		where pm_mst_id = #{pmMstId}
+		  and pm_mst_work_id = #{pmMstWorkId}
+		  and vendor_cd = #{vendorCd}
+	</update>
+	<delete id="deletePmMstService">
+		 /* PmMstMapper.deletePmMstService */
+		delete from pm_mst_service
+		where pm_mst_id = #{pmMstId}
+		  and pm_mst_work_id = #{pmMstWorkId}
+		  and vendor_cd = #{vendorCd}
+	</delete>
+
+	 <select id="getPmMstTools" resultType="com.psm.boot.pm.model.PmMstToolModel">
+		 /* PmMstMapper.getPmMstTools */
+		select
+		mst.pm_mst_id
+		   , mst.pm_mst_work_id
+		   , mst.tool_id
+		   , mst.tool_cnt
+		, mt.tool_name
+		, mt.tool_standard
+		 from pm_mst_tool mst
+		 inner join mdm_tool mt
+		  on mt.tool_id = mst.tool_id
+		where mst.pm_mst_work_id = #{pmMstWorkId}
+	 </select>
+	<insert id="insertPmMstTool">
+		 /* PmMstMapper.insertPmMstTool */
+		insert into pm_mst_tool
+		(
+		   pm_mst_id
+		   , pm_mst_work_id
+		   , tool_id
+		   , tool_cnt
+		   , reg_user_id
+		   , reg_dt
+		)
+		values (
+		   #{pmMstId}
+		   , #{pmMstWorkId}
+		   , #{toolId}
+		   , #{toolCnt}
+		   , #{regUserId}
+		   , #{regDt}
+		)
+	</insert>
+	<update id="updatePmMstTool">
+		 /* PmMstMapper.updatePmMstTool */
+		update pm_mst_tool
+		  set tool_cnt = #{toolCnt}
+		where pm_mst_id = #{pmMstId}
+		  and pm_mst_work_id = #{pmMstWorkId}
+		  and tool_id = #{toolId}
+	</update>
+	<delete id="deletePmMstTool">
+		 /* PmMstMapper.deletePmMstTool */
+		delete from pm_mst_tool
+		where pm_mst_id = #{pmMstId}
+		  and pm_mst_work_id = #{pmMstWorkId}
+		  and tool_id = #{toolId}
+	</delete>
+
+	 <select id="getPmMstWorkers" resultType="com.psm.boot.pm.model.PmMstWorkerModel">
+		 /* PmMstMapper.getPmMstWorkers */
+		select
+		   pm_mst_id
+		   , pm_mst_work_id
+		   , pm_mst_worker_id
+		   , worker_name
+		   , skill_name
+		 from pm_mst_worker
 		where pm_mst_work_id = #{pmMstWorkId}
+	 </select>
+	<insert id="insertPmMstWorker">
+		 /* PmMstMapper.insertPmMstWorker */
+		 <selectKey keyProperty="pmMstWorkerId" resultType="String" order="BEFORE">
+			 select seq_nextval('PM_MST_WORKER_ID')
+		 </selectKey>
+		insert into pm_mst_worker
+		(
+		   pm_mst_id
+		   , pm_mst_work_id
+		   , pm_mst_worker_id
+		   , worker_name
+		   , skill_name
+		)
+		values (
+		   #{pmMstId}
+		   , #{pmMstWorkId}
+		   , #{pmMstWorkerId}
+		   , #{workerName}
+		   , #{skillName}
+		)
+	</insert>
+
+	<insert id="updatePmMstWorker">
+		 /* PmMstMapper.updatePmMstWorker */
+	update pm_mst_worker
+	  set worker_name = #{workerName}
+	   , skill_name = #{skillName}
+	where pm_mst_worker_id = #{pmMstWorkerId}
+	</insert>
+
+	<delete id="deletePmMstWorker">
+		 /* PmMstMapper.deletePmMstWorker */
+	delete from pm_mst_worker
+	where pm_mst_worker_id = #{pmMstWorkerId}
 	</delete>
 
 

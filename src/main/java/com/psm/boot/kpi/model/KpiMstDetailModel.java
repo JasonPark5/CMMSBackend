@@ -31,6 +31,9 @@ public class KpiMstDetailModel extends BaseModel {
 	private String cycleCd;
 	private String cycleName;
 
+	private String calculateCd;
+	private String calculateName;
+
 	// 비고
 	private String remark;
 

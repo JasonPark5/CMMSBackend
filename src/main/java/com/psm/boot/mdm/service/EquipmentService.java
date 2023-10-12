@@ -59,6 +59,14 @@ public class EquipmentService {
 		}
 		return _model;
     }
+	public List<EquipmentModel> getEquipmentOperationRevs(EquipmentCriteria defaultParam) throws Exception {
+		return equipmentMapper.getEquipmentOperationRevs(defaultParam);
+	}
+    public EquipmentModel getEquipmentOperation(EquipmentCriteria defaultParam) throws Exception {
+    	EquipmentModel _model = equipmentMapper.getEquipmentOperation(defaultParam);
+		_model.setOperationList(equipmentMapper.getEquipmentOperations(defaultParam));
+		return _model;
+    }
     public int checkEquipment(EquipmentCriteria defaultParam, String equipmentNo) throws Exception {
     	defaultParam.setEquipmentNo(equipmentNo);
         return equipmentMapper.checkEquipment(defaultParam);
@@ -123,10 +131,19 @@ public class EquipmentService {
 			// 고장정보
 			List<EquipmentBreakdownModel> _model5 = equipmentMapper.getEquipmentBreakdowns(defaultParam);
 			if (CollectionUtils.isNotEmpty(_model5)) {
-				for (EquipmentBreakdownModel _dom4 : _model5) {
-					_dom4.setEquipmentCd(model.getEquipmentCd());
-					_dom4.setRegUserId(model.getRegUserId());
-					equipmentMapper.insertEquipmentBreakdown(_dom4);
+				for (EquipmentBreakdownModel _dom5 : _model5) {
+					_dom5.setEquipmentCd(model.getEquipmentCd());
+					_dom5.setRegUserId(model.getRegUserId());
+					equipmentMapper.insertEquipmentBreakdown(_dom5);
+				}
+			}
+			// 고장시간
+			List<EquipmentOperationModel> _model6 = equipmentMapper.getEquipmentOperations(defaultParam);
+			if (CollectionUtils.isNotEmpty(_model6)) {
+				for (EquipmentOperationModel _dom6 : _model6) {
+					_dom6.setEquipmentCd(model.getEquipmentCd());
+					_dom6.setRegUserId(model.getRegUserId());
+					equipmentMapper.insertEquipmentOperation(_dom6);
 				}
 			}
 
@@ -158,7 +175,25 @@ public class EquipmentService {
 	}	
 	public void updateEquipment(EquipmentModel model) throws Exception {
 		equipmentMapper.updateEquipment(model);
-	}	
+	}
+	public void updateEquipmentOperation(EquipmentModel model) throws Exception {
+		equipmentMapper.updateEquipmentMstOperation(model);
+
+		if(CollectionUtils.isNotEmpty(model.getOperationList())) {
+			for (EquipmentOperationModel operationModel : model.getOperationList()) {
+				if ("C".equals(operationModel.getEditFlag())) {
+					equipmentMapper.insertEquipmentOperation(operationModel);
+				} else if ("U".equals(operationModel.getEditFlag())) {
+					equipmentMapper.updateEquipmentOperation(operationModel);
+				}
+			}
+		}
+		if(CollectionUtils.isNotEmpty(model.getDeleteOperationList())) {
+			for (EquipmentOperationModel operationModel : model.getDeleteOperationList()) {
+				equipmentMapper.deleteEquipmentOperation(operationModel);
+			}
+		}
+	}
 
     public List<EquipmentSpecModel> getEquipmentSpecs(EquipmentCriteria defaultParam) throws Exception {
 		return equipmentMapper.getEquipmentSpecs(defaultParam);

@@ -103,63 +103,97 @@ public class PmMstController {
 		return ResponseEntity.ok(pmMstService.recommPmDaily(defaultParam));
 	}
 
-//    /**
-//     * PM 작업 정보
-//     * @param
-//     * @return
-//     */
-//    @GetMapping(value = "/works")
-//    public ResponseEntity<List<PmMstTempModel>> getPmWorks(@ModelAttribute PmMstCriteria defaultParam) throws Exception {
-//    	return ResponseEntity.ok().body(pmMstService.getPmWorks(defaultParam));
-//    }
-//
-//	/**
-//	 * PM 작업 저장
-//	 * @param
-//	 * @return
-//	 */
-//    @PostMapping(value="/work")
-//	public ResponseEntity<Integer> savePmMst(@RequestBody List<PmMstTempModel> models) throws Exception {
-//		return ResponseEntity.ok(pmMstService.savePmMst(models));
-//	}
-//
-//	/**
-//	 * PM 작업 삭제
-//	 * @param
-//	 * @return
-//	 */
-//    @DeleteMapping(value="/work")
-//	public ResponseEntity<Integer> deletePmWorks(@RequestBody List<PmMstTempModel> models) throws Exception {
-//		return ResponseEntity.ok(pmMstService.deletePmWorks(models));
-//	}
+	/**
+	 * PM마스터 저장
+	 * @param
+	 * @return
+	 */
+    @PostMapping(value="/mst/copy")
+	public ResponseEntity<PmMstModel> copyPmMst(@RequestBody PmMstModel model) throws Exception {
+    	pmMstService.copyPmMst(model);
+		return ResponseEntity.ok(model);
+	}
+	/**
+	 * PM마스터 작업계획 목록
+	 * @param
+	 * @return
+	 */
+	@GetMapping(value = "/mst/works")
+	public ResponseEntity<List<PmMstWorkModel>> getPmMstWorks(@ModelAttribute PmMstCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(pmMstService.getPmMstWorks(defaultParam));
+	}
+	/**
+	 * PM마스터 작업계획 목록
+	 * @param
+	 * @return
+	 */
+	@GetMapping(value = "/mst/work")
+	public ResponseEntity<PmMstWorkModel> getPmMstWork(@ModelAttribute PmMstCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(pmMstService.getPmMstWork(defaultParam));
+	}
+	/**
+	 * PM마스터 작업계획 저장
+	 * @param
+	 * @return
+	 */
+	@PostMapping(value="/mst/work")
+	public ResponseEntity<String> insertPmMstWork(@RequestBody PmMstWorkModel model) throws Exception {
+		return ResponseEntity.ok(pmMstService.insertPmMstWork(model));
+	}
+	/**
+	 * PM마스터 작업계획 저장
+	 * @param
+	 * @return
+	 */
+	@PutMapping(value="/mst/work")
+	public ResponseEntity<String> updatePmMstWork(@RequestBody PmMstWorkModel model) throws Exception {
+		return ResponseEntity.ok(pmMstService.updatePmMstWork(model));
+	}
+	/**
+	 * PM마스터 작업계획 삭제
+	 * @param
+	 * @return
+	 */
+	@DeleteMapping(value="/mst/work/{mdmPmMstWorkId}")
+	public ResponseEntity<Integer> deletePmMstWork(@PathVariable("mdmPmMstWorkId") String mdmPmMstWorkId) throws Exception {
+		return ResponseEntity.ok(pmMstService.deletePmMstWork(mdmPmMstWorkId));
+	}
 
-//    /**
-//     * PM 작업별 activity 정보
-//     * @param
-//     * @return
-//     */
-//    @GetMapping(value = "/activities")
-//    public ResponseEntity<List<PmMstWorkModel>> getPmActivities(@ModelAttribute PmMstCriteria defaultParam) throws Exception {
-//    	return ResponseEntity.ok().body(pmMstService.getPmActivities(defaultParam));
-//    }
-//
-//	/**
-//	 * PM 작업별 activity 저장
-//	 * @param
-//	 * @return
-//	 */
-//    @PostMapping(value="/activity")
-//	public ResponseEntity<Integer> savePmActivity(@RequestBody List<PmMstWorkModel> models) throws Exception {
-//		return ResponseEntity.ok(pmMstService.savePmActivity(models));
-//	}
-//
-//	/**
-//	 * PM 작업별 activity 삭제
-//	 * @param
-//	 * @return
-//	 */
-//    @DeleteMapping(value="/activity")
-//	public ResponseEntity<Integer> deletePmActivities(@RequestBody List<PmMstWorkModel> models) throws Exception {
-//		return ResponseEntity.ok(pmMstService.deletePmActivities(models));
-//	}
+	/**
+	 * PM마스터 설비 목록
+	 * @param
+	 * @return
+	 */
+	@GetMapping(value = "/mst/equips")
+	public ResponseEntity<List<PmMstEquipModel>> getPmMstEquipments(@ModelAttribute PmMstCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(pmMstService.getPmMstEquipments(defaultParam));
+	}
+	/**
+	 * PM마스터 설비 저장
+	 * @param
+	 * @return
+	 */
+	@PostMapping(value="/mst/equip")
+	public ResponseEntity<Integer> insertPmMstEquipment(@RequestBody List<PmMstEquipModel> model) throws Exception {
+		return ResponseEntity.ok(pmMstService.insertPmMstEquipment(model));
+	}
+	/**
+	 * PM마스터 설비 삭제
+	 * @param
+	 * @return
+	 */
+	@DeleteMapping(value="/mst/equip")
+	public ResponseEntity<Integer> deletePmMstEquipment(@RequestBody List<PmMstEquipModel> model) throws Exception {
+		return ResponseEntity.ok(pmMstService.deletePmMstEquipment(model));
+	}
+
+	/**
+	 * PM마스터 비용정산 삭제
+	 * @param
+	 * @return
+	 */
+	@DeleteMapping(value="/mst/cost")
+	public ResponseEntity<Integer> deletePmMstCost(@RequestBody List<PmMstCostModel> model) throws Exception {
+		return ResponseEntity.ok(pmMstService.deletePmMstCost(model));
+	}
 }

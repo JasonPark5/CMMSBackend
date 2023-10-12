@@ -209,9 +209,9 @@ public class SwsService {
 		if (model.size() > 0) {
 			for (SwsCostModel dom : model) {
 				dom.setMdmSwsId(mdmSwsId);
-				if (dom.getEditFlag().equals("C")) {
+				if ("C".equals(dom.getEditFlag())) {
 					result += swsMapper.insertSwsCost(dom);
-				} else if (dom.getEditFlag().equals("U")) {
+				} else if ("U".equals(dom.getEditFlag())) {
 					result += swsMapper.updateSwsCost(dom);
 				}
 			}
@@ -344,6 +344,15 @@ public class SwsService {
 		int result = 0;
 		for (SwsEquipmentModel dom : model) {
 			result += swsMapper.deleteSwsEquipment(dom);
+		}
+		return result;
+	}
+
+	@Transactional
+	public int deleteSwsCost(List<SwsCostModel> model) throws Exception {
+		int result = 0;
+		for (SwsCostModel dom : model) {
+			result += swsMapper.deleteSwsCost(dom);
 		}
 		return result;
 	}

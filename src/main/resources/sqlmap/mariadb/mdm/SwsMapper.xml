@@ -185,6 +185,8 @@
 		 where mdm_sws_id = #{mdmSwsId};
 		delete from mdm_sws_work
 		 where mdm_sws_id = #{mdmSwsId};
+		delete from mdm_sws_cost
+		 where mdm_sws_id = #{mdmSwsId};
 		delete from mdm_sws_equip
 		 where mdm_sws_id = #{mdmSwsId};
 		delete from mdm_sws_material
@@ -618,7 +620,7 @@
 		delete from mdm_sws_tool
 		where mdm_sws_id = #{mdmSwsId}
 		   and mdm_sws_work_id = #{mdmSwsWorkId}
-		   and mdm_sws_tool_id = #{mdmSwsToolId}
+		   and tool_id = #{toolId}
 	</delete>
 	
     <select id="getSwsWorkers" resultType="com.psm.boot.mdm.model.SwsWorkerModel">

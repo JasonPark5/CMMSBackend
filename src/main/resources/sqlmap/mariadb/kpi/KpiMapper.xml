@@ -13,6 +13,8 @@
 			  , kmd.kpi_calculation
 			  , kmd.kpi_target
 			  , kmd.cycle_cd
+			  , kmd.calculate_cd
+			  , kpiCal.code_name as calculate_name
 			  , kmd.sort_order
 			  , kpiCycle.code_name as cycle_name
 			  , kmd.remark
@@ -23,6 +25,8 @@
                                       AND plant.code_grp_cd = 'PLANT_CD'
           INNER JOIN sys_code_mst kpiCycle ON kmd.cycle_cd = kpiCycle.code
                                       AND kpiCycle.code_grp_cd = 'KPI_CYCLE_CD'
+          LEFT OUTER JOIN sys_code_mst kpiCal ON kmd.calculate_cd = kpiCal.code
+                                      AND kpiCal.code_grp_cd = 'KPI_CALCULATE_CD'
          <where>
           <if test='plantCd != null and !"".equals(plantCd)'>
              AND km.plant_cd in 
@@ -83,6 +87,8 @@
 			  , kmd.kpi
 			  , kmd.kpi_calculation
 			  , kmd.kpi_target
+			  , kmd.calculate_cd
+			  , kpiCal.code_name as calculate_name
 			  , kmd.cycle_cd
 			  , kpiCycle.code_name as cycle_name
 			  , kmd.remark
@@ -92,6 +98,8 @@
                                       AND plant.code_grp_cd = 'PLANT_CD'
 		INNER JOIN sys_code_mst kpiCycle ON kmd.cycle_cd = kpiCycle.code
                               AND kpiCycle.code_grp_cd = 'KPI_CYCLE_CD'
+		LEFT OUTER JOIN sys_code_mst kpiCal ON kmd.calculate_cd = kpiCal.code
+                              AND kpiCal.code_grp_cd = 'KPI_CALCULATE_CD'
          <where>
           <if test='kpiMstId != null and !"".equals(kpiMstId)'>
             AND kmd.kpi_mst_id = #{kpiMstId}
@@ -116,6 +124,7 @@
 		    , kpi_calculation
 		    , kpi_target
 		    , cycle_cd
+		    , calculate_cd
 		    , remark
 		    , sort_order
 		    , use_flag
@@ -129,6 +138,7 @@
 		    , #{kpiCalculation}
 		    , #{kpiTarget}
 		    , #{cycleCd}
+		    , #{calculateCd}
 		    , #{remark}
 		    , #{sortOrder}
 		    , #{useFlag}
@@ -144,6 +154,7 @@
 		    , kpi_calculation = #{kpiCalculation}
 		    , kpi_target = #{kpiTarget}
 		    , cycle_cd = #{cycleCd}
+		    , calculate_cd = #{calculateCd}
 		    , remark = #{remark}
 		    , sort_order = #{sortOrder}
 		    , use_flag = #{useFlag}

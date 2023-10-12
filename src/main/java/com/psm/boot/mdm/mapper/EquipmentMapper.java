@@ -12,10 +12,13 @@ import com.psm.boot.mdm.controller.EquipmentCriteria;
 public interface EquipmentMapper {
 	List<EquipmentModel> getEquipments(EquipmentCriteria defaultParam) throws Exception;
 	List<EquipmentModel> getEquipmentRevs(EquipmentCriteria defaultParam) throws Exception;
+	List<EquipmentModel> getEquipmentOperationRevs(EquipmentCriteria defaultParam) throws Exception;
+	EquipmentModel getEquipmentOperation(EquipmentCriteria defaultParam) throws Exception;
 	EquipmentModel getEquipment(EquipmentCriteria defaultParam) throws Exception;
 	int checkEquipment(EquipmentCriteria defaultParam) throws Exception;
 	int insertEquipment(EquipmentModel model) throws Exception;
 	int updateEquipment(EquipmentModel model) throws Exception;
+	int updateEquipmentMstOperation(EquipmentModel model) throws Exception;
 	int deleteEquipmentDailyItemByEquipmentCd(@Param("equipmentCd") String equipmentCd) throws Exception;
 	int deleteEquipmentDeteriorItemByEquipmentCd(@Param("equipmentCd") String equipmentCd) throws Exception;
 	int insertEquipmentDailyItem(EquipmentModel model) throws Exception;
@@ -29,6 +32,11 @@ public interface EquipmentMapper {
 	int deleteEquipmentBreakdown(EquipmentBreakdownModel model) throws Exception;
 	int deleteEquipmentBreakdownCode(EquipmentBreakdownModel model) throws Exception;
 	int insertEquipmentBreakdownCode(EquipmentBreakdownCodeModel model) throws Exception;
+
+	List<EquipmentOperationModel> getEquipmentOperations(EquipmentCriteria defaultParam) throws Exception;
+	int insertEquipmentOperation(EquipmentOperationModel model) throws Exception;
+	int updateEquipmentOperation(EquipmentOperationModel model) throws Exception;
+	int deleteEquipmentOperation(EquipmentOperationModel model) throws Exception;
 
 	List<EquipmentSpecModel> getEquipmentSpecs(EquipmentCriteria defaultParam) throws Exception;
 	int insertEquipmentSpec(EquipmentSpecModel model) throws Exception;

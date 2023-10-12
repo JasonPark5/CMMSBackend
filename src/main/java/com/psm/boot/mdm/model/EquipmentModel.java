@@ -137,4 +137,19 @@ public class EquipmentModel extends BaseModel {
 
 	private String revisionFlag;
 
+	private String operationStartDate;
+	private String endDate;
+
+	// 경과시간
+	private String lapseTime;
+
+	// 총 가동시간
+	private String operationSumTime;
+
+	// 가동률
+	private String operationPercent;
+
+
+	private List<EquipmentOperationModel> operationList;
+	private List<EquipmentOperationModel> deleteOperationList;
 }

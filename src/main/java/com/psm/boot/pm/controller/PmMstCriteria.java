@@ -30,5 +30,7 @@ public class PmMstCriteria extends ParamModel {
 	public String woWorkReqStepCd;
 	public String dailyCheckId;
 	public String minEquipmentCheckId;
+
+	public String pmMstWorkId;
 	public String[] requestDts;
 }
