@@ -194,7 +194,7 @@
 		 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)  as mttf
 		 	 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) as mtbf
 		 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)) * 100 as availability
-		 	 ,ROUND(COUNT(*) / SUM(meb.breakdown_mttf), 5) as fix_percent
+		 	 ,ROUND(COUNT(*) / me.operation_sum_time, 5) as fix_percent
 			 ,CONCAT(COUNT(*) + 0, '건') as fix_count
 	 		 ,max(meb.breakdown_start_dt) as breakdown_date
 		 from mdm_equipment me
@@ -243,7 +243,7 @@
 	 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)  as mttf
 	 	 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) as mtbf
 	 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)) as availability
-	 	 ,ROUND(COUNT(*) / SUM(meb.breakdown_mttf), 3) as fix_percent
+	 	 ,ROUND(COUNT(*) / me.operation_sum_time, 3) as fix_percent
 	 	 from mdm_equipment me
 	 	 inner join mdm_equipment_breakdown meb
 	 	  on meb.equipment_cd = me.equipment_cd
