@@ -3,6 +3,7 @@ package com.psm.boot.wod.controller;
 import java.util.List;
 
 import com.psm.boot.base.utils.Methods;
+import com.psm.boot.mdm.model.SwsModel;
 import com.psm.boot.sop.controller.WorkPermitCriteria;
 import com.psm.boot.wod.model.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -90,6 +91,16 @@ public class WorkOrderController {
     public ResponseEntity<WorkOrderPlanModel> getWorkOrderCopyPlan(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
     	return ResponseEntity.ok().body(workOrderService.getWorkOrderCopyPlan(defaultParam));
     }
+	/**
+	 * 정비오더 불러오기 저장
+	 * @param
+	 * @return
+	 */
+    @PostMapping(value="/plan/copy")
+	public ResponseEntity<WorkOrderPlanModel> copyWorkOrder(@RequestBody WorkOrderPlanModel model) throws Exception {
+		workOrderService.copyWorkOrder(model);
+		return ResponseEntity.ok(model);
+	}
 
 	/**
 	 * 정비오더 저장

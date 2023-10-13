@@ -512,74 +512,86 @@
 	<select id="getStrengthBreakRate" resultType="HashMap">
      /* KpiMapper.getStrengthBreakRate */
         select
-            me.equipment_cd
-            , CONCAT(date_format(meb.breakdown_start_dt , '%m'), '월') as mon
-            ,IFNULL(ROUND(SUM(meb.breakdown_time) / CAST(SUM(me.operation_sum_time) as unsigned), 5) * 100, 0) as mon_value
-        from mdm_equipment_breakdown meb
-        inner join mdm_equipment me
-          on meb.equipment_cd = me.equipment_cd
-         inner join (select group_id, max(sys_revision) as sys_revision
-                      from mdm_equipment
-                      WHERE 1=1
-                        <if test='plantCd != null and !"".equals(plantCd)'>
-                            and plant_cd in
-                           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-                            #{item}
-                           </foreach>
-                        </if>
-                    group by group_id) rev
-         on me.group_id = rev.group_id
-         and me.sys_revision = rev.sys_revision
-        INNER JOIN sys_code_mst plant
-         ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
-        <where>
-            <if test='plantCd != null and !"".equals(plantCd)'>
-                and me.plant_cd in
-               <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-                #{item}
-               </foreach>
-            </if>
-            <if test='year != null and !"".equals(year)'>
-               AND date_format(meb.breakdown_start_dt , '%Y') = #{year}
-            </if>
-         </where>
-        GROUP BY date_format(meb.breakdown_start_dt , '%m')
+            a.mon
+            ,IFNULL(ROUND(AVG(a.mon_value), 3), 0) as mon_value
+         from (
+                select
+                     me.equipment_cd
+                     , CONCAT(date_format(meb.breakdown_start_dt , '%m'), '월') as mon
+                     ,IFNULL(ROUND(SUM(meb.breakdown_time) / CAST(me.operation_sum_time as unsigned), 5) * 100, 0) as mon_value
+                 from mdm_equipment_breakdown meb
+                 inner join mdm_equipment me
+                   on meb.equipment_cd = me.equipment_cd
+                  inner join (select group_id, max(sys_revision) as sys_revision
+                               from mdm_equipment
+                               WHERE 1=1
+                                <if test='plantCd != null and !"".equals(plantCd)'>
+                                    and plant_cd in
+                                   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                                    #{item}
+                                   </foreach>
+                                </if>
+                             group by group_id) rev
+                  on me.group_id = rev.group_id
+                  and me.sys_revision = rev.sys_revision
+                 INNER JOIN sys_code_mst plant
+                  ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+                <where>
+                   <if test='plantCd != null and !"".equals(plantCd)'>
+                       and me.plant_cd in
+                      <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                       #{item}
+                      </foreach>
+                   </if>
+                   <if test='year != null and !"".equals(year)'>
+                      AND date_format(meb.breakdown_start_dt , '%Y') = #{year}
+                   </if>
+                </where>
+                 GROUP BY date_format(meb.breakdown_start_dt , '%m'), me.equipment_cd
+            ) a
+            group by a.mon
 	 </select>
 	<select id="getFrequencyBreakRate" resultType="HashMap">
      /* KpiMapper.getFrequencyBreakRate */
-        select
-            me.equipment_cd
-            , CONCAT(date_format(meb.breakdown_start_dt , '%m'), '월') as mon
-            ,IFNULL(ROUND(COUNT(*) / CAST(SUM(me.operation_sum_time) as unsigned) * 100, 5), 0) as mon_value
-        from mdm_equipment_breakdown meb
-        inner join mdm_equipment me
-          on meb.equipment_cd = me.equipment_cd
-         inner join (select group_id, max(sys_revision) as sys_revision
-                      from mdm_equipment
-                      WHERE 1=1
-                        <if test='plantCd != null and !"".equals(plantCd)'>
-                            and plant_cd in
-                           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-                            #{item}
-                           </foreach>
-                        </if>
-                    group by group_id) rev
-         on me.group_id = rev.group_id
-         and me.sys_revision = rev.sys_revision
-        INNER JOIN sys_code_mst plant
-         ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
-        <where>
-            <if test='plantCd != null and !"".equals(plantCd)'>
-                and me.plant_cd in
-               <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-                #{item}
-               </foreach>
-            </if>
-            <if test='year != null and !"".equals(year)'>
-               AND date_format(meb.breakdown_start_dt , '%Y') = #{year}
-            </if>
-         </where>
-        GROUP BY date_format(meb.breakdown_start_dt , '%m')
+     select
+     	a.mon
+     	,IFNULL(ROUND(AVG(a.mon_value), 3), 0) as mon_value
+     from (
+     	    select
+                 me.equipment_cd
+                 , CONCAT(date_format(meb.breakdown_start_dt , '%m'), '월') as mon
+                 ,IFNULL(ROUND(COUNT(*) / CAST(me.operation_sum_time as unsigned), 5) * 100, 0) as mon_value
+             from mdm_equipment_breakdown meb
+             inner join mdm_equipment me
+               on meb.equipment_cd = me.equipment_cd
+              inner join (select group_id, max(sys_revision) as sys_revision
+                           from mdm_equipment
+                           WHERE 1=1
+                            <if test='plantCd != null and !"".equals(plantCd)'>
+                                and plant_cd in
+                               <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                                #{item}
+                               </foreach>
+                            </if>
+                         group by group_id) rev
+              on me.group_id = rev.group_id
+              and me.sys_revision = rev.sys_revision
+             INNER JOIN sys_code_mst plant
+              ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+            <where>
+               <if test='plantCd != null and !"".equals(plantCd)'>
+                   and me.plant_cd in
+                  <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                   #{item}
+                  </foreach>
+               </if>
+               <if test='year != null and !"".equals(year)'>
+                  AND date_format(meb.breakdown_start_dt , '%Y') = #{year}
+               </if>
+            </where>
+             GROUP BY date_format(meb.breakdown_start_dt , '%m'), me.equipment_cd
+     	) a
+     	group by a.mon
 	 </select>
 	<select id="getOperationRate" resultType="HashMap">
      /* KpiMapper.getOperationRate */

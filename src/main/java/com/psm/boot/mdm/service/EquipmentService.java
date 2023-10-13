@@ -65,6 +65,18 @@ public class EquipmentService {
     public EquipmentModel getEquipmentOperation(EquipmentCriteria defaultParam) throws Exception {
     	EquipmentModel _model = equipmentMapper.getEquipmentOperation(defaultParam);
 		_model.setOperationList(equipmentMapper.getEquipmentOperations(defaultParam));
+		_model.setBreakList(equipmentMapper.getEquipmentBreakdowns(defaultParam));
+		if (CollectionUtils.isNotEmpty(_model.getBreakList())) {
+			for (EquipmentBreakdownModel model: _model.getBreakList()) {
+				defaultParam.setEquipmentBreakdownId(model.getEquipmentBreakdownId());
+				model.setActionList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "ACTION"));
+				model.setCauseList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "CAUSE"));
+				model.setPhenomenonList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "PHENOMENON"));
+				model.setActions(new String[] {});
+				model.setCauses(new String[] {});
+				model.setPhenomenons(new String[] {});
+			}
+		}
 		return _model;
     }
     public int checkEquipment(EquipmentCriteria defaultParam, String equipmentNo) throws Exception {
@@ -191,6 +203,38 @@ public class EquipmentService {
 		if(CollectionUtils.isNotEmpty(model.getDeleteOperationList())) {
 			for (EquipmentOperationModel operationModel : model.getDeleteOperationList()) {
 				equipmentMapper.deleteEquipmentOperation(operationModel);
+			}
+		}
+
+		if(CollectionUtils.isNotEmpty(model.getBreakList())) {
+			for (EquipmentBreakdownModel breakdownModel : model.getBreakList()) {
+				if ("C".equals(model.getEditFlag())) {
+					String tempKey = breakdownModel.getEquipmentBreakdownId();
+					equipmentMapper.insertEquipmentBreakdown(breakdownModel);
+					String key = breakdownModel.getEquipmentBreakdownId();
+					uploadService.updateTaskKeyForTable(new UploadModel("EQUIPMENT_RESULT_FILE", key, tempKey));
+				} else {
+					equipmentMapper.updateEquipmentBreakdown(breakdownModel);
+				}
+				equipmentMapper.deleteEquipmentBreakdownCode(breakdownModel);
+				for(EquipmentBreakdownCodeModel dom: breakdownModel.getActionList()) {
+					dom.setEquipmentBreakdownId(breakdownModel.getEquipmentBreakdownId());
+					equipmentMapper.insertEquipmentBreakdownCode(dom);
+				}
+				for(EquipmentBreakdownCodeModel dom: breakdownModel.getCauseList()) {
+					dom.setEquipmentBreakdownId(breakdownModel.getEquipmentBreakdownId());
+					equipmentMapper.insertEquipmentBreakdownCode(dom);
+				}
+				for(EquipmentBreakdownCodeModel dom: breakdownModel.getPhenomenonList()) {
+					dom.setEquipmentBreakdownId(breakdownModel.getEquipmentBreakdownId());
+					equipmentMapper.insertEquipmentBreakdownCode(dom);
+				}
+			}
+		}
+		if(CollectionUtils.isNotEmpty(model.getDeleteBreakList())) {
+			for (EquipmentBreakdownModel breakdownModel : model.getDeleteBreakList()) {
+				equipmentMapper.deleteEquipmentBreakdown(breakdownModel);
+				equipmentMapper.deleteEquipmentBreakdownCode(breakdownModel);
 			}
 		}
 	}

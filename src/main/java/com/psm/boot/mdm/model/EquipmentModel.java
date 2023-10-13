@@ -152,4 +152,7 @@ public class EquipmentModel extends BaseModel {
 
 	private List<EquipmentOperationModel> operationList;
 	private List<EquipmentOperationModel> deleteOperationList;
+
+	private List<EquipmentBreakdownModel> breakList;
+	private List<EquipmentBreakdownModel> deleteBreakList;
 }

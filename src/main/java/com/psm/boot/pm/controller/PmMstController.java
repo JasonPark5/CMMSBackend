@@ -2,6 +2,7 @@ package com.psm.boot.pm.controller;
 
 import java.util.List;
 
+import com.psm.boot.mdm.model.SwsModel;
 import com.psm.boot.pm.model.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -72,7 +73,6 @@ public class PmMstController {
 	public ResponseEntity<String> updatePmMst(@RequestBody PmMstModel model) throws Exception {
 		return ResponseEntity.ok(pmMstService.updatePmMst(model));
 	}
-	
 	/**
 	 * PM마스터 삭제
 	 * @param 

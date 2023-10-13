@@ -3,6 +3,8 @@ package com.psm.boot.mdm.controller;
 import java.util.List;
 
 import com.psm.boot.mdm.model.*;
+import com.psm.boot.wod.controller.WorkOrderCriteria;
+import com.psm.boot.wod.model.WorkOrderPlanModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -64,6 +66,15 @@ public class SwsController {
     	swsService.updateSws(model);
 		return ResponseEntity.ok(model);
 	}
+	/**
+	  * 정비오더 정보
+	  * @param
+	  * @return
+	  */
+	 @GetMapping(value = "/sws/copy")
+	 public ResponseEntity<SwsModel> getSwsCopy(@ModelAttribute SwsCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(swsService.getSwsCopy(defaultParam));
+	 }
 	/**
 	 * 안전작업표준 저장
 	 * @param

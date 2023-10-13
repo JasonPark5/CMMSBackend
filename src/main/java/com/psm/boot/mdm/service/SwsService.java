@@ -4,9 +4,8 @@ import java.util.List;
 
 import com.aspose.cad.internal.B.S;
 import com.psm.boot.mdm.model.*;
-import com.psm.boot.wod.model.WorkOrderPlanCostModel;
-import com.psm.boot.wod.model.WorkOrderPlanMaterialModel;
-import com.psm.boot.wod.model.WorkOrderPlanServiceModel;
+import com.psm.boot.wod.controller.WorkOrderCriteria;
+import com.psm.boot.wod.model.*;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -140,6 +139,24 @@ public class SwsService {
 		swsMapper.updateSws(model);
 		saveCost(model.getMdmSwsId(),model.getCostList());
 	}
+
+	public SwsModel getSwsCopy(SwsCriteria defaultParam) throws Exception {
+		SwsModel model = swsMapper.getSws(defaultParam);
+		model.setEquipList(swsMapper.getSwsEquipments(defaultParam));
+		model.setCostList(swsMapper.getSwsCosts(defaultParam));
+		model.setWorkList(swsMapper.getSwsWorks(defaultParam));
+
+		if (CollectionUtils.isNotEmpty(model.getWorkList())) {
+			for (SwsWorkModel workModel : model.getWorkList()) {
+				defaultParam.setMdmSwsWorkId(workModel.getMdmSwsWorkId());
+				workModel.setMaterialList(swsMapper.getSwsMaterials(defaultParam));
+				workModel.setServiceList(swsMapper.getSwsServices(defaultParam));
+				workModel.setToolList(swsMapper.getSwsTools(defaultParam));
+				workModel.setWorkerList(swsMapper.getSwsWorkers(defaultParam));
+			}
+		}
+		return model;
+	 }
 	@Transactional
 	public void copySws(SwsModel model) throws Exception {
 		model.setRevisionNum(commService.getRevisoinNum(""));
