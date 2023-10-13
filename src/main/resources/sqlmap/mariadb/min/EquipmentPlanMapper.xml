@@ -1256,7 +1256,7 @@
                FROM sop_improvement si
                WHERE medcr.daily_check_result_id = substring_index(si.relation_table_key, '/', 1)
                  AND si.ibm_task_type_cd = 'ITT0000070'
-        ) as table_keys
+            ) as table_keys
         from min_equipment_daily_check_result medcr
          inner join min_equipment_daily_check medc on medc.daily_check_id = medcr.daily_check_id
          inner join mdm_equipment me on me.equipment_cd = medcr.equipment_cd
