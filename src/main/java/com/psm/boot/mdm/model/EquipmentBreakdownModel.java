@@ -10,6 +10,7 @@ import java.util.List;
 public class EquipmentBreakdownModel extends BaseModel {
 	// 고장일련번호
 	private String equipmentBreakdownId;
+	private String workResultBreakdownId;
 
 	// 설비코드
 	private String equipmentCd;
@@ -39,6 +40,9 @@ public class EquipmentBreakdownModel extends BaseModel {
 	// 추가조치사항
 	private String remark;
 	private String breakRemark;
+
+	private String isUpdate;
+	private Boolean disable;
 
 	private List<EquipmentBreakdownCodeModel> causeList;
 	private List<EquipmentBreakdownCodeModel> phenomenonList;

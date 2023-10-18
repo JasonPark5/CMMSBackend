@@ -269,13 +269,40 @@ public class EquipmentController {
 		return ResponseEntity.ok(equipmentService.saveEquipmentBreakdown(model));
 	}
 	/**
-	 * 설비마스터별 자재 삭제
+	 * 설비별 고장정보 삭제
 	 * @param EquipmentBreakdownModel
 	 * @return
 	 */
 	@DeleteMapping(value="/equipment/breakdown")
 	public ResponseEntity<Integer> deleteEquipmentBreakdown(@RequestBody List<EquipmentBreakdownModel> model) throws Exception {
 		return ResponseEntity.ok(equipmentService.deleteEquipmentBreakdown(model));
+	}
+	/**
+	 * 설비별 비가동정보
+	 * @param
+	 * @return
+	 */
+    @GetMapping(value = "/equipment/operate")
+	public ResponseEntity<List<EquipmentOperationModel>> getEquipmentOperates(@ModelAttribute EquipmentCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(equipmentService.getEquipmentOperates(defaultParam));
+	}
+	/**
+	 * 설비별 비가동정보 저장
+	 * @param
+	 * @return
+	 */
+	@PutMapping(value="/equipment/operate")
+	public ResponseEntity<Integer> saveEquipmentOperate(@RequestBody List<EquipmentOperationModel> model) throws Exception {
+		return ResponseEntity.ok(equipmentService.saveEquipmentOperate(model));
+	}
+	/**
+	 * 설비별 비가동정보 삭제
+	 * @param EquipmentOperationModel
+	 * @return
+	 */
+	@DeleteMapping(value="/equipment/operate")
+	public ResponseEntity<Integer> deleteEquipmentOperate(@RequestBody List<EquipmentOperationModel> model) throws Exception {
+		return ResponseEntity.ok(equipmentService.deleteEquipmentOperate(model));
 	}
 
 }

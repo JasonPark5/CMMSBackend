@@ -2,6 +2,7 @@ package com.psm.boot.wod.mapper;
 
 import java.util.List;
 
+import com.psm.boot.mdm.model.EquipmentBreakdownModel;
 import com.psm.boot.wod.model.*;
 import org.apache.ibatis.annotations.Param;
 

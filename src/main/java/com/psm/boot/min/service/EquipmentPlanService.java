@@ -140,19 +140,19 @@ public class EquipmentPlanService {
     public EquipmentPlanModel getPlan(EquipmentInspectionCriteria defaultParam) throws Exception {
         EquipmentPlanModel equipmentPlan = equipmentPlanMapper.getPlan(defaultParam);
 
-        defaultParam.setCbmFlag("N");
+//        defaultParam.setCbmFlag("N");
         if (CollectionUtils.isNotEmpty(equipmentPlanMapper.getResults(defaultParam))) {
             equipmentPlan.setEquipmentResultList(equipmentPlanMapper.getResults(defaultParam));
         } else {
             equipmentPlan.setEquipmentResultList(equipmentPlanMapper.getNewResults(defaultParam));
         }
 
-        defaultParam.setCbmFlag("Y");
-        if (CollectionUtils.isNotEmpty(equipmentPlanMapper.getResults(defaultParam))) {
-            equipmentPlan.setEquipmentResultCbmList(equipmentPlanMapper.getResults(defaultParam));
-        } else {
-            equipmentPlan.setEquipmentResultCbmList(equipmentPlanMapper.getNewResults(defaultParam));
-        }
+//        defaultParam.setCbmFlag("Y");
+//        if (CollectionUtils.isNotEmpty(equipmentPlanMapper.getResults(defaultParam))) {
+//            equipmentPlan.setEquipmentResultCbmList(equipmentPlanMapper.getResults(defaultParam));
+//        } else {
+//            equipmentPlan.setEquipmentResultCbmList(equipmentPlanMapper.getNewResults(defaultParam));
+//        }
         return equipmentPlan;
     }
 
@@ -284,16 +284,16 @@ public class EquipmentPlanService {
                         }
                     }
                 }
-                if (CollectionUtils.isNotEmpty(equipmentPlan.getEquipmentResultCbmList())) {
-                    for (EquipmentResultModel equipmentResult : equipmentPlan.getEquipmentResultCbmList()) {
-                        equipmentResult.setMinEquipmentCheckId(equipmentPlan.getMinEquipmentCheckId());
-                        if ("C".equals(equipmentResult.getEditFlag())) {
-                            result += equipmentPlanMapper.insertResult(equipmentResult);
-                        } else if ("U".equals(equipmentResult.getEditFlag())){
-                            result += equipmentPlanMapper.updateResult(equipmentResult);
-                        }
-                    }
-                }
+//                if (CollectionUtils.isNotEmpty(equipmentPlan.getEquipmentResultCbmList())) {
+//                    for (EquipmentResultModel equipmentResult : equipmentPlan.getEquipmentResultCbmList()) {
+//                        equipmentResult.setMinEquipmentCheckId(equipmentPlan.getMinEquipmentCheckId());
+//                        if ("C".equals(equipmentResult.getEditFlag())) {
+//                            result += equipmentPlanMapper.insertResult(equipmentResult);
+//                        } else if ("U".equals(equipmentResult.getEditFlag())){
+//                            result += equipmentPlanMapper.updateResult(equipmentResult);
+//                        }
+//                    }
+//                }
             }
 
         }
@@ -315,16 +315,16 @@ public class EquipmentPlanService {
                     }
                 }
             }
-            if (CollectionUtils.isNotEmpty(equipmentPlan.getEquipmentResultCbmList())) {
-                for (EquipmentResultModel equipmentResult : equipmentPlan.getEquipmentResultCbmList()) {
-                    equipmentResult.setMinEquipmentCheckId(equipmentPlan.getMinEquipmentCheckId());
-                    if ("C".equals(equipmentResult.getEditFlag())) {
-                        result += equipmentPlanMapper.insertResult(equipmentResult);
-                    } else if ("U".equals(equipmentResult.getEditFlag())){
-                        result += equipmentPlanMapper.updateResult(equipmentResult);
-                    }
-                }
-            }
+//            if (CollectionUtils.isNotEmpty(equipmentPlan.getEquipmentResultCbmList())) {
+//                for (EquipmentResultModel equipmentResult : equipmentPlan.getEquipmentResultCbmList()) {
+//                    equipmentResult.setMinEquipmentCheckId(equipmentPlan.getMinEquipmentCheckId());
+//                    if ("C".equals(equipmentResult.getEditFlag())) {
+//                        result += equipmentPlanMapper.insertResult(equipmentResult);
+//                    } else if ("U".equals(equipmentResult.getEditFlag())){
+//                        result += equipmentPlanMapper.updateResult(equipmentResult);
+//                    }
+//                }
+//            }
         }
         return equipmentPlan.getMinEquipmentCheckId();
     }

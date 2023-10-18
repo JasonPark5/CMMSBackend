@@ -13,6 +13,8 @@ import com.psm.boot.mdm.controller.SwsCriteria;
 import com.psm.boot.mdm.mapper.EquipmentClassItemMapper;
 import com.psm.boot.mdm.model.*;
 import com.psm.boot.min.model.EquipmentDailyItemModel;
+import com.psm.boot.wod.controller.WorkOrderCriteria;
+import com.psm.boot.wod.mapper.WorkOrderResultMapper;
 import com.psm.boot.wod.model.WorkOrderResultBreakdownCodeModel;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +43,8 @@ public class EquipmentService {
 	private UploadService uploadService;
 	@Autowired
 	private CommService commService;
+	@Autowired
+	private WorkOrderResultMapper workOrderResultMapper;
 
     public List<EquipmentModel> getEquipments(EquipmentCriteria defaultParam) throws Exception {
 		return equipmentMapper.getEquipments(defaultParam);
@@ -78,13 +82,23 @@ public class EquipmentService {
 		_model.setBreakList(equipmentMapper.getEquipmentBreakdowns(defaultParam));
 		if (CollectionUtils.isNotEmpty(_model.getBreakList())) {
 			for (EquipmentBreakdownModel model: _model.getBreakList()) {
-				defaultParam.setEquipmentBreakdownId(model.getEquipmentBreakdownId());
-				model.setActionList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "ACTION"));
-				model.setCauseList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "CAUSE"));
-				model.setPhenomenonList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "PHENOMENON"));
-				model.setActions(new String[] {});
-				model.setCauses(new String[] {});
-				model.setPhenomenons(new String[] {});
+				if (model.getIsUpdate().equals("Y")) {
+					defaultParam.setEquipmentBreakdownId(model.getEquipmentBreakdownId());
+					model.setActionList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "", "ACTION", "Y"));
+					model.setCauseList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(),"", "CAUSE", "Y"));
+					model.setPhenomenonList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "","PHENOMENON", "Y"));
+					model.setActions(new String[] {});
+					model.setCauses(new String[] {});
+					model.setPhenomenons(new String[] {});
+				} else if (model.getIsUpdate().equals("N")) {
+					model.setActionList(equipmentMapper.getEquipmentBreakdownCodes("", model.getWorkResultBreakdownId(), "ACTION", "N"));
+					model.setCauseList(equipmentMapper.getEquipmentBreakdownCodes("", model.getWorkResultBreakdownId(), "CAUSE", "N"));
+					model.setPhenomenonList(equipmentMapper.getEquipmentBreakdownCodes("", model.getWorkResultBreakdownId(), "PHENOMENON", "N"));
+					model.setActions(new String[] {});
+					model.setCauses(new String[] {});
+					model.setPhenomenons(new String[] {});
+
+				}
 			}
 		}
 		return _model;
@@ -159,10 +173,10 @@ public class EquipmentService {
 					equipmentMapper.insertEquipmentBreakdown(_dom5);
 
 					defaultParam.setEquipmentBreakdownId(_dom5.getEquipmentBreakdownId());
-					_dom5.setActionList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "ACTION"));
+					_dom5.setActionList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "", "ACTION", "Y"));
 
-					_dom5.setCauseList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "CAUSE"));
-					_dom5.setPhenomenonList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "PHENOMENON"));
+					_dom5.setCauseList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(),"", "CAUSE", "Y"));
+					_dom5.setPhenomenonList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(),"", "PHENOMENON", "Y"));
 
 					equipmentMapper.deleteEquipmentBreakdownCode(_dom5);
 					for(EquipmentBreakdownCodeModel dom: _dom5.getActionList()) {
@@ -386,13 +400,23 @@ public class EquipmentService {
 
 		if (CollectionUtils.isNotEmpty(models)) {
 			for (EquipmentBreakdownModel model: models) {
-				defaultParam.setEquipmentBreakdownId(model.getEquipmentBreakdownId());
-				model.setActionList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "ACTION"));
-				model.setCauseList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "CAUSE"));
-				model.setPhenomenonList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "PHENOMENON"));
-				model.setActions(new String[] {});
-				model.setCauses(new String[] {});
-				model.setPhenomenons(new String[] {});
+				if (model.getIsUpdate().equals("Y")) {
+					defaultParam.setEquipmentBreakdownId(model.getEquipmentBreakdownId());
+					model.setActionList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "", "ACTION", "Y"));
+					model.setCauseList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(),"", "CAUSE", "Y"));
+					model.setPhenomenonList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "","PHENOMENON", "Y"));
+					model.setActions(new String[] {});
+					model.setCauses(new String[] {});
+					model.setPhenomenons(new String[] {});
+				} else if (model.getIsUpdate().equals("N")) {
+					model.setActionList(equipmentMapper.getEquipmentBreakdownCodes("", model.getWorkResultBreakdownId(), "ACTION", "N"));
+					model.setCauseList(equipmentMapper.getEquipmentBreakdownCodes("", model.getWorkResultBreakdownId(), "CAUSE", "N"));
+					model.setPhenomenonList(equipmentMapper.getEquipmentBreakdownCodes("", model.getWorkResultBreakdownId(), "PHENOMENON", "N"));
+					model.setActions(new String[] {});
+					model.setCauses(new String[] {});
+					model.setPhenomenons(new String[] {});
+
+				}
 			}
 		}
 		return models;
@@ -407,7 +431,7 @@ public class EquipmentService {
 					equipmentMapper.insertEquipmentBreakdown(model);
 					String key = model.getEquipmentBreakdownId();
 					uploadService.updateTaskKeyForTable(new UploadModel("EQUIPMENT_RESULT_FILE", key, tempKey));
-				} else {
+				} else if ("U".equals(model.getEditFlag())) {
 					equipmentMapper.updateEquipmentBreakdown(model);
 				}
 				equipmentMapper.deleteEquipmentBreakdownCode(model);
@@ -434,6 +458,34 @@ public class EquipmentService {
 			for (EquipmentBreakdownModel model : models) {
 				equipmentMapper.deleteEquipmentBreakdown(model);
 				equipmentMapper.deleteEquipmentBreakdownCode(model);
+			}
+		}
+		return 1;
+	}
+	// 작업결과 고장정보
+	public List<EquipmentOperationModel> getEquipmentOperates(EquipmentCriteria defaultParam) throws Exception {
+		return equipmentMapper.getEquipmentOperations(defaultParam);
+	 }
+
+	@Transactional
+	public int saveEquipmentOperate(List<EquipmentOperationModel> models) throws Exception {
+		if (CollectionUtils.isNotEmpty(models)) {
+			for (EquipmentOperationModel model : models) {
+				if ("C".equals(model.getEditFlag())) {
+					equipmentMapper.insertEquipmentOperation(model);
+				} else if ("U".equals(model.getEditFlag())){
+					equipmentMapper.updateEquipmentOperation(model);
+				}
+			}
+		}
+		return 1;
+	}
+
+	@Transactional
+	public int deleteEquipmentOperate(List<EquipmentOperationModel> models) throws Exception {
+		if (CollectionUtils.isNotEmpty(models)) {
+			for (EquipmentOperationModel model : models) {
+				equipmentMapper.deleteEquipmentOperation(model);
 			}
 		}
 		return 1;

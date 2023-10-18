@@ -147,4 +147,39 @@ public class DailyResultModel extends BaseModel {
     private String day29Name;
     private String day30Name;
     private String day31Name;
+
+
+    private String day1C;
+    private String day2C;
+    private String day3C;
+    private String day4C;
+    private String day5C;
+    private String day6C;
+    private String day7C;
+    private String day8C;
+    private String day9C;
+    private String day10C;
+    private String day11C;
+    private String day12C;
+    private String day13C;
+    private String day14C;
+    private String day15C;
+    private String day16C;
+    private String day17C;
+    private String day18C;
+    private String day19C;
+    private String day20C;
+    private String day21C;
+    private String day22C;
+    private String day23C;
+    private String day24C;
+    private String day25C;
+    private String day26C;
+    private String day27C;
+    private String day28C;
+    private String day29C;
+    private String day30C;
+    private String day31C;
+
+    private Boolean disable;
 }

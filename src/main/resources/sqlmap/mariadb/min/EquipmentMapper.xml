@@ -795,47 +795,99 @@
 	
 	<select id="getPrevBreakdownDate" resultType="com.psm.boot.mdm.model.EquipmentBreakdownModel">
      /* EquipmentMapper.getPrevBreakdownDate */
-		select
-		   breakdown_end_dt
-		   , breakdown_end_time
-		   , concat(breakdown_end_dt, ' ', breakdown_end_time) as breakdown_end_dtm
-		 from mdm_equipment_breakdown
-		where equipment_cd = #{equipmentCd}
-		  and DATE_FORMAT(concat(breakdown_end_dt,' ',breakdown_end_time), '%Y-%m-%d %H:%m') <![CDATA[<]]> DATE_FORMAT(concat(#{breakdownStartDt},' ',#{breakdownStartTime}), '%Y-%m-%d %H:%m')
+		select *
+		from ( select
+				   breakdown_end_dt
+				   , breakdown_end_time
+				   , concat(breakdown_end_dt, ' ', breakdown_end_time) as breakdown_end_dtm
+				 from mdm_equipment_breakdown
+				where equipment_cd = #{equipmentCd}
+				UNION ALL
+				select
+				   breakdown_end_dt
+				   , breakdown_end_time
+				   , concat(breakdown_end_dt, ' ', breakdown_end_time) as breakdown_end_dtm
+				 from wod_work_result_breakdown
+				where equipment_cd = #{equipmentCd}
+			)  a
+		  where DATE_FORMAT(concat(breakdown_end_dt,' ',breakdown_end_time), '%Y-%m-%d %H:%m') <![CDATA[<]]> DATE_FORMAT(concat(#{breakdownStartDt},' ',#{breakdownStartTime}), '%Y-%m-%d %H:%m')
 		order by concat(breakdown_end_dt, ' ', breakdown_end_time) desc
 		limit 1
 	 </select>
 
  	<select id="getEquipmentBreakdowns" resultType="com.psm.boot.mdm.model.EquipmentBreakdownModel">
 		 /* EquipmentMapper.getEquipmentBreakdowns */
-		select
-			equipment_breakdown_id
-		   , equipment_cd
-		   , breakdown_flag
-		   , concat(breakdown_start_dt, ' ', breakdown_start_time) as breakdown_start_dtm
-		   , breakdown_start_dt
-		   , breakdown_start_time
-		   , concat(breakdown_end_dt, ' ', breakdown_end_time) as breakdown_end_dtm
-		   , breakdown_end_dt
-		   , breakdown_end_time
-		   , breakdown_time
-		   , breakdown_mttf
-		   , remark
-		   , break_remark
-		 from  mdm_equipment_breakdown
-		where equipment_cd = #{equipmentCd}
-		order by breakdown_end_dt desc
+		 select *
+		 from (
+			select
+				 'Y' as is_update
+			   , '작업결과' as is_update_name
+			   , equipment_breakdown_id
+			   , equipment_cd
+			   , breakdown_flag
+			   , concat(breakdown_start_dt, ' ', breakdown_start_time) as breakdown_start_dtm
+			   , breakdown_start_dt
+			   , breakdown_start_time
+			   , concat(breakdown_end_dt, ' ', breakdown_end_time) as breakdown_end_dtm
+			   , breakdown_end_dt
+			   , breakdown_end_time
+			   , breakdown_time
+			   , breakdown_mttf
+			   , remark
+			   , break_remark
+			   , 0 as disable
+			 from  mdm_equipment_breakdown
+			where equipment_cd = #{equipmentCd}
+				and breakdown_flag = 'Y'
+			UNION ALL
+			select
+			    'N' as is_update
+			   , '' as is_update_name
+			   , work_result_breakdown_id
+			   , equipment_cd
+			   , breakdown_flag
+			   , concat(breakdown_start_dt, ' ', breakdown_start_time) as breakdown_start_dtm
+			   , breakdown_start_dt
+			   , breakdown_start_time
+			   , concat(breakdown_end_dt, ' ', breakdown_end_time) as breakdown_end_dtm
+			   , breakdown_end_dt
+			   , breakdown_end_time
+			   , breakdown_time
+			   , breakdown_mttf
+			   , remark
+			   , break_remark
+			   , 1 as disable
+			from wod_work_result_breakdown
+			where equipment_cd = #{equipmentCd}
+				and breakdown_flag = 'Y'
+			) a
+		order by a.breakdown_end_dt desc
 	 </select>
 
 	 <select id="getEquipmentBreakdownCodes" resultType="com.psm.boot.mdm.model.EquipmentBreakdownCodeModel">
 		 /* EquipmentMapper.getEquipmentBreakdownCodes */
-		select
-			equipment_breakdown_id
-		   , breakdown_result_type_cd
-		   , result_type_cd
-		 from mdm_equipment_breakdown_code
-		where equipment_breakdown_id = #{equipmentBreakdownId}
-		  and breakdown_result_type_cd = #{breakdownResultTypeCd}
+	   <if test='isUpdate != null'>
+		   <choose>
+			   <when test='isUpdate.equals("Y")'>
+				   select
+						equipment_breakdown_id
+					   , breakdown_result_type_cd
+					   , result_type_cd
+					 from mdm_equipment_breakdown_code
+					where equipment_breakdown_id = #{equipmentBreakdownId}
+					  and breakdown_result_type_cd = #{breakdownResultTypeCd}
+			   </when>
+			   <when test='isUpdate.equals("N")'>
+				   select
+						work_result_breakdown_id
+						, breakdown_result_type_cd
+						, result_type_cd
+					  from wod_work_result_breakdown_code
+					 where work_result_breakdown_id = #{workResultBreakdownId}
+					   and breakdown_result_type_cd = #{breakdownResultTypeCd}
+			   </when>
+		   </choose>
+	   </if>
 	 </select>
 	<insert id="insertEquipmentBreakdown">
 	/* EquipmentMapper.insertEquipmentBreakdown */

@@ -132,9 +132,7 @@
 		    , wwr.moc_name
 		    , wwr.refusal_reason
 			, wwr.daily_check_id
-			, wwr.daily_check_result_id
 			, wwr.min_equipment_check_id
-			, wwr.min_equipment_type_check_item_id
 		    , wwr.companion_flag
 			-- [S]결재현황확인용 값
 			, appr.sys_approval_request_id
@@ -189,9 +187,7 @@
 		    , refusal_reason
 		    , companion_flag
 			, daily_check_id
-			, daily_check_result_id
   			, min_equipment_check_id
-  			, min_equipment_type_check_item_id
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -215,9 +211,7 @@
 		    , #{refusalReason}
 		    , 'N'
 			, #{dailyCheckId}
-			, #{dailyCheckResultId}
 	  		, #{minEquipmentCheckId}
-	  		, #{minEquipmentTypeCheckItemId}
 		    , #{regUserId}
 		    , #{regDt}
 		)

@@ -1252,6 +1252,37 @@
             , case when
             ifnull(code31.code_name, '') = ''
             then day31 else code31.code_name end as day31_name
+            , day1_c
+            , day2_c
+            , day3_c
+            , day4_c
+            , day5_c
+            , day6_c
+            , day7_c
+            , day8_c
+            , day9_c
+            , day10_c
+            , day11_c
+            , day12_c
+            , day13_c
+            , day14_c
+            , day15_c
+            , day16_c
+            , day17_c
+            , day18_c
+            , day19_c
+            , day20_c
+            , day21_c
+            , day22_c
+            , day23_c
+            , day24_c
+            , day25_c
+            , day26_c
+            , day27_c
+            , day28_c
+            , day29_c
+            , day30_c
+            , day31_c
             ,(SELECT GROUP_CONCAT(substring_index(si.relation_table_key, '/', -1)  order by si.sop_improvement_id)
                FROM sop_improvement si
                WHERE medcr.daily_check_result_id = substring_index(si.relation_table_key, '/', 1)
@@ -1361,6 +1392,37 @@
         , day29
         , day30
         , day31
+        , day1_c
+        , day2_c
+        , day3_c
+        , day4_c
+        , day5_c
+        , day6_c
+        , day7_c
+        , day8_c
+        , day9_c
+        , day10_c
+        , day11_c
+        , day12_c
+        , day13_c
+        , day14_c
+        , day15_c
+        , day16_c
+        , day17_c
+        , day18_c
+        , day19_c
+        , day20_c
+        , day21_c
+        , day22_c
+        , day23_c
+        , day24_c
+        , day25_c
+        , day26_c
+        , day27_c
+        , day28_c
+        , day29_c
+        , day30_c
+        , day31_c
         )
         values (
         #{dailyCheckId}
@@ -1413,6 +1475,37 @@
         , #{day29}
         , #{day30}
         , #{day31}
+        , #{day1C}
+        , #{day2C}
+        , #{day3C}
+        , #{day4C}
+        , #{day5C}
+        , #{day6C}
+        , #{day7C}
+        , #{day8C}
+        , #{day9C}
+        , #{day10C}
+        , #{day11C}
+        , #{day12C}
+        , #{day13C}
+        , #{day14C}
+        , #{day15C}
+        , #{day16C}
+        , #{day17C}
+        , #{day18C}
+        , #{day19C}
+        , #{day20C}
+        , #{day21C}
+        , #{day22C}
+        , #{day23C}
+        , #{day24C}
+        , #{day25C}
+        , #{day26C}
+        , #{day27C}
+        , #{day28C}
+        , #{day29C}
+        , #{day30C}
+        , #{day31C}
         )
     </insert>
 
@@ -1459,6 +1552,37 @@
           , day29 = #{day29}
           , day30 = #{day30}
           , day31 = #{day31}
+          , day1_c = #{day1C}
+          , day2_c = #{day2C}
+          , day3_c = #{day3C}
+          , day4_c = #{day4C}
+          , day5_c = #{day5C}
+          , day6_c = #{day6C}
+          , day7_c = #{day7C}
+          , day8_c = #{day8C}
+          , day9_c = #{day9C}
+          , day10_c = #{day10C}
+          , day11_c = #{day11C}
+          , day12_c = #{day12C}
+          , day13_c = #{day13C}
+          , day14_c = #{day14C}
+          , day15_c = #{day15C}
+          , day16_c = #{day16C}
+          , day17_c = #{day17C}
+          , day18_c = #{day18C}
+          , day19_c = #{day19C}
+          , day20_c = #{day20C}
+          , day21_c = #{day21C}
+          , day22_c = #{day22C}
+          , day23_c = #{day23C}
+          , day24_c = #{day24C}
+          , day25_c = #{day25C}
+          , day26_c = #{day26C}
+          , day27_c = #{day27C}
+          , day28_c = #{day28C}
+          , day29_c = #{day29C}
+          , day30_c = #{day30C}
+          , day31_c = #{day31C}
         where daily_check_result_id = #{dailyCheckResultId}
     </update>
 
@@ -1515,6 +1639,7 @@
         /* EquipmentPlanMapper.getDayByDailyResults */
         select
             medcr.daily_check_id
+            , case when medcr.cbm_flag = 'Y' then 0 else 1 end as disable
             , medcr.daily_check_result_id
             , medcr.equipment_cd
             , medcr.equipment_type_cd
@@ -1665,6 +1790,37 @@
             , case when
             ifnull(code31.code_name, '') = ''
             then day31 else code31.code_name end as day31_name
+            , day1_c
+            , day2_c
+            , day3_c
+            , day4_c
+            , day5_c
+            , day6_c
+            , day7_c
+            , day8_c
+            , day9_c
+            , day10_c
+            , day11_c
+            , day12_c
+            , day13_c
+            , day14_c
+            , day15_c
+            , day16_c
+            , day17_c
+            , day18_c
+            , day19_c
+            , day20_c
+            , day21_c
+            , day22_c
+            , day23_c
+            , day24_c
+            , day25_c
+            , day26_c
+            , day27_c
+            , day28_c
+            , day29_c
+            , day30_c
+            , day31_c
             ,(SELECT GROUP_CONCAT(substring_index(si.relation_table_key, '/', -1)  order by si.sop_improvement_id)
                   FROM sop_improvement si
                   WHERE medcr.daily_check_result_id = substring_index(si.relation_table_key, '/', 1)

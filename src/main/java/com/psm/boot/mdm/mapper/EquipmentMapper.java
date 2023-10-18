@@ -3,6 +3,7 @@ package com.psm.boot.mdm.mapper;
 import java.util.List;
 
 import com.psm.boot.mdm.model.*;
+import com.psm.boot.wod.model.WorkOrderResultBreakdownCodeModel;
 import org.apache.ibatis.annotations.Param;
 
 import com.psm.boot.base.database.annotation.DefaultConnMapper;
@@ -27,7 +28,10 @@ public interface EquipmentMapper {
 
 	EquipmentBreakdownModel getPrevBreakdownDate(EquipmentCriteria defaultParam) throws Exception;
 	List<EquipmentBreakdownModel> getEquipmentBreakdowns(EquipmentCriteria defaultParam) throws Exception;
-	List<EquipmentBreakdownCodeModel> getEquipmentBreakdownCodes(@Param("equipmentBreakdownId") String equipmentBreakdownId, @Param("breakdownResultTypeCd") String breakdownResultTypeCd) throws Exception;
+	List<EquipmentBreakdownCodeModel> getEquipmentBreakdownCodes(@Param("equipmentBreakdownId") String equipmentBreakdownId,
+																 @Param("workResultBreakdownId") String workResultBreakdownId,
+																 @Param("breakdownResultTypeCd") String breakdownResultTypeCd,
+																 @Param("isUpdate") String isUpdate) throws Exception;
 	int insertEquipmentBreakdown(EquipmentBreakdownModel model) throws Exception;
 	int updateEquipmentBreakdown(EquipmentBreakdownModel model) throws Exception;
 	int deleteEquipmentBreakdown(EquipmentBreakdownModel model) throws Exception;
