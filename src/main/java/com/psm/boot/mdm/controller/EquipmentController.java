@@ -161,7 +161,7 @@ public class EquipmentController {
 	 * @return
 	 */
 	@DeleteMapping(value="/equipment/spec")
-	public ResponseEntity<Integer> p(@RequestBody List<EquipmentSpecModel> model) throws Exception {
+	public ResponseEntity<Integer> deleteEquipmentSpec(@RequestBody List<EquipmentSpecModel> model) throws Exception {
 		return ResponseEntity.ok(equipmentService.deleteEquipmentSpec(model));
 	}
 

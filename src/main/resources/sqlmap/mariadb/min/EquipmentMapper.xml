@@ -186,8 +186,6 @@
 		    , me.oper_flag
 			, me.equip_grade_cd
 	  		, me.mainten_vendor_cd
-	  		, me.holiday_flag
-	  		, me.operate_time
 	  		, me.plan_non_operate
 			, (select max(m.check_date) from min_equipment_check m
 				where m.equipment_cd = me.equipment_cd
@@ -202,6 +200,12 @@
 			, me.sys_revision
 			, me.revision_num
 	  		, me.revision_content
+			, me.operate_time
+		  	, me.holiday_flag
+		  	, me.operation_start_date
+			, me.lapse_time
+		  	, me.operation_sum_time
+		  	, me.operation_percent
           FROM mdm_equipment me
          INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
          INNER JOIN mdm_equipment_type eqt ON eqt.equipment_type_cd = me.equipment_type_cd
@@ -265,14 +269,14 @@
 		    , cost_center_cd
 			, equip_grade_cd
   			, mainten_vendor_cd
-			, holiday_flag
-			, operate_time
 			, plan_non_operate
 			, sys_revision
 			, group_id
 			, revision_num
 			, revision_content
 			, operation_start_date
+			, operate_time
+			, holiday_flag
 			, lapse_time
 			, operation_sum_time
 			, operation_percent
@@ -314,8 +318,6 @@
 		    , #{costCenterCd}
 		    , #{equipGradeCd}
 		    , #{maintenVendorCd}
-		    , #{holidayFlag}
-		    , #{operateTime}
 		    , #{planNonOperate}
 			, #{sysRevision}
 			<if test='sysRevision == 1'>
@@ -327,9 +329,11 @@
 			, #{revisionNum}
 			, #{revisionContent}
 			, #{operationStartDate}
-			, #{lapseTime}
-			, #{operationSumTime}
-			, #{operationPercent}
+		    , #{operateTime}
+		    , #{holidayFlag}
+		    , #{lapseTime}
+		    , #{operationSumTime}
+		    , #{operationPercent}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -352,8 +356,6 @@
 		    , check_pass_date = #{checkPassDate}
 		    , discard_flag = #{discardFlag}
 		    , discard_date = #{discardDate}
-		    , holiday_flag = #{holidayFlag}
-		    , operate_time = #{operateTime}
 		    , plan_non_operate = #{planNonOperate}
 		    , psm_flag = #{psmFlag}
 		    , law_equipment_flag = #{lawEquipmentFlag}
@@ -372,6 +374,12 @@
 		    , cost_center_cd = #{costCenterCd}
 			, equip_grade_cd = #{equipGradeCd}
     		, mainten_vendor_cd = #{maintenVendorCd}
+			, operation_start_date = #{operationStartDate}
+			, operate_time = #{operateTime}
+			, holiday_flag = #{holidayFlag}
+			, lapse_time = #{lapseTime}
+			, operation_sum_time = #{operationSumTime}
+			, operation_percent = #{operationPercent}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where plant_cd = #{plantCd}
@@ -388,6 +396,8 @@
 			, me.lapse_time
 		    , me.operation_sum_time
 		    , me.operation_percent
+		    , me.revision_num
+		    , me.holiday_flag
 			, (select max(operation_start_date) as before_start_date
 				from mdm_equipment me2
 				where me2.group_id = me.group_id
@@ -440,7 +450,16 @@
 		    , chg_dt = #{chgDt}
 		 where equipment_cd = #{equipmentCd}
 	</update>
-	
+
+	<update id="updateEquipmentRevOperTime">
+		/* EquipmentMapper.updateEquipmentRevOperTime */
+		update mdm_equipment
+		   set lapse_time = #{lapseTime}
+			, operation_sum_time = #{operationSumTime}
+			, operation_percent = #{operationPercent}
+		 where equipment_cd = #{equipmentCd}
+	</update>
+
 	<select id="getEquipmentSpecs" resultType="com.psm.boot.mdm.model.EquipmentSpecModel">
 		/* EquipmentMapper.getEquipmentSpecs */
         select

@@ -78,6 +78,8 @@ jasper:
   saveSub: static/jasper/save/
   workInstruction: static/jasper/order/work_instruction_main.jrxml
   workInstructionSub: static/jasper/order/
+  workPlan: static/jasper/order2/work_plan_main.jrxml
+  workPlanSub: static/jasper/order2/
 
 mail:
   userName: ""

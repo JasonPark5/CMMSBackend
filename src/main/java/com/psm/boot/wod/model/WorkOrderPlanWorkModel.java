@@ -39,12 +39,14 @@ public class WorkOrderPlanWorkModel extends BaseModel {
 
 	// 작업허가서 종류
 	private String workpermitTypes;
+	private String workpermitTypeNames;
 
 	// 작업허가서 일련번호
 	private String sopWorkPermitId;
 
 	// 위험요인
 	private String workRiskFactors;
+	private String workRiskFactorNames;
 
 	// 협력업체
 	private String vendorCd;
@@ -52,9 +54,10 @@ public class WorkOrderPlanWorkModel extends BaseModel {
 
 	private String workHolidayFlag;
 
+	private String workDeptVendorName;
+
 	private String materialNames;
 	private String vendorNames;
-	private String workpermitTypeNames;
 
 	// 협력업체 작업인원
 	private int vendorWorkerCnt;

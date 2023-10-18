@@ -1196,16 +1196,54 @@
 			, wwpw.sort_order
 			, wwpw.work_start_dt
 			, wwpw.work_end_dt
+		 	, wwrm.work_result_id
+			, wwrm.work_plan_id
+		 	, wwrm.work_result_name
+		 	, wwpm.wo_work_plan_step_cd
 			, scm.code_name as work_opr_type_name
 			, case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
 		  from wod_work_result_worker worker
 		 inner join wod_work_result_work wwpw
 			on wwpw.work_result_work_id = worker.work_result_work_id
+		 inner join wod_work_result_mst wwrm
+			on wwrm.work_result_id = wwpw.work_result_id
+		 inner join wod_work_plan_mst wwpm
+		    on wwpm.work_plan_id = wwrm.work_plan_id
 		 inner join sys_code_mst scm
 			on wwpw.work_opr_type_cd = scm.code
 		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
-		  where worker.work_result_id = #{workResultId}
-		order by wwpw.sort_order, wwpw.work_start_dt
+	   <where>
+		   <if test='plantCd != null and !"".equals(plantCd)'>
+				and wwrm.plant_cd in
+			   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			   </foreach>
+			</if>
+			<if test='workDts != null and workDts.length > 0 and workDts[0] != null and workDts[1] != null'>
+			  and (wwpw.work_start_dt between
+			  <foreach collection="workDts" item="workDt" index= "index">
+				<if test='0 eq index'>
+				  #{workDt}
+				</if>
+				<if test='1 eq index'>
+				  and #{workDt}
+				</if>
+			  </foreach>
+			  or wwpw.work_end_dt between
+			  <foreach collection="workDts" item="workDt" index= "index">
+				<if test='0 eq index'>
+				  #{workDt}
+				</if>
+				<if test='1 eq index'>
+				  and #{workDt})
+				</if>
+			  </foreach>
+			</if>
+			<if test='workResultId != null and !"".equals(workResultId)'>
+				worker.work_result_id = #{workResultId}
+			</if>
+	   </where>
+		 order by wwpw.work_result_work_id, wwpw.sort_order, wwpw.work_start_dt
 	 </select>
 	 <select id="getWorkOrderResultWorkerAndDaily" resultType="com.psm.boot.wod.model.WorkOrderResultWorkerModel">
 			 /* WorkOrderMapper.getWorkOrderResultWorkerAndDaily */

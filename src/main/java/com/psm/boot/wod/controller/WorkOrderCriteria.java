@@ -2,7 +2,11 @@ package com.psm.boot.wod.controller;
 
 import com.psm.boot.base.model.ParamModel;
 
+import com.psm.boot.wod.model.WorkOrderPlanModel;
+import com.psm.boot.wod.model.WorkOrderPlanWorkModel;
 import lombok.Data;
+
+import java.util.List;
 
 @Data
 public class WorkOrderCriteria extends ParamModel {
@@ -43,4 +47,5 @@ public class WorkOrderCriteria extends ParamModel {
 	public String minEquipmentCheckId;
 	public String workPlanWorkerId;
 	public String workResultWorkerId;
+	public String[] workList;
 }

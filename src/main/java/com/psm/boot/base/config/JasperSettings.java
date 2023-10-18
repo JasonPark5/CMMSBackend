@@ -78,10 +78,14 @@ public class JasperSettings {
 	private String save;
 	// 저장보관 관리대장 폴더위치
 	private String saveSub;
-	// 저장보관 관리대장
+	// 작업계획서
 	private String workInstruction;
-	// 저장보관 관리대장 폴더위치
+	// 작업계획서
 	private String workInstructionSub;
+	// 작업지시서
+	private String workPlan;
+	// 작업지시서 폴더위치
+	private String workPlanSub;
 
 
 	public String getSheetNameExp() {
@@ -386,5 +390,21 @@ public class JasperSettings {
 
 	public void setWorkInstructionSub(String workInstructionSub) {
 		this.workInstructionSub = workInstructionSub;
+	}
+
+	public String getWorkPlan() {
+		return workPlan;
+	}
+
+	public void setWorkPlan(String workPlan) {
+		this.workPlan = workPlan;
+	}
+
+	public String getWorkPlanSub() {
+		return workPlanSub;
+	}
+
+	public void setWorkPlanSub(String workPlanSub) {
+		this.workPlanSub = workPlanSub;
 	}
 }

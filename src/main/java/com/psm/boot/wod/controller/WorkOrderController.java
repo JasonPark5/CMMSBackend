@@ -1,11 +1,14 @@
 package com.psm.boot.wod.controller;
 
+import java.io.*;
 import java.util.List;
 
 import com.psm.boot.base.utils.Methods;
 import com.psm.boot.mdm.model.SwsModel;
 import com.psm.boot.sop.controller.WorkPermitCriteria;
 import com.psm.boot.wod.model.*;
+import org.apache.commons.codec.binary.Base64;
+import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -174,6 +177,30 @@ public class WorkOrderController {
 	public ResponseEntity<WorkOrderPlanWorkModel> getWorkOrderPlanWork(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(workOrderService.getWorkOrderPlanWork(defaultParam));
 	}
+
+	/**
+	 * 작업지시서 출력
+	 * @param WorkOrderCriteria
+	 * @return
+	 */
+	@GetMapping(value="/plan/work/print")
+	public @ResponseBody
+	byte[] printWorkOrderWork(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return Methods.getFileToBytes(workOrderService.printWorkOrderWork(defaultParam));
+//		File file = workOrderService.printWorkOrderWork(defaultParam);
+//				InputStream inputStream = null;
+//				try {
+//					inputStream = new BufferedInputStream(new FileInputStream(file));
+//					byte[] encoded = Base64.encodeBase64(IOUtils.toByteArray(inputStream));
+//					String encodedString = new String(encoded);
+//					return encodedString.getBytes("UTF-8");
+//				} catch (FileNotFoundException e) {
+//					return null;
+//				} finally {
+//					inputStream.close();
+//				}
+	}
+
 	/**
 	 * 정비오더별 작업계획 저장
 	 * @param 
@@ -277,7 +304,7 @@ public class WorkOrderController {
 	}
 
 	/**
-	 * 작업허가서 출력
+	 * 작업계획서 출력
 	 * @param sopWorkPermitId
 	 * @return
 	 */

@@ -659,6 +659,42 @@
 		 where wwpw.work_plan_id = #{workPlanId}
 		 order by wwpw.work_plan_work_id
     </select>
+
+    <select id="getWorkOrderPlanWorkPrint" resultType="com.psm.boot.wod.model.WorkOrderPlanWorkModel">
+        /* WorkOrderMapper.getWorkOrderPlanWorkPrint */
+		select
+		    wwpw.work_plan_id
+		    , wwpw.work_plan_work_id
+		    , wwpw.work_plan_work_name
+		    , wwpw.sort_order
+		    , wwpw.work_opr_type_cd
+		    , scm.code_name as work_opr_type_name
+		    , wwpw.work_start_dt
+		    , wwpw.work_end_dt
+		    , case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
+		    , wwpw.workpermit_types
+		    , wwpw.sop_work_permit_id
+		    , wwpw.work_risk_factors
+		    , wwpw.work_dept_cd
+			, md.dept_name as work_dept_name
+		    , wwpw.vendor_cd
+		    , mv.vendor_name
+		    , wwpw.work_holiday_flag
+		    , wwpw.vendor_worker_cnt
+		    , case when wwpw.work_opr_type_cd = 'WOTC000001' then md.dept_name else mv.vendor_name end as workDeptVendorName
+			, fn_GetSplitName('SOP_WORK_TYPE_CD', wwpw.workpermit_types) as workpermit_type_names
+			, fn_GetSplitName('WO_RISK_FACTOR', wwpw.work_risk_factors) as work_risk_factor_names
+		  from wod_work_plan_work wwpw
+		 inner join sys_code_mst scm
+		    on wwpw.work_opr_type_cd = scm.code
+		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		  left outer join mdm_vendor mv
+		    on wwpw.vendor_cd = mv.vendor_cd
+		  left outer join mdm_dept md
+	    	on wwpw.work_dept_cd = md.dept_cd
+		where work_plan_id = #{workPlanId}
+	   		and work_plan_work_id = #{workPlanWorkId}
+    </select>
     <select id="getWorkOrderPlanWork" resultType="com.psm.boot.wod.model.WorkOrderPlanWorkModel">
         /* WorkOrderMapper.getWorkOrderPlanWork */
 		select
@@ -1163,6 +1199,7 @@
 		    , wwpt.tool_cnt
 			, wwpt.tool_start_dt
    			, wwpt.tool_end_dt
+   			, concat(wwpt.tool_start_dt, ' ~ ', wwpt.tool_end_dt) as tool_dt_str
 			, mt.tool_name
 			, mt.tool_standard
 		from wod_work_plan_tool wwpt

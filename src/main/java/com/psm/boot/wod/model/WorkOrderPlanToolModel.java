@@ -32,4 +32,6 @@ public class WorkOrderPlanToolModel extends BaseModel {
 	// 사용종료일
 	private String toolEndDt;
 
+	private String toolDtStr;
+
 }

@@ -1,9 +1,13 @@
 package com.psm.boot.wod.service;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import com.psm.boot.base.config.JasperSettings;
 import com.psm.boot.base.utils.Methods;
@@ -526,6 +530,126 @@ public class WorkOrderService {
 		return workList;
 	}
 
+	public File printWorkOrderWork(WorkOrderCriteria defaultParam) throws Exception {
+	   File outputFile = null;
+       String outputFileName = "";
+       JasperPrint sheet = new JasperPrint();
+       String sheetName = new String();
+       if (defaultParam.getWorkList() != null && defaultParam.getWorkList().length > 0) {
+
+           sheetName = Pattern.compile(jasperSettings.getSheetNameExp()).matcher("작업지시서")
+                   .replaceAll(" ");
+
+           // 파일경로 setting
+           String reportPath = jasperSettings.getWorkPlan();
+           String subReportDir = jasperSettings.getWorkPlanSub();
+           String fileName = FilenameUtils.getBaseName(reportPath);
+           String fileExt = "." + FilenameUtils.getExtension(reportPath);
+           File file = Methods.getFileFixedBase64(reportPath, fileName, fileExt);
+           String reportFileName = file.getAbsolutePath();
+           outputFileName = Methods.getStoreFilePath() + File.separator + fileName + "_"
+                   + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date());
+
+		   File folder = new File(outputFileName);
+		   folder.setExecutable(false, true);
+		   folder.setReadable(true);
+		   folder.setWritable(false, true);
+		   if (!folder.exists()) {
+			   folder.mkdir();
+		   }
+
+		   for (String workPlanWorkId : defaultParam.getWorkList()) {
+				defaultParam.setWorkPlanWorkId(workPlanWorkId);
+				WorkOrderPlanWorkModel workModel = workOrderMapper.getWorkOrderPlanWorkPrint(defaultParam);
+			   // 서비스
+			   List<WorkOrderPlanServiceModel> serviceList = workOrderMapper.getWorkOrderPlanServicesPrint(defaultParam);
+			   JRDataSource datasourceService = new JRBeanCollectionDataSource(serviceList);
+			   // 자재
+			   List<WorkOrderPlanMaterialModel> materialList = workOrderMapper.getWorkOrderPlanMaterialsPrint(defaultParam);
+			   JRDataSource datasourceMaterial = new JRBeanCollectionDataSource(materialList);
+			   // 공기구
+			   List<WorkOrderPlanToolModel> toolList = workOrderMapper.getWorkOrderPlanTools(defaultParam);
+			   JRDataSource datasourceTool = new JRBeanCollectionDataSource(toolList);
+			   // 작업자
+			   List<WorkOrderPlanWorkerModel> workList = workOrderMapper.getWorkOrderPlanWorkers(defaultParam);
+
+			   if(CollectionUtils.isNotEmpty(workList)) {
+				   if ((workList.size() % 2) == 1) {
+					   workList.add(new WorkOrderPlanWorkerModel());
+				   }
+			   }
+			   int count = 1;
+
+			   List<WorkOrderPlanWorkerModel> leftWorker = new ArrayList<>();
+			   List<WorkOrderPlanWorkerModel> rightWorker = new ArrayList<>();
+			   for (WorkOrderPlanWorkerModel workerModel : workList) {
+				 if((count % 2) == 1) {
+					 leftWorker.add(workerModel);
+				 } else {
+					 rightWorker.add(workerModel);
+				 }
+				 count ++;
+			   }
+			   JRDataSource datasourceWorker1 = new JRBeanCollectionDataSource(leftWorker);
+			   JRDataSource datasourceWorker2 = new JRBeanCollectionDataSource(rightWorker);
+
+
+			   // Compile the Jasper report from .jrxml to .japser
+			   JasperReport jasperReport = JasperCompileManager.compileReport(reportFileName);
+
+			   List<WorkOrderPlanWorkModel> mstList = new ArrayList<>();
+			   mstList.add(workModel);
+			   JRDataSource datasource = new JRBeanCollectionDataSource(mstList);
+			  // 파라미터값
+			  Map<String, Object> parameters = new HashMap<String, Object>();
+			  parameters.put("subreport_dir", subReportDir);
+			  parameters.put("datasourceService", datasourceService);
+			  parameters.put("datasourceMaterial", datasourceMaterial);
+			  parameters.put("datasourceTool", datasourceTool);
+			  parameters.put("datasourceWorker1", datasourceWorker1);
+			  parameters.put("datasourceWorker2", datasourceWorker2);
+
+		//            // Fill the report
+			  JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, datasource);
+
+			  JRXlsxExporter exporter = new JRXlsxExporter();
+			  exporter.setExporterInput(new SimpleExporterInput(jasperPrint));
+			  outputFile = new File(outputFileName + File.separator + workModel.getWorkPlanWorkName() + "(" + workModel.getWorkDtsStr() + ") 작업 지시서" + ".xlsx");
+			  exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(outputFile));
+			  SimpleXlsxReportConfiguration configuration = new SimpleXlsxReportConfiguration();
+			  configuration.setOnePagePerSheet(false); // remove that it break on new page
+			  configuration.setDetectCellType(true);
+			  configuration.setAutoFitPageHeight(true);
+			  exporter.setConfiguration(configuration);
+			  exporter.exportReport();
+
+		   }
+
+		   // 파일 압축
+		  ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(outputFileName + ".zip"));
+
+		  File[] fileList = folder.listFiles();
+
+		  for (File file1 : fileList) {
+			  byte[] buf = new byte[1024];
+			  FileInputStream in = new FileInputStream(file1.getAbsoluteFile());
+			  zos.putNextEntry(new ZipEntry(file1.getName()));
+
+			  int len;
+
+			  while ((len = in.read(buf)) > 0) {
+				  zos.write(buf, 0, len);
+			  }
+			  zos.closeEntry();
+			  in.close();
+		  }
+		  zos.close();
+		  return new File(outputFileName + ".zip");
+       } else {
+           return null;
+       }
+   }
+
 	public File printWorkOrder(WorkOrderCriteria defaultParam, String workPlanId) throws Exception {
 
 	   defaultParam.setWorkPlanId(workPlanId);
@@ -537,7 +661,7 @@ public class WorkOrderService {
        if (data != null) {
 
 
-           sheetName = Pattern.compile(jasperSettings.getSheetNameExp()).matcher("작업지시서")
+           sheetName = Pattern.compile(jasperSettings.getSheetNameExp()).matcher("작업계획서")
                    .replaceAll(" ");
 
            // 파일경로 setting
@@ -550,7 +674,7 @@ public class WorkOrderService {
            File file = Methods.getFileFixedBase64(reportPath, fileName, fileExt);
            String reportFileName = file.getAbsolutePath();
            outputFileName = Methods.getStoreFilePath() + File.separator + fileName + "_"
-                   + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()) + ".pdf";
+                   + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()) + ".xlsx";
 
            // Compile the Jasper report from .jrxml to .japser
            JasperReport jasperReport = JasperCompileManager.compileReport(reportFileName);

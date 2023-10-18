@@ -149,6 +149,10 @@ public class EquipmentModel extends BaseModel {
 	// 가동률
 	private String operationPercent;
 
+	private String revSumTime;
+
+
+	private List<EquipmentOperTimeModel> revEquipList;
 
 	private List<EquipmentOperationModel> operationList;
 	private List<EquipmentOperationModel> deleteOperationList;

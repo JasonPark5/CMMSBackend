@@ -185,18 +185,18 @@
 		 	 ,mfl.func_location_name
 		 	 ,me.equipment_no
 		 	 ,eqt.equipment_type_name
-			 ,CONCAT(ROUND(SUM(meb.breakdown_time) / COUNT(*), 1), '시간')  as mttr_str
-			 ,CONCAT(ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 1), '시간')  as mttf_str
-			 ,CONCAT(ROUND(SUM(meb.breakdown_time) / COUNT(*), 1) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 1), '시간') as mtbf_str
 			 ,CONCAT(ROUND(ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)) * 100, 3), '%') as availability_str
-			 ,CONCAT(ROUND(COUNT(*) / me.operation_sum_time * 100, 5), '%') as fix_percent_str
 		 	 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3)  as mttr
 		 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)  as mttf
-		 	 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) as mtbf
-		 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)) * 100 as availability
-		 	 ,ROUND(COUNT(*) / me.operation_sum_time * 100, 5) as fix_percent
-			 ,CONCAT(COUNT(*) + 0, '건') as fix_count
-	 		 ,max(meb.breakdown_start_dt) as breakdown_date
+			 ,ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) as mtbf
+			 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)) * 100 as availability
+			 ,CONCAT(ROUND(COUNT(*) / me.lapse_time * 100, 3), '%') as fix_percent_frequency
+			 ,CONCAT(ROUND(SUM(meb.breakdown_time) / me.lapse_time * 100, 3), '%') as fix_percent_strength
+			 ,SUM(meb.breakdown_time) as breakdown_times
+			 ,me.operation_sum_time
+			 ,me.lapse_time
+			 ,COUNT(*) as fix_count
+			 ,max(meb.breakdown_start_dt) as breakdown_date
 		 from mdm_equipment me
 		 inner join mdm_equipment_breakdown meb
 		  on meb.equipment_cd = me.equipment_cd
@@ -224,7 +224,7 @@
 		   </if>
 		</where>
 	 	 group by me.equipment_cd
-		 order by max(meb.breakdown_end_dt) desc
+		 order by max(meb.breakdown_end_dt) desc, me.equipment_cd
 		<if test='isMain != null and "Y".equals(isMain)'>
 			limit 10;
 		</if>

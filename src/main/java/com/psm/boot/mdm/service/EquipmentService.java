@@ -52,6 +52,8 @@ public class EquipmentService {
 
     public EquipmentModel getEquipment(EquipmentCriteria defaultParam) throws Exception {
     	EquipmentModel _model = equipmentMapper.getEquipment(defaultParam);
+		_model.setOperationList(equipmentMapper.getEquipmentOperations(defaultParam));
+		_model.setBreakList(equipmentMapper.getEquipmentBreakdowns(defaultParam));
 		if (_model != null) {
 			Map<String, Object> criteria = new HashMap<String, Object>();
 			criteria.put("defaultParam", _model.getSubProcessCd().split(","));
@@ -60,7 +62,15 @@ public class EquipmentService {
 		return _model;
     }
 	public List<EquipmentModel> getEquipmentOperationRevs(EquipmentCriteria defaultParam) throws Exception {
-		return equipmentMapper.getEquipmentOperationRevs(defaultParam);
+		List<EquipmentModel> equipList = equipmentMapper.getEquipmentOperationRevs(defaultParam);
+		if (CollectionUtils.isNotEmpty(equipList)) {
+			for (EquipmentModel _model : equipList) {
+				defaultParam.setEquipmentCd(_model.getEquipmentCd());
+				_model.setOperationList(equipmentMapper.getEquipmentOperations(defaultParam));
+				_model.setBreakList(equipmentMapper.getEquipmentBreakdowns(defaultParam));
+			}
+		}
+		return equipList;
 	}
     public EquipmentModel getEquipmentOperation(EquipmentCriteria defaultParam) throws Exception {
     	EquipmentModel _model = equipmentMapper.getEquipmentOperation(defaultParam);
@@ -147,6 +157,26 @@ public class EquipmentService {
 					_dom5.setEquipmentCd(model.getEquipmentCd());
 					_dom5.setRegUserId(model.getRegUserId());
 					equipmentMapper.insertEquipmentBreakdown(_dom5);
+
+					defaultParam.setEquipmentBreakdownId(_dom5.getEquipmentBreakdownId());
+					_dom5.setActionList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "ACTION"));
+
+					_dom5.setCauseList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "CAUSE"));
+					_dom5.setPhenomenonList(equipmentMapper.getEquipmentBreakdownCodes(defaultParam.getEquipmentBreakdownId(), "PHENOMENON"));
+
+					equipmentMapper.deleteEquipmentBreakdownCode(_dom5);
+					for(EquipmentBreakdownCodeModel dom: _dom5.getActionList()) {
+						dom.setEquipmentBreakdownId(_dom5.getEquipmentBreakdownId());
+						equipmentMapper.insertEquipmentBreakdownCode(dom);
+					}
+					for(EquipmentBreakdownCodeModel dom: _dom5.getCauseList()) {
+						dom.setEquipmentBreakdownId(_dom5.getEquipmentBreakdownId());
+						equipmentMapper.insertEquipmentBreakdownCode(dom);
+					}
+					for(EquipmentBreakdownCodeModel dom: _dom5.getPhenomenonList()) {
+						dom.setEquipmentBreakdownId(_dom5.getEquipmentBreakdownId());
+						equipmentMapper.insertEquipmentBreakdownCode(dom);
+					}
 				}
 			}
 			// 고장시간
@@ -184,9 +214,20 @@ public class EquipmentService {
 			_bommodel.setRegUserId(model.getRegUserId());
 			equipmentBomMapper.insertEquipmentBom(_bommodel);
 		}
+
+		if (CollectionUtils.isNotEmpty(model.getRevEquipList())) {
+			for (EquipmentOperTimeModel timeModel : model.getRevEquipList()) {
+				equipmentMapper.updateEquipmentRevOperTime(timeModel);
+			}
+		}
 	}	
 	public void updateEquipment(EquipmentModel model) throws Exception {
 		equipmentMapper.updateEquipment(model);
+		if (CollectionUtils.isNotEmpty(model.getRevEquipList())) {
+			for (EquipmentOperTimeModel timeModel : model.getRevEquipList()) {
+				equipmentMapper.updateEquipmentRevOperTime(timeModel);
+			}
+		}
 	}
 	public void updateEquipmentOperation(EquipmentModel model) throws Exception {
 		equipmentMapper.updateEquipmentMstOperation(model);
