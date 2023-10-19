@@ -1,566 +1,248 @@
 <?xml version= "1.0" encoding= "UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace= "com.psm.boot.kpi.mapper.KpiMapper">
-	<select id="getKpiMsts" resultType="com.psm.boot.kpi.model.KpiMstDetailModel">
-        /* KpiMapper.getKpiMsts */ 
-        SELECT  kmd.kpi_mst_detail_id
-              , kmd.kpi_mst_id
-              , km.plant_cd
-              , plant.code_name as plant_name
-              , km.kpi_type_name
-              , km.use_flag
-			  , kmd.kpi
-			  , kmd.kpi_calculation
-			  , kmd.kpi_target
-			  , kmd.cycle_cd
-			  , kmd.calculate_cd
-			  , kpiCal.code_name as calculate_name
-			  , kmd.sort_order
-			  , kpiCycle.code_name as cycle_name
-			  , kmd.remark
-			  , kmd.dept_cd
-	  		  , fn_GetSplitName('RELATED_DEPT', kmd.dept_cd) as dept_name
-          FROM kpi_mst km
-          INNER JOIN kpi_mst_detail kmd
-                ON kmd.kpi_mst_id = km.kpi_mst_id
-          INNER JOIN sys_code_mst plant ON km.plant_cd = plant.code
-                                      AND plant.code_grp_cd = 'PLANT_CD'
-          LEFT OUTER JOIN sys_code_mst kpiCycle ON kmd.cycle_cd = kpiCycle.code
-                                      AND kpiCycle.code_grp_cd = 'KPI_CYCLE_CD'
-          LEFT OUTER JOIN sys_code_mst kpiCal ON kmd.calculate_cd = kpiCal.code
-                                      AND kpiCal.code_grp_cd = 'KPI_CALCULATE_CD'
-         <where>
-          <if test='plantCd != null and !"".equals(plantCd)'>
-             AND km.plant_cd in 
-             <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-               #{item}
-             </foreach>
-          </if>
-          <if test='useFlag != null and !"".equals(useFlag)'>
-             AND kmd.use_flag = #{useFlag}
-          </if>
-         </where>
-        order by km.kpi_mst_id, kmd.sort_order
+    <select id="getKpiTargetYear" resultType="com.psm.boot.kpi.model.KpiTargetModel">
+        select
+            ktm.kpi_target_id
+            , ktm.kpi_type_cd
+            , plant.code_name as plant_name
+            , kty.target_year
+            , ktm.kpi_division
+            , ktm.kpi
+            , ktm.kpi_calculation
+            , kty.kpi_target
+            , ktm.sort_order
+            , kty.kpi_than_cd
+        FROM kpi_target_mst ktm
+        INNER JOIN sys_code_mst plant
+         ON ktm.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+        LEFT OUTER JOIN kpi_target_year kty
+         ON ktm.kpi_type_cd = kty.kpi_type_cd
+         and kty.target_year = #{year}
+        WHERE 1=1
+        <if test='kpiTypeCd != null and !"".equals(kpiTypeCd)'>
+           AND ktm.kpi_type_cd = #{kpiTypeCd}
+        </if>
     </select>
-    
-    <insert id="insertKpiMst" parameterType="com.psm.boot.kpi.model.KpiMstModel">
-        /* KpiMapper.insertKpiMst */
-		<selectKey keyProperty="kpiMstId" resultType="String"  order="BEFORE">
-		  SELECT seq_nextval('KPI_MST_ID') as kpiMstId
-	   </selectKey>
-		insert into kpi_mst
-		(
-		    kpi_mst_id
-		    , plant_cd
-		    , kpi_type_name
-		    , use_flag
-		    , reg_user_id
-		    , reg_dt
-		)
-		 values (
-		    #{kpiMstId}
-		    , #{plantCd}
-		    , #{kpiTypeName}
-		    , #{useFlag}
-		    , #{regUserId}
-		    , #{regDt}
-		)
-    </insert>
-  
-    <update id="updateKpiMst" parameterType="com.psm.boot.kpi.model.KpiMstModel">
-        /* KpiMapper.updateKpiMst */
-		update kpi_mst
-		   set plant_cd = #{plantCd}
-		    , kpi_type_name = #{kpiTypeName}
-		    , use_flag = #{useFlag}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where kpi_mst_id = #{kpiMstId}
-    </update>
-    
-    <select id="getKpiMstDetails" resultType="com.psm.boot.kpi.model.KpiMstDetailModel">
-        /* KpiMapper.getKpiMstDetails */
-        SELECT kmd.kpi_mst_detail_id
-			  , kmd.kpi_mst_id
-			  , km.plant_cd
-			  , plant.code_name as plant_name
-			  , km.kpi_type_name
-			  , km.use_flag
-			  , kmd.kpi
-			  , kmd.kpi_calculation
-			  , kmd.kpi_target
-			  , kmd.calculate_cd
-			  , kpiCal.code_name as calculate_name
-			  , kmd.cycle_cd
-			  , kpiCycle.code_name as cycle_name
-			  , kmd.remark
-			  , kmd.dept_cd
-			  , fn_GetSplitName('RELATED_DEPT', kmd.dept_cd) as dept_name
-          FROM kpi_mst_detail kmd
-         INNER JOIN kpi_mst km ON kmd.kpi_mst_id = km.kpi_mst_id
-         INNER JOIN sys_code_mst plant ON km.plant_cd = plant.code
-                                      AND plant.code_grp_cd = 'PLANT_CD'
-		LEFT OUTER JOIN sys_code_mst kpiCycle ON kmd.cycle_cd = kpiCycle.code
-                              AND kpiCycle.code_grp_cd = 'KPI_CYCLE_CD'
-		LEFT OUTER JOIN sys_code_mst kpiCal ON kmd.calculate_cd = kpiCal.code
-                              AND kpiCal.code_grp_cd = 'KPI_CALCULATE_CD'
-         <where>
-          <if test='kpiMstId != null and !"".equals(kpiMstId)'>
-            AND kmd.kpi_mst_id = #{kpiMstId}
-          </if>
-          <if test='useFlag != null and !"".equals(useFlag)'>
-             AND kmd.use_flag = #{useFlag}
-          </if>
-         </where>
-         ORDER BY kmd.kpi_mst_id, kmd.kpi_mst_detail_id
-    </select>
-    
-    <insert id="insertKpiMstDetail" parameterType="com.psm.boot.kpi.model.KpiMstDetailModel">
-        /* KpiMapper.insertKpiMstDetail */
-		<selectKey keyProperty="kpiMstDetailId" resultType="String"  order="BEFORE">
-		  SELECT seq_nextval('KPI_MST_DETAIL_ID') as kpiMstDetailId
-	   </selectKey>
-		insert into kpi_mst_detail
-		(
-		    kpi_mst_detail_id
-		    , kpi_mst_id
-		    , kpi
-		    , kpi_calculation
-		    , kpi_target
-		    , cycle_cd
-		    , calculate_cd
-		    , dept_cd
-		    , remark
-		    , sort_order
-		    , use_flag
-		    , reg_user_id
-		    , reg_dt
-		)
-		 values (
-		    #{kpiMstDetailId}
-		    , #{kpiMstId}
-		    , #{kpi}
-		    , #{kpiCalculation}
-		    , #{kpiTarget}
-		    , #{cycleCd}
-		    , #{calculateCd}
-		    , #{deptCd}
-		    , #{remark}
-		    , #{sortOrder}
-		    , #{useFlag}
-		    , #{regUserId}
-		    , #{regDt}
-		)
-    </insert>
-  
-    <update id="updateKpiMstDetail" parameterType="com.psm.boot.kpi.model.KpiMstDetailModel">
-        /* KpiMapper.updateKpiMstDetail */
-		update kpi_mst_detail
-		   set kpi = #{kpi}
-		    , kpi_calculation = #{kpiCalculation}
-		    , kpi_target = #{kpiTarget}
-		    , cycle_cd = #{cycleCd}
-		    , calculate_cd = #{calculateCd}
-		    , dept_cd = #{deptCd}
-		    , remark = #{remark}
-		    , sort_order = #{sortOrder}
-		    , use_flag = #{useFlag}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
-		 where kpi_mst_detail_id = #{kpiMstDetailId}
-    </update>
 
 	<select id="getKpiTargets" resultType="com.psm.boot.kpi.model.KpiTargetModel">
-        /* KpiMapper.getKpiTargets */ 
-        SELECT ssht.kpi_target_id
-              ,ssht.plant_cd
-              ,plant.code_name as plant_name
-              ,ssht.propel_dept_name
-              ,ssht.target_year
-              ,ssht.write_dept_cd
-              ,md.dept_name as write_dept_name
-              ,ssht.write_dt
-          FROM kpi_target ssht
-         INNER JOIN sys_code_mst plant ON ssht.plant_cd = plant.code
-                                      AND plant.code_grp_cd = 'PLANT_CD'
-         INNER JOIN mdm_dept md ON ssht.write_dept_cd = md.dept_cd
-         <where>
-          <if test='plantCd != null and !"".equals(plantCd)'>
-             AND ssht.plant_cd in 
-             <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+        /* KpiMapper.getKpiTargets */
+        select
+            IFNULL(ROUND(AVG(CASE WHEN date_format(me.operation_start_date , '%m') = '01' THEN me.operation_percent END), 2), 0) as mon1
+            ,IFNULL(ROUND(AVG(CASE WHEN date_format(me.operation_start_date , '%m') = '02' THEN me.operation_percent  END), 2), 0) as mon2
+            ,IFNULL(ROUND(AVG(CASE WHEN date_format(me.operation_start_date , '%m') = '03' THEN me.operation_percent  END), 2), 0) as mon3
+            ,IFNULL(ROUND(AVG(CASE WHEN date_format(me.operation_start_date , '%m') = '04' THEN me.operation_percent  END), 2), 0) as mon4
+            ,IFNULL(ROUND(AVG(CASE WHEN date_format(me.operation_start_date , '%m') = '05' THEN me.operation_percent  END), 2), 0) as mon5
+            ,IFNULL(ROUND(AVG(CASE WHEN date_format(me.operation_start_date , '%m') = '06' THEN me.operation_percent  END), 2), 0) as mon6
+            ,IFNULL(ROUND(AVG(CASE WHEN date_format(me.operation_start_date , '%m') = '07' THEN me.operation_percent  END), 2), 0) as mon7
+            ,IFNULL(ROUND(AVG(CASE WHEN date_format(me.operation_start_date , '%m') = '08' THEN me.operation_percent  END), 2), 0) as mon8
+            ,IFNULL(ROUND(AVG(CASE WHEN date_format(me.operation_start_date , '%m') = '09' THEN me.operation_percent  END), 2), 0) as mon9
+            ,IFNULL(ROUND(AVG(CASE WHEN date_format(me.operation_start_date , '%m') = '10' THEN me.operation_percent  END), 2), 0) as mon10
+            ,IFNULL(ROUND(AVG(CASE WHEN date_format(me.operation_start_date , '%m') = '11' THEN me.operation_percent  END), 2), 0) as mon11
+            ,IFNULL(ROUND(AVG(CASE WHEN date_format(me.operation_start_date , '%m') = '12' THEN me.operation_percent  END), 2), 0) as mon12
+            , plant.code_name as plant_name
+            , 'KTC0000003' as kpi_type_cd
+        from mdm_equipment me
+          INNER JOIN sys_code_mst plant
+           ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+        <where>
+           <if test='plantCd != null and !"".equals(plantCd)'>
+               and me.plant_cd in
+              <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
                #{item}
-             </foreach>
-          </if>
+              </foreach>
+           </if>
+           <if test='year != null and !"".equals(year)'>
+              AND date_format(me.operation_start_date , '%Y') = #{year}
+           </if>
+        </where>
+      UNION ALL
+       select
+             IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '01' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '01' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon1
+             ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '02' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '02' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon2
+             ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '03' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '03' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon3
+             ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '04' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '04' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon4
+             ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '05' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '05' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon5
+             ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '06' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '06' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon6
+             ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '07' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '07' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon7
+             ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '08' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '08' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon8
+             ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '09' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '09' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon9
+             ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '10' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '10' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon10
+             ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '11' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '11' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon11
+             ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '12' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '12' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon12
+             , plant.code_name as plant_name
+            , 'KTC0000004' as kpi_type_cd
+        from (
+              select 'ORD' as name
+                    , wwpm.plant_cd
+                    , wwpm.work_dept_cd  as dept_cd
+                    , date_format(wwpm.plan_start_dt, '%m') as start_date
+              from wod_work_plan_mst wwpm
+               WHERE wwpm.wo_work_type_cd = 'WWTC000001'
+                <if test='year != null and !"".equals(year)'>
+                   AND DATE_FORMAT(wwpm.plan_start_dt, '%Y') = #{year}
+                </if>
+              union all
+              select 'RSLT' as name
+                   , wwrm.plant_cd
+                   , wwrm.work_dept_cd as dept_cd
+                   , date_format(wwrm.plan_start_dt, '%m') as start_date
+              from wod_work_result_mst wwrm
+               WHERE wwrm.wo_work_type_cd = 'WWTC000001'
+                <if test='year != null and !"".equals(year)'>
+                   AND DATE_FORMAT(wwrm.plan_start_dt, '%Y') = #{year}
+                </if>
+      ) ordRslt
+      INNER JOIN sys_code_mst plant
+       ON ordRslt.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+      <where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and ordRslt.plant_cd in
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+           </foreach>
+        </if>
+      </where>
+    UNION ALL
+     select
+         IFNULL(ROUND(AVG(CASE WHEN break_month = '01' THEN a.strength_rate END), 3), 0) as mon1
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '02' THEN a.strength_rate END), 3), 0) as mon2
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '03' THEN a.strength_rate END), 3), 0) as mon3
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '04' THEN a.strength_rate END), 3), 0) as mon4
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '05' THEN a.strength_rate END), 3), 0) as mon5
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '06' THEN a.strength_rate END), 3), 0) as mon6
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '07' THEN a.strength_rate END), 3), 0) as mon7
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '08' THEN a.strength_rate END), 3), 0) as mon8
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '09' THEN a.strength_rate END), 3), 0) as mon9
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '10' THEN a.strength_rate END), 3), 0) as mon10
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '11' THEN a.strength_rate END), 3), 0) as mon11
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '12' THEN a.strength_rate END), 3), 0) as mon12
+        , a.plant_name
+        , 'KTC0000001' as kpi_type_cd
+     from (
+        select
+              IFNULL(ROUND(meb.breakdown_time / CAST(me.lapse_time as unsigned), 5) * 100, 0) as strength_rate
+               , me.equipment_cd
+               ,date_format(meb.breakdown_start_dt , '%m') as break_month
+               , plant.code_name as plant_name
+            from mdm_equipment_breakdown meb
+             inner join mdm_equipment me
+               on meb.equipment_cd = me.equipment_cd
+             inner join (select group_id, max(sys_revision) as sys_revision
+                            from mdm_equipment
+                            WHERE 1=1
+                            <if test='plantCd != null and !"".equals(plantCd)'>
+                                and plant_cd in
+                               <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                                #{item}
+                               </foreach>
+                            </if>
+                          group by group_id) rev
+               on me.group_id = rev.group_id
+               and me.sys_revision = rev.sys_revision
+             INNER JOIN sys_code_mst plant
+              ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+      <where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+            and me.plant_cd in
+           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+           </foreach>
+        </if>
           <if test='year != null and !"".equals(year)'>
-             AND ssht.target_year = #{year}
+             AND date_format(meb.breakdown_start_dt , '%Y') = #{year}
           </if>
-         </where>
-    </select>
-    
-    <select id="getKpiTarget" resultType="com.psm.boot.kpi.model.KpiTargetModel">
-        /* KpiMapper.getKpiTarget */ 
-        SELECT ssht.kpi_target_id
-              ,ssht.plant_cd
-              ,ssht.propel_dept_name
-              ,ssht.target_year
-              ,ssht.write_dept_cd
-              ,ssht.write_dt
-             , fn_GetUserName(reg_user_id) as reg_user_name
-             , fn_GetUserDeptName(reg_user_id) as reg_user_dept_name
-             , fn_GetUserName(chg_user_id) as chg_user_name
-             , fn_GetUserDeptName(chg_user_id) as chg_user_dept_name
-             , date_format(reg_dt, '%Y-%m-%d %H:%i:%S') as reg_dt_str_time
-             , date_format(chg_dt, '%Y-%m-%d %H:%i:%S') as chg_dt_str_time
-          FROM kpi_target ssht
-         WHERE ssht.kpi_target_id = #{kpiTargetId}
+      </where>
+     ) a
+    UNION ALL
+     select
+         IFNULL(ROUND(AVG(CASE WHEN break_month = '01' THEN a.frequency_rate END), 3), 0) as mon1
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '02' THEN a.frequency_rate END), 3), 0) as mon2
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '03' THEN a.frequency_rate END), 3), 0) as mon3
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '04' THEN a.frequency_rate END), 3), 0) as mon4
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '05' THEN a.frequency_rate END), 3), 0) as mon5
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '06' THEN a.frequency_rate END), 3), 0) as mon6
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '07' THEN a.frequency_rate END), 3), 0) as mon7
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '08' THEN a.frequency_rate END), 3), 0) as mon8
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '09' THEN a.frequency_rate END), 3), 0) as mon9
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '10' THEN a.frequency_rate END), 3), 0) as mon10
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '11' THEN a.frequency_rate END), 3), 0) as mon11
+         ,IFNULL(ROUND(AVG(CASE WHEN break_month = '12' THEN a.frequency_rate END), 3), 0) as mon12
+         , a.plant_name
+        , 'KTC0000002' as kpi_type_cd
+     from (
+        select
+              IFNULL(ROUND(count(*) / CAST(me.lapse_time as unsigned), 5) * 100, 0) as frequency_rate
+               , me.equipment_cd
+               ,date_format(meb.breakdown_start_dt , '%m') as break_month
+               , plant.code_name as plant_name
+            from mdm_equipment_breakdown meb
+             inner join mdm_equipment me
+               on meb.equipment_cd = me.equipment_cd
+             inner join (select group_id, max(sys_revision) as sys_revision
+                            from mdm_equipment
+                            WHERE 1=1
+                            <if test='plantCd != null and !"".equals(plantCd)'>
+                                and plant_cd in
+                               <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                                #{item}
+                               </foreach>
+                            </if>
+                          group by group_id) rev
+               on me.group_id = rev.group_id
+               and me.sys_revision = rev.sys_revision
+             INNER JOIN sys_code_mst plant
+              ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+          <where>
+            <if test='plantCd != null and !"".equals(plantCd)'>
+                and me.plant_cd in
+               <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+               </foreach>
+            </if>
+              <if test='year != null and !"".equals(year)'>
+                 AND date_format(meb.breakdown_start_dt , '%Y') = #{year}
+              </if>
+          </where>
+            group by meb.equipment_breakdown_id
+     ) a
+
+
     </select>
     
     <insert id="insertKpiTarget" parameterType="com.psm.boot.kpi.model.KpiTargetModel">
         /* KpiMapper.insertKpiTarget */
-        <selectKey keyProperty="kpiTargetId" resultType="String"  order="BEFORE">
-            SELECT seq_nextval('KPI_TARGET_ID') as kpiTargetId
-        </selectKey>
-        INSERT INTO kpi_target
+        insert into kpi_target_year
         (
-            kpi_target_id
-            , plant_cd
-            , propel_dept_name
-            , target_year
-            , write_dept_cd
-            , write_dt
-            , reg_user_id
-            , reg_dt
+            target_year
+            , kpi_type_cd
+            , kpi_target
+            , kpi_than_cd
         )
-         VALUES (
-            #{kpiTargetId}
-            , #{plantCd}
-            , #{propelDeptName}
-            , #{targetYear}
-            , #{writeDeptCd}
-            , #{writeDt}
-            , #{regUserId}
-            , #{regDt}
+         values (
+            #{targetYear}
+            , #{kpiTypeCd}
+            , #{kpiTarget}
+            , #{kpiThanCd}
         )
     </insert>
-  
-    <update id="updateKpiTarget" parameterType="com.psm.boot.kpi.model.KpiTargetModel">
-        /* KpiMapper.updateKpiTarget */
-        UPDATE kpi_target
-           SET plant_cd = #{plantCd}
-              ,propel_dept_name = #{propelDeptName}
-              ,target_year = #{targetYear}
-              ,write_dept_cd = #{writeDeptCd}
-              ,write_dt = #{writeDt}
-              ,chg_user_id = #{chgUserId}
-              ,chg_dt = #{chgDt}
-         WHERE kpi_target_id = #{kpiTargetId}
-    </update>
-    
-    <delete id="deleteKpiTarget">
-        /* KpiMapper.deleteKpiTarget */
-        DELETE FROM kpi_target
-         WHERE kpi_target_id = #{kpiTargetId}
-    </delete>
-    
-    <select id="getKpiTargetPlans" resultType="com.psm.boot.kpi.model.KpiTargetPlanModel">
-        /* KpiMapper.getKpiTargetPlans */ 
-        SELECT ktp.kpi_target_plan_id
-              ,ktp.kpi_target_id
-              ,kmd.kpi_mst_id
-              ,ktp.kpi_mst_detail_id
-              ,km.plant_cd
-              ,plant.code_name as plant_name
-              ,kmd.dept_cd
-              ,fn_GetSplitName('RELATED_DEPT', kmd.dept_cd) as dept_name
-              ,kmd.kpi_mst_id
-              ,kmd.kpi
-              ,kmd.kpi_calculation
-              ,km.kpi_type_name
-              ,ktp.performance_goal
-              ,ktp.performance_unit
-              ,ktp.status
-              ,ktp.achievement_rate
-              ,ktp.budget
-              ,ktp.performance_details
-              ,ktp.remark
-              ,ktp.month1
-              ,ktp.month2
-              ,ktp.month3
-              ,ktp.month4
-              ,ktp.month5
-              ,ktp.month6
-              ,ktp.month7
-              ,ktp.month8
-              ,ktp.month9
-              ,ktp.month10
-              ,ktp.month11
-              ,ktp.month12
-          FROM kpi_target_plan ktp
-         INNER JOIN kpi_mst_detail kmd ON ktp.kpi_mst_detail_id = kmd.kpi_mst_detail_id
-         INNER JOIN kpi_mst km ON kmd.kpi_mst_id = km.kpi_mst_id
-         INNER JOIN sys_code_mst plant ON km.plant_cd = plant.code
-                                      AND plant.code_grp_cd = 'PLANT_CD'
-         <where>
-          <if test='plantCd != null and !"".equals(plantCd)'>
-             AND km.plant_cd in 
-             <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-               #{item}
-             </foreach>
-          </if>
-          <if test='kpiTargetId != null and !"".equals(kpiTargetId)'>
-             AND ktp.kpi_target_id = #{kpiTargetId}
-          </if>
-         </where>
-         ORDER BY kmd.sort_order, ktp.kpi_mst_detail_id, ktp.kpi_target_plan_id
-    </select>
 
-    <select id="getKpiTargetPlan" resultType="com.psm.boot.kpi.model.KpiTargetPlanModel">
-        /* KpiMapper.getKpiTargetPlan */
-        SELECT ktp.kpi_target_plan_id
-              ,ktp.kpi_target_id
-              ,ktp.kpi_mst_detail_id
-              ,ktp.performance_goal
-              ,ktp.performance_unit
-          FROM kpi_target_plan ktp
-         INNER JOIN kpi_target kt on ktp.kpi_target_id = kt.kpi_target_id
-         <where>
-              <if test='targetYear != null and !"".equals(targetYear)'>
-                 AND kt.target_year = #{targetYear}
-              </if>
-              <if test='kpiMstDetailId != null and !"".equals(kpiMstDetailId)'>
-                 AND ktp.kpi_mst_detail_id = #{kpiMstDetailId}
-              </if>
-         </where>
-    </select>
-    
-    <insert id="insertKpiTargetPlan" parameterType="com.psm.boot.kpi.model.KpiTargetPlanModel">
-        /* KpiMapper.insertKpiTargetPlan */
-        <selectKey keyProperty="kpiTargetPlanId" resultType="String"  order="BEFORE">
-            SELECT seq_nextval('KPI_TARGET_PLAN_ID') as kpiTargetPlanId
-        </selectKey>
-        INSERT INTO kpi_target_plan
-        (
-            kpi_target_plan_id
-            , kpi_target_id
-            , kpi_mst_detail_id
-            , performance_goal
-            , performance_unit
-            , status
-            , achievement_rate
-            , budget
-            , performance_details
-            , remark
-            , month1
-            , month2
-            , month3
-            , month4
-            , month5
-            , month6
-            , month7
-            , month8
-            , month9
-            , month10
-            , month11
-            , month12
-            , reg_user_id
-            , reg_dt
-        )
-         VALUES (
-            #{kpiTargetPlanId}
-            , #{kpiTargetId}
-            , #{kpiMstDetailId}
-            , #{performanceGoal}
-            , #{performanceUnit}
-            , #{status}
-            , #{achievementRate}
-            , #{budget}
-            , #{performanceDetails}
-            , #{remark}
-            , #{month1}
-            , #{month2}
-            , #{month3}
-            , #{month4}
-            , #{month5}
-            , #{month6}
-            , #{month7}
-            , #{month8}
-            , #{month9}
-            , #{month10}
-            , #{month11}
-            , #{month12}
-            , #{regUserId}
-            , #{regDt}
-        )
+    <insert id="deleteKpiTarget">
+        /* KpiMapper.deleteKpiTarget */
+        delete from  kpi_target_year
+        where target_year = #{targetYear}
     </insert>
-  
-    <update id="updateKpiTargetPlan" parameterType="com.psm.boot.kpi.model.KpiTargetPlanModel">
-        /* KpiMapper.updateKpiTargetPlan */
-        UPDATE kpi_target_plan
-           SET kpi_mst_detail_id = #{kpiMstDetailId}
-              ,performance_goal = #{performanceGoal}
-              ,performance_unit = #{performanceUnit}
-              ,status = #{status}
-              ,achievement_rate = #{achievementRate}
-              ,budget = #{budget}
-              ,performance_details = #{performanceDetails}
-              ,remark = #{remark}
-              ,month1 = #{month1}
-              ,month2 = #{month2}
-              ,month3 = #{month3}
-              ,month4 = #{month4}
-              ,month5 = #{month5}
-              ,month6 = #{month6}
-              ,month7 = #{month7}
-              ,month8 = #{month8}
-              ,month9 = #{month9}
-              ,month10 = #{month10}
-              ,month11 = #{month11}
-              ,month12 = #{month12}
-              ,chg_user_id = #{chgUserId}
-              ,chg_dt = #{chgDt}
-         WHERE kpi_target_plan_id = #{kpiTargetPlanId}
-    </update>
-    
-    <delete id="deleteKpiTargetPlan">
-        /* KpiMapper.deleteKpiTargetPlan */
-        DELETE FROM kpi_target_plan
-         WHERE kpi_target_plan_id = #{kpiTargetPlanId}
-    </delete>
-    
-    <delete id="deleteKpiTargetPlanAll">
-        /* KpiMapper.deleteKpiTargetPlanAll */
-        DELETE FROM kpi_target_plan
-         WHERE kpi_target_id = #{kpiTargetId}
-    </delete>
-    
-    <select id="getKpiTargetResults" resultType="com.psm.boot.kpi.model.KpiTargetResultModel">
-        /* KpiMapper.getKpiTargetResults */ 
-        SELECT sshtr.kpi_target_result_id
-              ,sshtr.kpi_target_plan_id
-              ,sshtr.kpi_target_id
-              ,sshtr.result_value
-              ,sshtr.month
-              ,sshtr.result_contents
-              ,sshtr.manager_user_id
-              ,mu.user_name as manager_user_name
-          FROM kpi_target_result sshtr
-         INNER JOIN mdm_user mu ON sshtr.manager_user_id = mu.user_id
-         WHERE sshtr.kpi_target_plan_id = #{kpiTargetPlanId}
-         ORDER BY sshtr.month
-    </select>
-    
-    <insert id="insertKpiTargetResult" parameterType="com.psm.boot.kpi.model.KpiTargetResultModel">
-        /* KpiMapper.insertKpiTargetResult */
-        <selectKey keyProperty="kpiTargetResultId" resultType="String"  order="BEFORE">
-            SELECT seq_nextval('KPI_TARGET_RESULT_ID') as kpiTargetResultId
-        </selectKey>
-        INSERT INTO kpi_target_result
-        (
-            kpi_target_result_id
-            , kpi_target_plan_id
-            , kpi_target_id
-            , month
-            , result_contents
-            , result_value
-            , manager_user_id
-            , reg_user_id
-            , reg_dt
-        )
-         VALUES (
-            #{kpiTargetResultId}
-            , #{kpiTargetPlanId}
-            , #{kpiTargetId}
-            , #{month}
-            , #{resultContents}
-            , #{resultValue}
-            , #{managerUserId}
-            , #{regUserId}
-            , #{regDt}
-        )
-    </insert>
-  
-    <update id="updateKpiTargetResult" parameterType="com.psm.boot.kpi.model.KpiTargetResultModel">
-        /* KpiMapper.updateKpiTargetResult */
-        UPDATE kpi_target_result
-           SET month = #{month}
-              ,result_contents = #{resultContents}
-              ,result_value = #{resultValue}
-              ,manager_user_id = #{managerUserId}
-              ,chg_user_id = #{chgUserId}
-              ,chg_dt = #{chgDt}
-         WHERE kpi_target_result_id = #{kpiTargetResultId}
-    </update>
-    
-    <delete id="deleteKpiTargetResult">
-        /* KpiMapper.deleteKpiTargetResult */
-        DELETE FROM kpi_target_result
-         WHERE kpi_target_result_id = #{kpiTargetResultId}
-    </delete>
-    
-    <delete id="deleteKpiTargetResultPlanAll">
-        /* KpiMapper.deleteKpiTargetResultPlanAll */
-        DELETE FROM kpi_target_result
-         WHERE kpi_target_plan_id = #{kpiTargetPlanId}
-    </delete>
-    
-    <delete id="deleteKpiTargetResultAll">
-        /* KpiMapper.deleteKpiTargetResultAll */
-        DELETE FROM kpi_target_result
-         WHERE kpi_target_id = #{kpiTargetId}
-    </delete>
-	
+
 	<select id="getStrengthBreakRate" resultType="HashMap">
      /* KpiMapper.getStrengthBreakRate */
         select
             a.mon
             ,IFNULL(ROUND(AVG(a.mon_value), 3), 0) as mon_value
          from (
-                select
-                     me.equipment_cd
-                     , CONCAT(date_format(meb.breakdown_start_dt , '%m'), '월') as mon
-                     ,IFNULL(ROUND(SUM(meb.breakdown_time) / CAST(me.operation_sum_time as unsigned), 5) * 100, 0) as mon_value
-                 from mdm_equipment_breakdown meb
-                 inner join mdm_equipment me
-                   on meb.equipment_cd = me.equipment_cd
-                  inner join (select group_id, max(sys_revision) as sys_revision
-                               from mdm_equipment
-                               WHERE 1=1
-                                <if test='plantCd != null and !"".equals(plantCd)'>
-                                    and plant_cd in
-                                   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-                                    #{item}
-                                   </foreach>
-                                </if>
-                             group by group_id) rev
-                  on me.group_id = rev.group_id
-                  and me.sys_revision = rev.sys_revision
-                 INNER JOIN sys_code_mst plant
-                  ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
-                <where>
-                   <if test='plantCd != null and !"".equals(plantCd)'>
-                       and me.plant_cd in
-                      <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-                       #{item}
-                      </foreach>
-                   </if>
-                   <if test='year != null and !"".equals(year)'>
-                      AND date_format(meb.breakdown_start_dt , '%Y') = #{year}
-                   </if>
-                </where>
-                 GROUP BY date_format(meb.breakdown_start_dt , '%m'), me.equipment_cd
-            ) a
-            group by a.mon
-	 </select>
-	<select id="getFrequencyBreakRate" resultType="HashMap">
-     /* KpiMapper.getFrequencyBreakRate */
-     select
-     	a.mon
-     	,IFNULL(ROUND(AVG(a.mon_value), 3), 0) as mon_value
-     from (
-     	    select
+            select
                  me.equipment_cd
                  , CONCAT(date_format(meb.breakdown_start_dt , '%m'), '월') as mon
-                 ,IFNULL(ROUND(COUNT(*) / CAST(me.operation_sum_time as unsigned), 5) * 100, 0) as mon_value
+                 ,IFNULL(ROUND(SUM(meb.breakdown_time) / CAST(me.lapse_time as unsigned), 5) * 100, 0) as mon_value
              from mdm_equipment_breakdown meb
              inner join mdm_equipment me
                on meb.equipment_cd = me.equipment_cd
@@ -589,9 +271,51 @@
                   AND date_format(meb.breakdown_start_dt , '%Y') = #{year}
                </if>
             </where>
-             GROUP BY date_format(meb.breakdown_start_dt , '%m'), me.equipment_cd
+             GROUP BY meb.equipment_breakdown_id
+        ) a
+        group by a.mon
+	 </select>
+	<select id="getFrequencyBreakRate" resultType="HashMap">
+     /* KpiMapper.getFrequencyBreakRate */
+         select
+            a.mon
+            ,IFNULL(ROUND(AVG(a.mon_value), 3), 0) as mon_value
+         from (
+     	    select
+                 me.equipment_cd
+                 , CONCAT(date_format(meb.breakdown_start_dt , '%m'), '월') as mon
+                 ,IFNULL(ROUND(COUNT(*) / CAST(me.lapse_time as unsigned), 5) * 100, 0) as mon_value
+             from mdm_equipment_breakdown meb
+             inner join mdm_equipment me
+               on meb.equipment_cd = me.equipment_cd
+              inner join (select group_id, max(sys_revision) as sys_revision
+                           from mdm_equipment
+                           WHERE 1=1
+                            <if test='plantCd != null and !"".equals(plantCd)'>
+                                and plant_cd in
+                               <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                                #{item}
+                               </foreach>
+                            </if>
+                         group by group_id) rev
+              on me.group_id = rev.group_id
+              and me.sys_revision = rev.sys_revision
+             INNER JOIN sys_code_mst plant
+              ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+            <where>
+               <if test='plantCd != null and !"".equals(plantCd)'>
+                   and me.plant_cd in
+                  <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                   #{item}
+                  </foreach>
+               </if>
+               <if test='year != null and !"".equals(year)'>
+                  AND date_format(meb.breakdown_start_dt , '%Y') = #{year}
+               </if>
+            </where>
+             GROUP BY meb.equipment_breakdown_id
      	) a
-     	group by a.mon
+        group by a.mon
 	 </select>
 	<select id="getOperationRate" resultType="HashMap">
      /* KpiMapper.getOperationRate */
@@ -627,18 +351,18 @@
     <select id="getPmRate" resultType="HashMap">
         /* KpiMapper.getPmRate */
         select
-           IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '01' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '01' and ordRslt.name = 'ORD' THEN 1 END) * 100, 2), 0) as mon1
-           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '02' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '02' and ordRslt.name = 'ORD' THEN 1 END) * 100, 2), 0) as mon2
-           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '03' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '03' and ordRslt.name = 'ORD' THEN 1 END) * 100, 2), 0) as mon3
-           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '04' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '04' and ordRslt.name = 'ORD' THEN 1 END) * 100, 2), 0) as mon4
-           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '05' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '05' and ordRslt.name = 'ORD' THEN 1 END) * 100, 2), 0) as mon5
-           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '06' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '06' and ordRslt.name = 'ORD' THEN 1 END) * 100, 2), 0) as mon6
-           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '07' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '07' and ordRslt.name = 'ORD' THEN 1 END) * 100, 2), 0) as mon7
-           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '08' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '08' and ordRslt.name = 'ORD' THEN 1 END) * 100, 2), 0) as mon8
-           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '09' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '09' and ordRslt.name = 'ORD' THEN 1 END) * 100, 2), 0) as mon9
-           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '10' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '10' and ordRslt.name = 'ORD' THEN 1 END) * 100, 2), 0) as mon10
-           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '11' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '11' and ordRslt.name = 'ORD' THEN 1 END) * 100, 2), 0) as mon11
-           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '12' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '12' and ordRslt.name = 'ORD' THEN 1 END) * 100, 2), 0) as mon12
+           IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '01' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '01' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon1
+           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '02' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '02' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon2
+           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '03' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '03' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon3
+           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '04' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '04' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon4
+           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '05' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '05' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon5
+           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '06' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '06' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon6
+           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '07' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '07' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon7
+           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '08' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '08' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon8
+           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '09' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '09' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon9
+           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '10' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '10' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon10
+           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '11' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '11' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon11
+           ,IFNULL(ROUND(COUNT(CASE WHEN ordRslt.start_date = '12' and ordRslt.name = 'RSLT' THEN 1 END) / COUNT(CASE WHEN ordRslt.start_date = '12' and ordRslt.name = 'ORD' THEN 1 END) * 100, 1), 0) as mon12
         from (
             select 'ORD' as name
                   , wwpm.plant_cd

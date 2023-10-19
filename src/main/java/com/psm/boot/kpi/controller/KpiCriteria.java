@@ -7,11 +7,9 @@ import lombok.Data;
 public class KpiCriteria extends ParamModel {
 	private String plantCd;
     private String useFlag;
+    private String kpiYear;
     private String year;
-    private String kpiTargetResultId;
-    private String kpiTargetPlanId;
     private String kpiTargetId;
-    private String targetYear;
-    private String kpiMstDetailId;
+    private String kpiTypeCd;
     private String[] months;
 }
