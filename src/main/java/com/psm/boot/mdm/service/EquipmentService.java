@@ -409,6 +409,7 @@ public class EquipmentService {
 					model.setCauses(new String[] {});
 					model.setPhenomenons(new String[] {});
 				} else if (model.getIsUpdate().equals("N")) {
+					defaultParam.setWorkResultBreakdownId(model.getWorkResultBreakdownId());
 					model.setActionList(equipmentMapper.getEquipmentBreakdownCodes("", model.getWorkResultBreakdownId(), "ACTION", "N"));
 					model.setCauseList(equipmentMapper.getEquipmentBreakdownCodes("", model.getWorkResultBreakdownId(), "CAUSE", "N"));
 					model.setPhenomenonList(equipmentMapper.getEquipmentBreakdownCodes("", model.getWorkResultBreakdownId(), "PHENOMENON", "N"));
@@ -426,26 +427,30 @@ public class EquipmentService {
 	public int saveEquipmentBreakdown(List<EquipmentBreakdownModel> models) throws Exception {
 		if (CollectionUtils.isNotEmpty(models)) {
 			for (EquipmentBreakdownModel model : models) {
-				if ("C".equals(model.getEditFlag())) {
-					String tempKey = model.getEquipmentBreakdownId();
-					equipmentMapper.insertEquipmentBreakdown(model);
-					String key = model.getEquipmentBreakdownId();
-					uploadService.updateTaskKeyForTable(new UploadModel("EQUIPMENT_RESULT_FILE", key, tempKey));
-				} else if ("U".equals(model.getEditFlag())) {
-					equipmentMapper.updateEquipmentBreakdown(model);
-				}
-				equipmentMapper.deleteEquipmentBreakdownCode(model);
-				for(EquipmentBreakdownCodeModel dom: model.getActionList()) {
-					dom.setEquipmentBreakdownId(model.getEquipmentBreakdownId());
-					equipmentMapper.insertEquipmentBreakdownCode(dom);
-				}
-				for(EquipmentBreakdownCodeModel dom: model.getCauseList()) {
-					dom.setEquipmentBreakdownId(model.getEquipmentBreakdownId());
-					equipmentMapper.insertEquipmentBreakdownCode(dom);
-				}
-				for(EquipmentBreakdownCodeModel dom: model.getPhenomenonList()) {
-					dom.setEquipmentBreakdownId(model.getEquipmentBreakdownId());
-					equipmentMapper.insertEquipmentBreakdownCode(dom);
+				if (model.getIsUpdate().equals("Y")) {
+					if ("C".equals(model.getEditFlag())) {
+						String tempKey = model.getEquipmentBreakdownId();
+						equipmentMapper.insertEquipmentBreakdown(model);
+						String key = model.getEquipmentBreakdownId();
+						uploadService.updateTaskKeyForTable(new UploadModel("EQUIPMENT_RESULT_FILE", key, tempKey));
+					} else if ("U".equals(model.getEditFlag())) {
+						equipmentMapper.updateEquipmentBreakdown(model);
+					}
+					equipmentMapper.deleteEquipmentBreakdownCode(model);
+					for (EquipmentBreakdownCodeModel dom : model.getActionList()) {
+						dom.setEquipmentBreakdownId(model.getEquipmentBreakdownId());
+						equipmentMapper.insertEquipmentBreakdownCode(dom);
+					}
+					for (EquipmentBreakdownCodeModel dom : model.getCauseList()) {
+						dom.setEquipmentBreakdownId(model.getEquipmentBreakdownId());
+						equipmentMapper.insertEquipmentBreakdownCode(dom);
+					}
+					for (EquipmentBreakdownCodeModel dom : model.getPhenomenonList()) {
+						dom.setEquipmentBreakdownId(model.getEquipmentBreakdownId());
+						equipmentMapper.insertEquipmentBreakdownCode(dom);
+					}
+				} else if (model.getIsUpdate().equals("N")) {
+					equipmentMapper.updateEquipmentBreakdownMttf(model);
 				}
 			}
 		}

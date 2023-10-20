@@ -49,5 +49,8 @@ public class EquipmentCriteria extends ParamModel {
 	private String breakdownStartDt;
 	private String breakdownStartTime;
 
+	private String workResultBreakdownId;
+
+
 	public String groupId;
 }

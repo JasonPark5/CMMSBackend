@@ -809,6 +809,13 @@
 				   , concat(breakdown_end_dt, ' ', breakdown_end_time) as breakdown_end_dtm
 				 from wod_work_result_breakdown
 				where equipment_cd = #{equipmentCd}
+			   UNION ALL
+				select
+				   operation_start_date as breakdown_end_dt
+				   , '00:00' as breakdown_end_time
+				   , concat(operation_start_date, ' 00:00') as breakdown_end_dtm
+				 from mdm_equipment
+			   	where equipment_cd = #{equipmentCd}
 			)  a
 		  where DATE_FORMAT(concat(breakdown_end_dt,' ',breakdown_end_time), '%Y-%m-%d %H:%m') <![CDATA[<]]> DATE_FORMAT(concat(#{breakdownStartDt},' ',#{breakdownStartTime}), '%Y-%m-%d %H:%m')
 		order by concat(breakdown_end_dt, ' ', breakdown_end_time) desc
@@ -823,6 +830,7 @@
 				 'Y' as is_update
 			   , '작업결과' as is_update_name
 			   , equipment_breakdown_id
+			   , '' as work_result_breakdown_id
 			   , equipment_cd
 			   , breakdown_flag
 			   , concat(breakdown_start_dt, ' ', breakdown_start_time) as breakdown_start_dtm
@@ -843,6 +851,7 @@
 			select
 			    'N' as is_update
 			   , '' as is_update_name
+			   , '' as equipment_breakdown_id
 			   , work_result_breakdown_id
 			   , equipment_cd
 			   , breakdown_flag
@@ -941,6 +950,15 @@
 			, chg_dt = #{chgDt}
 			, break_remark = #{breakRemark}
 		 where equipment_breakdown_id = #{equipmentBreakdownId}
+		   and equipment_cd = #{equipmentCd}
+	</update>
+	<update id="updateEquipmentBreakdownMttf">
+	/* EquipmentMapper.updateEquipmentBreakdownMttf */
+		update wod_work_result_breakdown_code
+		  set breakdown_mttf = #{breakdownMttf}
+			, chg_user_id = #{chgUserId}
+			, chg_dt = #{chgDt}
+		 where work_result_breakdown_id = #{workResultBreakdownId}
 		   and equipment_cd = #{equipmentCd}
 	</update>
 	<delete id="deleteEquipmentBreakdown">

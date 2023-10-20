@@ -34,6 +34,7 @@ public interface EquipmentMapper {
 																 @Param("isUpdate") String isUpdate) throws Exception;
 	int insertEquipmentBreakdown(EquipmentBreakdownModel model) throws Exception;
 	int updateEquipmentBreakdown(EquipmentBreakdownModel model) throws Exception;
+	int updateEquipmentBreakdownMttf(EquipmentBreakdownModel model) throws Exception;
 	int deleteEquipmentBreakdown(EquipmentBreakdownModel model) throws Exception;
 	int deleteEquipmentBreakdownCode(EquipmentBreakdownModel model) throws Exception;
 	int insertEquipmentBreakdownCode(EquipmentBreakdownCodeModel model) throws Exception;
