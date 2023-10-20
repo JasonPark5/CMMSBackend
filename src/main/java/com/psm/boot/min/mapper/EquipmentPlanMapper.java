@@ -41,6 +41,7 @@ public interface EquipmentPlanMapper {
     int updateDailyPlanStatus(@Param("dailyCheckId") String dailyCheckId) throws Exception;
     int deleteDailyPlan(@Param("dailyCheckId") String dailyCheckId) throws Exception;
     List<DailyResultModel> getDailyResults(DailyCriteria defaultParam) throws Exception;
+    List<DailyResultModel> getDailyMobileResults(DailyCriteria defaultParam) throws Exception;
     int insertDailyResult(DailyResultModel dailyResultModel) throws Exception;
     int updateDailyResult(DailyResultModel dailyResultModel) throws Exception;
     int deleteDailyResult(@Param("dailyCheckResultId") String dailyCheckResultId) throws Exception;

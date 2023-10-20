@@ -142,17 +142,40 @@
                and me.sys_revision = rev.sys_revision
              INNER JOIN sys_code_mst plant
               ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
-      <where>
-        <if test='plantCd != null and !"".equals(plantCd)'>
-            and me.plant_cd in
-           <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-            #{item}
-           </foreach>
-        </if>
-          <if test='year != null and !"".equals(year)'>
-             AND date_format(meb.breakdown_start_dt , '%Y') = #{year}
+          <where>
+            <if test='plantCd != null and !"".equals(plantCd)'>
+                and me.plant_cd in
+               <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+               </foreach>
+            </if>
+              <if test='year != null and !"".equals(year)'>
+                 AND date_format(meb.breakdown_start_dt , '%Y') = #{year}
+              </if>
+          </where>
+      UNION ALL
+         select
+             IFNULL(ROUND(wwrb.breakdown_time / CAST(me.lapse_time as unsigned), 5) * 100, 0) as strength_rate
+              , me.equipment_cd
+              ,date_format(wwrb.breakdown_start_dt , '%m') as break_month
+              , plant.code_name as plant_name
+           from wod_work_result_breakdown wwrb
+            inner join mdm_equipment me
+              on wwrb.equipment_cd = me.equipment_cd
+            INNER JOIN sys_code_mst plant
+             ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+        <where>
+            wwrb.breakdown_flag = 'Y'
+          <if test='plantCd != null and !"".equals(plantCd)'>
+              and me.plant_cd in
+             <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+              #{item}
+             </foreach>
           </if>
-      </where>
+            <if test='year != null and !"".equals(year)'>
+               AND date_format(wwrb.breakdown_start_dt , '%Y') = #{year}
+            </if>
+        </where>
      ) a
     UNION ALL
      select
@@ -205,6 +228,30 @@
               </if>
           </where>
             group by meb.equipment_breakdown_id
+        UNION ALL
+           select
+               IFNULL(ROUND(count(*) / CAST(me.lapse_time as unsigned), 5) * 100, 0) as strength_rate
+                , me.equipment_cd
+                ,date_format(wwrb.breakdown_start_dt , '%m') as break_month
+                , plant.code_name as plant_name
+             from wod_work_result_breakdown wwrb
+              inner join mdm_equipment me
+                on wwrb.equipment_cd = me.equipment_cd
+              INNER JOIN sys_code_mst plant
+               ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+          <where>
+              wwrb.breakdown_flag = 'Y'
+            <if test='plantCd != null and !"".equals(plantCd)'>
+                and me.plant_cd in
+               <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+               </foreach>
+            </if>
+              <if test='year != null and !"".equals(year)'>
+                 AND date_format(wwrb.breakdown_start_dt , '%Y') = #{year}
+              </if>
+          </where>
+          group by wwrb.work_result_breakdown_id
      ) a
 
 
@@ -272,6 +319,29 @@
                </if>
             </where>
              GROUP BY meb.equipment_breakdown_id
+        UNION ALL
+               select
+                    me.equipment_cd
+                    , CONCAT(date_format(wwrb.breakdown_start_dt , '%m'), '월') as mon
+                    ,IFNULL(ROUND(wwrb.breakdown_time / CAST(me.lapse_time as unsigned), 5) * 100, 0) as mon_value
+                 from wod_work_result_breakdown wwrb
+                  inner join mdm_equipment me
+                    on wwrb.equipment_cd = me.equipment_cd
+                  INNER JOIN sys_code_mst plant
+                   ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+              <where>
+                  wwrb.breakdown_flag = 'Y'
+                <if test='plantCd != null and !"".equals(plantCd)'>
+                    and me.plant_cd in
+                   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                   </foreach>
+                </if>
+                  <if test='year != null and !"".equals(year)'>
+                     AND date_format(wwrb.breakdown_start_dt , '%Y') = #{year}
+                  </if>
+              </where>
+              group by wwrb.work_result_breakdown_id
         ) a
         group by a.mon
 	 </select>
@@ -314,6 +384,29 @@
                </if>
             </where>
              GROUP BY meb.equipment_breakdown_id
+        UNION ALL
+           select
+                me.equipment_cd
+                , CONCAT(date_format(wwrb.breakdown_start_dt , '%m'), '월') as mon
+                ,IFNULL(ROUND(COUNT(*) / CAST(me.lapse_time as unsigned), 5) * 100, 0) as mon_value
+             from wod_work_result_breakdown wwrb
+              inner join mdm_equipment me
+                on wwrb.equipment_cd = me.equipment_cd
+              INNER JOIN sys_code_mst plant
+               ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+          <where>
+              wwrb.breakdown_flag = 'Y'
+            <if test='plantCd != null and !"".equals(plantCd)'>
+                and me.plant_cd in
+               <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+               </foreach>
+            </if>
+              <if test='year != null and !"".equals(year)'>
+                 AND date_format(wwrb.breakdown_start_dt , '%Y') = #{year}
+              </if>
+          </where>
+          group by wwrb.work_result_breakdown_id
      	) a
         group by a.mon
 	 </select>

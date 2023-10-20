@@ -148,7 +148,24 @@
 			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_time ELSE 0 END)
 			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_time ELSE 0 END) as sum
 		 from mdm_equipment me
-		 inner join mdm_equipment_breakdown wwrb on wwrb.equipment_cd = me.equipment_cd
+		 inner join (
+				select
+						break1.breakdown_time
+						,break1.breakdown_mttf
+						,break1.equipment_cd
+						,break1.breakdown_start_dt
+						,break1.breakdown_end_dt
+					from mdm_equipment_breakdown break1
+					UNION ALL
+					select
+						break2.breakdown_time
+						,break2.breakdown_mttf
+						,break2.equipment_cd
+						,break2.breakdown_start_dt
+						,break2.breakdown_end_dt
+					from wod_work_result_breakdown break2
+					where break2.breakdown_flag = 'Y'
+		 ) wwrb on wwrb.equipment_cd = me.equipment_cd
 		 inner join sys_code_mst plant on me.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
 		 <where>
 			 <if test='plantCd != null and !"".equals(plantCd)'>
@@ -198,8 +215,24 @@
 			 ,COUNT(*) as fix_count
 			 ,max(meb.breakdown_start_dt) as breakdown_date
 		 from mdm_equipment me
-		 inner join mdm_equipment_breakdown meb
-		  on meb.equipment_cd = me.equipment_cd
+		 inner join (
+			select
+				break1.breakdown_time
+				,break1.breakdown_mttf
+				,break1.equipment_cd
+				,break1.breakdown_start_dt
+				,break1.breakdown_end_dt
+			from mdm_equipment_breakdown break1
+			UNION ALL
+			select
+				break2.breakdown_time
+				,break2.breakdown_mttf
+				,break2.equipment_cd
+				,break2.breakdown_start_dt
+				,break2.breakdown_end_dt
+			from wod_work_result_breakdown break2
+			where break2.breakdown_flag = 'Y'
+		 ) meb  on meb.equipment_cd = me.equipment_cd
 		 INNER JOIN mdm_equipment_type eqt
 		  ON eqt.equipment_type_cd = me.equipment_type_cd
 		 left outer join mdm_func_location mfl
@@ -245,7 +278,24 @@
 	 	 ,ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3) / (ROUND(SUM(meb.breakdown_time) / COUNT(*), 3) + ROUND(SUM(meb.breakdown_mttf) / COUNT(*), 3)) as availability
 	 	 ,ROUND(COUNT(*) / me.operation_sum_time, 3) as fix_percent
 	 	 from mdm_equipment me
-	 	 inner join mdm_equipment_breakdown meb
+	 	 inner join (
+				select
+					break1.breakdown_time
+					,break1.breakdown_mttf
+					,break1.equipment_cd
+					,break1.breakdown_start_dt
+					,break1.breakdown_end_dt
+				from mdm_equipment_breakdown break1
+				UNION ALL
+				select
+					break2.breakdown_time
+					,break2.breakdown_mttf
+					,break2.equipment_cd
+					,break2.breakdown_start_dt
+					,break2.breakdown_end_dt
+				from wod_work_result_breakdown break2
+				where break2.breakdown_flag = 'Y'
+		) meb
 	 	  on meb.equipment_cd = me.equipment_cd
 		<where>
 			<if test='plantCd != null and !"".equals(plantCd)'>
@@ -566,7 +616,24 @@
 		 from mdm_equipment_type met
 		 inner join mdm_equipment me on me.equipment_type_cd = met.equipment_type_cd
 		 inner join sys_code_mst plant on me.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
-		 left outer join mdm_equipment_breakdown wwrb on wwrb.equipment_cd = me.equipment_cd
+		 left outer join (
+			select
+				break1.breakdown_time
+				,break1.breakdown_mttf
+				,break1.equipment_cd
+				,break1.breakdown_start_dt
+				,break1.breakdown_end_dt
+			from mdm_equipment_breakdown break1
+			UNION ALL
+			select
+				break2.breakdown_time
+				,break2.breakdown_mttf
+				,break2.equipment_cd
+				,break2.breakdown_start_dt
+				,break2.breakdown_end_dt
+			from wod_work_result_breakdown break2
+			where break2.breakdown_flag = 'Y'
+		) wwrb on wwrb.equipment_cd = me.equipment_cd
 		 <where>
 			 <if test='plantCd != null and !"".equals(plantCd)'>
 				 AND me.plant_cd in
@@ -590,33 +657,53 @@
 		select
 			me.plant_cd
 			, breakType.code_name as break_type_name
-			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN 1 ELSE 0 END) as mon1
-			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN 1 ELSE 0 END) as mon2
-			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN 1 ELSE 0 END) as mon3
-			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN 1 ELSE 0 END) as mon4
-			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN 1 ELSE 0 END) as mon5
-			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN 1 ELSE 0 END) as mon6
-			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN 1 ELSE 0 END) as mon7
-			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN 1 ELSE 0 END) as mon8
-			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN 1 ELSE 0 END) as mon9
-			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN 1 ELSE 0 END) as mon10
-			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN 1 ELSE 0 END) as mon11
-			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN 1 ELSE 0 END) as mon12
-			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN 1 ELSE 0 END)
-			 + SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN 1 ELSE 0 END)
-			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN 1 ELSE 0 END)
-			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '04' THEN 1 ELSE 0 END)
-			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '05' THEN 1 ELSE 0 END)
-			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '06' THEN 1 ELSE 0 END)
-			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '07' THEN 1 ELSE 0 END)
-			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '08' THEN 1 ELSE 0 END)
-			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '09' THEN 1 ELSE 0 END)
-			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '10' THEN 1 ELSE 0 END)
-			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN 1 ELSE 0 END)
-			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN 1 ELSE 0 END) as sum
-		 from mdm_equipment_breakdown_code wwrbc
-		 left outer join mdm_equipment_breakdown wwrb on wwrb.equipment_breakdown_id = wwrbc.equipment_breakdown_id
-		 left outer join mdm_equipment me on me.equipment_cd = wwrb.equipment_cd
+			, SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '01' THEN 1 ELSE 0 END) as mon1
+			, SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '02' THEN 1 ELSE 0 END) as mon2
+			, SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '03' THEN 1 ELSE 0 END) as mon3
+			, SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '04' THEN 1 ELSE 0 END) as mon4
+			, SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '05' THEN 1 ELSE 0 END) as mon5
+			, SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '06' THEN 1 ELSE 0 END) as mon6
+			, SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '07' THEN 1 ELSE 0 END) as mon7
+			, SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '08' THEN 1 ELSE 0 END) as mon8
+			, SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '09' THEN 1 ELSE 0 END) as mon9
+			, SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '10' THEN 1 ELSE 0 END) as mon10
+			, SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '11' THEN 1 ELSE 0 END) as mon11
+			, SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '12' THEN 1 ELSE 0 END) as mon12
+			, SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '01' THEN 1 ELSE 0 END)
+			 + SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '02' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '03' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '04' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '05' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '06' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '07' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '08' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '09' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '10' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '11' THEN 1 ELSE 0 END)
+			  +SUM(CASE WHEN DATE_FORMAT(wwrbc.breakdown_start_dt , '%m') = '12' THEN 1 ELSE 0 END) as sum
+		  from (
+			select
+				break1.breakdown_time
+				,break1.breakdown_mttf
+				,break1.equipment_cd
+				,break1.breakdown_start_dt
+				,break1.breakdown_end_dt
+				,wwrbc.result_type_cd
+			from mdm_equipment_breakdown_code wwrbc
+			left outer join mdm_equipment_breakdown break1 on break1.equipment_breakdown_id = wwrbc.equipment_breakdown_id
+			UNION ALL
+			select
+				break2.breakdown_time
+				,break2.breakdown_mttf
+				,break2.equipment_cd
+				,break2.breakdown_start_dt
+				,break2.breakdown_end_dt
+				,wwrbc.result_type_cd
+			from wod_work_result_breakdown_code wwrbc
+			left outer join wod_work_result_breakdown break2 on break2.work_result_breakdown_id = wwrbc.work_result_breakdown_id
+			where break2.breakdown_flag = 'Y'
+		) wwrbc
+		 left outer join mdm_equipment me on me.equipment_cd = wwrbc.equipment_cd
 		 inner join sys_code_mst breakType on wwrbc.result_type_cd = breakType.code and breakType.code_grp_cd = #{breakTypeCd}
 		 <where>
 			 <if test='plantCd != null and !"".equals(plantCd)'>
@@ -626,7 +713,7 @@
 			   </foreach>
 			</if>
 			 <if test='year != null and !"".equals(year)'>
-				 AND DATE_FORMAT(wwrb.breakdown_start_dt, '%Y') = #{year}
+				 AND DATE_FORMAT(wwrbc.breakdown_start_dt, '%Y') = #{year}
 			</if>
 		 </where>
 		group by wwrbc.result_type_cd
@@ -637,7 +724,7 @@
 		select
 			me.plant_cd
 			, plant.code_name as plant_name
-			, wwrb.equipment_cd
+			, wwrbc.equipment_cd
 			, me.equipment_num
 			, me.equipment_name
 			, COUNT(CASE WHEN wwrbc.result_type_cd = 'WBAC000001' THEN 1 END) as 'WBAC000001'
@@ -693,11 +780,31 @@
 				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC000008' THEN 1 END)
 				+ COUNT(CASE WHEN wwrbc.result_type_cd = 'WBPC999999' THEN 1 END)
 			as sum
-		 from mdm_equipment_breakdown wwrb
-		 inner join mdm_equipment_breakdown_code wwrbc on wwrb.equipment_breakdown_id = wwrbc.equipment_breakdown_id
+		 from (
+			select
+				break1.breakdown_time
+				,break1.breakdown_mttf
+				,break1.equipment_cd
+				,break1.breakdown_start_dt
+				,break1.breakdown_end_dt
+				,wwrbc.result_type_cd
+			from mdm_equipment_breakdown break1
+			inner join mdm_equipment_breakdown_code wwrbc on break1.equipment_breakdown_id = wwrbc.equipment_breakdown_id
+			UNION ALL
+			select
+				break2.breakdown_time
+				,break2.breakdown_mttf
+				,break2.equipment_cd
+				,break2.breakdown_start_dt
+				,break2.breakdown_end_dt
+				,wwrbc.result_type_cd
+			from wod_work_result_breakdown break2
+			inner join wod_work_result_breakdown_code wwrbc on break2.work_result_breakdown_id = wwrbc.work_result_breakdown_id
+			where break2.breakdown_flag = 'Y'
+		) wwrbc
 		 inner join sys_code_mst breakTypeCd on wwrbc.result_type_cd = breakTypeCd.code and
 					(breakTypeCd.code_grp_cd = 'WO_BD_CAUSE_CD' or breakTypeCd.code_grp_cd = 'WO_BD_PHENOMENON_CD' or breakTypeCd.code_grp_cd = 'WO_BD_ACTION_CD')
-		 inner join mdm_equipment me on me.equipment_cd = wwrb.equipment_cd
+		 inner join mdm_equipment me on me.equipment_cd = wwrbc.equipment_cd
 		 inner join sys_code_mst plant on me.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
 		 <where>
 			 <if test='plantCd != null and !"".equals(plantCd)'>
@@ -707,11 +814,11 @@
 			   </foreach>
 			</if>
 			 <if test='year != null and !"".equals(year)'>
-				 AND DATE_FORMAT(wwrb.breakdown_start_dt, '%Y') = #{year}
+				 AND DATE_FORMAT(wwrbc.breakdown_start_dt, '%Y') = #{year}
 			</if>
 		 </where>
-		group by wwrb.equipment_cd
-		order by wwrb.equipment_cd
+		group by wwrbc.equipment_cd
+		order by wwrbc.equipment_cd
 	 </select>
 	<select id="getEquipCheckStatus" resultType="HashMap">
      /* StatisticalMapper.getEquipCheckStatus */

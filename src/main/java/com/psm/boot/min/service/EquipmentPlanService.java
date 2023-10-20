@@ -423,13 +423,8 @@ public class EquipmentPlanService {
 
     public DailyModel getMobileDailyPlan(DailyCriteria defaultParam) throws Exception {
         DailyModel dailyModel = equipmentPlanMapper.getDailyPlan(defaultParam);
-        dailyModel.setDailyResultModelList(equipmentPlanMapper.getDailyResults(defaultParam));
-
-        if (CollectionUtils.isNotEmpty(dailyModel.getDailyResultModelList())) {
-            dailyModel.setMobileImproveModelList(improvementMapper.getImprovements(
-                    new ImprovementCriteria("ITT0000070",
-                            dailyModel.getDailyResultModelList().get(0).getEquipmentCd()+"/"+defaultParam.getDailyCheckId())));
-        }
+        dailyModel.setDailyResultModelList(equipmentPlanMapper.getDailyMobileResults(defaultParam));
+        dailyModel.setDailyImproveModelList(equipmentPlanMapper.getDailyImproves(defaultParam));
         return dailyModel;
     }
 
