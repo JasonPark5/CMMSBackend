@@ -954,7 +954,7 @@
 	</update>
 	<update id="updateEquipmentBreakdownMttf">
 	/* EquipmentMapper.updateEquipmentBreakdownMttf */
-		update wod_work_result_breakdown_code
+		update wod_work_result_breakdown
 		  set breakdown_mttf = #{breakdownMttf}
 			, chg_user_id = #{chgUserId}
 			, chg_dt = #{chgDt}
