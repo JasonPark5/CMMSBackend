@@ -321,6 +321,36 @@
 				inner join mdm_vendor mv
 				 on mv.vendor_cd = wwps.vendor_cd
 				where wwps.work_result_work_id = wwpw.work_result_work_id) as vendor_names
+			, (select IFNULL(SUM(case when wwrwd.work_end_flag = 'WDRC000010' then 1 else 0 end), 0)
+				from wod_work_result_work_daily wwrwd
+			    where wwrwd.work_result_work_id = wwpw.work_result_work_id) as daily_complete_cnt
+			, (with recursive dateTable as (
+					select work_holiday_flag, work_result_id, work_result_work_id, DATE_FORMAT(work_start_dt,'%Y-%m-%d') as work_dt, DATE_FORMAT(work_end_dt,'%Y-%m-%d') as endDate
+					from wod_work_result_work
+					union all
+					select work_holiday_flag, work_result_id, work_result_work_id, work_dt + interval 1 day, endDate from dateTable where work_dt  <![CDATA[<]]> DATE_FORMAT(endDate,'%Y-%m-%d')
+				)
+				select count(*)
+				from wod_work_result_work wwrw2
+				inner join (
+					select
+						work_result_id
+						, work_result_work_id
+						, work_dt
+						, work_holiday_flag
+					from dateTable
+				 ) tt
+				  on wwrw2.work_result_work_id = tt.work_result_work_id
+				  where (case when tt.work_holiday_flag = 'N' then (select case when GROUP_CONCAT(holiday_dt) is null then '' else GROUP_CONCAT(holiday_dt) end from sys_holiday
+						  where holiday_dt between
+							  wwpw.work_start_dt
+							  and wwpw.work_end_dt
+					   ) else '' end) not like concat('%',DATE_FORMAT(tt.work_dt,'%Y-%m-%d'),'%')
+				  and tt.work_dt between
+					  wwpw.work_start_dt
+					  and wwpw.work_end_dt
+				  and wwrw2.work_result_work_id = wwpw.work_result_work_id
+			) as daily_all_cnt
 		  from wod_work_result_work wwpw
 		 inner join sys_code_mst scm
 		    on wwpw.work_opr_type_cd = scm.code

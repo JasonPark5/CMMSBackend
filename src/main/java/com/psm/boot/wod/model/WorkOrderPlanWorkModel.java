@@ -64,6 +64,8 @@ public class WorkOrderPlanWorkModel extends BaseModel {
 	
 	private String[] workUsers;
 
+	private String remark;
+
 	private List<WorkOrderPlanMaterialModel> materialList;
 	private List<WorkOrderPlanMaterialModel> deleteMaterialList;
 	private List<WorkOrderPlanServiceModel> serviceList;

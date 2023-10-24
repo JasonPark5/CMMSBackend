@@ -22,8 +22,10 @@ public interface WorkOrderMapper {
 	List<WorkOrderPlanModel> getWorkOrderPlans(WorkOrderCriteria defaultParam) throws Exception;
 	List<WorkOrderPlanCalendarModel> getWorkOrderPlansCalendar(WorkOrderCriteria defaultParam) throws Exception;
 	WorkOrderPlanModel getWorkOrderPlan(WorkOrderCriteria defaultParam) throws Exception;
+	WorkOrderPlanModel getWorkOrderPlanInstruct(WorkOrderCriteria defaultParam) throws Exception;
 	int insertWorkOrderPlan(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlan(WorkOrderPlanModel model) throws Exception;
+	int updateWorkOrderPlanInstruct(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlanByStep(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlanByStepAppr(WorkOrderPlanModel model) throws Exception;
 	int deleteWorkOrderPlan(WorkOrderPlanModel model) throws Exception;
@@ -39,6 +41,7 @@ public interface WorkOrderMapper {
 	WorkOrderPlanWorkModel getWorkOrderPlanWorkPrint(WorkOrderCriteria defaultParam) throws Exception;
 	int insertWorkOrderPlanWork(WorkOrderPlanWorkModel model) throws Exception;
 	int updateWorkOrderPlanWork(WorkOrderPlanWorkModel model) throws Exception;
+	int updateWorkOrderPlanWorkInstruct(WorkOrderPlanWorkModel model) throws Exception;
 	int deleteWorkOrderPlanWork(WorkOrderPlanWorkModel model) throws Exception;
 	List<WorkOrderPlanInnerWorkerModel> getWorkOrderPlanInnerWorkers(WorkOrderCriteria defaultParam) throws Exception;
 	int saveWorkOrderPlanInnerWork(WorkOrderPlanInnerWorkerModel model) throws Exception;

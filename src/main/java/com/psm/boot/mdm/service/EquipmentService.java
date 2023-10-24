@@ -435,6 +435,8 @@ public class EquipmentService {
 						uploadService.updateTaskKeyForTable(new UploadModel("EQUIPMENT_RESULT_FILE", key, tempKey));
 					} else if ("U".equals(model.getEditFlag())) {
 						equipmentMapper.updateEquipmentBreakdown(model);
+					} else {
+						equipmentMapper.updateEquipmentBreakdownMttf(model);
 					}
 					equipmentMapper.deleteEquipmentBreakdownCode(model);
 					for (EquipmentBreakdownCodeModel dom : model.getActionList()) {

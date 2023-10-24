@@ -61,6 +61,9 @@ public class WorkOrderResultWorkModel extends BaseModel {
 	private String vendorNames;
 	private String workpermitTypeNames;
 
+	private int dailyCompleteCnt;
+	private int dailyAllCnt;
+
 	private List<WorkOrderResultMaterialModel> materialList;
 	private List<WorkOrderResultMaterialModel> deleteMaterialList;
 	private List<WorkOrderResultServiceModel> serviceList;

@@ -1,5 +1,6 @@
 package com.psm.boot.wod.model;
 
+import java.io.InputStream;
 import java.util.List;
 
 import com.psm.boot.base.model.BaseModel;
@@ -119,11 +120,23 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String workDepts;
 	private String workDeptsName;
 
+	// 지시일
+	private String instructDate;
+
+	// 지시내용
+	private String instructContent;
+
+	// 지시자/담당자
+	private String instructUserId;
+	private String instructUserName;
+
+	// 작업지시 사진
+	private String instructSrc;
+	private InputStream instructStream;
+
 	private List<WorkOrderPlanEquipModel> equipList;
 
 	private List<WorkOrderPlanCostModel> costList;
 
 	private List<WorkOrderPlanWorkModel> workList;
-
-
 }

@@ -1,20 +1,27 @@
 package com.psm.boot.wod.service;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
+import java.io.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import com.amazonaws.services.s3.transfer.Upload;
+import com.psm.boot.base.config.GlobalSettings;
 import com.psm.boot.base.config.JasperSettings;
 import com.psm.boot.base.utils.Methods;
+import com.psm.boot.base.utils.aws.AwsS3Downloader;
+import com.psm.boot.base.utils.aws.AwsS3Uploader;
+import com.psm.boot.base.utils.aws.AwsS3Util;
+import com.psm.boot.common.controller.UploadCriteria;
+import com.psm.boot.common.mapper.UploadMapper;
+import com.psm.boot.common.model.UploadModel;
 import com.psm.boot.mdm.controller.SwsCriteria;
 import com.psm.boot.mdm.model.*;
 import com.psm.boot.min.controller.EquipmentInspectionCriteria;
 import com.psm.boot.min.model.EquipmentImportantCycleModel;
+import com.psm.boot.sys.mapper.AttachSettingMapper;
 import com.psm.boot.wod.model.*;
 import net.sf.jasperreports.engine.*;
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
@@ -22,8 +29,10 @@ import net.sf.jasperreports.engine.export.ooxml.JRXlsxExporter;
 import net.sf.jasperreports.export.SimpleExporterInput;
 import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
 import net.sf.jasperreports.export.SimpleXlsxReportConfiguration;
+import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.FilenameUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,7 +55,12 @@ public class WorkOrderService {
 	private WorkOrderResultMapper workOrderResultMapper;
 	@Autowired
 	private JasperSettings jasperSettings;
-
+	@Autowired
+	private UploadMapper uploadMapper;
+	@Autowired
+ 	private GlobalSettings globalSettings;
+	@Autowired
+	private AwsS3Util awsS3Util;
 
 	// 일일작업계획 목록
     public List<WorkOrderDailyPlanModel> getWorkOrderDailyPlans(WorkOrderCriteria defaultParam) throws Exception {
@@ -99,6 +113,26 @@ public class WorkOrderService {
 	  	approvalMapper.updateApprovalLineNotUpdateSig(lineModel);
 
 		workOrderMapper.updateWorkOrderPlanCancel(model);
+	}
+	// 작업지시
+    public WorkOrderPlanModel getWorkOrderPlanInstruct(WorkOrderCriteria defaultParam) throws Exception {
+		WorkOrderPlanModel model = workOrderMapper.getWorkOrderPlanInstruct(defaultParam);
+		model.setWorkList(workOrderMapper.getWorkOrderPlanWorks(defaultParam));
+		return model;
+    }
+	@Transactional
+	public int updateWorkOrderPlanInstruct(WorkOrderPlanModel planModel) throws Exception {
+		int result = 0;
+		workOrderMapper.updateWorkOrderPlanInstruct(planModel);
+
+		if (CollectionUtils.isNotEmpty(planModel.getWorkList())) {
+			for (WorkOrderPlanWorkModel workModel : planModel.getWorkList()) {
+				if ("U".equals(workModel.getEditFlag())) {
+					result += workOrderMapper.updateWorkOrderPlanWorkInstruct(workModel);
+				}
+			}
+		}
+		return result;
 	}
 	// 작업계획
     public List<WorkOrderPlanModel> getWorkOrderPlans(WorkOrderCriteria defaultParam) throws Exception {
@@ -665,8 +699,8 @@ public class WorkOrderService {
                    .replaceAll(" ");
 
            // 파일경로 setting
-           String reportPath = jasperSettings.getWorkInstruction();
-           String subReportDir = jasperSettings.getWorkInstructionSub();
+           String reportPath = jasperSettings.getWorkAllPlan();
+           String subReportDir = jasperSettings.getWorkAllPlanSub();
 
            String fileName = FilenameUtils.getBaseName(reportPath);
            String fileExt = "." + FilenameUtils.getExtension(reportPath);
@@ -698,6 +732,68 @@ public class WorkOrderService {
            parameters.put("datasourceService", datasourceService);
            parameters.put("datasourceMaterial", datasourceMaterial);
 
+//            // Fill the report
+           JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, datasource);
+
+           JRXlsxExporter exporter = new JRXlsxExporter();
+           exporter.setExporterInput(new SimpleExporterInput(jasperPrint));
+           exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(new File(outputFileName)));
+           SimpleXlsxReportConfiguration configuration = new SimpleXlsxReportConfiguration();
+           configuration.setOnePagePerSheet(false); // remove that it break on new page
+           configuration.setDetectCellType(true);
+           configuration.setAutoFitPageHeight(true);
+           exporter.setConfiguration(configuration);
+           exporter.exportReport();
+
+           return new File(outputFileName);
+       } else {
+           return null;
+       }
+   }
+
+	public File printWorkOrderInstruct(WorkOrderCriteria defaultParam) throws Exception {
+	   WorkOrderPlanModel data = workOrderMapper.getWorkOrderPlanInstruct(defaultParam);
+		byte[] bytes = new byte[0];
+		InputStream inputStream = null;
+
+	   String outputFileName = "";
+	   JasperPrint sheet = new JasperPrint();
+	   String sheetName = new String();
+       if (data != null) {
+		   UploadCriteria uploadCriteria = new UploadCriteria();
+		   uploadCriteria.setTaskClassCd("WORK_ORDER_INSTRUCT");
+		   uploadCriteria.setTaskKey(defaultParam.getWorkPlanId());
+		   List<UploadModel> uploadList = uploadMapper.getUploadedFiles(uploadCriteria);
+		   if (CollectionUtils.isNotEmpty(uploadList)) {
+			 	UploadModel uploadModel = uploadList.get(0);
+				 data.setInstructSrc(awsS3Util.getUrl(uploadModel.getSaveFileNm(), uploadModel.getFilePhysicalPath()));
+		   }
+
+           // 파일경로 setting
+           String reportPath = jasperSettings.getWorkInstruct();
+           String subReportDir = jasperSettings.getWorkInstructSub();
+
+           String fileName = FilenameUtils.getBaseName(reportPath);
+           String fileExt = "." + FilenameUtils.getExtension(reportPath);
+
+           File file = Methods.getFileFixedBase64(reportPath, fileName, fileExt);
+           String reportFileName = file.getAbsolutePath();
+           outputFileName = Methods.getStoreFilePath() + File.separator + fileName + "_"
+                   + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()) + ".xlsx";
+
+           // Compile the Jasper report from .jrxml to .japser
+           JasperReport jasperReport = JasperCompileManager.compileReport(reportFileName);
+
+		   List<WorkOrderPlanModel> mstList = new ArrayList<>();
+		   mstList.add(data);
+		   JRDataSource datasource = new JRBeanCollectionDataSource(mstList);
+		   // 작업계획
+           List<WorkOrderPlanWorkModel> workList = workOrderMapper.getWorkOrderPlanWorks(defaultParam);
+           JRDataSource datasourceWork = new JRBeanCollectionDataSource(workList);
+           // 파라미터값
+           Map<String, Object> parameters = new HashMap<String, Object>();
+           parameters.put("subreport_dir", subReportDir);
+           parameters.put("datasourceWork", datasourceWork);
 //            // Fill the report
            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, datasource);
 

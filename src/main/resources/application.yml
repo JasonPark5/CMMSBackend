@@ -76,10 +76,12 @@ jasper:
   educationSecTargetUsers: static/jasper/edu/sec/edu_targetusers_main.jrxml
   save: static/jasper/save/save_main.jrxml
   saveSub: static/jasper/save/
-  workInstruction: static/jasper/order/work_instruction_main.jrxml
-  workInstructionSub: static/jasper/order/
+  workAllPlan: static/jasper/order/work_all_plan_main.jrxml
+  workAllPlanSub: static/jasper/order/
   workPlan: static/jasper/order2/work_plan_main.jrxml
   workPlanSub: static/jasper/order2/
+  workInstruct: static/jasper/order3/work_instruction_main.jrxml
+  workInstructSub: static/jasper/order3/
 
 mail:
   userName: ""

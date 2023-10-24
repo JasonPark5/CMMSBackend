@@ -62,6 +62,25 @@ public class WorkOrderController {
 		return ResponseEntity.ok(model);
 	}
 	/**
+	  * 작업지시 정보
+	  * @param
+	  * @return
+	  */
+	 @GetMapping(value = "/plan/instruct")
+	 public ResponseEntity<WorkOrderPlanModel> getWorkOrderPlanInstruct(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderPlanInstruct(defaultParam));
+	 }
+	/**
+	 * 작업지시 저장
+	 * @param
+	 * @return
+	 */
+    @PutMapping(value="/plan/instruct")
+	public ResponseEntity<WorkOrderPlanModel> updateWorkOrderPlanInstruct(@RequestBody WorkOrderPlanModel model) throws Exception {
+    	workOrderService.updateWorkOrderPlanInstruct(model);
+		return ResponseEntity.ok(model);
+	}
+	/**
 	 * 정비오더 목록
 	 * @param 
 	 * @return
@@ -313,6 +332,16 @@ public class WorkOrderController {
 	byte[] printWorkOrder(@ModelAttribute WorkOrderCriteria defaultParam
 			, @PathVariable("workPlanId") String workPlanId) throws Exception {
 		return Methods.getFileToBytes(workOrderService.printWorkOrder(defaultParam, workPlanId));
+	}
+	/**
+	 * 작업지시서 출력
+	 * @param sopWorkPermitId
+	 * @return
+	 */
+	@GetMapping(value="/plan/instruct/print")
+	public @ResponseBody
+	byte[] printWorkOrderInstruct(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return Methods.getFileToBytes(workOrderService.printWorkOrderInstruct(defaultParam));
 	}
 
 }

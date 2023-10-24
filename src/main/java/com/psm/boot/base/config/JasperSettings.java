@@ -78,14 +78,18 @@ public class JasperSettings {
 	private String save;
 	// 저장보관 관리대장 폴더위치
 	private String saveSub;
+	// 모든 작업계획서
+	private String workAllPlan;
+	// 모든 작업계획서 폴더위치
+	private String workAllPlanSub;
 	// 작업계획서
-	private String workInstruction;
-	// 작업계획서
-	private String workInstructionSub;
-	// 작업지시서
 	private String workPlan;
-	// 작업지시서 폴더위치
+	// 작업계획서 폴더위치
 	private String workPlanSub;
+	// 작업지시서
+	private String workInstruct;
+	// 작업지시서 폴더위치
+	private String workInstructSub;
 
 
 	public String getSheetNameExp() {
@@ -376,20 +380,20 @@ public class JasperSettings {
 		this.saveSub = saveSub;
 	}
 
-	public String getWorkInstruction() {
-		return workInstruction;
+	public String getWorkAllPlan() {
+		return workAllPlan;
 	}
 
-	public void setWorkInstruction(String workInstruction) {
-		this.workInstruction = workInstruction;
+	public void setWorkAllPlan(String workAllPlan) {
+		this.workAllPlan = workAllPlan;
 	}
 
-	public String getWorkInstructionSub() {
-		return workInstructionSub;
+	public String getWorkAllPlanSub() {
+		return workAllPlanSub;
 	}
 
-	public void setWorkInstructionSub(String workInstructionSub) {
-		this.workInstructionSub = workInstructionSub;
+	public void setWorkAllPlanSub(String workAllPlanSub) {
+		this.workAllPlanSub = workAllPlanSub;
 	}
 
 	public String getWorkPlan() {
@@ -406,5 +410,21 @@ public class JasperSettings {
 
 	public void setWorkPlanSub(String workPlanSub) {
 		this.workPlanSub = workPlanSub;
+	}
+
+	public String getWorkInstruct() {
+		return workInstruct;
+	}
+
+	public void setWorkInstruct(String workInstruct) {
+		this.workInstruct = workInstruct;
+	}
+
+	public String getWorkInstructSub() {
+		return workInstructSub;
+	}
+
+	public void setWorkInstructSub(String workInstructSub) {
+		this.workInstructSub = workInstructSub;
 	}
 }

@@ -954,12 +954,26 @@
 	</update>
 	<update id="updateEquipmentBreakdownMttf">
 	/* EquipmentMapper.updateEquipmentBreakdownMttf */
-		update wod_work_result_breakdown
-		  set breakdown_mttf = #{breakdownMttf}
-			, chg_user_id = #{chgUserId}
-			, chg_dt = #{chgDt}
-		 where work_result_breakdown_id = #{workResultBreakdownId}
-		   and equipment_cd = #{equipmentCd}
+		<if test='isUpdate != null'>
+		   <choose>
+			   <when test='isUpdate.equals("Y")'>
+				   update mdm_equipment_breakdown
+					  set breakdown_mttf = #{breakdownMttf}
+						, chg_user_id = #{chgUserId}
+						, chg_dt = #{chgDt}
+					 where equipment_breakdown_id = #{equipmentBreakdownId}
+					   and equipment_cd = #{equipmentCd}
+			   </when>
+			   <when test='isUpdate.equals("N")'>
+				   update wod_work_result_breakdown
+					  set breakdown_mttf = #{breakdownMttf}
+						, chg_user_id = #{chgUserId}
+						, chg_dt = #{chgDt}
+					 where work_result_breakdown_id = #{workResultBreakdownId}
+					   and equipment_cd = #{equipmentCd}
+			   </when>
+		   </choose>
+	   </if>
 	</update>
 	<delete id="deleteEquipmentBreakdown">
 	/* EquipmentMapper.deleteEquipmentBreakdown */

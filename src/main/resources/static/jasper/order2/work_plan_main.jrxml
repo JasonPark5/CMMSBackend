@@ -39,7 +39,7 @@
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="NanumGothic" size="25" isBold="true" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
 				</textElement>
-				<text><![CDATA[           작 업 지 시 서]]></text>
+				<text><![CDATA[           작 업 계 획 서]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement x="470" y="0" width="110" height="20" forecolor="#000000" backcolor="#E8E8E8" uuid="855cef4a-b0f1-418f-b796-d36e46b9b81b"/>

@@ -424,6 +424,22 @@
 	      on wwr.work_dept_cd = md2.dept_cd
 		 where wwr.work_plan_id = #{workPlanId}
     </select>
+    <select id="getWorkOrderPlanInstruct" resultType="com.psm.boot.wod.model.WorkOrderPlanModel">
+        /* WorkOrderMapper.getWorkOrderPlanInstruct */
+		select
+		    wwr.plant_cd
+			, wwr.work_order_no
+    		, wwr.work_plan_name
+		    , wwr.work_plan_id
+		    , wwr.instruct_user_id
+		    , mu.user_name as instruct_user_name
+		    , wwr.instruct_content
+		    , wwr.instruct_date
+		  from wod_work_plan_mst wwr
+		 inner join mdm_user mu
+		   on mu.user_id = wwr.instruct_user_id
+		 where wwr.work_plan_id = #{workPlanId}
+    </select>
 	<insert id="insertWorkOrderPlan">
 		/* WorkOrderMapper.insertWorkOrderPlan */
         <selectKey keyColumn="workPlanId,workOrderNo" keyProperty="workPlanId,workOrderNo" resultType="com.psm.boot.wod.model.WorkOrderPlanModel" order="BEFORE">
@@ -515,6 +531,16 @@
 		    , plan_end_time = #{planEndTime}
 		    , mdm_sws_id = #{mdmSwsId}
 		    , work_depts = #{workDepts}
+		    , chg_user_id = #{chgUserId}
+		    , chg_dt = #{chgDt}
+		 where work_plan_id = #{workPlanId}
+	</update>
+	<update id="updateWorkOrderPlanInstruct">
+		/* WorkOrderMapper.updateWorkOrderPlanInstruct */
+		update wod_work_plan_mst
+		   set instruct_date = #{instructDate}
+			, instruct_content = #{instructContent}
+			, instruct_user_id = #{instructUserId}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where work_plan_id = #{workPlanId}
@@ -637,6 +663,7 @@
 		    , mv.vendor_name
 		    , wwpw.work_holiday_flag
 		    , wwpw.vendor_worker_cnt
+		    , wwpw.remark
 			, fn_GetSplitName('SOP_WORK_TYPE_CD', wwpw.workpermit_types) as workpermit_type_names
 			, (select group_concat(mm.material_name)
 				from wod_work_plan_material wwpm
@@ -681,6 +708,7 @@
 		    , mv.vendor_name
 		    , wwpw.work_holiday_flag
 		    , wwpw.vendor_worker_cnt
+		    , wwpw.remark
 		    , case when wwpw.work_opr_type_cd = 'WOTC000001' then md.dept_name else mv.vendor_name end as workDeptVendorName
 			, fn_GetSplitName('SOP_WORK_TYPE_CD', wwpw.workpermit_types) as workpermit_type_names
 			, fn_GetSplitName('WO_RISK_FACTOR', wwpw.work_risk_factors) as work_risk_factor_names
@@ -763,23 +791,33 @@
 		/* WorkOrderMapper.updateWorkOrderPlanWork */
 		update wod_work_plan_work
 		   set work_plan_work_name = #{workPlanWorkName}
-		    , sort_order = #{sortOrder}
-		    , work_opr_type_cd = #{workOprTypeCd}
-		    , work_start_dt = #{workStartDt}
-		    , work_end_dt = #{workEndDt}
-		    , workpermit_types = #{workpermitTypes}
-		    , sop_work_permit_id = #{sopWorkPermitId}
-		    , work_risk_factors = #{workRiskFactors}
-		    , work_dept_cd = #{workDeptCd}
-		    , vendor_cd = #{vendorCd}
-		    , vendor_worker_cnt = #{vendorWorkerCnt}
-		    , work_holiday_flag = #{workHolidayFlag}
-		    , chg_user_id = #{chgUserId}
-		    , chg_dt = #{chgDt}
+		     , sort_order = #{sortOrder}
+		     , work_opr_type_cd = #{workOprTypeCd}
+		     , work_start_dt = #{workStartDt}
+		     , work_end_dt = #{workEndDt}
+		     , workpermit_types = #{workpermitTypes}
+		     , sop_work_permit_id = #{sopWorkPermitId}
+		     , work_risk_factors = #{workRiskFactors}
+		     , work_dept_cd = #{workDeptCd}
+		     , vendor_cd = #{vendorCd}
+		     , vendor_worker_cnt = #{vendorWorkerCnt}
+		     , work_holiday_flag = #{workHolidayFlag}
+		     , chg_user_id = #{chgUserId}
+		     , chg_dt = #{chgDt}
 		 where work_plan_id = #{workPlanId}
 		   and work_plan_work_id = #{workPlanWorkId}
 	</update>
-	
+
+	<update id="updateWorkOrderPlanWorkInstruct">
+		/* WorkOrderMapper.updateWorkOrderPlanWorkInstruct */
+		update wod_work_plan_work
+		   set remark = #{remark}
+		     , chg_user_id = #{chgUserId}
+		     , chg_dt = #{chgDt}
+		 where work_plan_id = #{workPlanId}
+		   and work_plan_work_id = #{workPlanWorkId}
+	</update>
+
 	<delete id="deleteWorkOrderPlanWork">
 		/* WorkOrderMapper.deleteWorkOrderPlanWork */
 		delete from wod_work_plan_work
