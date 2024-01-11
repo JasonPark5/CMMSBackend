@@ -436,7 +436,7 @@
 		    , wwr.instruct_content
 		    , wwr.instruct_date
 		  from wod_work_plan_mst wwr
-		 inner join mdm_user mu
+		 left outer join mdm_user mu
 		   on mu.user_id = wwr.instruct_user_id
 		 where wwr.work_plan_id = #{workPlanId}
     </select>
