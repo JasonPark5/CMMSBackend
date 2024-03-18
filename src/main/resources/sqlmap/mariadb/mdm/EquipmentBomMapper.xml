@@ -62,9 +62,9 @@
     </select>
 	<insert id="insertEquipmentBom">
 		/* EquipmentBomMapper.insertEquipmentBom */
-        <selectKey keyProperty="equipmentBomCd" resultType="String" order="BEFORE">
-            select seq_nextval('EQUIPMENT_BOM_CD')
-        </selectKey>
+		<selectKey keyProperty="equipmentBomCd" resultType="String" order="BEFORE">
+				select seq_nextval('EQUIPMENT_BOM_CD')
+		</selectKey>
 		insert into mdm_equipment_bom
 		(
 		    plant_cd

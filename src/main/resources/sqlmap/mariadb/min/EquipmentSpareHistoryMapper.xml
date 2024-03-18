@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.mdm.mapper.EquipmentSpareHistoryMapper">
+    <select id="getEquipmentSpareHistories" resultType="com.psm.boot.mdm.model.EquipmentSpareHistoryModel">
+        /* EquipmentSpareHistoryMapper.getEquipmentSpareHistories */
+      SELECT plant.code_name as plantName
+      	   , me.equipment_cd
+           , me.plant_cd
+      	   , me.equipment_name
+           , concat_ws('/', me.plant_cd, me.equipment_cd) as merge_equipment
+           , concat_ws('/', me.plant_cd, me.equipment_cd, meb.equipment_bom_cd) as merge_bom
+      	   , meb.equipment_bom_name
+      	   , meb.equipment_bom_cd
+      	   , ios.inout_type
+      	   , ios.inout_dt
+      	   , ios.inout_stock
+           , ifnull(sumIn.sum_in_stock, 0) - ifnull(sumOut.sum_out_stock, 0) as real_stock
+      FROM mdm_equipment_bom meb
+      LEFT OUTER JOIN (
+        select
+          mebi.equipment_bom_cd
+          , '입고' as inout_type
+          , in_dt as inout_dt
+          , in_stock as inout_stock
+          from mdm_equipment_bom_in mebi
+        union all
+        select
+          mebo.equipment_bom_cd
+          , '출고' as inout_type
+          , out_dt as inout_dt
+          , out_stock as inout_stock
+          from mdm_equipment_bom_out mebo
+      ) ios ON ios.equipment_bom_cd = meb.equipment_bom_cd
+      INNER JOIN mdm_equipment me ON me.equipment_cd = meb.equipment_cd
+      INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+      LEFT OUTER JOIN (
+      	select sum(in_stock) as sum_in_stock
+      		  , equipment_bom_cd
+      	from mdm_equipment_bom_in
+      	group by equipment_bom_cd
+      ) sumIn ON sumIn.equipment_bom_cd = meb.equipment_bom_cd
+      LEFT OUTER JOIN (
+      	select sum(out_stock) as sum_out_stock
+      		  , equipment_bom_cd
+      	from mdm_equipment_bom_out
+      	group by equipment_bom_cd
+      ) sumOut ON sumOut.equipment_bom_cd = meb.equipment_bom_cd
+      <where>
+        meb.equipment_bom_type_cd = 'EBTC000002'
+          <if test='plantCd != null and !"".equals(plantCd)'>
+              AND me.plant_cd in
+              <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                  #{item}
+              </foreach>
+          </if>
+          <if test='inoutDts != null and inoutDts.length > 1'>
+            and ios.inout_dt between
+            <foreach collection="inoutDts" item="inoutDt" index= "index">
+              <if test='0 eq index'>
+                #{inoutDt}
+              </if>
+              <if test='1 eq index'>
+                AND #{inoutDt}
+              </if>
+            </foreach>
+          </if>
+          <if test='inoutType != null and !"".equals(inoutType)'>
+              and ios.inout_type = #{inoutType}
+          </if>
+          <if test='equipmentCd != null and !"".equals(equipmentCd)'>
+              and me.equipment_cd = #{equipmentCd}
+          </if>
+      </where>
+      ORDER BY me.equipment_cd, meb.equipment_bom_cd, ios.inout_dt desc
+    </select>
+
+    <select id="getEquipmentSpareHistory" resultType="com.psm.boot.mdm.model.EquipmentSpareHistoryModel">
+        /* EquipmentSpareHistoryMapper.getEquipmentSpareHistory */
+        SELECT meb.plant_cd
+             , meb.unit
+             , meb.equipment_bom_cd
+             , meb.equipment_bom_name
+             , me.equipment_name
+             , mm.price
+             , mm.material_unit_cd
+        FROM mdm_equipment_bom meb
+        INNER JOIN mdm_equipment me ON me.equipment_cd = meb.equipment_cd
+        left outer join mdm_material mm  on meb.equipment_bom_conn_cd = mm.material_cd
+        where meb.equipment_bom_cd = #{equipmentBomCd}
+    </select>
+
+    <select id="getEquipmentBomIns" resultType="com.psm.boot.mdm.model.EquipmentBomInModel">
+        /* EquipmentSpareHistoryMapper.getEquipmentBomIns */
+        select
+          plant_cd
+          , equipment_in_cd
+          , equipment_bom_cd
+          , in_dt
+          , vendor_cd
+          , in_stock
+          , in_unit_price
+          , in_total_price
+        from mdm_equipment_bom_in
+        where equipment_bom_cd = #{equipmentBomCd}
+    </select>
+
+    <insert id="insertEquipmentBomIn" parameterType="com.psm.boot.mdm.model.EquipmentBomInModel">
+        /* EquipmentSpareHistoryMapper.insertEquipmentBomIn */
+      <selectKey keyProperty="equipmentInCd" resultType="String" order="BEFORE">
+          select seq_nextval('EQUIPMENT_BOM_IN')
+      </selectKey>
+      insert into mdm_equipment_bom_in
+      (
+        plant_cd
+        , equipment_in_cd
+        , equipment_bom_cd
+        , in_dt
+        , vendor_cd
+        , in_stock
+        , in_unit_price
+        , in_total_price
+        , reg_user_id
+        , reg_dt
+      )
+       values (
+        #{plantCd}
+        , #{equipmentInCd}
+        , #{equipmentBomCd}
+        , #{inDt}
+        , #{vendorCd}
+        , #{inStock}
+        , #{inUnitPrice}
+        , #{inTotalPrice}
+        , #{regUserId}
+        , #{regDt}
+      )
+    </insert>
+
+    <update id="updateEquipmentBomIn" parameterType="com.psm.boot.mdm.model.EquipmentBomInModel">
+        /* EquipmentSpareHistoryMapper.updateEquipmentBomIn */
+        update mdm_equipment_bom_in
+           set equipment_bom_cd = #{equipmentBomCd}
+            , in_dt = #{inDt}
+            , vendor_cd = #{vendorCd}
+            , in_stock = #{inStock}
+            , in_unit_price = #{inUnitPrice}
+            , in_total_price = #{inTotalPrice}
+            , chg_user_id = #{chgUserId}
+            , chg_dt = #{chgDt}
+         where equipment_in_cd = #{equipmentInCd}
+    </update>
+
+    <update id="deleteEquipmentBomIn">
+        /* EquipmentSpareHistoryMapper.deleteEquipmentBomIn */
+        delete from mdm_equipment_bom_in
+         where equipment_in_cd = #{equipmentInCd}
+    </update>
+
+
+  <select id="getEquipmentBomOuts" resultType="com.psm.boot.mdm.model.EquipmentBomOutModel">
+      /* EquipmentSpareHistoryMapper.getEquipmentBomOuts */
+      select
+        plant_cd
+        , equipment_out_cd
+        , equipment_bom_cd
+        , out_dt
+        , out_stock
+      from mdm_equipment_bom_out
+      where equipment_bom_cd = #{equipmentBomCd}
+  </select>
+
+    <insert id="insertEquipmentBomOut" parameterType="com.psm.boot.mdm.model.EquipmentBomOutModel">
+        /* EquipmentSpareHistoryMapper.insertEquipmentBomOut */
+      <selectKey keyProperty="equipmentOutCd" resultType="String" order="BEFORE">
+          select seq_nextval('EQUIPMENT_BOM_OUT')
+      </selectKey>
+      insert into mdm_equipment_bom_out
+      (
+        plant_cd
+        , equipment_out_cd
+        , equipment_bom_cd
+        , out_dt
+        , work_order_cd
+        , work_order_name
+        , out_stock
+        , reg_user_id
+        , reg_dt
+        )
+      values (
+        #{plantCd}
+        , #{equipmentOutCd}
+        , #{equipmentBomCd}
+        , #{outDt}
+        , #{workOrderCd}
+        , #{workOrderName}
+        , #{outStock}
+        , #{regUserId}
+        , #{regDt}
+      )
+    </insert>
+
+    <update id="updateEquipmentBomOut" parameterType="com.psm.boot.mdm.model.EquipmentBomOutModel">
+        /* EquipmentSpareHistoryMapper.updateEquipmentBomOut */
+        update mdm_equipment_bom_out
+           set plant_cd = #{plantCd}
+            , equipment_bom_cd = #{equipmentBomCd}
+            , out_dt = #{outDt}
+            , work_order_cd = #{workOrderCd}
+            , work_order_name = #{workOrderName}
+            , out_stock = #{outStock}
+            , chg_user_id = #{chgUserId}
+            , chg_dt = #{chgDt}
+         where equipment_out_cd = #{equipmentOutCd}
+    </update>
+
+    <update id="deleteEquipmentBomOut">
+        /* EquipmentSpareHistoryMapper.deleteEquipmentBomOut */
+        delete from mdm_equipment_bom_out
+        where equipment_out_cd = #{equipmentOutCd}
+    </update>
+</mapper>

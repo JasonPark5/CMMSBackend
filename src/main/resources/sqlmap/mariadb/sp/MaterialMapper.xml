@@ -473,8 +473,8 @@
         /* MaterialMapper.getMaterialInOuts */
 		select
 			mm.plant_cd 
-            , plant.code_name as plant_name
-		    , fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
+			, plant.code_name as plant_name
+			, fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
 			, mm.material_cd 
 			, mm.material_no 
 			, mm.material_name 
