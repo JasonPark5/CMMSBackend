@@ -20,6 +20,10 @@ public class MaterialOutModel extends BaseModel {
 	private String materialCd;
 	private String materialName;
 
+	private String equipmentCd;
+	private String equipmentNo;
+	private String equipmentName;
+
 	// 출고일
 	private String outDt;
 

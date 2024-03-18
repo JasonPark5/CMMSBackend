@@ -226,9 +226,14 @@
 			, wwrm.work_plan_id as work_order_cd
 			, wwrm2.unit_ea as out_stock
 		    , wwrm2.reg_user_id 
+		    , wwrm2.equipment_cd
+		    , me.equipment_no
+		    , me.equipment_name
 		  from wod_work_result_mst wwrm
 		 inner join wod_work_result_material wwrm2 
 		    on wwrm.work_result_id = wwrm2.work_result_id 
+		 left outer join mdm_equipment me
+		    on wwrm2.equipment_cd = me.equipment_cd
 		 where wwrm.work_plan_id = #{workPlanId}
     </select>
     <select id="getMaterialOuts" resultType="com.psm.boot.sp.model.MaterialOutModel">

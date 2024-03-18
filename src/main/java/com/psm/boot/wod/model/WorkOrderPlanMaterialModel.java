@@ -17,6 +17,10 @@ public class WorkOrderPlanMaterialModel extends BaseModel {
 	private String materialNo;
 	private String materialName;
 
+	private String equipmentCd;
+	private String equipmentNo;
+	private String equipmentName;
+
 	// 작업자재 용도
 	private String materialDesc;
 

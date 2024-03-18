@@ -82,6 +82,7 @@
 		    , unit_price
 		    , unit_ea
 		    , price_cost
+		    , equipment_cd
 		  from wod_work_plan_material
 		 where work_plan_id = #{workPlanId}
 		   and work_plan_work_id = #{workPlanWorkId}
@@ -503,9 +504,14 @@
 		    , wwpm.unit_price
 		    , wwpm.unit_ea
 		    , wwpm.price_cost
+		    , wwpm.equipment_cd
+		    , me.equipment_no
+		    , me.equipment_name
 		  from wod_work_result_material wwpm
 		 inner join mdm_material mm
 		    on wwpm.material_cd = mm.material_cd
+		 left outer join mdm_equipment me
+		    on wwpm.equipment_cd = me.equipment_cd
 		<where>
 			<if test='workResultId != null and !"".equals(workResultId)'>
 				and wwpm.work_result_id = #{workResultId}
@@ -530,11 +536,16 @@
 		    , wwpm.price_cost
 		    , wwpw.sort_order
 			, wwpw.work_result_work_name
+		    , wwpm.equipment_cd
+		    , me.equipment_no
+		    , me.equipment_name
 			, scm.code_name as work_opr_type_name
 			, case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
 		  from wod_work_result_material wwpm
 		 inner join mdm_material mm
 		    on wwpm.material_cd = mm.material_cd
+		 left outer join mdm_equipment me
+		    on wwpm.equipment_cd = me.equipment_cd
 		inner join wod_work_result_work wwpw
 	    	on wwpw.work_result_work_id = wwpm.work_result_work_id
 		 inner join sys_code_mst scm
@@ -561,6 +572,7 @@
 		    , unit_price
 		    , unit_ea
 		    , price_cost
+		    , equipment_cd
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -572,6 +584,7 @@
 		    , #{unitPrice}
 		    , #{unitEa}
 		    , #{priceCost}
+		    , #{equipmentCd}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -583,6 +596,7 @@
 		    , unit_price = #{unitPrice}
 		    , unit_ea = #{unitEa}
 		    , price_cost = #{priceCost}
+		    , equipment_cd = #{equipmentCd}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where work_result_id = #{workResultId}
