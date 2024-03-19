@@ -144,7 +144,7 @@
 		    , plant.code_name as plant_name
 		    , wwpm.work_plan_id
 		    , wwpm.work_order_no
-		    , wwpm.work_plan_name
+		    , CASE WHEN ifnull(wwrm.work_result_id, '') = '' then wwpm.work_plan_name else wwrm.work_result_name end as work_plan_name
 		    , wwpm.work_dept_cd
 		    , md2.dept_name as work_dept_name
 		    , wwpm.plan_user_id

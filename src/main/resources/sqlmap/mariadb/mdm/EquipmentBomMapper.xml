@@ -11,7 +11,8 @@
 		    , meb.equipment_cd
 		    , meb.equipment_bom_type_cd
 		    , fn_GetCommCdNm('EQUIPMENT_BOM_TYPE_CD',meb.equipment_bom_type_cd,#{lang}) as equipment_bom_type_name
-		    , meb.equipment_bom_name
+				, case when meb.equipment_bom_type_cd = 'EBTC000001' then meb.equipment_bom_name
+					else mm.material_name end as equipment_bom_name
 		    , meb.equipment_bom_conn_cd
 		    , meb.up_equipment_bom_cd
 		    , meb.use_flag
@@ -48,7 +49,8 @@
 		    , meb.equipment_bom_cd
 		    , meb.equipment_cd
 		    , meb.equipment_bom_type_cd
-		    , meb.equipment_bom_name
+				, case when meb.equipment_bom_type_cd = 'EBTC000001' then meb.equipment_bom_name
+				  else mm.material_name end as equipment_bom_name
 		    , meb.equipment_bom_conn_cd
 		    , meb.up_equipment_bom_cd
 		    , meb.unit

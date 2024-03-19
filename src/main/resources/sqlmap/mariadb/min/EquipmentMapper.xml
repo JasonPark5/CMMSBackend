@@ -131,9 +131,10 @@
         <if test='materialCd != null and !"".equals(materialCd)'>
             AND EXISTS (
                 SELECT 1 FROM
-                mdm_equipment_material mem
-                where mem.material_cd = #{materialCd}
-                  and me.equipment_cd = mem.equipment_cd
+									mdm_equipment_bom meb
+                where meb.equipment_bom_conn_cd = #{materialCd}
+                  and me.equipment_cd = meb.equipment_cd
+								  and meb.equipment_bom_type_cd = 'EBTC000002'
 					)
         </if>
         </where>
