@@ -58,7 +58,7 @@ public class EquipmentService {
     	EquipmentModel _model = equipmentMapper.getEquipment(defaultParam);
 		_model.setOperationList(equipmentMapper.getEquipmentOperations(defaultParam));
 		_model.setBreakList(equipmentMapper.getEquipmentBreakdowns(defaultParam));
-		if (_model != null) {
+		if (_model != null && _model.getSubProcessCd() != null) {
 			Map<String, Object> criteria = new HashMap<String, Object>();
 			criteria.put("defaultParam", _model.getSubProcessCd().split(","));
 			_model.setProcessCds(processMapper.getProcessByCodeNames(criteria));

@@ -52,4 +52,5 @@ public class MaterialModel extends BaseModel {
 
 	private List<MaterialInModel> materialInData;
 	private List<MaterialOutModel> materialOutData;
+	private List<MaterialOutModel> materialOutInputData;
 }

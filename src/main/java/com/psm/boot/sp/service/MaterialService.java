@@ -30,6 +30,7 @@ public class MaterialService {
     	MaterialModel model = materialMapper.getMaterial(defaultParam);
     	model.setMaterialInData(materialMapper.getMaterialIns(defaultParam));
     	model.setMaterialOutData(materialMapper.getMaterialOuts(defaultParam));
+    	model.setMaterialOutInputData(materialMapper.getMaterialOutsInput(defaultParam));
 		return model;
     }
 	@Transactional
@@ -48,16 +49,16 @@ public class MaterialService {
 				}
 			}
 		 }
-//		 if (CollectionUtils.isNotEmpty(model.getMaterialOutData())) {
-//			 for(MaterialOutModel out : model.getMaterialOutData()) {
-//				 out.setMaterialCd(model.getMaterialCd());
-//				 if (out.getEditFlag().equals("C")) {
-//					materialMapper.insertMaterialOut(out);
-//				 } else if (out.getEditFlag().equals("U")) {
-//					materialMapper.updateMaterialOut(out);
-//				 }
-//			 }
-//		 }
+		 if (CollectionUtils.isNotEmpty(model.getMaterialOutInputData())) {
+			 for(MaterialOutModel out : model.getMaterialOutInputData()) {
+				 out.setMaterialCd(model.getMaterialCd());
+				 if (out.getEditFlag().equals("C")) {
+					materialMapper.insertMaterialOut(out);
+				 } else if (out.getEditFlag().equals("U")) {
+					materialMapper.updateMaterialOut(out);
+				 }
+			 }
+		 }
 		//실재고 업데이트
 //		if (model.getMaterialInData().size() > 0 || model.getMaterialOutData().size() > 0 ) {
 //		if (model.getMaterialInData().size() > 0) {
@@ -79,16 +80,16 @@ public class MaterialService {
 				}
 			}
 		 } 
-//		 if (CollectionUtils.isNotEmpty(model.getMaterialOutData())) {
-//			 for(MaterialOutModel out : model.getMaterialOutData()) {
-//				 out.setMaterialCd(model.getMaterialCd());
-//				 if (out.getEditFlag().equals("C")) {
-//					materialMapper.insertMaterialOut(out);
-//				 } else if (out.getEditFlag().equals("U")) {
-//					materialMapper.updateMaterialOut(out);
-//				 }
-//			 }
-//		 }
+		if (CollectionUtils.isNotEmpty(model.getMaterialOutInputData())) {
+		 for(MaterialOutModel out : model.getMaterialOutInputData()) {
+			 out.setMaterialCd(model.getMaterialCd());
+			 if (out.getEditFlag().equals("C")) {
+				materialMapper.insertMaterialOut(out);
+			 } else if (out.getEditFlag().equals("U")) {
+				materialMapper.updateMaterialOut(out);
+			 }
+		 }
+	 }
 	 
 		//실재고 업데이트
 //			if (model.getMaterialInData().size() > 0 || model.getMaterialOutData().size() > 0) {
@@ -136,11 +137,18 @@ public class MaterialService {
 		return result;
 	}
 
+    public List<MaterialOutModel> getMaterialOutsStatus(MaterialCriteria defaultParam) throws Exception {
+			return materialMapper.getMaterialOutsStatus(defaultParam);
+    }
 	// 자재 출고
     public List<MaterialOutModel> getMaterialOuts(MaterialCriteria defaultParam) throws Exception {
-		return materialMapper.getMaterialOuts(defaultParam);
+			return materialMapper.getMaterialOuts(defaultParam);
     }
-    
+
+    public List<MaterialOutModel> getMaterialOutsInput(MaterialCriteria defaultParam) throws Exception {
+			return materialMapper.getMaterialOutsInput(defaultParam);
+    }
+
     @Transactional
 	public int saveMaterialOut(List<MaterialOutModel> model) throws Exception {
 		int result = 0;

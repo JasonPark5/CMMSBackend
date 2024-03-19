@@ -109,13 +109,32 @@ public class MaterialController {
 	}
 	
 	/**
-	 * 자재마스터 출고 목록
+	 * 설비별 자재 출고 이력
 	 * @param 
+	 * @return
+	 */
+    @GetMapping(value = "/material/outs/status")
+	public ResponseEntity<List<MaterialOutModel>> getMaterialOutsStatus(@ModelAttribute MaterialCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(materialService.getMaterialOutsStatus(defaultParam));
+	}
+	/**
+	 * 자재마스터 출고 목록(w/o)
+	 * @param
 	 * @return
 	 */
     @GetMapping(value = "/material/outs")
 	public ResponseEntity<List<MaterialOutModel>> getMaterialOuts(@ModelAttribute MaterialCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(materialService.getMaterialOuts(defaultParam));
+	}
+
+	/**
+	 * 자재마스터 출고 목록 (직접추가)
+	 * @param
+	 * @return
+	 */
+    @GetMapping(value = "/material/outs/input")
+	public ResponseEntity<List<MaterialOutModel>> getMaterialOutsInput(@ModelAttribute MaterialCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(materialService.getMaterialOutsInput(defaultParam));
 	}
 	
 	/**

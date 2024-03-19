@@ -27,7 +27,9 @@ public interface MaterialMapper {
 	int updateMaterialIn(MaterialInModel model) throws Exception;
 	int deleteMaterialIn(MaterialInModel model) throws Exception;
 
+	List<MaterialOutModel> getMaterialOutsStatus(MaterialCriteria defaultParam) throws Exception;
 	List<MaterialOutModel> getMaterialOuts(MaterialCriteria defaultParam) throws Exception;
+	List<MaterialOutModel> getMaterialOutsInput(MaterialCriteria defaultParam) throws Exception;
 	List<MaterialOutModel> getMaterialOutTargets(@Param("workPlanId") String workPlanId) throws Exception;
 	int insertMaterialOut(MaterialOutModel model) throws Exception;
 	int updateMaterialOut(MaterialOutModel model) throws Exception;

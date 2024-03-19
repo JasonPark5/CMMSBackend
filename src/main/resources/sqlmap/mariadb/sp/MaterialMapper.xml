@@ -220,11 +220,11 @@
         /* MaterialMapper.getMaterialOutTargets */
 		select
 			wwrm.plant_cd 
-			, wwrm2.material_cd 
-			, wwrm.result_end_dt as out_dt
-	        , wwrm2.work_result_work_id as work_order_name
-			, wwrm.work_plan_id as work_order_cd
-			, wwrm2.unit_ea as out_stock
+				, wwrm2.material_cd
+				, wwrm.result_end_dt as out_dt
+				, wwrm2.work_result_work_id as work_order_name
+				, wwrm.work_plan_id as work_order_cd
+				, wwrm2.unit_ea as out_stock
 		    , wwrm2.reg_user_id 
 		    , wwrm2.equipment_cd
 		    , me.equipment_no
@@ -236,6 +236,52 @@
 		    on wwrm2.equipment_cd = me.equipment_cd
 		 where wwrm.work_plan_id = #{workPlanId}
     </select>
+    <select id="getMaterialOutsStatus" resultType="com.psm.boot.sp.model.MaterialOutModel">
+        /* MaterialMapper.getMaterialOutsStatus */
+		select
+		    mmo.plant_cd
+		    , scm.code_name as plant_name
+		    , mmo.material_out_cd
+		    , mmo.material_cd
+		    , mm.material_name
+		    , mmo.out_stock
+		    , mmo.out_dt
+		    , mmo.equipment_cd
+		    , me.equipment_name
+				, fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
+		  from mdm_material_out mmo
+		 inner join mdm_material mm
+		   on mm.material_cd = mmo.material_cd
+		 inner join mdm_equipment me
+		   on me.equipment_cd = mmo.equipment_cd
+		 inner join sys_code_mst scm
+		   on scm.code = mmo.plant_cd and scm.code_grp_cd = 'PLANT_CD'
+		<where>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+					and mmo.plant_cd in
+				 <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+					#{item}
+				 </foreach>
+			</if>
+			<if test='outDts != null and outDts.length > 0'>
+				<foreach collection="outDts" item="outDt" index= "index">
+					<if test='0 eq index'>
+						AND mmo.out_dt <![CDATA[>=]]> #{outDt}
+					</if>
+					<if test='1 eq index'>
+						AND mmo.out_dt <![CDATA[<=]]> #{outDt}
+					</if>
+				</foreach>
+			</if>
+			<if test='materialCd != null and !"".equals(materialCd)'>
+				 and mmo.material_cd = #{materialCd}
+		  </if>
+			<if test='equipmentCd != null and !"".equals(equipmentCd)'>
+				 and mmo.equipment_cd = #{equipmentCd}
+		  </if>
+		</where>
+		 order by mmo.equipment_cd
+	</select>
     <select id="getMaterialOuts" resultType="com.psm.boot.sp.model.MaterialOutModel">
         /* MaterialMapper.getMaterialOuts */
 		select
@@ -246,16 +292,35 @@
 		    , wwrm.work_result_name as work_order_name
 		    , mmo.work_order_cd
 		    , mmo.out_stock
-		    , wwrm.work_plan_id 
-		    , wwrm.work_result_id 
-		    , wwrm.wo_work_plan_step_cd 
-		    , wwrm.wo_request_id 
+		    , mmo.equipment_cd
+		    , me.equipment_name
+		    , wwrm.work_plan_id
+		    , wwrm.work_result_id
+		    , wwrm.wo_work_plan_step_cd
+		    , wwrm.wo_request_id
 		  from mdm_material_out mmo
-		 inner join wod_work_result_mst wwrm 
-		    on mmo.work_order_cd = wwrm.work_plan_id 
+		 inner join wod_work_result_mst wwrm
+		   on mmo.work_order_cd = wwrm.work_plan_id
+		 inner join mdm_equipment me
+		   on me.equipment_cd = mmo.equipment_cd
 		 where mmo.material_cd = #{materialCd}
 		 order by mmo.out_dt desc
-    </select>
+	</select>
+    <select id="getMaterialOutsInput" resultType="com.psm.boot.sp.model.MaterialOutModel">
+        /* MaterialMapper.getMaterialOutsInput */
+		select
+		    mmo.plant_cd
+		    , mmo.material_out_cd
+		    , mmo.material_cd
+		    , mmo.out_dt
+		    , mmo.work_order_cd
+		    , mmo.out_stock
+		    , mmo.equipment_cd
+		  from mdm_material_out mmo
+		 where mmo.material_cd = #{materialCd}
+			   and ifnull(mmo.work_order_cd, '') = ''
+		 order by mmo.out_dt desc
+	</select>
 	<insert id="insertMaterialOut">
 		/* MaterialMapper.insertMaterialOut */
         <selectKey keyProperty="materialOutCd" resultType="String" order="BEFORE">
@@ -270,6 +335,7 @@
 		    , work_order_name
 		    , work_order_cd
 		    , out_stock
+		    , equipment_cd
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -281,6 +347,7 @@
 		    , #{workOrderName}
 		    , #{workOrderCd}
 		    , #{outStock}
+		    , #{equipmentCd}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -310,23 +377,23 @@
            and plant.code_grp_cd = 'PLANT_CD'
           left outer join mdm_dept md
             on mm.dept_cd = md.dept_cd
-        <where>
+			<where>
         <if test='plantCd != null and !"".equals(plantCd)'>
             and mm.plant_cd in 
            <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
 		    #{item}
 		   </foreach>
         </if>
-        <if test='conductDts != null and conductDts.length > 0 and conductDts[0] != null and conductDts[1] != null'>
-          <foreach collection="conductDts" item="conductDt" index= "index">
-            <if test='0 eq index'>
-              AND mm.conduct_end_dt <![CDATA[>=]]> #{conductDt}
-            </if>
-            <if test='1 eq index'>
-              AND mm.conduct_start_dt <![CDATA[<=]]> #{conductDt}
-            </if>
-          </foreach>
-        </if>
+					<if test='conductDts != null and conductDts.length > 0 and conductDts[0] != null and conductDts[1] != null'>
+						<foreach collection="conductDts" item="conductDt" index= "index">
+							<if test='0 eq index'>
+								AND mm.conduct_end_dt <![CDATA[>=]]> #{conductDt}
+							</if>
+							<if test='1 eq index'>
+								AND mm.conduct_start_dt <![CDATA[<=]]> #{conductDt}
+							</if>
+						</foreach>
+					</if>
         </where>
 		 order by mm.conduct_id desc
     </select>

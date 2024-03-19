@@ -53,4 +53,6 @@ public class EquipmentCriteria extends ParamModel {
 
 
 	public String groupId;
+
+	public String materialCd;
 }

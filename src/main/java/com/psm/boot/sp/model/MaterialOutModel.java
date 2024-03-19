@@ -39,4 +39,5 @@ public class MaterialOutModel extends BaseModel {
 	private String workPlanId;
 	private String woWorkPlanStepCd;
 	private String woRequestId;
+	private String materialUnitName;
 }
