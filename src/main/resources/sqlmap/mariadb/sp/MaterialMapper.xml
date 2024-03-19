@@ -520,7 +520,7 @@
 		   set material_cd = #{materialCd}
 		    , conduct_dt = #{conductDt}
 		    , conduct_stock = #{conductStock}
-		    , calc_stock = #{calcStock}
+		    , calc_stock = #{conductStock}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where conduct_item_id = #{conductItemId}
