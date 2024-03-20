@@ -21,6 +21,7 @@
 		    , mm.material_unit_cd
 		    , mm.price
 		    , mm.material_no
+		    , mm.real_stock
 		    , fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
 		  from mdm_equipment_bom meb
 		 inner join mdm_equipment me 
@@ -56,6 +57,7 @@
 		    , meb.unit
 		    , meb.use_flag
 		    , meb.sort_order
+				, mm.real_stock
 		    , mm.material_unit_cd
 		  from mdm_equipment_bom meb
 		 left outer join mdm_material mm 
