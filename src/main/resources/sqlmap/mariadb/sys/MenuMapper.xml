@@ -19,6 +19,8 @@
               ,manual_flag
               ,dashboard_flag
               ,device_type_cd
+		      ,system_flag
+		      ,explan_flag
 		  FROM sys_menu
          WHERE dashboard_flag = 'Y'
            and use_flag = 'Y'
@@ -41,6 +43,8 @@
               ,manual_flag
               ,dashboard_flag
               ,device_type_cd
+		      ,system_flag
+		      ,explan_flag
 		  FROM sys_menu
         <where>
           IFNULL(partner_flag, '') != 'Y'
@@ -72,6 +76,8 @@
               ,manual_flag
               ,dashboard_flag
               ,device_type_cd
+		      ,system_flag
+		      ,explan_flag
 		  FROM sys_menu
          WHERE sys_menu_id = #{sysMenuId}
 	</select>
@@ -99,6 +105,8 @@
             , manual_flag
             , dashboard_flag
             , device_type_cd
+		    , system_flag
+		    , explan_flag
 		)
 		 VALUES (
 		    #{sysMenuId}
@@ -117,6 +125,8 @@
 		    , #{manualFlag}
             , #{dashboardFlag}
             , #{deviceTypeCd}
+		    , #{systemFlag}
+		    , #{explanFlag}
 		)
 	</insert>
   
@@ -138,6 +148,8 @@
     		  ,manual_flag = #{manualFlag}
               ,dashboard_flag = #{dashboardFlag}
               ,device_type_cd = #{deviceTypeCd}
+		      ,system_flag = #{systemFlag}
+		      ,explan_flag = #{explanFlag}
 		 WHERE sys_menu_id = #{sysMenuId}
 	</update>
 	<delete id="deleteMenu">

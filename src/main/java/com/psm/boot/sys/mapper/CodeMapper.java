@@ -23,8 +23,12 @@ public interface CodeMapper {
 	int deleteCodeGrp(CodeGrpModel codedtl) throws Exception;
 
 	List<CodeMstModel> selectCodeMstList(CodeCriteria defaultParam) throws Exception;
+	List<CodeMstModel> selectCodeMstLangList(CodeCriteria defaultParam) throws Exception;
 	CodeMstModel selectCodeMst(CodeCriteria defaultParam) throws Exception;
+	int validCodeMst(CodeCriteria defaultParam) throws Exception;
 	int insertCodeMst(CodeMstModel codedtl) throws Exception;
 	int updateCodeMst(CodeMstModel codedtl) throws Exception;
+	int updateCodeMstByKr(CodeMstModel codedtl) throws Exception;
+	int updateCodeMstLanguage(CodeMstModel codedtl) throws Exception;
 	int deleteCodeMst(CodeMstModel codedtl) throws Exception;
 }
