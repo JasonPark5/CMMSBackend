@@ -90,6 +90,10 @@ public class JasperSettings {
 	private String workInstruct;
 	// 작업지시서 폴더위치
 	private String workInstructSub;
+	// 테이블정의서
+	private String erd;
+	private String erdSub;
+	private String erdIndex;
 
 
 	public String getSheetNameExp() {
@@ -426,5 +430,29 @@ public class JasperSettings {
 
 	public void setWorkInstructSub(String workInstructSub) {
 		this.workInstructSub = workInstructSub;
+	}
+
+	public String getErd() {
+		return erd;
+	}
+
+	public void setErd(String erd) {
+		this.erd = erd;
+	}
+
+	public String getErdSub() {
+		return erdSub;
+	}
+
+	public void setErdSub(String erdSub) {
+		this.erdSub = erdSub;
+	}
+
+	public String getErdIndex() {
+		return erdIndex;
+	}
+
+	public void setErdIndex(String erdIndex) {
+		this.erdIndex = erdIndex;
 	}
 }

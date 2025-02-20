@@ -1,14 +1,15 @@
 package com.psm.boot.base.devtool.model;
 
-import org.apache.commons.lang3.builder.ToStringBuilder;
-
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 
 @Data
 @EqualsAndHashCode(callSuper=false)
 public class GeneratorTableListModel {
+	private String num;
 	private String tableName;
+	private String tableNameOri;
 
 	private String tableId;
 
