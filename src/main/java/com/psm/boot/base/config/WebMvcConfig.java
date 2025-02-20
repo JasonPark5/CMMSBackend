@@ -82,13 +82,14 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/resources/**").addResourceLocations("/resources/");
-        
+        registry.addResourceHandler("/image/**").addResourceLocations("classpath:/static/image/");
+
         if (!"local".equals(active)) {
-        	File dir = new File(jsonPath);
-        	registry.addResourceHandler("/json/lang/**").addResourceLocations(jsonUrl + dir.getAbsolutePath() + "/");
+            File dir = new File(jsonPath);
+            registry.addResourceHandler("/json/lang/**").addResourceLocations(jsonUrl + dir.getAbsolutePath() + "/");
 //        	logger.debug("## local x" + jsonUrl + dir.getAbsolutePath() + "/");
         } else {
-        	registry.addResourceHandler("/json/lang/**").addResourceLocations(jsonUrl);
+            registry.addResourceHandler("/json/lang/**").addResourceLocations(jsonUrl);
 //        	logger.debug("## local" + jsonUrl);
         }
 //        registry.addResourceHandler("/json/lang/**").addResourceLocations(new String[] {"classpath:/static/lang/", "file:///"});

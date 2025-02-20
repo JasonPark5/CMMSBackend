@@ -42,3 +42,17 @@ frontendmobile:
 lang:
   jsonFilePath: lang/
   jsonUrl: file://
+
+excel:
+  orifilepath: /data/cmms/excel   #엑셀템플릿 파일경로
+  filepath: /data/cmms/exceltemp #엑셀다운로드 Temp폴더
+
+
+## Globals
+globals:
+  noImageFilePath: static/image/noimg.gif
+  logoImageFilePath: static/image/psm_logo.png
+  andamiLogoFilePath: static/image/andami_logo.ico
+  fileStorePath: psm-file-folder
+  fileTempPath: psm-file-folder
+  fileIllegalExp: "[:\\\\/*?:|\"<>]"

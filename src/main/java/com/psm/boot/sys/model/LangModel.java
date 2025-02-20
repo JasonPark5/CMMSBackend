@@ -14,4 +14,6 @@ public class LangModel {
 //    private List<MsgDtlModel> message;
     private List<HashMap<String, Object>> message;
 
+    private List<HashMap<String, Object>> lang;
+
 }

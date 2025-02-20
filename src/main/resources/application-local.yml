@@ -35,10 +35,22 @@ cloud:
       secretKey: DcMZMkR0MNkH5KzD1Muo7e2efJb73tIW6pUyeJfw #IAM 사용자 비밀 엑세스 키
       #instanceProfile: true #AWS CLI에서 aws configure list 정보를 반영할건지 여부
 
-
 frontendmobile:
-  url: http://localhost:20013
+  url: http://localhost:60013
   
 lang:
   jsonFilePath: src/main/resources/static/lang/
   jsonUrl: classpath:/static/lang/
+
+excel:
+  orifilepath: excel   #엑셀템플릿 파일경로
+  filepath: ./exceltemp #엑셀다운로드 Temp폴더
+
+## Globals
+globals:
+  noImageFilePath: static/image/noimg.gif
+  logoImageFilePath: static/image/psm_logo.png
+  andamiLogoFilePath: static/image/andami_logo.ico
+  fileStorePath: psm-file-folder
+  fileTempPath: psm-file-folder
+  fileIllegalExp: "[:\\\\/*?:|\"<>]"

@@ -9,7 +9,9 @@ public class CodeMstModel extends BaseModel {
 
 	// 코드그룹
 	private String codeGrpCd;
+	private String codeGrpNm;
 
+	private String langs;
 	// 코드
 	private String code;
 
