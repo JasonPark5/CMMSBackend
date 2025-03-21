@@ -106,9 +106,9 @@
         <if test='workResultWorkId != null and !"".equals(workResultWorkId)'>
         	and wwpw.work_result_work_id = #{workResultWorkId}
         </if>
-        <if test='mainFlag != null and "Y".equals(mainFlag)'>
-        	and tt.work_dt = DATE_FORMAT(NOW(), '%Y-%m-%d')
-        </if>
+<!--        <if test='mainFlag != null and "Y".equals(mainFlag)'>-->
+<!--        	and tt.work_dt = DATE_FORMAT(NOW(), '%Y-%m-%d')-->
+<!--        </if>-->
 		 order by tt.work_dt desc, wwpm.plant_cd, wwpm.work_plan_id desc, wwpw.work_result_work_id
     </select>
     
@@ -247,9 +247,9 @@
 				</if>
 			  </foreach> or wwpm.plan_start_dt is null)
 			</if>
-			<if test='mainFlag != null and "Y".equals(mainFlag)'>
-			   and wwpm.plan_start_dt between date_format(now(), '%Y-%m-%d') AND DATE_ADD(date_format(now(), '%Y-%m-%d'), INTERVAL 6 DAY)
-		   </if>
+<!--			<if test='mainFlag != null and "Y".equals(mainFlag)'>-->
+<!--			   and wwpm.plan_start_dt between date_format(now(), '%Y-%m-%d') AND DATE_ADD(date_format(now(), '%Y-%m-%d'), INTERVAL 6 DAY)-->
+<!--		   </if>-->
 			<if test='pmFlag != null and "Y".equals(pmFlag)'>
 			   and exists (
 							select 1 from

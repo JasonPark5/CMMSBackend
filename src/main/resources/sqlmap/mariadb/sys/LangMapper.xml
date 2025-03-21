@@ -1,46 +1,155 @@
 <?xml version= "1.0" encoding= "UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-
 <mapper namespace= "com.psm.boot.sys.mapper.LangMapper">
-    
-<!--     <select id="getLangInfoLabel" resultType="com.psm.boot.sys.model.LblDtlModel"> -->
-    <select id="getLangInfoLabel" resultType="HashMap">
-        /* UserLangMapper.getLangInfoLabel [UserLang.xml] */
-        SELECT mst_cd as mstCd
-              ,lbl_cd as lblCd
-              ,case when 'kr' = #{lang} then lbl_val
-                    when 'en' = #{lang} then lbl_val_en
-                    when 'ja' = #{lang} then lbl_val_ja
-                    when 'zh_cn' = #{lang} then lbl_val_zh_cn
-                    when 'zh_tw' = #{lang} then lbl_val_zh_tw
-                    else ''
-               end as lblConversionVal
-          FROM sys_lbl_dtl
-        <where>
-        <if test= 'divide != null and !"".equals(divide)'>
-           AND mst_cd = #{divide}
-        </if>
-        </where>
-    </select>
-    
-<!--     <select id="getLangInfoMessage" resultType="com.psm.boot.sys.model.MsgDtlModel"> -->
-    <select id="getLangInfoMessage" resultType="HashMap">
-        /* UserLangMapper.getLangInfoMessage [UserLang.xml] */
-        SELECT mst_cd as mstCd
-              ,msg_cd as msgCd
-              ,case when 'kr' = #{lang} then msg_val
-                    when 'en' = #{lang} then msg_val_en
-                    when 'ja' = #{lang} then msg_val_ja
-                    when 'zh_cn' = #{lang} then msg_val_zh_cn
-                    when 'zh_tw' = #{lang} then msg_val_zh_tw
-                    else ''
-               end as msgConversionVal
-          FROM sys_msg_dtl cmd
-        <where>
-        <if test= 'divide != null and !"".equals(divide)'>
-           AND mst_cd = #{divide}
-        </if>
-        </where>
-    </select>
+  <!--     <select id="getLangInfoLabel" resultType="com.psm.boot.sys.model.LblDtlModel"> -->
+  <select id="getLangInfoLabel" resultType="HashMap">
+    /* LangMapper.getLangInfoLabel */
+    SELECT mst_cd as mstCd
+    ,lbl_cd as lblCd
+    ,case when 'kr' = #{lang} then lbl_val
+    when 'en' = #{lang} then lbl_val_en
+    when 'ja' = #{lang} then lbl_val_ja
+    when 'zh_cn' = #{lang} then lbl_val_zh_cn
+    when 'zh_tw' = #{lang} then lbl_val_zh_tw
+    else ''
+    end as lblConversionVal
+    FROM sys_lbl_dtl
+    <where>
+      <if test= 'divide != null and !"".equals(divide)'>
+        AND mst_cd = #{divide}
+      </if>
+    </where>
+  </select>
 
+  <!--     <select id="getLangInfoMessage" resultType="com.psm.boot.sys.model.MsgDtlModel"> -->
+  <select id="getLangInfoMessage" resultType="HashMap">
+    /* LangMapper.getLangInfoMessage */
+    SELECT mst_cd as mstCd
+    ,msg_cd as msgCd
+    ,case when 'kr' = #{lang} then msg_val
+    when 'en' = #{lang} then msg_val_en
+    when 'ja' = #{lang} then msg_val_ja
+    when 'zh_cn' = #{lang} then msg_val_zh_cn
+    when 'zh_tw' = #{lang} then msg_val_zh_tw
+    else ''
+    end as msgConversionVal
+    FROM sys_msg_dtl cmd
+    <where>
+      <if test= 'divide != null and !"".equals(divide)'>
+        AND mst_cd = #{divide}
+      </if>
+    </where>
+  </select>
+  <select id="getLanguage" resultType="HashMap">
+    /* LangMapper.getLanguage */
+    SELECT language_key as languageKey
+         ,CASE
+            WHEN 'kr' = #{lang} THEN language_kr
+            WHEN 'en' = #{lang} THEN language_en
+            WHEN 'ja' = #{lang} THEN language_ja
+            WHEN 'zh_cn' = #{lang} THEN language_zh_cn
+            WHEN 'zh_tw' = #{lang} THEN language_zh_tw
+            ELSE ''
+      END as conversionLanguage
+    FROM sys_language
+    WHERE use_flag='Y'
+  </select>
+
+  <select id="getLanguages" resultType="com.psm.boot.sys.model.LanguageModel">
+    /* LangMapper.getLanguages */
+    select
+      sys_language_id
+         , language_key
+         , language_kr
+         , language_en
+         , language_ja
+         , language_zh_cn
+         , language_zh_tw
+    from sys_language
+    order by language_key
+  </select>
+  <select id="getLanguageExist" resultType="int">
+    /* LangMapper.getLanguageExist */
+    select
+      COUNT(*)
+    from sys_language
+    where language_key = #{languageKey}
+  </select>
+  <insert id="insertLanguage">
+    /* LangMapper.insertLanguage */
+    <selectKey keyProperty="sysLanguageId" resultType="String" order="BEFORE">
+      select seq_nextval('SYS_LANGUAGE_ID')
+    </selectKey>
+    insert into sys_language
+    (
+    sys_language_id
+    , language_key
+    , language_kr
+    , language_en
+    , language_ja
+    , language_zh_cn
+    , language_zh_tw
+    , use_flag
+    , reg_user_id
+    , reg_dt
+    )
+    values (
+    #{sysLanguageId}
+    , #{languageKey}
+    , #{languageKr}
+    , #{languageEn}
+    , #{languageJa}
+    , #{languageZhCn}
+    , #{languageZhTw}
+    , 'Y'
+    , #{regUserId}
+    , #{regDt}
+    )
+  </insert>
+  <update id="updateLanguage">
+    /* LangMapper.updateLanguage */
+    update sys_language
+    set language_kr = #{languageKr}
+      , language_en = #{languageEn}
+      , language_ja = #{languageJa}
+      , language_zh_cn = #{languageZhCn}
+      , language_zh_tw = #{languageZhTw}
+      , chg_user_id = #{chgUserId}
+      , chg_dt = #{chgDt}
+    where sys_language_id = #{sysLanguageId}
+  </update>
+  <delete id="deleteLanguage">
+    /* LangMapper.deleteLanguage */
+    delete from sys_language
+    where sys_language_id = #{sysLanguageId}
+  </delete>
+  <select id="getDownLanguage" resultType="java.util.LinkedHashMap">
+    /* LangMapper.getDownLanguage */
+    select
+      sys_language_id
+         , language_key
+         , language_kr
+         , language_en
+         , language_ja
+         , language_zh_cn
+         , language_zh_tw
+    from sys_language
+    order by language_key
+  </select>
+  <select id="getDownLanguageCommCd" resultType="java.util.LinkedHashMap">
+    /* LangMapper.getDownLanguageCommCd */
+    select
+      scm.code_grp_cd
+         , scg.code_grp_nm
+         , scm.code
+         , MAX(CASE WHEN scm.langs = 'kr' then scm.code_name else '' end) as code_name_kr
+         , MAX(CASE WHEN scm.langs = 'en' then scm.code_name else '' end) as code_name_en
+         , MAX(CASE WHEN scm.langs = 'ja' then scm.code_name else '' end) as code_name_ja
+         , MAX(CASE WHEN scm.langs = 'zh_cn' then scm.code_name else '' end) as code_name_zh_cn
+         , MAX(CASE WHEN scm.langs = 'zh_tw' then scm.code_name else '' end) as code_name_zh_tw
+    from sys_code_mst scm inner join sys_code_grp scg
+                                     on scm.code_grp_cd = scg.code_grp_cd
+    group by scm.code_grp_cd, scg.code_grp_nm, scm.code
+    order by scm.code_grp_cd, MAX(scm.sort_order)
+  </select>
 </mapper>

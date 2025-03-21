@@ -9,6 +9,8 @@ public class LangCriteria {
 
     private String divide;
 
+    private String languageKey;
+
     public LangCriteria() {
         super();
     }
