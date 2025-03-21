@@ -48,4 +48,5 @@ public class WorkOrderCriteria extends ParamModel {
 	public String workPlanWorkerId;
 	public String workResultWorkerId;
 	public String[] workList;
+	public String woWorkTypeCd;
 }

@@ -48,6 +48,7 @@
 		    , maintenance_flag
 		    , purchase_flag
 		    , use_flag
+		    , CONCAT(cost_center_no, ' / ', cost_center_name) as cost_total
 		  from mdm_cost_center
 		where cost_center_cd = #{costCenterCd}
     </select>

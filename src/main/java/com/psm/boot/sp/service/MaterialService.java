@@ -16,6 +16,7 @@ import com.psm.boot.sp.model.MaterialInModel;
 import com.psm.boot.sp.model.MaterialInOutMode;
 import com.psm.boot.sp.model.MaterialModel;
 import com.psm.boot.sp.model.MaterialOutModel;
+import com.psm.boot.mdm.model.EquipmentModel;
 
 @Service
 public class MaterialService {
@@ -31,6 +32,7 @@ public class MaterialService {
     	model.setMaterialInData(materialMapper.getMaterialIns(defaultParam));
     	model.setMaterialOutData(materialMapper.getMaterialOuts(defaultParam));
     	model.setMaterialOutInputData(materialMapper.getMaterialOutsInput(defaultParam));
+    	model.setMaterialEquipments(materialMapper.getMaterialEquipments(defaultParam));
 		return model;
     }
 	@Transactional
@@ -261,4 +263,21 @@ public class MaterialService {
 		return materialMapper.getMaterialInOuts(defaultParam);
     }
 
+    @Transactional
+	public int insertMaterialEquipment(List<EquipmentModel> models) throws Exception {
+		int result = 0;
+		for (EquipmentModel model : models) {
+			result += materialMapper.insertMaterialEquipment(model);
+		}
+		return result;
+	}
+    
+    @Transactional
+	public int deleteMaterialEquipment(List<EquipmentModel> models) throws Exception {
+		int result = 0;
+		for (EquipmentModel model : models) {
+			result += materialMapper.deleteMaterialEquipment(model);
+		}
+		return result;
+	}
 }

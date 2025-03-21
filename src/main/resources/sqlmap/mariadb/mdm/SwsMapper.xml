@@ -26,28 +26,23 @@
 		    , ms.revision_num
 		    , ms.revision_content
 		  from mdm_sws ms
-		  inner join sys_code_mst scm 
-		    on scm.code_grp_cd = 'PLANT_CD'
-		   and ms.plant_cd = scm.code
-		  left outer join sys_code_mst scm2 
-		    on scm2.code_grp_cd = 'WORK_IMPORTANT_CD'
-		   and ms.work_important_cd = scm2.code
-		  inner join (select group_id, max(sys_revision) as sys_revision
-					  from mdm_sws
-					<where>
-						<if test='plantCd != null and !"".equals(plantCd)'>
-							and plant_cd in
-						   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-							#{item}
-						   </foreach>
-						</if>
-						<if test='useFlag != null and !"".equals(useFlag)'>
-							and use_flag = #{useFlag}
-						</if>
-					</where>
-		  			group by group_id) rev
-		    on ms.group_id = rev.group_id
-		   and ms.sys_revision = rev.sys_revision
+		  inner join sys_code_mst scm on scm.code_grp_cd = 'PLANT_CD' and ms.plant_cd = scm.code and scm.langs = #{lang}
+		  left outer join sys_code_mst scm2 on scm2.code_grp_cd = 'WORK_IMPORTANT_CD'
+		   		and ms.work_important_cd = scm2.code and scm2.langs = #{lang}
+		  inner join (select group_id, max(sys_revision) as sys_revision from mdm_sws
+				<where>
+					<if test='plantCd != null and !"".equals(plantCd)'>
+						and plant_cd in
+					   <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+						#{item}
+					   </foreach>
+					</if>
+					<if test='useFlag != null and !"".equals(useFlag)'>
+						and use_flag = #{useFlag}
+					</if>
+				</where>
+ 				group by group_id) rev
+		    on ms.group_id = rev.group_id and ms.sys_revision = rev.sys_revision
 		<where>
         <if test='plantCd != null and !"".equals(plantCd)'>
             and ms.plant_cd in 

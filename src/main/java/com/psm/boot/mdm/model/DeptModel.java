@@ -20,6 +20,7 @@ public class DeptModel extends BaseModel {
 
 	// 상위부서 코드
 	private String upDeptCd;
+	private String upDeptName;
 
 	// 부서레벨
 	private int deptLvl;

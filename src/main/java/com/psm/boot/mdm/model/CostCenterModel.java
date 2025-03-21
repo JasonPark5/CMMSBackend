@@ -25,4 +25,6 @@ public class CostCenterModel extends BaseModel {
 
 	// 사용여부
 	private String useFlag;
+	
+	private String costTotal;
 }

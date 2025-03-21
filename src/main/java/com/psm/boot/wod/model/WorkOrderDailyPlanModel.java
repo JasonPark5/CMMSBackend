@@ -41,5 +41,7 @@ public class WorkOrderDailyPlanModel extends BaseModel {
 	private String vendorWorkerCnt;
 	private String workEndFlag;
 	private String workEndFlagName;
+	private String woWorkPlanStepCd;
+	private String woRequestId;
 	private List<WorkOrderResultInnerWorkerDailyModel> userLists;
 }

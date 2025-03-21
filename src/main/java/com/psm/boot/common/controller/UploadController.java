@@ -59,6 +59,16 @@ public class UploadController {
     }
     
     /**
+     * task key 변환 OR 첨부 설명 업데이트
+     * @param 
+     * @return
+     */
+    @PutMapping(value = "/upload")
+    public ResponseEntity<Integer> updateUploadFile(@RequestBody UploadModel upload) throws Exception {
+    	return ResponseEntity.ok().body(uploadService.updateUploadFile(upload));
+    }
+    
+    /**
      * 첨부파일 복사
      * @param 
      * @return

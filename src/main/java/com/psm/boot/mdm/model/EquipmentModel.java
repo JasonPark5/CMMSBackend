@@ -159,4 +159,8 @@ public class EquipmentModel extends BaseModel {
 
 	private List<EquipmentBreakdownModel> breakList;
 	private List<EquipmentBreakdownModel> deleteBreakList;
+	
+	private String equipTotal;
+	
+	private String materialCd;
 }

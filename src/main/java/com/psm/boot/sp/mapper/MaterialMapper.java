@@ -12,6 +12,7 @@ import com.psm.boot.sp.model.MaterialInModel;
 import com.psm.boot.sp.model.MaterialInOutMode;
 import com.psm.boot.sp.model.MaterialModel;
 import com.psm.boot.sp.model.MaterialOutModel;
+import com.psm.boot.mdm.model.EquipmentModel;
 
 @DefaultConnMapper
 public interface MaterialMapper {
@@ -49,4 +50,8 @@ public interface MaterialMapper {
 	List<MaterialConductItemModel> getMaterialConductItemsHis(MaterialCriteria defaultParam) throws Exception;
 
 	List<MaterialInOutMode> getMaterialInOuts(MaterialCriteria defaultParam) throws Exception;
+	// 자재 관련설비
+	int insertMaterialEquipment(EquipmentModel model) throws Exception;
+	int deleteMaterialEquipment(EquipmentModel model) throws Exception;
+	List<EquipmentModel> getMaterialEquipments(MaterialCriteria defaultParam) throws Exception;
 }

@@ -604,4 +604,36 @@
         </where>
 		order by mm.plant_cd, mm.material_cd, ios.inout_dt, ios.inout_type
     </select>
+    
+    <insert id="insertMaterialEquipment">
+        /* MaterialMapper.insertMaterialEquipment */
+        INSERT INTO mdm_material_equipment
+        (
+            material_cd
+            , equipment_cd
+        )
+         VALUES (
+            #{materialCd}
+            , #{equipmentCd}
+        )
+    </insert>
+    <delete id="deleteMaterialEquipment">
+        /* MaterialMapper.deleteMaterialEquipment */
+        DELETE FROM mdm_material_equipment
+         WHERE material_cd = #{materialCd}
+           AND equipment_cd = #{equipmentCd}
+    </delete>
+    <select id="getMaterialEquipments" resultType="com.psm.boot.mdm.model.EquipmentModel">
+        /* MaterialMapper.getMaterialEquipments */
+        SELECT mme.material_cd
+              ,mme.equipment_cd
+              ,me.equipment_no
+              ,me.equipment_name 
+              , me.revision_num
+              , me.management_depts
+		      , fn_GetSplitName('RELATED_DEPT',me.management_depts) as management_dept_name
+          FROM mdm_material_equipment mme 
+         INNER JOIN mdm_equipment me ON mme.equipment_cd = me.equipment_cd 
+         WHERE mme.material_cd = #{materialCd}
+    </select>
 </mapper>

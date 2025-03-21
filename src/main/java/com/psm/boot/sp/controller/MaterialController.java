@@ -20,6 +20,7 @@ import com.psm.boot.sp.model.MaterialInModel;
 import com.psm.boot.sp.model.MaterialInOutMode;
 import com.psm.boot.sp.model.MaterialModel;
 import com.psm.boot.sp.model.MaterialOutModel;
+import com.psm.boot.mdm.model.EquipmentModel;
 import com.psm.boot.sp.service.MaterialService;
 
 @RestController
@@ -237,5 +238,23 @@ public class MaterialController {
 	@DeleteMapping(value="/material/conduct/item/del")
 	public ResponseEntity<Integer> deleteMaterialConductItem(@RequestBody List<MaterialConductItemModel> model) throws Exception {
 		return ResponseEntity.ok(materialService.deleteMaterialConductItem(model));
+	}
+	/**
+	 * 자재마스터 관련설비 저장
+	 * @param 
+	 * @return
+	 */
+	@PostMapping(value="/material/equipment")
+	public ResponseEntity<Integer> insertMaterialEquipment(@RequestBody List<EquipmentModel> models) throws Exception {
+		return ResponseEntity.ok(materialService.insertMaterialEquipment(models));
+	}
+	/**
+	 * 자재마스터 관련설비 삭제
+	 * @param 
+	 * @return
+	 */
+	@DeleteMapping(value="/material/equipment")
+	public ResponseEntity<Integer> deleteMaterialEquipment(@RequestBody List<EquipmentModel> models) throws Exception {
+		return ResponseEntity.ok(materialService.deleteMaterialEquipment(models));
 	}
 }

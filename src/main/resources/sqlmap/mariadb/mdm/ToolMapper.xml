@@ -5,6 +5,7 @@
         /* ToolMapper.getTools */
 		select
 			mt.plant_cd
+			, scm.code_name as plant_name
 		    , mt.tool_id
 		    , mt.tool_no
 		    , mt.tool_name
@@ -15,9 +16,7 @@
 		    , mt.remark
 		    , mt.use_flag
 		  from mdm_tool mt
-		 inner join sys_code_mst scm
-		    on mt.plant_cd = scm.code
-		   and scm.code_grp_cd = 'PLANT_CD'
+		 inner join sys_code_mst scm on mt.plant_cd = scm.code and scm.code_grp_cd = 'PLANT_CD'
 		<where>
 			<if test='plantCd != null and !"".equals(plantCd)'>
 				and mt.plant_cd in
