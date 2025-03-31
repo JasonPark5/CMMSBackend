@@ -3,6 +3,7 @@ package com.psm.boot.sp.model;
 import java.util.List;
 
 import com.psm.boot.base.model.BaseModel;
+import com.psm.boot.mdm.model.EquipmentModel;
 
 import lombok.Data;
 
@@ -53,4 +54,5 @@ public class MaterialModel extends BaseModel {
 	private List<MaterialInModel> materialInData;
 	private List<MaterialOutModel> materialOutData;
 	private List<MaterialOutModel> materialOutInputData;
+	private List<EquipmentModel> materialEquipments;
 }

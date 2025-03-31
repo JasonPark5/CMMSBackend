@@ -467,8 +467,14 @@
                 AND (DATE_FORMAT(mec.check_date, '%Y-%m') = #{month} or
                DATE_FORMAT(mec.check_schedule_date, '%Y-%m') = #{month})
             </if>
+            <if test='noPlanResultEnrollFlag != null and !"".equals(noPlanResultEnrollFlag)'>
+                AND mec.no_plan_result_enroll_flag = #{noPlanResultEnrollFlag}
+            </if>
         </where>
-        ORDER BY plant_cd, mec.check_schedule_date desc
+        ORDER BY mec.plant_cd
+        	, mec.check_date DESC
+  		    , CASE WHEN mec.no_plan_result_enroll_flag = 'N' THEN mec.check_schedule_date END DESC
+    	/* mec.check_schedule_date desc, mec.check_date desc */
     </select>
 
     <select id="getPlan" resultType="com.psm.boot.min.model.EquipmentPlanModel">
@@ -2207,6 +2213,7 @@
               concat(me.equipment_name, '\n(', me.equipment_no, ')') as equipment_name
         	  ,medcr.check_item_part_name
         	  ,concat(substring(substring_index(si.relation_table_key, '/', -1), -1, 2), '일') as checkDate
+        	  ,si.sop_improvement_id
         	  ,si.improve_request_contents
         	  ,si.action_complete_date
         	  ,si.action_complete_request_date
@@ -2273,9 +2280,6 @@
             </if>
             <if test='dailyCheckResultId != null and !"".equals(dailyCheckResultId)'>
                 AND medcr.daily_check_result_id = #{dailyCheckResultId}
-            </if>
-            <if test='dailyCheckId != null and !"".equals(dailyCheckId)'>
-                AND medcr.daily_check_id = #{dailyCheckId}
             </if>
         </where>
         order by me.equipment_cd, medcr.sort_order, medcr.check_item_part_name

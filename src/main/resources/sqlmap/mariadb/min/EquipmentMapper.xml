@@ -13,6 +13,7 @@
 		    , me.equipment_no
 		    , me.equipment_num
 		    , me.equipment_name
+		    , CONCAT(me.equipment_no, ' / ', me.equipment_name) as equip_total
 		    , me.management_depts
 		    , fn_GetSplitName('RELATED_DEPT',me.management_depts) as management_dept_name
 		    , me.equipment_location

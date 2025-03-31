@@ -5,6 +5,7 @@
         /* EquipmentBomMapper.getEquipmentBoms */
 		select
 		    meb.plant_cd
+		    , scm.code_name as plant_name
 		    , me.equipment_no 
 		    , me.equipment_name 
 		    , meb.equipment_bom_cd
@@ -24,10 +25,9 @@
 		    , mm.real_stock
 		    , fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
 		  from mdm_equipment_bom meb
-		 inner join mdm_equipment me 
-		    on meb.equipment_cd = me.equipment_cd 
-		 left outer join mdm_material mm 
-		    on meb.equipment_bom_conn_cd = mm.material_cd 
+		 inner join mdm_equipment me on meb.equipment_cd = me.equipment_cd 
+		 left outer join mdm_material mm on meb.equipment_bom_conn_cd = mm.material_cd 
+		 LEFT JOIN sys_code_mst scm ON meb.plant_cd = scm.code AND scm.code_grp_cd = 'PLANT_CD' AND scm.langs = #{lang}
         where meb.use_flag = 'Y'
         <if test='equipmentCd != null and !"".equals(equipmentCd)'>
           and meb.equipment_cd = #{equipmentCd}
@@ -40,6 +40,9 @@
 				#{item}
 			   </foreach>
 			</if>
+        </if>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+          and meb.plant_cd = #{plantCd}
         </if>
          order by meb.sort_order
     </select>

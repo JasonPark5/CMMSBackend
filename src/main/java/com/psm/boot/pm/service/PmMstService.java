@@ -29,6 +29,7 @@ public class PmMstService {
 		PmMstModel model = pmMstMapper.getPmMst(defaultParam);
 		model.setCostList(pmMstMapper.getPmMstCosts(defaultParam));
 		model.setWorkList(pmMstMapper.getPmMstWorks(defaultParam));
+		model.setEquipList(pmMstMapper.getPmMstEquipments(defaultParam));
 		return model;
 	}
 	@Transactional
@@ -53,24 +54,17 @@ public class PmMstService {
 	@Transactional
 	public String updatePmMst(PmMstModel model) throws Exception {
 		pmMstMapper.updatePmMst(model);
-		saveCost(model.getPmMstId(),model.getCostList());
+		for (PmMstCostModel dom : model.getCostList()) {
+			dom.setPmMstId(model.getPmMstId());
+			if ("C".equals(dom.getEditFlag())) {
+				pmMstMapper.insertPmMstCost(dom);
+			} else if ("U".equals(dom.getEditFlag())) {
+				pmMstMapper.updatePmMstCost(dom);
+			}
+		}
 		return model.getPmMstId();
 	}
 
-	public int saveCost(String PmMstId, List<PmMstCostModel> model) throws Exception {
-		int result = 0;
-		if (model.size() > 0) {
-			for (PmMstCostModel dom : model) {
-				dom.setPmMstId(PmMstId);
-				if ("C".equals(dom.getEditFlag())) {
-					result += pmMstMapper.insertPmMstCost(dom);
-				} else if ("U".equals(dom.getEditFlag())) {
-					result += pmMstMapper.updatePmMstCost(dom);
-				}
-			}
-		}
-		return result;
-	}
 	@Transactional
 	public int deletePmMst(String PmMstId) throws Exception {
 		return pmMstMapper.deletePmMst(PmMstId);

@@ -7,6 +7,7 @@ import lombok.Data;
 public class ToolModel extends BaseModel {
 	// 사업장코드
 	private String plantCd;
+	private String plantName;
 
 	// 공기구 일련번호
 	private String toolId;

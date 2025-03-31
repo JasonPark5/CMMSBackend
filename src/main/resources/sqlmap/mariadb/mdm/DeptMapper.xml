@@ -8,6 +8,7 @@
               ,md.dept_cd
               ,md.dept_name
               ,md.up_dept_cd
+              ,upMd.dept_name as up_dept_name
               ,md.dept_lvl
               ,md.use_flag
               ,md.reg_user_id
@@ -16,9 +17,8 @@
               ,md.chg_user_id
               ,md.chg_dt
           FROM mdm_dept md
-         INNER JOIN sys_code_mst plant 
-            ON md.plant_cd = plant.code 
-           AND plant.code_grp_cd = 'PLANT_CD'
+         LEFT OUTER JOIN mdm_dept upMd on upMd.dept_cd = md.up_dept_cd
+         INNER JOIN sys_code_mst plant ON md.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
         <where>
         <if test='deptCd != null and !"".equals(deptCd)'>
             and md.dept_cd = #{deptCd}

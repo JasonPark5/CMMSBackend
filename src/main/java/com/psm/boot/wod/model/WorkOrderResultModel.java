@@ -105,4 +105,5 @@ public class WorkOrderResultModel extends BaseModel {
 	private String workDepts;
 
 	private List<WorkOrderResultCostModel> costList;
+	private List<WorkOrderResultEquipModel> equipList;
 }

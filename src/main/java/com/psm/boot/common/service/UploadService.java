@@ -122,6 +122,11 @@ public class UploadService {
     	}
     }
     
+    public int updateUploadFile(UploadModel upload) throws Exception {
+    	uploadMapper.updateUploadFile(upload);
+    	return 1;
+    }
+    
     public String uploadFileCopy(UploadModel upload) throws Exception {
     	UploadCriteria defaultParam = new UploadCriteria();
     	defaultParam.setSysAttachFileId(upload.getSysAttachFileId());

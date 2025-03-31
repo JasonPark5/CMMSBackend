@@ -17,6 +17,7 @@
 		    , wwpm.work_order_no
 		    , wwpm.work_result_name
 		    , wwpm.equipment_cd
+		    , wwpm.wo_request_id 
 		    , wwpw.work_result_work_id
 		    , wwpw.work_result_work_name
 		    , tt.work_dt
@@ -42,11 +43,8 @@
 		    , scm2.code_name as work_end_flag_name
 		    , wpm.wo_work_plan_step_cd
 		  from wod_work_result_mst wwpm 
-		 inner join wod_work_result_work wwpw
-		    on wwpm.work_result_id = wwpw.work_result_id 
-		 inner join sys_code_mst plant 
-		    on wwpm.plant_cd = plant.code 
-		   and plant.code_grp_cd = 'PLANT_CD'
+		 inner join wod_work_result_work wwpw on wwpm.work_result_id = wwpw.work_result_id 
+		 inner join sys_code_mst plant on wwpm.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
 		 inner join (
 			select 
 				work_result_id
@@ -175,43 +173,30 @@
 			, wwpm.work_depts
 			, wwr.wo_request_dt
 			, DATE_FORMAT(appr.approval_dt, '%Y-%m-%d') as approval_dt
+			, wwpw.work_opr_type_cd 
+			, scm.code_name as work_opr_type_name
 		  from wod_work_plan_mst wwpm
+		 INNER JOIN wod_work_plan_work wwpw ON wwpm.work_plan_id = wwpw.work_plan_id
 		-- [S]결재현황확인용 join
 		left outer join (
-			select
-				max(sal.approval_dt) as approval_dt
+			select max(sal.approval_dt) as approval_dt
 				,sac.approval_conn_id
 			from sys_approval_line sal inner join sys_approval_connect sac
-			on sac.sys_approval_request_id = sal.sys_approval_request_id
-			and sac.approval_type_cd = 'APTC000005'
+			on sac.sys_approval_request_id = sal.sys_approval_request_id and sac.approval_type_cd = 'APTC000005'
 			group by sac.approval_conn_id
-		 ) appr
-		on wwpm.work_plan_id = appr.approval_conn_id
-		 inner join sys_code_mst plant
-		    on wwpm.plant_cd = plant.code
-		   and plant.code_grp_cd = 'PLANT_CD'
-		 left outer join wod_work_result_mst wwrm
-		 	on wwpm.work_plan_id  = wwrm.work_plan_id
-		 left outer join wod_work_request wwr
-	 		on wwr.wo_request_id  = wwpm.wo_request_id
-		 left outer join mdm_func_location mfl
-		    on wwpm.func_location_cd = mfl.func_location_cd
-		 left outer join mdm_equipment me
-		    on wwpm.equipment_cd = me.equipment_cd
-		 left outer join mdm_user mu1
-		    on wwpm.req_user_id = mu1.user_id
-		 left outer join mdm_user mu2
-		    on wwpm.plan_user_id = mu2.user_id
-		 left outer join mdm_dept md1
-		    on wwpm.req_dept_cd = md1.dept_cd
-		 left outer join mdm_dept md2
-		    on wwpm.work_dept_cd = md2.dept_cd
-		 inner join sys_code_mst code1
-		    on wwpm.wo_work_type_cd = code1.code
-		   and code1.code_grp_cd = 'WO_WORK_TYPE_CD'
-		 inner join sys_code_mst code2
-		    on wwpm.wo_work_plan_step_cd = code2.code
-		   and code2.code_grp_cd = 'WO_WORK_PLAN_STEP_CD'
+		 ) appr on wwpm.work_plan_id = appr.approval_conn_id
+		 inner join sys_code_mst plant on wwpm.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
+		 left outer join wod_work_result_mst wwrm on wwpm.work_plan_id  = wwrm.work_plan_id
+		 left outer join wod_work_request wwr on wwr.wo_request_id  = wwpm.wo_request_id
+		 left outer join mdm_func_location mfl on wwpm.func_location_cd = mfl.func_location_cd
+		 left outer join mdm_equipment me on wwpm.equipment_cd = me.equipment_cd
+		 left outer join mdm_user mu1 on wwpm.req_user_id = mu1.user_id
+		 left outer join mdm_user mu2 on wwpm.plan_user_id = mu2.user_id
+		 left outer join mdm_dept md1 on wwpm.req_dept_cd = md1.dept_cd
+		 left outer join mdm_dept md2 on wwpm.work_dept_cd = md2.dept_cd
+		 inner join sys_code_mst code1 on wwpm.wo_work_type_cd = code1.code and code1.code_grp_cd = 'WO_WORK_TYPE_CD' and code1.langs = #{lang}
+		 inner join sys_code_mst code2 on wwpm.wo_work_plan_step_cd = code2.code and code2.code_grp_cd = 'WO_WORK_PLAN_STEP_CD' and code2.langs = #{lang}
+		 inner join sys_code_mst scm on wwpw.work_opr_type_cd = scm.code and scm.code_grp_cd = 'WO_OPR_TYPE_CD' and scm.langs = #{lang}
         <where>
 			<if test='plantCd != null and !"".equals(plantCd)'>
 				and wwpm.plant_cd in
@@ -236,6 +221,9 @@
 			</if>
 			<if test='woWorkPlanStepCd != null and !"".equals(woWorkPlanStepCd)'>
 				and wwpm.wo_work_plan_step_cd = #{woWorkPlanStepCd}
+			</if>
+			<if test='woWorkTypeCd != null and !"".equals(woWorkTypeCd)'>
+				and wwpm.wo_work_type_cd = #{woWorkTypeCd}
 			</if>
 			<if test='requestDts != null and requestDts.length > 0 and requestDts[0] != null and requestDts[1] != null'>
 			  and wwpm.req_dt between
@@ -339,6 +327,7 @@
 		    , wwr.work_plan_id
 		    , wwr.work_order_no
 		    , wwr.work_plan_name
+		    , CONCAT('[', code2.code_name, '] ', wwr.work_plan_name) as work_plan_total
 		    , wwr.plan_user_id
 			, mu2.user_name as plan_user_name
 		    , wwr.work_dept_cd
