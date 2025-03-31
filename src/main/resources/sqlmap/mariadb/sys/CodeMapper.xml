@@ -196,8 +196,7 @@
 				 , scm.use_flag
 				 , scm.description
 		 from sys_code_mst scm
-		inner join sys_code_grp scg
-																		 on scm.code_grp_cd = scg.code_grp_cd
+		inner join sys_code_grp scg  on scm.code_grp_cd = scg.code_grp_cd
 		where scm.code_grp_cd = #{srchCodeGrpCd}
 		group by scm.code_grp_cd, scg.code_grp_nm, scm.code
 		order by scm.code_grp_cd, MAX(scm.sort_order)
