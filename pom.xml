@@ -23,14 +23,17 @@
     <start-class>com.psm.boot.PsmApplication</start-class>
   </properties>
 
-
-	<repositories>
-		<repository>
-		<id>AsposeJavaAPI</id>
-		<name>Aspose Java API</name>
-		<url>https://repository.aspose.com/repo/</url>
-		</repository>
-	</repositories>
+<repositories>
+  <repository>
+    <id>AsposeJavaAPI</id>
+    <name>Aspose Java API</name>
+    <url>https://repository.aspose.com/repo/</url>
+  </repository>
+	<repository>
+		<id>jaspersoft</id>
+		<url>https://jaspersoft.jfrog.io/artifactory/third-party-ce-artifacts/</url>
+	</repository>
+</repositories>
 	
   <dependencies>
     <!-- Spring boot [S] -->
