@@ -467,14 +467,10 @@
                 AND (DATE_FORMAT(mec.check_date, '%Y-%m') = #{month} or
                DATE_FORMAT(mec.check_schedule_date, '%Y-%m') = #{month})
             </if>
-            <if test='noPlanResultEnrollFlag != null and !"".equals(noPlanResultEnrollFlag)'>
-                AND mec.no_plan_result_enroll_flag = #{noPlanResultEnrollFlag}
-            </if>
         </where>
         ORDER BY mec.plant_cd
         	, mec.check_date DESC
   		    , CASE WHEN mec.no_plan_result_enroll_flag = 'N' THEN mec.check_schedule_date END DESC
-    	/* mec.check_schedule_date desc, mec.check_date desc */
     </select>
 
     <select id="getPlan" resultType="com.psm.boot.min.model.EquipmentPlanModel">

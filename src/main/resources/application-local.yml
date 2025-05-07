@@ -7,7 +7,7 @@ spring:
       dbname: cmms
       dbms: mariadb
       driver-class-name: net.sf.log4jdbc.sql.jdbcapi.DriverSpy
-      jdbc-url: jdbc:log4jdbc:mariadb://52.78.11.36:3306/cmms?allowMultiQueries=true&amp;useUnicode=yes&amp;characterEncoding=UTF-8&amp;autoReconnect=true
+      jdbc-url: jdbc:log4jdbc:mariadb://210.121.187.45:3306/cmms?allowMultiQueries=true&amp;useUnicode=yes&amp;characterEncoding=UTF-8&amp;autoReconnect=true
       username: admin
       password: psm@2022!
       hikary:
@@ -25,16 +25,19 @@ fileupload:
 cloud:
   aws:
     s3:
-      bucket: andami-cmms-bucket
+      bucket: cmmsbucket
     region:
       static: ap-northeast-2
     stack:
       auto: false
     credentials:
-      accessKey: AKIAQOD7ABBVXCWXBPU7 #IAM 사용자 엑세스 키
-      secretKey: DcMZMkR0MNkH5KzD1Muo7e2efJb73tIW6pUyeJfw #IAM 사용자 비밀 엑세스 키
+      accessKey: andami #IAM 사용자 엑세스 키
+      secretKey: andami@0331 #IAM 사용자 비밀 엑세스 키
       #instanceProfile: true #AWS CLI에서 aws configure list 정보를 반영할건지 여부
 
+minio:
+  endpoint: https//s3.andami.kr # 🔧 추가됨 (MinIO endpoint 명시)
+  
 frontendmobile:
   url: http://localhost:60013
   
