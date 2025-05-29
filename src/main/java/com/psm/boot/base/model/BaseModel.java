@@ -3,10 +3,13 @@ package com.psm.boot.base.model;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
+import com.psm.boot.base.security.util.StringUtil;
 import lombok.Data;
 
 @Data
 public class BaseModel {
+	// 다국어용 언어구분
+	private String lang;
 	// CU flag
 	private String editFlag;
 
@@ -39,4 +42,14 @@ public class BaseModel {
     private String chgDt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
     private String chgDtStr;
     private String chgDtStrTime;
+
+
+	public String getLang() {
+		return (StringUtil.isEmpty(lang) ? "kr" : lang);
+	}
+
+	public void setLang(String lang) {
+		this.lang = lang;
+	}
+
 }

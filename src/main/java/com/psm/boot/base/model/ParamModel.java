@@ -1,17 +1,19 @@
 package com.psm.boot.base.model;
 
+
+import com.psm.boot.base.security.util.StringUtil;
 import com.psm.boot.base.utils.AES256Util;
 
 public class ParamModel {
 	// 다국어용 언어구분
 	private String lang;
-	
+
 	private String defaultVendorCd;
-    
+
 	private String[] plantCdList;
 
 	public String getLang() {
-		return lang;
+		return (StringUtil.isEmpty(lang) ? "kr" : lang);
 	}
 
 	public void setLang(String lang) {
@@ -38,5 +40,5 @@ public class ParamModel {
 	public void setPlantCdList(String[] plantCdList) {
 		this.plantCdList = plantCdList;
 	}
-	
+
 }
