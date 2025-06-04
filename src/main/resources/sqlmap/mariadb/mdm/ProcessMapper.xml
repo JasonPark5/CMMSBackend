@@ -66,6 +66,7 @@
 		    , mp.process_name
 			, mp.temperature
 		    , mp.up_process_cd
+		    , ump.process_name as up_process_name
 		    , mp.process_level_cd
 		    , mp.process_desc
 		    , mp.order_no
@@ -80,6 +81,8 @@
 		from mdm_process mp
 		  LEFT OUTER JOIN mdm_process_dept mpd
 		   on mp.process_cd = mpd.process_cd
+		  LEFT OUTER JOIN mdm_process ump
+		  on mp.up_process_cd = ump.process_cd
 		where mp.process_cd = #{processCd}
 		group by mp.process_cd
     </select>
