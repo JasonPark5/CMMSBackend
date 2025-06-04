@@ -37,4 +37,5 @@ public class StatisticalModel extends BaseModel {
     private String mon12;
 
     private String sum;
+	private String useFlag;
 }

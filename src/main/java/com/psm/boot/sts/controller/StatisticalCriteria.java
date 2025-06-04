@@ -23,4 +23,6 @@ public class StatisticalCriteria extends ParamModel {
 	private String startYmd;
 	private String endYmd;
 	private String equipmentType;
+	
+	private String useFlag;
 }

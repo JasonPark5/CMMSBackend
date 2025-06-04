@@ -99,10 +99,10 @@
             AND me.func_location_cd = #{funcLocationCd}
         </if>
         <if test='managementDepts != null and !"".equals(managementDepts)'>
-            AND me.management_depts like concat('%',#{managementDepts},'%')
+            AND me.management_depts like CONCAT('%',#{managementDepts},'%')
         </if>
         <if test='equipmentName != null and !"".equals(equipmentName)'>
-            AND me.equipment_name like concat(#{equipmentName},'%') 
+            AND me.equipment_name like CONCAT(#{equipmentName},'%') 
         </if>
         <if test='equipInspectionTypeCd != null and "EITC000001".equals(equipInspectionTypeCd)'>
             AND me.inspection_cycle_cd is not null and me.inspection_cycle_cd <![CDATA[<>]]> ''
@@ -139,7 +139,7 @@
 					)
         </if>
         </where>
-        order by me.equipment_no
+        order by me.equipment_cd
 	</select>
 	<select id="getEquipmentRevs" resultType="com.psm.boot.mdm.model.EquipmentModel">
      /* EquipmentMapper.getEquipmentRevs */

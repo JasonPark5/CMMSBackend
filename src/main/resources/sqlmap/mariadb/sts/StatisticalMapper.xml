@@ -589,6 +589,7 @@
 			, plant.code_name as plant_name
 			, met.equipment_type_cd
 			, met.equipment_type_name
+			, met.use_flag
 			, COUNT(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN 1 END) as mon1
 			, COUNT(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN 1 END) as mon2
 			, COUNT(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN 1 END) as mon3
@@ -615,7 +616,7 @@
 			  +COUNT(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN 1 END) as sum
 		 from mdm_equipment_type met
 		 inner join mdm_equipment me on me.equipment_type_cd = met.equipment_type_cd
-		 inner join sys_code_mst plant on me.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
+		 inner join sys_code_mst plant on me.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD' AND plant.langs = #{lang}
 		 left outer join (
 			select
 				break1.breakdown_time
@@ -646,6 +647,9 @@
 			</if>
 		    <if test='year != null and !"".equals(year)'>
 				 AND DATE_FORMAT(wwrb.breakdown_start_dt, '%Y') = #{year}
+			</if>
+		    <if test='useFlag != null and !"".equals(useFlag)'>
+				 AND met.use_flag = #{useFlag}
 			</if>
 		 </where>
 		group by met.equipment_type_cd
