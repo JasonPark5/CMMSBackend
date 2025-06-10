@@ -1,21 +1,13 @@
 package com.psm.boot.sys.controller;
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 import com.psm.boot.sys.model.MsgDtlModel;
 import com.psm.boot.sys.model.MsgMstModel;
 import com.psm.boot.sys.service.MsgService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 메시지 관리 관련 Controller
@@ -65,6 +57,26 @@ public class MsgController {
     @GetMapping(value = "/dtls/{mstCd}")
 	public ResponseEntity<List<MsgDtlModel>> selectMsgDtlList(@ModelAttribute MsgCriteria defaultParam, @PathVariable String mstCd) throws Exception {
 		return ResponseEntity.ok().body(msgService.selectMsgDtlList(defaultParam, mstCd));
+	}
+
+    
+	/**
+	 * 메시지 양식 다운로드
+	 * @param 
+	 * @return
+	 */
+    @GetMapping(value = "/dtlsdown")
+	public byte[] excelDownMsgs(@ModelAttribute MsgCriteria defaultParam) throws Exception {
+    	return msgService.excelDownMsgs(defaultParam);
+	}
+	/**
+	 * 메시지 엑셀 저장
+	 * @param LblMstModel
+	 * @return
+	 */
+    @PostMapping(value="/dtlsdown")
+	public ResponseEntity<Integer> excelUpdateMsgDtl(@RequestBody List<MsgDtlModel> model) throws Exception {
+		return ResponseEntity.ok(msgService.excelUpdateMsgDtl(model));
 	}
 	
 	/**

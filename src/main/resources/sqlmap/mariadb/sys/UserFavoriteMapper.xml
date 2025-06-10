@@ -6,12 +6,20 @@
 		select
 			suf.user_id 
 			, suf.sys_menu_id 
-			, sm.menu_nm as title
+			, case when #{lang}='kr' then sm.menu_nm
+						 when #{lang}='en' then sm.menu_nm_en
+						 when #{lang}='ja' then sm.menu_nm_ja
+						 when #{lang}='zh_cn' then sm.menu_nm_zh_cn
+						 when #{lang}='zh_tw' then sm.menu_nm_zh_tw
+						 else sm.menu_nm end
+			as title
 			, sm.url as href
 			, suf.sort_order 
 			, 'star' as icon
 			, sm.manual_flag
-		  from sys_user_favorites suf inner join sys_menu sm 
+			, sm.explan_flag
+		  , sm.menu_nm as language_key
+		  from sys_user_favorites suf inner join sys_menu sm
 		    on suf.sys_menu_id = sm.sys_menu_id
 		 where suf.user_id = #{userId}
 		 order by suf.sort_order
@@ -41,17 +49,25 @@
 		 where user_id = #{userId}
 		   and sys_menu_id = #{sysMenuId}
 	</delete>
-
+	
 	<select id="getUserMobileFavorites" resultType="com.psm.boot.sys.model.UserFavoriteMobileModel">
 		/* UserFavoriteMapper.getUserMobileFavorites */
 		select
-			suf.user_id
+			suf.user_id 
 			, suf.sys_menu_id
-			, sm.menu_nm as title
+			, case when #{lang}='kr' then sm.menu_nm
+						 when #{lang}='en' then sm.menu_nm_en
+						 when #{lang}='ja' then sm.menu_nm_ja
+						 when #{lang}='zh_cn' then sm.menu_nm_zh_cn
+						 when #{lang}='zh_tw' then sm.menu_nm_zh_tw
+						 else sm.menu_nm end
+			as title
 			, sm.url as href
-			, suf.sort_order
+			, suf.sort_order 
 			, sm.menu_icon as icon
 			, sm.manual_flag
+			, sm.explan_flag
+			, sm.menu_nm as language_key
 		  from sys_user_favorites_mobile suf inner join sys_menu sm
 		    on suf.sys_menu_id = sm.sys_menu_id
 		 where suf.user_id = #{userId}
@@ -85,5 +101,4 @@
 		delete from sys_user_favorites_mobile
 		 where user_id = #{userId}
 	</delete>
-
 </mapper>

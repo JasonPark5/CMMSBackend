@@ -1,12 +1,11 @@
 package com.psm.boot.sys.mapper;
 
-import java.util.List;
-
-import org.apache.ibatis.annotations.Param;
-
 import com.psm.boot.base.database.annotation.DefaultConnMapper;
 import com.psm.boot.sys.controller.DefectCriteria;
 import com.psm.boot.sys.model.DefectModel;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 @DefaultConnMapper
 public interface DefectMapper {

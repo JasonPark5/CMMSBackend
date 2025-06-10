@@ -1,12 +1,11 @@
 package com.psm.boot.sys.model;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.psm.boot.base.model.BaseModel;
-
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 권한그룹별 메뉴
@@ -44,11 +43,14 @@ public class AuthMenuModel extends BaseModel {
 	private String deptWriteFlag;
 	
 	private boolean editableFlag;
-
-	private String mobileFavoriteFlag;
 	
-	private String menuViewMethod;
+	private String mobileFavoriteFlag;
 
+	private String explanFlag;
+	private String languageKey;
+
+	private String menuViewMethod;
+	
 	// 메뉴용 json 변환
     private List<AuthMenuModel> nodes = new ArrayList<>() ;
     public AuthMenuModel() {

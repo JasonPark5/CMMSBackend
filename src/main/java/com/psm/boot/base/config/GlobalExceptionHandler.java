@@ -64,6 +64,9 @@ public class GlobalExceptionHandler {
         if (SPRING_PROFILE_DEV.equalsIgnoreCase(springProfiles)) {
             errorCause = exceptionCause;
             errorCauseDetail = exceptionCauseDetail;
+        } else if (SPRING_PROFILE_TEST.equalsIgnoreCase(springProfiles)) {
+            errorCause = exceptionCause;
+            errorCauseDetail = exceptionCauseDetail;
         } else if (SPRING_PROFILE_PRD.equalsIgnoreCase(springProfiles)) {
             errorCause = exceptionCause;
             errorCauseDetail = exceptionCauseDetail;

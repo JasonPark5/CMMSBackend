@@ -13,6 +13,11 @@ public class MenuManualModel {
 
 	// 사용여부
 	private String useFlag;
+
+	//PDF 사용여부
+	private String pdfUseFlag;
 	
 	private String existManual;
+
+	private String pdfDownPath;
 }

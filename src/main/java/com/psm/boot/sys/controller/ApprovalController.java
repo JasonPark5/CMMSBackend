@@ -1,6 +1,7 @@
 package com.psm.boot.sys.controller;
 import java.util.List;
 
+import com.psm.boot.sys.model.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -13,12 +14,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.psm.boot.sys.model.ApprovalCountModel;
-import com.psm.boot.sys.model.ApprovalLineModel;
-import com.psm.boot.sys.model.ApprovalListModel;
-import com.psm.boot.sys.model.ApprovalRequestModel;
-import com.psm.boot.sys.model.ApprovalRequestSaveModel;
-import com.psm.boot.sys.model.ApprovalTypeModel;
 import com.psm.boot.sys.service.ApprovalService;
 
 /**
@@ -194,5 +189,35 @@ public class ApprovalController {
     @GetMapping(value = "/signature")
 	public ResponseEntity<String> getApprovalSignature(@ModelAttribute ApprovalCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok(approvalService.getApprovalSignature(defaultParam));
+	}
+
+	/**
+	 * 결재이양자 목록
+	 * @param
+	 * @return
+	 */
+	@GetMapping(value = "/transfers")
+	public ResponseEntity<List<ApprovalTransferModel>> getApprovalTransfers(@ModelAttribute ApprovalCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(approvalService.getApprovalTransfers(defaultParam));
+	}
+
+	/**
+	 * 결재이양자 저장
+	 * @param
+	 * @return
+	 */
+	@PostMapping(value="/transfer")
+	public ResponseEntity<Integer> saveApprovalTransfer(@RequestBody List<ApprovalTransferModel> model) throws Exception {
+		return ResponseEntity.ok(approvalService.saveApprovalTransfer(model));
+	}
+
+	/**
+	 * 결재이양자 삭제
+	 * @param
+	 * @return
+	 */
+	@DeleteMapping(value="/transfer")
+	public ResponseEntity<Integer> deleteApprovalTransfer(@RequestBody List<ApprovalTransferModel> model) throws Exception {
+		return ResponseEntity.ok(approvalService.deleteApprovalTransfer(model));
 	}
 }

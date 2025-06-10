@@ -1,14 +1,13 @@
 package com.psm.boot.sys.service;
 
-import java.util.List;
-
+import com.psm.boot.sys.controller.BatchSettingCriteria;
+import com.psm.boot.sys.mapper.BatchSettingMapper;
+import com.psm.boot.sys.model.BatchSettingModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.psm.boot.sys.controller.BatchSettingCriteria;
-import com.psm.boot.sys.mapper.BatchSettingMapper;
-import com.psm.boot.sys.model.BatchSettingModel;
+import java.util.List;
 
 @Service
 @Transactional

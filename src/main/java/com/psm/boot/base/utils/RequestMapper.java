@@ -1,18 +1,19 @@
 package com.psm.boot.base.utils;
 
-import java.lang.reflect.Type;
-import java.util.*;
-
-import javax.servlet.http.HttpServletRequest;
-/*import java.util.*;*/
-
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.servlet.http.HttpServletRequest;
+import java.lang.reflect.Type;
+import java.util.*;
 
 public class RequestMapper {
+    private static final Logger logger = LoggerFactory.getLogger(RequestMapper.class);
 
     public RequestMapper() {
     }
@@ -180,7 +181,7 @@ public class RequestMapper {
 
         for (Map.Entry<String, Object> entry : target.entrySet()) {
 
-            System.out.println("key : " + entry.getKey() + " , value : " + entry.getValue());
+            logger.debug("key : " + entry.getKey() + " , value : " + entry.getValue());
             Object targetValue = entry.getValue();
             if ("null".equals(String.valueOf(targetValue))) {
                 targetValue = "";

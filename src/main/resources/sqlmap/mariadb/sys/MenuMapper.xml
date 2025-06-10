@@ -3,135 +3,138 @@
 <mapper namespace="com.psm.boot.sys.mapper.MenuMapper">
 	<select id="getDashboards" resultType="com.psm.boot.sys.model.MenuModel">
 		/* MenuMapper.getDashboards */
-		select sys_menu_id
-              ,up_menu_id
-              ,menu_nm
-              ,menu_nm_en
-              ,menu_nm_ja
-              ,menu_nm_zh_cn
-              ,menu_nm_zh_tw
-              ,menu_lvl
-              ,url
-              ,menu_color
-              ,menu_icon
-              ,sort_order
-              ,use_flag
-              ,manual_flag
-              ,dashboard_flag
-              ,device_type_cd
-		      ,system_flag
-		      ,explan_flag
-		  FROM sys_menu
-         WHERE dashboard_flag = 'Y'
-           and use_flag = 'Y'
+		select 
+		  sys_menu_id
+      ,up_menu_id
+      ,menu_nm
+      ,menu_nm_en
+      ,menu_nm_ja
+      ,menu_nm_zh_cn
+      ,menu_nm_zh_tw
+      ,menu_lvl
+      ,url
+      ,menu_color
+      ,menu_icon
+      ,sort_order
+      ,use_flag
+      ,manual_flag
+      ,dashboard_flag
+      ,device_type_cd
+      ,system_flag
+	  FROM sys_menu
+        WHERE dashboard_flag = 'Y'
+          and use_flag = 'Y'
+       <if test='deviceTypeCd != null and !"".equals(deviceTypeCd)'>
+          AND device_type_cd = #{deviceTypeCd}
+       </if>
 	</select>
 	<select id="getMenus" resultType="com.psm.boot.sys.model.MenuModel">
-		/* SysMenuMapper.getMenus */
-		SELECT sys_menu_id
-              ,up_menu_id
-              ,menu_nm
-              ,menu_nm_en
-              ,menu_nm_ja
-              ,menu_nm_zh_cn
-              ,menu_nm_zh_tw
-              ,menu_lvl
-              ,url
-              ,menu_color
-              ,menu_icon
-              ,sort_order
-              ,use_flag
-              ,manual_flag
-              ,dashboard_flag
-              ,device_type_cd
-		      ,system_flag
-		      ,explan_flag
-		  FROM sys_menu
-        <where>
-          IFNULL(partner_flag, '') != 'Y'
-        <if test='useFlag != null and !"".equals(useFlag)'>
-           AND use_flag = #{useFlag}
-        </if>
-        <if test='deviceTypeCd != null and !"".equals(deviceTypeCd)'>
-           AND device_type_cd = #{deviceTypeCd}
-        </if>
-        </where>
-		 ORDER BY sort_order
+		/* MenuMapper.getMenus */
+		SELECT 
+		  sm.sys_menu_id
+			,sm.up_menu_id
+			,usm.menu_nm as up_menu_nm
+			,sm.menu_nm
+			,sm.menu_nm_en
+			,sm.menu_nm_ja
+			,sm.menu_nm_zh_cn
+			,sm.menu_nm_zh_tw
+			,sm.menu_lvl
+			,sm.url
+			,sm.menu_color
+			,sm.menu_icon
+			,sm.sort_order
+			,sm.use_flag
+			,sm.manual_flag
+			,sm.dashboard_flag
+			,sm.device_type_cd
+			,sm.system_flag
+	  FROM sys_menu sm left outer join sys_menu usm on sm.up_menu_id = usm.sys_menu_id
+       <where>
+         udf_IFNULL(sm.partner_flag, '') != 'Y'
+       <if test='useFlag != null and !"".equals(useFlag)'>
+          AND sm.use_flag = #{useFlag}
+       </if>
+       <if test='deviceTypeCd != null and !"".equals(deviceTypeCd)'>
+          AND sm.device_type_cd = #{deviceTypeCd}
+       </if>
+       </where>
+	 ORDER BY sm.sort_order
 	</select>
   
 	<select id="getMenu" resultType="com.psm.boot.sys.model.MenuModel">
-		/* SysMenuMapper.getMenu */
-		select sys_menu_id
-              ,up_menu_id
-              ,menu_nm
-              ,menu_nm_en
-              ,menu_nm_ja
-              ,menu_nm_zh_cn
-              ,menu_nm_zh_tw
-              ,menu_lvl
-              ,url
-              ,menu_color
-              ,menu_icon
-              ,sort_order
-              ,use_flag
-              ,manual_flag
-              ,dashboard_flag
-              ,device_type_cd
-		      ,system_flag
-		      ,explan_flag
-		  FROM sys_menu
-         WHERE sys_menu_id = #{sysMenuId}
+		/* MenuMapper.getMenu */
+		select 
+		  sm.sys_menu_id
+	    ,sm.up_menu_id
+	    ,usm.menu_nm as up_menu_nm
+	    ,sm.menu_nm
+	    ,sm.menu_nm_en
+	    ,sm.menu_nm_ja
+	    ,sm.menu_nm_zh_cn
+	    ,sm.menu_nm_zh_tw
+	    ,sm.menu_lvl
+	    ,sm.url
+	    ,sm.menu_color
+	    ,sm.menu_icon
+	    ,sm.sort_order
+	    ,sm.use_flag
+	    ,sm.manual_flag
+	    ,sm.dashboard_flag
+	    ,sm.device_type_cd
+	    ,sm.system_flag
+	  FROM sys_menu sm left outer join sys_menu usm on sm.up_menu_id = usm.sys_menu_id
+        WHERE sm.sys_menu_id = #{sysMenuId}
 	</select>
   
 	<insert id="insertMenu" parameterType="com.psm.boot.sys.model.MenuModel">
-		/* SysMenuMapper.insertMenu */
-        <selectKey keyProperty="sysMenuId" resultType="String" order="BEFORE">
-            select seq_nextval('SYS_MENU_ID')
-        </selectKey>
+		/* MenuMapper.insertMenu */
+    <selectKey keyProperty="sysMenuId" resultType="String" order="BEFORE">
+        select seq_nextval('SYS_MENU_ID')
+    </selectKey>
 		INSERT INTO sys_menu
 		(
-		    sys_menu_id
-		    , up_menu_id
-		    , menu_nm
-		    , menu_nm_en
-		    , menu_nm_ja
-		    , menu_nm_zh_cn
-		    , menu_nm_zh_tw
-		    , menu_lvl
-		    , url
-		    , menu_color
-		    , menu_icon
-		    , sort_order
-		    , use_flag
-            , manual_flag
-            , dashboard_flag
-            , device_type_cd
-		    , system_flag
-		    , explan_flag
-		)
-		 VALUES (
-		    #{sysMenuId}
-		    , #{upMenuId}
-		    , #{menuNm}
-		    , #{menuNmEn}
-		    , #{menuNmJa}
-		    , #{menuNmZhCn}
-		    , #{menuNmZhTw}
-		    , #{menuLvl}
-		    , #{url}
-		    , #{menuColor}
-		    , #{menuIcon}
-		    , #{sortOrder}
-		    , #{useFlag}
-		    , #{manualFlag}
-            , #{dashboardFlag}
-            , #{deviceTypeCd}
-		    , #{systemFlag}
-		    , #{explanFlag}
+	    sys_menu_id
+	    , up_menu_id
+	    , menu_nm
+	    , menu_nm_en
+	    , menu_nm_ja
+	    , menu_nm_zh_cn
+	    , menu_nm_zh_tw
+	    , menu_lvl
+	    , url
+	    , menu_color
+	    , menu_icon
+	    , sort_order
+	    , use_flag
+			, manual_flag
+			, dashboard_flag
+			, device_type_cd
+			, system_flag
+    )
+    VALUES (
+			#{sysMenuId}
+			, #{upMenuId}
+			, #{menuNm}
+			, #{menuNmEn}
+			, #{menuNmJa}
+			, #{menuNmZhCn}
+			, #{menuNmZhTw}
+			, #{menuLvl}
+			, #{url}
+			, #{menuColor}
+			, #{menuIcon}
+			, #{sortOrder}
+			, #{useFlag}
+			, #{manualFlag}
+			, #{dashboardFlag}
+			, #{deviceTypeCd}
+			, #{systemFlag}
 		)
 	</insert>
   
 	<update id="updateMenu" parameterType="com.psm.boot.sys.model.MenuModel">
-		/* SysMenuMapper.updateMenu */
+		/* MenuMapper.updateMenu */
 		UPDATE sys_menu
 		   SET up_menu_id = #{upMenuId}
     		  ,menu_nm = #{menuNm}
@@ -146,52 +149,78 @@
     		  ,sort_order = #{sortOrder}
     		  ,use_flag = #{useFlag}
     		  ,manual_flag = #{manualFlag}
-              ,dashboard_flag = #{dashboardFlag}
-              ,device_type_cd = #{deviceTypeCd}
-		      ,system_flag = #{systemFlag}
-		      ,explan_flag = #{explanFlag}
+          ,dashboard_flag = #{dashboardFlag}
+          ,device_type_cd = #{deviceTypeCd}
+          ,system_flag = #{systemFlag}
 		 WHERE sys_menu_id = #{sysMenuId}
 	</update>
+  <select id="getMenuLvls" resultType="com.psm.boot.sys.model.MenuModel">
+    /* MenuMapper.getMenuLvls */
+    select 
+      sys_menu_id
+			,up_menu_id
+			,menu_nm
+			,menu_lvl
+    FROM sys_menu
+    WHERE up_menu_id = #{upMenuId}
+  </select>
+	<update id="updateMenuLvl" parameterType="com.psm.boot.sys.model.MenuModel">
+		/* MenuMapper.updateMenuLvl */
+		UPDATE sys_menu
+		   SET menu_lvl = #{menuLvl}
+		 WHERE sys_menu_id = #{sysMenuId}
+	</update>
+  <update id="updateMenuUseFlag" parameterType="com.psm.boot.sys.model.MenuModel">
+    /* MenuMapper.updateMenuUseFlag */
+    UPDATE sys_menu
+       SET use_flag = #{useFlag}
+     WHERE sys_menu_id = #{sysMenuId}
+  </update>
+	
 	<delete id="deleteMenu">
-		/* SysMenuMapper.deleteMenu */
+		/* MenuMapper.deleteMenu */
 		DELETE FROM sys_menu
 	 	 WHERE sys_menu_id = #{sysMenuId}
 	</delete>
 	
   
 	<select id="getMenuManual" resultType="com.psm.boot.sys.model.MenuManualModel">
-		/* SysMenuMapper.getMenuManual */
+		/* MenuMapper.getMenuManual */
 		select
-		    sm.sys_menu_id
-		    , sm.menu_nm
-		    , smm.content
-		    , case when smm.sys_menu_id is null then 'N' else 'Y' end as exist_manual
-		    , sm.use_flag
-		  from sys_menu sm left outer join sys_menu_manual smm
-		    on sm.sys_menu_id = smm.sys_menu_id
-         where sm.sys_menu_id = #{sysMenuId}
-           and sm.use_flag = 'Y'
+	    sm.sys_menu_id
+	    , sm.menu_nm
+	    , smm.content
+	    , case when smm.sys_menu_id is null then 'N' else 'Y' end as exist_manual
+	    , sm.use_flag
+		, smm.pdf_use_flag
+	  from sys_menu sm left outer join sys_menu_manual smm
+	    on sm.sys_menu_id = smm.sys_menu_id
+        where sm.sys_menu_id = #{sysMenuId}
+          and sm.use_flag = 'Y'
 	</select>
 	<insert id="insertMenuManual" parameterType="com.psm.boot.sys.model.MenuManualModel">
-		/* SysMenuMapper.insertMenuManual */
+		/* MenuMapper.insertMenuManual */
 		insert into sys_menu_manual
 		(
-		    sys_menu_id
-		    , content
-		    , use_flag
+	    sys_menu_id
+	    , content
+	    , use_flag
+		, pdf_use_flag
 		)
 		 values (
-		    #{sysMenuId}
-		    , #{content}
-		    , #{useFlag}
+	    #{sysMenuId}
+	    , #{content}
+	    , #{useFlag}
+		, #{pdfUseFlag}
 		)
 	</insert>
   
 	<update id="updateMenuManual" parameterType="com.psm.boot.sys.model.MenuManualModel">
-		/* SysMenuMapper.updateMenuManual */
+		/* MenuMapper.updateMenuManual */
 		update sys_menu_manual
 		   set content = #{content}
 		    , use_flag = #{useFlag}
+		    , pdf_use_flag = #{pdfUseFlag}
 		 where sys_menu_id = #{sysMenuId}
 	</update>
 </mapper>

@@ -1,11 +1,10 @@
 package com.psm.boot.common.model;
 
+import com.psm.boot.base.model.BaseModel;
+import lombok.Data;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
-
-import com.psm.boot.base.model.BaseModel;
-
-import lombok.Data;
 
 @Data
 public class UploadModel extends BaseModel {
@@ -48,6 +47,7 @@ public class UploadModel extends BaseModel {
 	
 	// 이미지 미리보기
 	private String previewImage;
+	private String bigPreviewImage;
 
     private String delDt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
 

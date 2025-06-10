@@ -19,7 +19,7 @@
               ,manual_flag
           FROM sys_menu
          WHERE use_flag = 'Y'
-           AND IFNULL(partner_flag, '') != 'Y'
+           AND udf_IFNULL(partner_flag, '') != 'Y'
     </select>
     <select id="getUserAuths" resultType="String">
         /* UserMenuMapper.getUserAuths */
@@ -66,7 +66,7 @@
                , agm.write_yn
                , cm.color
                , cm.icon
-          from dbo.LANG_MENU(#{defaultParam.lang}) cm
+          from LANG_MENU(#{defaultParam.lang}) cm
          inner join com_auth_grp_menu agm
             on agm.menu_id = cm.menu_id
          inner join com_auth_grp ag

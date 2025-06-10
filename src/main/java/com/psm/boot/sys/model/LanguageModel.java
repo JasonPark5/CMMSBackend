@@ -4,7 +4,7 @@ import com.psm.boot.base.model.BaseModel;
 import lombok.Data;
 
 @Data
-public class LanguageModel extends BaseModel {
+public class LanguageModel  extends BaseModel {
 	// 다국어 일련번호
 	private String sysLanguageId;
 

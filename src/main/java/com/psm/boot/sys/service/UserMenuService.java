@@ -1,16 +1,15 @@
 package com.psm.boot.sys.service;
 
-import java.util.List;
-
 import com.psm.boot.base.utils.EnviromentVal;
-import com.psm.boot.sys.model.EnvSetMstModel;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import com.psm.boot.sys.controller.AuthCriteria;
 import com.psm.boot.sys.controller.UserMenuCriteria;
 import com.psm.boot.sys.mapper.UserMenuMapper;
 import com.psm.boot.sys.model.AuthMenuModel;
+import com.psm.boot.sys.model.EnvSetMstModel;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class UserMenuService {
@@ -30,16 +29,16 @@ public class UserMenuService {
     	}
     	_cre.setLang(defaultParam.getLang());
     	_cre.setEmpNo(empNo);
-
-		String menuViewMethod = new String("");
-		EnvSetMstModel menuEnv = envSetMstService.getEnvSetMst(EnviromentVal.MENU_VIEW_METHOD);
-		if (menuEnv != null) {
-			menuViewMethod = menuEnv.getAttrVal01();
-		} else {
-			menuViewMethod = "default";
-		}
-		_cre.setMenuViewMethod(menuViewMethod);
-
+    	
+    	String menuViewMethod = new String("");
+    	EnvSetMstModel menuEnv = envSetMstService.getEnvSetMst(EnviromentVal.MENU_VIEW_METHOD);
+    	if (menuEnv != null) {
+    		menuViewMethod = menuEnv.getAttrVal01();
+    	} else {
+    		menuViewMethod = "default";
+    	}
+    	_cre.setMenuViewMethod(menuViewMethod);
+    	
         return authService.getAuthMenus(_cre, "Y");
     }
 }

@@ -1,7 +1,6 @@
 package com.psm.boot.sys.model;
 
 import com.psm.boot.base.model.BaseModel;
-
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -21,4 +20,6 @@ public class AuthDeptModel extends BaseModel {
 	private String deptCd;
 	private String deptName;
 	private String upDeptCd;
+
+	private String deviceTypeCd;
 }

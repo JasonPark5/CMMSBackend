@@ -1,11 +1,11 @@
 package com.psm.boot.sys.mapper;
 
-import java.util.List;
-
 import com.psm.boot.base.database.annotation.DefaultConnMapper;
 import com.psm.boot.sys.controller.StepperCriteria;
 import com.psm.boot.sys.model.StepperGrpModel;
 import com.psm.boot.sys.model.StepperMstModel;
+
+import java.util.List;
 
 @DefaultConnMapper
 public interface StepperMapper {
@@ -19,5 +19,6 @@ public interface StepperMapper {
 	StepperMstModel getStepperMst(StepperCriteria defaultParam) throws Exception;
 	int insertStepperMst(StepperMstModel codedtl) throws Exception;
 	int updateStepperMst(StepperMstModel codedtl) throws Exception;
+	int updateStepperMstLang(StepperMstModel codedtl) throws Exception;
 	int deleteStepperMst(StepperMstModel codedtl) throws Exception;
 }

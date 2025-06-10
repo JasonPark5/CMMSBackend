@@ -145,6 +145,11 @@ public class CodeVal {
     public final static String SOP_IBM_TASK_3 = "ITT0000010";
     
     /**
+     * [개선관리]업무분류 - 3단계 판단법
+     */
+    public final static String SOP_IBM_TASK_32 = "ITT0000013";
+    
+    /**
      * [개선관리]업무분류 - JSA
      */
     public final static String SOP_IBM_TASK_4 = "ITT0000015";
@@ -214,6 +219,81 @@ public class CodeVal {
      */
     public final static String SOP_IBM_TASK_24 = "ITT0000150";
     
+    /**
+     * [개선관리]업무분류 - 외부심사 결과
+     */
+    public final static String SOP_IBM_TASK_25 = "ITT0000155";
+    
+    /**
+     * [개선관리]업무분류 - 준수평가표
+     */
+    public final static String SOP_IBM_TASK_26 = "ITT0000160";
+    
+    /**
+     * [개선관리]업무분류 - 합동점검
+     */
+    public final static String SOP_IBM_TASK_27 = "ITT0000165";
+    
+    /**
+     * [개선관리]업무분류 - 근골격계
+     */
+    public final static String SOP_IBM_TASK_28 = "ITT0000170";
+    
+    /**
+     * [개선관리]업무분류 - 작업환경측정
+     */
+    public final static String SOP_IBM_TASK_29 = "ITT0000175";
+    
+    /**
+     * [개선관리]업무분류 - 소방점검
+     */
+    public final static String SOP_IBM_TASK_30 = "ITT0000180";
+    
+    /**
+     * [개선관리]업무분류 - 직무스트레스
+     */
+    public final static String SOP_IBM_TASK_31 = "ITT0000185";
+    
+    /**
+     * [개선관리]업무분류 - 작업 전 안전점검
+     */
+    public final static String SOP_IBM_TASK_33 = "ITT0000195"; 
+    
+    /**
+     * [개선관리]업무분류 - 위험물저장소 정기점검
+     */
+    public final static String SOP_IBM_TASK_34 = "ITT0000205";
+    
+    /**
+     * [개선관리]업무분류 - 산업안전보건위원회
+     */
+    public final static String SOP_IBM_TASK_50 = "ITT0000225";
+    
+    /**
+     * [개선관리]업무분류 - 산업안전보건위원회 그 외
+     */
+    public final static String SOP_IBM_TASK_UNDER_50 = "ITTU000255";
+
+    /**
+     * [개선관리]업무분류 - 모니터링 및 성과평가
+     */
+    public final static String SOP_IBM_TASK_40 = "ITT0000230";
+    
+    /**
+     * [개선관리]개선구분 - 개선
+     */
+    public final static String SOP_IBM_CLASS_1 = "IC00000001";
+    
+    /**
+     * [개선관리]개선구분 - 즉시조치
+     */
+    public final static String SOP_IBM_CLASS_2 = "IC00000005";
+    
+    /**
+     * [개선관리]업무분류 - 중장비 점검
+     */
+    public final static String SOP_IBM_TASK_35 = "ITT0000200";
+    
     
     /* ####### 위험성평가 ####### */
     
@@ -251,6 +331,11 @@ public class CodeVal {
      * [위험성평가]평가기법 - CHARM
      */
     public final static String RAM_TECHNIQUE_7 = "RT00000030";
+    
+    /**
+     * [위험성평가]평가기법 - 3단계 판단법
+     */
+    public final static String RAM_TECHNIQUE_8 = "RT00000035";
     
 
     /* ####### 작업허가서 ####### */
@@ -401,6 +486,11 @@ public class CodeVal {
     public final static String MOC_RELATED_TASK_TYPE_6 = "RT00000025";
     
     /**
+     * [변경관리]변경관리 관련업무 타입 - 인허가
+     */
+    public final static String MOC_RELATED_TASK_TYPE_7 = "RT00000030";
+    
+    /**
      * [변경관리]변경관리 발의 타입 - 정상
      */
     public final static String MOC_TYPE_1 = "MT00000001";
@@ -549,4 +639,100 @@ public class CodeVal {
      * [사전검토]검토완료
      */
     public final static String CHEM_REVIEW_3 = "MCR0000010";
+    
+    /* ####### 규제DB업로드 ####### */
+    
+    /**
+     * [업로드상태]업로드중
+     */
+    public final static String CHEM_REGUL_DB_UPLOAD_STATE_1 = "CUS0000001";
+    
+    /**
+     * [업로드상태]업로드실패
+     */
+    public final static String CHEM_REGUL_DB_UPLOAD_STATE_2 = "CUS0000005";
+    
+    /**
+     * [업로드상태]적용불가
+     */
+    public final static String CHEM_REGUL_DB_UPLOAD_STATE_3 = "CUS0000010";
+    
+    /**
+     * [업로드상태]적용대기
+     */
+    public final static String CHEM_REGUL_DB_UPLOAD_STATE_4 = "CUS0000015";
+    
+    /**
+     * [업로드상태]적용완료
+     */
+    public final static String CHEM_REGUL_DB_UPLOAD_STATE_5 = "CUS0000020";
+    
+    /**
+     * [업로드상태]적용오류
+     */
+    public final static String CHEM_REGUL_DB_UPLOAD_STATE_6 = "CUS0000025";
+    
+    /**
+     * [업로드상태]동일파일업로드
+     */
+    public final static String CHEM_REGUL_DB_UPLOAD_STATE_7 = "CUS0000030";
+    
+    /* ####### 설비마스터 ####### */
+    
+    /**
+     * [설비유형 ] 설비
+     */
+    public final static String MM_EQUIP_MACHINE_TYPE_1 = "EMT0000001";
+    
+    /**
+     * [설비유형 ] 유해위험기계기구
+     */
+    public final static String MM_EQUIP_MACHINE_TYPE_2 = "EMT0000002";
+    
+    /* ####### 밀폐공간 작업장비 대여 진행상태 ####### */
+    /**
+     * [밀폐공간 작업장비 대여 진행상태] 신청중
+     */
+    public final static String HEA_CLOSED_SPACE_EQUIPMENT_GIVE_CD_1 = "HCSEGC0001";
+    
+    /**
+     * [밀폐공간 작업장비 대여 진행상태] 신청완료
+     */
+    public final static String HEA_CLOSED_SPACE_EQUIPMENT_GIVE_CD_2 = "HCSEGC0002";
+    
+    /**
+     * [밀폐공간 작업장비 대여 진행상태] 대여중
+     */
+    public final static String HEA_CLOSED_SPACE_EQUIPMENT_GIVE_CD_3 = "HCSEGC0003";
+    
+    /**
+     * [밀폐공간 작업장비 대여 진행상태] 반납완료
+     */
+    public final static String HEA_CLOSED_SPACE_EQUIPMENT_GIVE_CD_4 = "HCSEGC0004";
+    
+    /* ####### 비상대응 훈련 계획/평가 진행상태 ####### */
+    /**
+     * [비상대응 훈련 계획/평가 진행상태] 훈련계획 중
+     */
+    public final static String EMERG_TRAINING_STATUS_CD_1 = "ETSC000001";
+    
+    /**
+     * [비상대응 훈련 계획/평가 진행상태] 훈련결과 입력중
+     */
+    public final static String EMERG_TRAINING_STATUS_CD_2 = "ETSC000002";
+    
+    /**
+     * [비상대응 훈련 계획/평가 진행상태] 훈련완료
+     */
+    public final static String EMERG_TRAINING_STATUS_CD_3 = "ETSC000003";
+
+    /**
+     * [모니터링 및 성과평가 진행상태] 평가중
+     */
+    public final static String PERFORMANCE_EVALUATION_STATUS_CD_1 = "PESC000001";
+
+    /**
+     * [모니터링 및 성과평가 진행상태] 평가완료
+     */
+    public final static String PERFORMANCE_EVALUATION_STATUS_CD_2 = "PESC000005";
 }

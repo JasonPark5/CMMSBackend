@@ -1,11 +1,12 @@
 package com.psm.boot.sys.mapper;
 
-import java.util.List;
-
 import com.psm.boot.base.database.annotation.DefaultConnMapper;
 import com.psm.boot.sys.controller.MsgCriteria;
 import com.psm.boot.sys.model.MsgDtlModel;
 import com.psm.boot.sys.model.MsgMstModel;
+
+import java.util.LinkedHashMap;
+import java.util.List;
 
 @DefaultConnMapper
 public interface MsgMapper {
@@ -20,4 +21,6 @@ public interface MsgMapper {
 	int insertMsgDtl(MsgDtlModel msgdtl) throws Exception;
 	int updateMsgDtl(MsgDtlModel msgdtl) throws Exception;
 	int deleteMsgDtl(MsgCriteria msgdtl) throws Exception;
+	
+	List<LinkedHashMap<String, Object>> selectMsgDtlDownloads(MsgCriteria defaultParam) throws Exception;
 }

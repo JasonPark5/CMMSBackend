@@ -1,26 +1,24 @@
 package com.psm.boot.base.utils;
 
+import com.psm.boot.base.utils.model.MailLog;
+import com.psm.boot.base.utils.model.MailResult;
+import com.psm.boot.base.utils.model.MailVo;
+import com.psm.boot.sys.mapper.MailMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
+
+import javax.annotation.PostConstruct;
+import javax.mail.*;
+import javax.mail.internet.InternetAddress;
+import javax.mail.internet.MimeMessage;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.Properties;
-
-import javax.mail.Message;
-import javax.mail.MessagingException;
-import javax.mail.PasswordAuthentication;
-import javax.mail.Session;
-import javax.mail.Transport;
-import javax.mail.internet.InternetAddress;
-import javax.mail.internet.MimeMessage;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ClassPathResource;
-
-import com.psm.boot.base.utils.model.MailResult;
-import com.psm.boot.base.utils.model.MailVo;
 
 public class SendMailUtil {
 
@@ -29,6 +27,13 @@ public class SendMailUtil {
     private static final String SMTP_HOST_NAME = "192.168.0.1";
     private static final String SMTP_PORT = "25";
 
+	@Autowired
+	private MailMapper mapper;
+	private static MailMapper staticMapper;
+	@PostConstruct
+	private void initStatic() {
+		staticMapper = this.mapper;
+	}
 
     @Value("${spring.profiles.active}")
     private static String springProfiles;
@@ -57,7 +62,7 @@ public class SendMailUtil {
             }
 
         } catch (Exception e) {
-            System.out.println("error");
+            logger.error("error");
         } finally {
             reader.close();
         }
@@ -145,6 +150,13 @@ public class SendMailUtil {
                 } catch (Exception e) {
                     result.setResultCd("FAILURE"); // 결과코드
                     result.setResultMsg("메일이 발송중 오류가 발생했습니다. "); // 결과메세지
+                } finally {
+                    // 메일 로그
+        			try {
+        				insertMailLog(mailVo, result);
+        			} catch (Exception e) {
+        				e.printStackTrace();
+        			}
                 }
             }
         } catch (Exception e) {
@@ -152,5 +164,36 @@ public class SendMailUtil {
             result.setResultMsg("메일이 발송중 오류가 발생했습니다."); // 결과메세지
         }
         return result;
+    }
+
+    /**
+     * @throws Exception 
+     * 메일 로그
+     *
+     * @param MailVo, MailResult
+     * @return
+     * @throws 
+     */
+    public static void insertMailLog(MailVo mailVo, MailResult result) throws Exception {
+        // 메일 로그
+        MailLog mailLog = new MailLog();
+        mailLog.setSenderId("ehs");
+        mailLog.setSenderEmail(mailVo.getSenderEmail());
+        mailLog.setReceiverId(String.join(", ", mailVo.getRecipientsId()));
+        mailLog.setReceiverEmail(String.join(", ", mailVo.getRecipientsEmailAddress()));
+        mailLog.setTitle(mailVo.getTitle());
+        mailLog.setContents(mailVo.getContents());
+        mailLog.setContentHtml(makeMailContent(mailVo.getContents()));
+        mailLog.setSendYn("SUCCESS".equals(result.getResultCd()) ? "Y" : "N");
+        mailLog.setFailDesc(
+        		!"SUCCESS".equals(result.getResultCd()) ? 
+        				result.getResultMsg() : ""
+        );
+        
+        try {
+			staticMapper.insertMailLog(mailLog);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
     }
 }

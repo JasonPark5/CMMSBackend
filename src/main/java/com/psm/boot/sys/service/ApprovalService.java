@@ -6,6 +6,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.psm.boot.sys.model.*;
 import com.psm.boot.wod.model.*;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,15 +20,6 @@ import com.psm.boot.sp.mapper.MaterialMapper;
 import com.psm.boot.sp.model.MaterialOutModel;
 import com.psm.boot.sys.controller.ApprovalCriteria;
 import com.psm.boot.sys.mapper.ApprovalMapper;
-import com.psm.boot.sys.model.ApprovalConnectModel;
-import com.psm.boot.sys.model.ApprovalCountModel;
-import com.psm.boot.sys.model.ApprovalExistModel;
-import com.psm.boot.sys.model.ApprovalLineModel;
-import com.psm.boot.sys.model.ApprovalListModel;
-import com.psm.boot.sys.model.ApprovalRequestModel;
-import com.psm.boot.sys.model.ApprovalRequestSaveModel;
-import com.psm.boot.sys.model.ApprovalTypeModel;
-import com.psm.boot.sys.model.EnvSetMstModel;
 import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.mapper.WorkOrderMapper;
 import com.psm.boot.wod.mapper.WorkOrderResultMapper;
@@ -460,4 +452,31 @@ public class ApprovalService {
     public String getApprovalSignature(ApprovalCriteria defaultParam) throws Exception {
     	return approvalMapper.getApprovalSignature(defaultParam.getUserId());
     }
+
+	// 결재이양자 목록
+	public List<ApprovalTransferModel> getApprovalTransfers(ApprovalCriteria defaultParam) throws Exception {
+		return approvalMapper.getApprovalTransfers(defaultParam);
+	}
+	// 결재이양자 저장
+	@Transactional
+	public int saveApprovalTransfer(List<ApprovalTransferModel> model) throws Exception {
+		int result = 0;
+		for (ApprovalTransferModel dom : model) {
+			if (dom.getEditFlag().equals("C")) {
+				result += approvalMapper.insertApprovalTransfer(dom);
+			} else if (dom.getEditFlag().equals("U")) {
+				result += approvalMapper.updateApprovalTransfer(dom);
+			}
+		}
+		return result;
+	}
+	// 결재이양자 삭제
+	@Transactional
+	public int deleteApprovalTransfer(List<ApprovalTransferModel> model) throws Exception {
+		int result = 0;
+		for (ApprovalTransferModel dom : model) {
+			result += approvalMapper.deleteApprovalTransfer(dom);
+		}
+		return result;
+	}
 }

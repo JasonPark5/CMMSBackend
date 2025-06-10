@@ -1,25 +1,12 @@
 package com.psm.boot.sys.controller;
-import java.util.List;
 
+import com.psm.boot.sys.model.*;
+import com.psm.boot.sys.service.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import com.psm.boot.sys.model.AuthDeptModel;
-import com.psm.boot.sys.model.AuthGrpModel;
-import com.psm.boot.sys.model.AuthMenuAddModel;
-import com.psm.boot.sys.model.AuthMenuModel;
-import com.psm.boot.sys.model.AuthPlantModel;
-import com.psm.boot.sys.model.AuthUserModel;
-import com.psm.boot.sys.service.AuthService;
+import java.util.List;
 
 /**
  * 권한관련 Controller

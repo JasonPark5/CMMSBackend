@@ -1,20 +1,13 @@
 package com.psm.boot.sys.controller;
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 import com.psm.boot.sys.model.StepperGrpModel;
 import com.psm.boot.sys.model.StepperMstModel;
 import com.psm.boot.sys.service.StepperService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 스탭퍼 관리 관련 Controller
@@ -35,17 +28,17 @@ public class StepperController {
 	public ResponseEntity<List<StepperGrpModel>> getStepperGrps(@ModelAttribute StepperCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(stepperService.getStepperGrps(defaultParam));
 	}
-
+	
 	/**
 	 * 스탭퍼 그룹 상세조회
-	 * @param
+	 * @param 
 	 * @return
 	 */
     @GetMapping(value = "/grp/{stepperGrpCd}")
 	public ResponseEntity<StepperGrpModel> getStepperGrp(@ModelAttribute StepperCriteria defaultParam, @PathVariable String stepperGrpCd) throws Exception {
 		return ResponseEntity.ok().body(stepperService.getStepperGrp(defaultParam, stepperGrpCd));
 	}
-
+	
 	/**
 	 * 스탭퍼 그룹 저장
 	 * @param StepperGrpModel
@@ -94,6 +87,16 @@ public class StepperController {
 	@PostMapping(value="/mst")
 	public ResponseEntity<Integer> saveStepperMst(@RequestBody List<StepperMstModel> model) throws Exception {
 		return ResponseEntity.ok(stepperService.saveStepperMst(model));
+	}
+	
+	/**
+	 * 스탭퍼 마스터 저장(다국어)
+	 * @param StepperMstModel
+	 * @return
+	 */
+	@PostMapping(value="/mst/lang")
+	public ResponseEntity<Integer> saveStepperMstLang(@RequestBody List<StepperMstModel> model) throws Exception {
+		return ResponseEntity.ok(stepperService.saveStepperMstLang(model));
 	}
 	
 	/**

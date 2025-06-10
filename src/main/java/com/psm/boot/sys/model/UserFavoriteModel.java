@@ -1,7 +1,6 @@
 package com.psm.boot.sys.model;
 
 import com.psm.boot.base.model.BaseModel;
-
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -27,6 +26,9 @@ public class UserFavoriteModel extends BaseModel {
 	private String href;
 
 	private String manualFlag;
+
+	private String explanFlag;
+	private String languageKey;
 
 	private int sortOrder;
 }

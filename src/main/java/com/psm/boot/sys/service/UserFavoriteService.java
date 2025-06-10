@@ -1,15 +1,14 @@
 package com.psm.boot.sys.service;
 
-import java.util.List;
-
+import com.psm.boot.sys.controller.UserFavoriteCriteria;
+import com.psm.boot.sys.mapper.UserFavoriteMapper;
 import com.psm.boot.sys.model.UserFavoriteMobileModel;
+import com.psm.boot.sys.model.UserFavoriteModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.psm.boot.sys.controller.UserFavoriteCriteria;
-import com.psm.boot.sys.mapper.UserFavoriteMapper;
-import com.psm.boot.sys.model.UserFavoriteModel;
+import java.util.List;
 
 @Service
 @Transactional
@@ -37,9 +36,8 @@ public class UserFavoriteService {
 			cnt++;
 		}
 		return result;
-	}
-
-	@Transactional
+	}	
+	
 	public int deleteUserFavoriteByUser(UserFavoriteModel model) throws Exception {
 		return userFavoriteMapper.deleteUserFavoriteByUser(model);
 	}
@@ -49,22 +47,17 @@ public class UserFavoriteService {
 		return userFavoriteMapper.deleteUserFavoriteByMenu(model);
 	}
 
-	public List<UserFavoriteMobileModel> getUserMobileFavorites(UserFavoriteCriteria defaultParam) throws Exception {
+
+    public List<UserFavoriteMobileModel> getUserMobileFavorites(UserFavoriteCriteria defaultParam) throws Exception {
 		return userFavoriteMapper.getUserMobileFavorites(defaultParam);
-	 }
+    }
 	@Transactional
-	public List<UserFavoriteMobileModel> insertUserMobileFavorite(UserFavoriteMobileModel model) throws Exception {
-		UserFavoriteCriteria defaultParam = new UserFavoriteCriteria();
-		defaultParam.setUserId(model.getUserId());
-		userFavoriteMapper.insertUserMobileFavorite(model);
-		return userFavoriteMapper.getUserMobileFavorites(defaultParam);
+	public int insertUserMobileFavorite(UserFavoriteMobileModel model) throws Exception {
+		return userFavoriteMapper.insertUserMobileFavorite(model);
 	}
 	@Transactional
-	public List<UserFavoriteMobileModel> deleteUserMobileFavoriteByMenu(UserFavoriteMobileModel model) throws Exception {
-		UserFavoriteCriteria defaultParam = new UserFavoriteCriteria();
-		defaultParam.setUserId(model.getUserId());
-		userFavoriteMapper.deleteUserMobileFavoriteByMenu(model);
-		return userFavoriteMapper.getUserMobileFavorites(defaultParam);
+	public int deleteUserMobileFavoriteByMenu(UserFavoriteMobileModel model) throws Exception {
+		return userFavoriteMapper.deleteUserMobileFavoriteByMenu(model);
 	}
 
 	@Transactional
@@ -75,5 +68,5 @@ public class UserFavoriteService {
 			result += userFavoriteMapper.insertUserMobileFavorite(dom);
 		}
 		return result;
-	}
+	}	
 }

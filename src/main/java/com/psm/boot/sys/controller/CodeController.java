@@ -1,22 +1,14 @@
 package com.psm.boot.sys.controller;
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 import com.psm.boot.sys.model.CodeDomainModel;
 import com.psm.boot.sys.model.CodeGrpModel;
 import com.psm.boot.sys.model.CodeMstModel;
 import com.psm.boot.sys.service.CodeService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 공통코드 관리 관련 Controller
@@ -26,27 +18,27 @@ import com.psm.boot.sys.service.CodeService;
 public class CodeController {
 	@Autowired
 	private CodeService codeService;
-
+	
 	/**
 	 * 공통코드 도메인 목록
-	 * @param
+	 * @param 
 	 * @return
 	 */
-	@GetMapping(value = "/domains")
+    @GetMapping(value = "/domains")
 	public ResponseEntity<List<CodeDomainModel>> selectCodeDomainList(@ModelAttribute CodeCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(codeService.selectCodeDomainList(defaultParam));
 	}
-
+	
 	/**
 	 * 공통코드 도메인 정보
 	 * @param mstCd
 	 * @return
 	 */
-	@GetMapping(value="/domain/{domainCd}")
+    @GetMapping(value="/domain/{domainCd}")
 	public ResponseEntity<CodeDomainModel> selectCodeDomain(@ModelAttribute CodeCriteria defaultParam, @PathVariable String domainCd) throws Exception {
 		return ResponseEntity.ok(codeService.selectCodeDomain(defaultParam, domainCd));
 	}
-
+	
 	/**
 	 * 공통코드 도메인 저장
 	 * @param CodeDomainModel
@@ -56,7 +48,7 @@ public class CodeController {
 	public ResponseEntity<Integer> saveCodeDomain(@RequestBody List<CodeDomainModel> model) throws Exception {
 		return ResponseEntity.ok(codeService.saveCodeDomain(model));
 	}
-
+	
 	/**
 	 * 공통코드 도메인 수정
 	 * @param CodeDomainModel
@@ -67,7 +59,7 @@ public class CodeController {
 		codeService.updateCodeDomain(model);
 		return ResponseEntity.ok(model);
 	}
-
+	
 	/**
 	 * 공통코드 도메인 삭제
 	 * @param CodeDomainModel
@@ -77,46 +69,46 @@ public class CodeController {
 	public ResponseEntity<Integer> deleteCodeDomain(@RequestBody List<CodeDomainModel> model) throws Exception {
 		return ResponseEntity.ok(codeService.deleteCodeDomain(model));
 	}
-
+	
 	/**
 	 * 공통코드 그룹 목록
-	 * @param
+	 * @param 
 	 * @return
 	 */
-	@GetMapping(value = "/grps/{domainCd}")
+    @GetMapping(value = "/grps/{domainCd}")
 	public ResponseEntity<List<CodeGrpModel>> selectCodeGrpList(@ModelAttribute CodeCriteria defaultParam, @PathVariable String domainCd) throws Exception {
 		return ResponseEntity.ok().body(codeService.selectCodeGrpList(defaultParam, domainCd));
 	}
 	/**
 	 * 기초코드관리-사용자용코드관리
-	 * @param
+	 * @param 
 	 * @return
 	 */
-	@GetMapping(value = "/usegrps")
+    @GetMapping(value = "/usegrps")
 	public ResponseEntity<List<CodeGrpModel>> selectCodeGrpList(@ModelAttribute CodeCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(codeService.selectCodeGrpList(defaultParam));
 	}
-
+	
 	/**
 	 * 공통코드 그룹 정보
 	 * @param codeGrpCd
 	 * @return
 	 */
-	@GetMapping(value="/grp/{codeGrpCd}")
+    @GetMapping(value="/grp/{codeGrpCd}")
 	public ResponseEntity<CodeGrpModel> selectCodeGrp(@ModelAttribute CodeCriteria defaultParam, @PathVariable String codeGrpCd) throws Exception {
 		return ResponseEntity.ok(codeService.selectCodeGrp(defaultParam, codeGrpCd));
 	}
-
+	
 	/**
 	 * 공통코드 마스터 목록
-	 * @param
+	 * @param 
 	 * @return
 	 */
-	@GetMapping(value = "/msts/valid")
+    @GetMapping(value = "/msts/valid")
 	public ResponseEntity<Integer> validCodeMst(@ModelAttribute CodeCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(codeService.validCodeMst(defaultParam));
 	}
-
+	
 	/**
 	 * 공통코드 그룹 저장
 	 * @param CodeGrpModel
@@ -126,7 +118,7 @@ public class CodeController {
 	public ResponseEntity<Integer> saveCodeGrp(@RequestBody List<CodeGrpModel> model) throws Exception {
 		return ResponseEntity.ok(codeService.saveCodeGrp(model));
 	}
-
+	
 	/**
 	 * 공통코드 그룹 수정
 	 * @param CodeGrpModel
@@ -137,7 +129,7 @@ public class CodeController {
 		codeService.updateCodeGrp(model);
 		return ResponseEntity.ok(model);
 	}
-
+	
 	/**
 	 * 공통코드 그룹 삭제
 	 * @param CodeGrpModel
@@ -147,27 +139,27 @@ public class CodeController {
 	public ResponseEntity<Integer> deleteCodeGrp(@RequestBody List<CodeGrpModel> model) throws Exception {
 		return ResponseEntity.ok(codeService.deleteCodeGrp(model));
 	}
-
+	
 	/**
 	 * 공통코드 마스터 목록(관리화면)
-	 * @param
+	 * @param 
 	 * @return
 	 */
-	@GetMapping(value = "/mstsmng/{codeGrpCd}")
+    @GetMapping(value = "/mstsmng/{codeGrpCd}")
 	public ResponseEntity<List<CodeMstModel>> selectCodeMstMngList(@ModelAttribute CodeCriteria defaultParam, @PathVariable String codeGrpCd) throws Exception {
 		return ResponseEntity.ok().body(codeService.selectCodeMstMngList(defaultParam, codeGrpCd));
 	}
-	@GetMapping(value = "/mstslang/{codeGrpCd}")
+    @GetMapping(value = "/mstslang/{codeGrpCd}")
 	public ResponseEntity<List<CodeMstModel>> selectCodeMstLangList(@ModelAttribute CodeCriteria defaultParam, @PathVariable String codeGrpCd) throws Exception {
 		return ResponseEntity.ok().body(codeService.selectCodeMstLangList(defaultParam, codeGrpCd));
 	}
-
+	
 	/**
 	 * 공통코드 마스터 목록
-	 * @param
+	 * @param 
 	 * @return
 	 */
-	@GetMapping(value = "/msts/{codeGrpCd}")
+    @GetMapping(value = "/msts/{codeGrpCd}")
 	public ResponseEntity<List<CodeMstModel>> selectCodeMstList(@ModelAttribute CodeCriteria defaultParam, @PathVariable String codeGrpCd) throws Exception {
 		return ResponseEntity.ok().body(codeService.selectCodeMstList(defaultParam, codeGrpCd));
 	}
@@ -177,32 +169,32 @@ public class CodeController {
 	 * @param
 	 * @return
 	 */
-	@GetMapping(value = "/msts/{codeGrpCd}/{attrVal1}")
+    @GetMapping(value = "/msts/{codeGrpCd}/{attrVal1}")
 	public ResponseEntity<List<CodeMstModel>> selectCodeMstList(@ModelAttribute CodeCriteria defaultParam, @PathVariable String codeGrpCd
 			, @PathVariable String attrVal1) throws Exception {
 		return ResponseEntity.ok().body(codeService.selectCodeMstList(defaultParam, codeGrpCd, attrVal1));
 	}
-
+	
 	/**
 	 * 공통코드 마스터 목록
-	 * @param
+	 * @param 
 	 * @return
 	 */
-	@GetMapping(value = "/msts/multi")
+    @GetMapping(value = "/msts/multi")
 	public ResponseEntity<List<CodeMstModel>> selectCodeMstMultiList(@ModelAttribute CodeCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(codeService.selectCodeMstMultiList(defaultParam));
 	}
-
+	
 	/**
 	 * 공통코드 마스터 정보
 	 * @param mstCd
 	 * @return
 	 */
-	@GetMapping(value="/mst/{codeGrpCd}/{mstCd}")
+    @GetMapping(value="/mst/{codeGrpCd}/{mstCd}")
 	public ResponseEntity<CodeMstModel> selectCodeMst(@ModelAttribute CodeCriteria defaultParam, @PathVariable String codeGrpCd, @PathVariable String mstCd) throws Exception {
 		return ResponseEntity.ok(codeService.selectCodeMst(defaultParam, codeGrpCd, mstCd));
 	}
-
+	
 	/**
 	 * 공통코드 마스터 저장
 	 * @param CodeMstModel
@@ -212,7 +204,7 @@ public class CodeController {
 	public ResponseEntity<Integer> saveCodeMst(@RequestBody List<CodeMstModel> model) throws Exception {
 		return ResponseEntity.ok(codeService.saveCodeMst(model));
 	}
-
+	
 	/**
 	 * 공통코드 마스터 저장
 	 * @param CodeMstModel
@@ -222,7 +214,7 @@ public class CodeController {
 	public ResponseEntity<Integer> saveCodeMstLang(@RequestBody List<CodeMstModel> model) throws Exception {
 		return ResponseEntity.ok(codeService.updateCodeMstLanguage(model));
 	}
-
+	
 	/**
 	 * 공통코드 마스터 수정
 	 * @param CodeMstModel
@@ -233,7 +225,7 @@ public class CodeController {
 		codeService.updateCodeMst(model);
 		return ResponseEntity.ok(model);
 	}
-
+	
 	/**
 	 * 공통코드 마스터 삭제
 	 * @param CodeMstModel

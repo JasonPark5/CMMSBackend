@@ -25,9 +25,9 @@ public class MenuLogService {
     public List<MenuLogModel> getMenuLogDataStatus(MenuLogCriteria param) throws Exception {
         return mapper.getMenuLogDataStatus(param);
     }
-    
+
     public int insertMenuLog(MenuLogModel model) throws Exception {
-    	return mapper.insertMenuLog(model);
+        return mapper.insertMenuLog(model);
     }
 
 }

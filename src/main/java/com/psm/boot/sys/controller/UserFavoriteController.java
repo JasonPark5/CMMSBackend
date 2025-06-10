@@ -1,19 +1,13 @@
 package com.psm.boot.sys.controller;
-import java.util.List;
 
 import com.psm.boot.sys.model.UserFavoriteMobileModel;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import com.psm.boot.sys.model.UserFavoriteModel;
 import com.psm.boot.sys.service.UserFavoriteService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 사용자 즐겨찾기 관련 Controller
@@ -63,10 +57,10 @@ public class UserFavoriteController {
 	public ResponseEntity<Integer> deleteUserFavoriteByMenu(@RequestBody UserFavoriteModel model) throws Exception {
 		return ResponseEntity.ok(userFavoriteService.deleteUserFavoriteByMenu(model));
 	}
-
+	
 	/**
 	 * 사용자 즐겨찾기  목록(모바일)
-	 * @param
+	 * @param 
 	 * @return
 	 */
     @GetMapping(value = "/favorites/mobile")
@@ -75,26 +69,26 @@ public class UserFavoriteController {
 	}
 	/**
 	 * 사용자 즐겨찾기 저장(모바일 메뉴)
-	 * @param
+	 * @param 
 	 * @return
 	 */
 	@PostMapping(value="/favorite/mobile")
-	public ResponseEntity<List<UserFavoriteMobileModel>> insertUserMobileFavorite(@RequestBody UserFavoriteMobileModel model) throws Exception {
+	public ResponseEntity<Integer> insertUserMobileFavorite(@RequestBody UserFavoriteMobileModel model) throws Exception {
 		return ResponseEntity.ok(userFavoriteService.insertUserMobileFavorite(model));
 	}
 	/**
 	 * 사용자 즐겨찾기 삭제(모바일 메뉴)
-	 * @param
+	 * @param 
 	 * @return
 	 */
 	@PutMapping(value="/favorite/mobile")
-	public ResponseEntity<List<UserFavoriteMobileModel>> deleteUserMobileFavoriteByMenu(@RequestBody UserFavoriteMobileModel model) throws Exception {
+	public ResponseEntity<Integer> deleteUserMobileFavoriteByMenu(@RequestBody UserFavoriteMobileModel model) throws Exception {
 		return ResponseEntity.ok(userFavoriteService.deleteUserMobileFavoriteByMenu(model));
 	}
-
+	
 	/**
 	 * 사용자 즐겨찾기 일괄저장(순서변경-모바일 메뉴)
-	 * @param
+	 * @param 
 	 * @return
 	 */
 	@PostMapping(value="/favorites/mobile")

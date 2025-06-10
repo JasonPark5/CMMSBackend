@@ -2,7 +2,6 @@ package com.psm.boot.sys.controller;
 
 import com.psm.boot.common.service.LogService;
 import com.psm.boot.sys.model.BatchLogModel;
-import com.psm.boot.sys.model.DefectModel;
 import com.psm.boot.sys.model.LoginLogModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

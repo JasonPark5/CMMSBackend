@@ -1,23 +1,17 @@
 package com.psm.boot.sys.service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
+import com.psm.boot.base.security.util.StringUtil;
+import com.psm.boot.sys.controller.AuthCriteria;
+import com.psm.boot.sys.mapper.AuthMapper;
+import com.psm.boot.sys.model.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.psm.boot.base.security.util.StringUtil;
-import com.psm.boot.sys.controller.AuthCriteria;
-import com.psm.boot.sys.mapper.AuthMapper;
-import com.psm.boot.sys.model.AuthDeptModel;
-import com.psm.boot.sys.model.AuthGrpModel;
-import com.psm.boot.sys.model.AuthMenuAddModel;
-import com.psm.boot.sys.model.AuthMenuModel;
-import com.psm.boot.sys.model.AuthPlantModel;
-import com.psm.boot.sys.model.AuthUserModel;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service
 @Transactional
@@ -50,11 +44,15 @@ public class AuthService {
     	Map<String, Object> criteria = new HashMap<String, Object>();
     	criteria.put("lang", defaultParam.getLang());
     	criteria.put("empNo", defaultParam.getEmpNo());
-		criteria.put("menuViewMethod", defaultParam.getMenuViewMethod());
+    	criteria.put("menuViewMethod", defaultParam.getMenuViewMethod());
     	if (!StringUtil.isEmpty(defaultParam.getDeviceTypeCd())) {
-        	criteria.put("sysAuthGrpIds", defaultParam.getSysAuthGrpIds());
-        	criteria.put("loginFlag", loginFlag);
-    		return treeConvertMenu(mapper.getAuthMenus(criteria));
+        	if (defaultParam.getDeviceTypeCd().equals("V")) {
+        		return treeConvertMenu(mapper.getVendorMenus(criteria));
+        	} else {
+            	criteria.put("sysAuthGrpIds", defaultParam.getSysAuthGrpIds());
+            	criteria.put("loginFlag", loginFlag);
+        		return treeConvertMenu(mapper.getAuthMenus(criteria));
+        	}
     	} else {
         	criteria.put("sysAuthGrpIds", defaultParam.getSysAuthGrpIds());
         	criteria.put("loginFlag", loginFlag);

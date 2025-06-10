@@ -18,8 +18,10 @@ public class ApprovalCriteria extends ParamModel {
 	private String startYmd;
 	private String endYmd;
 	private String approvalType;
+	private String foreverFlag;
 	private String useFlag;
 	private String userId;
+	private String approvalConnId;
 
 	public ApprovalCriteria() {
 	}

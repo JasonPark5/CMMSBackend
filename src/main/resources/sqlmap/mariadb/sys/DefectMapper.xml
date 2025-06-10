@@ -8,11 +8,11 @@
 		    , sd.sys_menu_id
 		    , sm.menu_nm
 		    , sd.sys_defect_cd
-		    , fn_GetCommCdNm('SYS_DEFECT_CD',sd.sys_defect_cd,#{lang}) as sys_defect_name
+		    , scm1.code_name as sys_defect_name
 		    , sd.defect_title
 		    , sd.defect_contents
 		    , sd.defect_status_cd
-		    , fn_GetCommCdNm('DEFECT_STATUS_CD',sd.defect_status_cd,#{lang}) as defect_status_name
+		    , scm2.code_name as defect_status_name
 		    , sd.defect_answer
 		    , sd.reg_user_id
 		    , mu.user_name as reg_user_name
@@ -21,6 +21,8 @@
 		    on sd.reg_user_id = mu.user_id
 		  inner join sys_menu sm
 		    on sd.sys_menu_id = sm.sys_menu_id
+      left outer join sys_code_mst scm1 on sd.sys_defect_cd = scm1.code and scm1.code_grp_cd = 'SYS_DEFECT_CD' and scm1.langs = #{lang}
+      left outer join sys_code_mst scm2 on sd.defect_status_cd = scm2.code and scm2.code_grp_cd = 'DEFECT_STATUS_CD' and scm2.langs = #{lang}
 	    <where>
         <if test='sysMenuId != null and !"".equals(sysMenuId)'>
             and sd.sys_menu_id = #{sysMenuId}

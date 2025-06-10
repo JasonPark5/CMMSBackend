@@ -1,15 +1,14 @@
 package com.psm.boot.sys.service;
 
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.psm.boot.sys.controller.StepperCriteria;
 import com.psm.boot.sys.mapper.StepperMapper;
 import com.psm.boot.sys.model.StepperGrpModel;
 import com.psm.boot.sys.model.StepperMstModel;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @Transactional
@@ -19,11 +18,11 @@ public class StepperService {
 
     public List<StepperGrpModel> getStepperGrps(StepperCriteria defaultParam) throws Exception {
     	return stepperMapper.getStepperGrps(defaultParam);
-    }
-	public StepperGrpModel getStepperGrp(StepperCriteria defaultParam, String stepperGrpCd) throws Exception {
-		defaultParam.setStepperGrpCd(stepperGrpCd);
-		return stepperMapper.getStepperGrp(defaultParam);
-	}
+    }     
+    public StepperGrpModel getStepperGrp(StepperCriteria defaultParam, String stepperGrpCd) throws Exception {
+    	defaultParam.setStepperGrpCd(stepperGrpCd);
+    	return stepperMapper.getStepperGrp(defaultParam);
+    }     
 	public int saveStepperGrp(List<StepperGrpModel> model) throws Exception {
 		int result = 0;
 		for (StepperGrpModel grp : model) {
@@ -68,7 +67,14 @@ public class StepperService {
 			}
 		}
 		return result;
-	}	
+	}	 
+	public int saveStepperMstLang(List<StepperMstModel> model) throws Exception {
+		int result = 0;
+		for (StepperMstModel mst : model) {
+			result += stepperMapper.updateStepperMstLang(mst);
+		}
+		return result;
+	}
 	public void updateStepperMst(StepperMstModel model) throws Exception {
 		stepperMapper.updateStepperMst(model);
 	}	

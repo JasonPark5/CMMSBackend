@@ -9,6 +9,7 @@ public class MenuModel {
 
 	// 상위메뉴 ID
 	private String upMenuId;
+	private String upMenuNm;
 
 	// 메뉴명
 	private String menuNm;
@@ -47,10 +48,7 @@ public class MenuModel {
 	private String dashboardFlag;
 
 	private String deviceTypeCd;
-
 	private String systemFlag;
-
-	private String explanFlag;
 	
 	public MenuModel() {
 		super();

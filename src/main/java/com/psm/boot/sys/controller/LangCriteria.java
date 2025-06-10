@@ -8,7 +8,7 @@ public class LangCriteria {
     private String lang;
 
     private String divide;
-
+    
     private String languageKey;
 
     public LangCriteria() {

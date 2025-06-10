@@ -1,17 +1,12 @@
 package com.psm.boot.sys.mapper;
 
-import java.util.List;
-import java.util.Map;
-
-import org.apache.ibatis.annotations.Param;
-
 import com.psm.boot.base.database.annotation.DefaultConnMapper;
 import com.psm.boot.sys.controller.AuthCriteria;
-import com.psm.boot.sys.model.AuthDeptModel;
-import com.psm.boot.sys.model.AuthGrpModel;
-import com.psm.boot.sys.model.AuthMenuModel;
-import com.psm.boot.sys.model.AuthPlantModel;
-import com.psm.boot.sys.model.AuthUserModel;
+import com.psm.boot.sys.model.*;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+import java.util.Map;
 
 @DefaultConnMapper
 public interface AuthMapper {
@@ -22,6 +17,7 @@ public interface AuthMapper {
 	int updateAuthGrp(AuthGrpModel model) throws Exception;
 	int deleteAuthGrp(AuthCriteria defaultParam) throws Exception;
 
+	List<AuthMenuModel> getVendorMenus(Map<String, Object> criteria) throws Exception;
 	// 권한그룹별 메뉴
 	List<AuthMenuModel> getAuthMenus(Map<String, Object> criteria) throws Exception;
 	int addAuthMenu(AuthMenuModel model) throws Exception;

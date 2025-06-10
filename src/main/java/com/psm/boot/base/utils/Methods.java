@@ -1,38 +1,41 @@
 package com.psm.boot.base.utils;
 
-import java.awt.Graphics2D;
-import java.awt.image.BufferedImage;
-import java.io.BufferedInputStream;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.Reader;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Properties;
-
-import javax.imageio.ImageIO;
-
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.psm.boot.base.security.util.StringUtil;
+import com.psm.boot.common.model.UploadModel;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.ibatis.io.Resources;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.psm.boot.base.security.util.StringUtil;
-import com.psm.boot.common.model.UploadModel;
+import javax.imageio.ImageIO;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.*;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 /**
  * 공용으로 사용될만한 함수모음
  *
  */
+@Component
 public class Methods {
+    private static final Logger logger = LoggerFactory.getLogger(Methods.class);
+
+    
+    @Value("${globals.fileTempPath}")
+    private String fileTempPath;
+    private static String FILE_TEMP_PATH;
+    @Value("${globals.fileTempPath}")
+    public void setFileTempPath(String fileTempPath){
+    	Methods.FILE_TEMP_PATH = fileTempPath;
+    }
     
     /**
      * 문자열 날짜형 변환
@@ -196,12 +199,12 @@ public class Methods {
         return builder.toString();
     }
     
-    public static File getFile(String downFileFullPath, String FileOrgNm, String fileStorePath) throws FileNotFoundException {
+    public static File getFile(String filePhysicalPath, String FileOrgNm) throws FileNotFoundException {
         if (StringUtil.isEmpty(FileOrgNm)) {
             throw new FileNotFoundException("File information not found.");
         }
 
-        return new File(fileStorePath + File.separator + downFileFullPath);
+        return new File(filePhysicalPath);
     }
     
 
@@ -216,7 +219,7 @@ public class Methods {
         ByteArrayOutputStream stream = null;
         
         if (upload.getContentType() != null && upload.getContentType().indexOf("image") >= 0) {
-            File file = getFile(upload.getFileDownPath(), upload.getOriFileNm(), fileStorePath);
+            File file = getFile(upload.getFilePhysicalPath(), upload.getOriFileNm());
             try {
                 inputStream = new BufferedInputStream(new FileInputStream(file));
 
@@ -242,7 +245,53 @@ public class Methods {
 
                 upload.setPreviewImage(encodedString);
             } catch (Exception e) {
-            	System.out.println("error");
+            	logger.error("error");
+            } finally {
+            	if (inputStream != null) {
+            		inputStream.close();
+            	}
+            	if (bufferInputStream != null) {
+            		bufferInputStream.close();
+            	}
+            	if (stream != null) {
+            		stream.close();
+            	}
+            }
+        }
+    }
+    public static void setBigPreviewImage(UploadModel upload, String fileStorePath) throws IOException {
+        InputStream inputStream = null;
+        InputStream bufferInputStream = null;
+        ByteArrayOutputStream stream = null;
+        
+        if (upload.getContentType() != null && upload.getContentType().indexOf("image") >= 0) {
+            File file = getFile(upload.getFilePhysicalPath(), upload.getOriFileNm());
+            try {
+                inputStream = new BufferedInputStream(new FileInputStream(file));
+
+                byte[] buffer = IOUtils.toByteArray(inputStream);
+                bufferInputStream = new ByteArrayInputStream(buffer);
+                BufferedImage inputImage = ImageIO.read(bufferInputStream);
+
+                // 뷰단의 프리뷰가 150*150 으로 됨
+                BufferedImage outputImage = new BufferedImage(800, 800, inputImage.getType());
+
+                Graphics2D graphics2D = outputImage.createGraphics();
+                graphics2D.drawImage(inputImage, 0, 0, 800, 800, null);
+                graphics2D.dispose();
+
+                stream = new ByteArrayOutputStream();
+                ImageIO.write(outputImage, upload.getFileExt(), stream);
+
+                stream.flush();
+                byte[] previewData = stream.toByteArray();
+
+                byte[] encoded = Base64.encodeBase64(previewData);
+                String encodedString = new String(encoded);
+
+                upload.setPreviewImage(encodedString);
+            } catch (Exception e) {
+            	logger.error("error");
             } finally {
             	if (inputStream != null) {
             		inputStream.close();
@@ -274,51 +323,21 @@ public class Methods {
     }
 
     /**
-     * 목적 : 파일 저장 path 반환
+     * 목적 : 임시 파일 저장 path 반환
      */
     @SuppressWarnings({ "finally", "resource" })
     public static String getStoreFilePath() throws Exception {
-        String fileStorePath = "";
+        String fileStorePath = FILE_TEMP_PATH;
 
-        Properties prop = new Properties();
-        String resource = "application.yml";
-        Reader reader = Resources.getResourceAsReader(resource);
-        prop.load(reader);
+//      File folder = new File(fileStorePath);
+//      folder.setExecutable(false, true);
+//      folder.setReadable(true);
+//      folder.setWritable(false, true);
+//      if (!folder.exists()) {
+//          folder.mkdir(); // 폴더 생성
+//      }
 
-        String active = prop.getProperty("spring.profiles.active");
-
-        if ("local".equals(active)) {
-            prop = new Properties();
-            reader = Resources.getResourceAsReader("application-local.yml");
-            prop.load(reader);
-        } else if ("dev".equals(active)) {
-            prop = new Properties();
-            reader = Resources.getResourceAsReader("application-dev.yml");
-            prop.load(reader);
-        } else {
-            prop = new Properties();
-            reader = Resources.getResourceAsReader("application-prod.yml");
-            prop.load(reader);
-        }
-        fileStorePath = prop.getProperty("globals.fileStorePath");
-        if (StringUtil.isNotEmpty(fileStorePath)) {
-            fileStorePath = fileStorePath.replaceAll("/", "");
-            fileStorePath = fileStorePath.replaceAll("\\\\", "");
-            fileStorePath = fileStorePath.replaceAll(".", "");
-            fileStorePath = fileStorePath.replaceAll("&", "");
-        } else {
-            fileStorePath = "psm-file-folder";
-        }
-
-        File folder = new File(fileStorePath);
-        folder.setExecutable(false, true);
-        folder.setReadable(true);
-        folder.setWritable(false, true);
-        if (!folder.exists()) {
-            folder.mkdir(); // 폴더 생성
-        }
-
-        return fileStorePath;
+      return fileStorePath;
     }
     
     @SuppressWarnings({ "finally", "resource" })

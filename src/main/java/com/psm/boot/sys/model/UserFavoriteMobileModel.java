@@ -27,5 +27,8 @@ public class UserFavoriteMobileModel extends BaseModel {
 
 	private String manualFlag;
 
+	private String languageKey;
+	private String explanFlag;
+
 	private int sortOrder;
 }

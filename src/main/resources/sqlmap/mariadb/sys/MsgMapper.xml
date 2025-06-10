@@ -59,16 +59,39 @@
 		    , msg_val
 		    , msg_val_en
 		    , msg_val_ja
+		    , msg_cd as code
+		    , msg_val as val_ko
+		    , msg_val_en as val_en
+		    , msg_val_ja as val_ja
 		    , msg_val_zh_cn
 		    , msg_val_zh_tw
+		    , msg_val_zh_cn as val_cn
+		    , msg_val_zh_tw as val_tw
 		    , use_flag
 		    , reg_user_id
 		    , reg_dt
 		    , chg_user_id
 		    , chg_dt
 		  from sys_msg_dtl
-		 where mst_cd = #{mstCd}
+		<where>
+		<if test='mstCd != null and !"".equals(mstCd)'>
+           mst_cd = #{mstCd}
+        </if>
+        </where>
 		 order by msg_cd
+	</select>
+	<select id="selectMsgDtlDownloads" resultType="java.util.LinkedHashMap">
+		/* MsgMapper.selectMsgDtlDownloads */
+		select
+		    mst_cd
+		    , msg_cd
+		    , msg_val
+		    , msg_val_en
+		    , msg_val_ja
+		    , msg_val_zh_cn
+		    , msg_val_zh_tw
+		  from sys_msg_dtl
+		 order by mst_cd, msg_cd
 	</select>
 	<select id="selectMsgDtl" resultType="com.psm.boot.sys.model.MsgDtlModel">
 		/* MsgMapper.selectMsgDtl */

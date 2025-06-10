@@ -4,39 +4,41 @@
 	<select id="getMainNoticePops" resultType="com.psm.boot.sys.model.NoticeModel">
 		/* NoticeMapper.getMainNoticePops */
 		select
-		    case when ROW_NUMBER() OVER() = 1 then true else false end expanded
+		    case when ROW_NUMBER() OVER(order by reg_dt desc) = 1 then 1 else 0 end expanded
 			, sys_notice_id 
 			, notice_title 
 			, notice_contents 
 			, false as day_view
 		  from sys_notice
 		 where popup_flag = 'Y'
-		   and DATE_FORMAT(now(), '%Y-%m-%d') between popup_start_date and popup_end_date 
+		   and udf_DATE_FORMAT(udf_NOW(), '%Y-%m-%d') between popup_start_date and popup_end_date 
         <if test='vendorFlag != null and !"".equals(vendorFlag)'>
-           AND IFNULL(vendor_flag, 'N') = #{vendorFlag}
+           AND udf_IFNULL(vendor_flag, 'N') = #{vendorFlag}
         </if>
+        order by reg_dt desc
 	</select>
 	<select id="getNotices" resultType="com.psm.boot.sys.model.NoticeModel">
 		/* NoticeMapper.getNotices */
 		select
-		    sys_notice_id
-		    , notice_class_cd
-		    , fn_GetCommCdNm('NOTICE_CLASS_CD',notice_class_cd,#{lang}) as notice_class_name
-		    , notice_title
-		    , notice_contents
-		    , popup_flag
-		    , popup_start_date
-		    , popup_end_date
-        , vendor_flag
-		    , reg_user_id
-		    , reg_dt as reg_dt_str
-		  from sys_notice
+		    sn.sys_notice_id
+		    , sn.notice_class_cd
+		    , scm1.code_name as notice_class_name
+		    , sn.notice_title
+		    , sn.notice_contents
+		    , sn.popup_flag
+		    , sn.popup_start_date
+		    , sn.popup_end_date
+        , sn.vendor_flag
+		    , sn.reg_user_id
+		    , sn.reg_dt as reg_dt_str
+		  from sys_notice sn
+      left outer join sys_code_mst scm1 on sn.notice_class_cd = scm1.code and scm1.code_grp_cd = 'NOTICE_CLASS_CD' and scm1.langs = #{lang}
         <where>
         <if test='vendorFlag != null and !"".equals(vendorFlag)'>
-           AND IFNULL(vendor_flag, 'N') = #{vendorFlag}
+           AND udf_IFNULL(sn.vendor_flag, 'N') = #{vendorFlag}
         </if>
         </where>
-		 order by sys_notice_id desc
+		 order by sn.sys_notice_id desc
         <if test='pagelimit != null and pagelimit > 0'>
            limit #{pagelimit}
         </if>

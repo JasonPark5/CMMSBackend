@@ -1,7 +1,6 @@
 package com.psm.boot.sys.model;
 
 import com.psm.boot.base.model.BaseModel;
-
 import lombok.Data;
 
 @Data
@@ -28,6 +27,7 @@ public class MenuLogModel extends BaseModel {
 
 	// 메뉴 접근자
 	private String userName;
+	private String deptName;
 
 	private String deviceType;
 }

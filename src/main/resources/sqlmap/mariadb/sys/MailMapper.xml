@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.sys.mapper.MailMapper">
+	<insert id="insertMailLog" parameterType="com.psm.boot.base.utils.model.MailLog">
+		/* MailMapper.insertMailLog */
+        <selectKey keyProperty="sysLogMailId" resultType="String" order="BEFORE">
+        	SELECT seq_nextval('SYS_LOG_MAIL_ID')
+        </selectKey>
+		insert into sys_log_mail
+        (
+            sys_log_mail_id
+            , sender_id
+            , sender_email
+            , receiver_id
+            , receiver_email
+            , title
+            , contents
+            , send_dt
+            , send_yn
+            , fail_desc
+        )
+         values (
+            #{sysLogMailId}
+            , #{senderId}
+            , #{senderEmail}
+            , #{receiverId}
+            , #{receiverEmail}
+            , #{title}
+            , #{contents}
+            , #{sendDt}
+            , #{sendYn}
+            , #{failDesc}
+        )
+	</insert>
+</mapper>

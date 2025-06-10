@@ -1,14 +1,13 @@
 package com.psm.boot.sys.service;
 
-import java.util.List;
-
+import com.psm.boot.sys.controller.AttachSettingCriteria;
+import com.psm.boot.sys.mapper.AttachSettingMapper;
+import com.psm.boot.sys.model.AttachSettingModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.psm.boot.sys.controller.AttachSettingCriteria;
-import com.psm.boot.sys.mapper.AttachSettingMapper;
-import com.psm.boot.sys.model.AttachSettingModel;
+import java.util.List;
 
 @Service
 @Transactional
