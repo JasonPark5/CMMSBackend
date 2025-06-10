@@ -261,6 +261,7 @@
 		  inner join sys_code_mst scm 
 		    on scm.code_grp_cd = 'PLANT_CD'
 		   and vei.plant_cd = scm.code
+			 and scm.langs = #{lang}
         <where>
         <if test='plantCd != null and !"".equals(plantCd)'>
            and vei.plant_cd in 
@@ -355,6 +356,7 @@
 		 inner join sys_code_mst scm 
 		    on scm.code_grp_cd = 'PLANT_CD'
 		   and mve.plant_cd = scm.code
+			 and scm.langs = #{lang}
 		 inner join mdm_vendor mv 
 		    on mve.vendor_cd = mv.vendor_cd 
 		 -- [S]결재현황확인용 join
@@ -427,6 +429,7 @@
 		 inner join sys_code_mst scm 
 		    on scm.code_grp_cd = 'PLANT_CD'
 		   and mve.plant_cd = scm.code
+		   and scm.langs = #{lang}
 		 inner join mdm_vendor mv 
 		    on mve.vendor_cd = mv.vendor_cd 
 		 -- [S]결재현황확인용 join
@@ -468,6 +471,7 @@
 		 inner join sys_code_mst scm 
 		    on scm.code_grp_cd = 'PLANT_CD'
 		   and mve.plant_cd = scm.code
+				and scm.langs = #{lang}
 		 inner join mdm_vendor mv 
 		    on mve.vendor_cd = mv.vendor_cd 
          where mve.evaluation_complete_flag = 'Y'

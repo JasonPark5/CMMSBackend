@@ -29,6 +29,7 @@
 			INNER JOIN sys_code_mst plant
 			ON prc.plant_cd = plant.code
 			AND plant.code_grp_cd = 'PLANT_CD'
+			AND plant.langs = #{lang}
 			LEFT OUTER JOIN mdm_process upprc
 			ON prc.up_process_cd = upprc.process_cd
 		<where>

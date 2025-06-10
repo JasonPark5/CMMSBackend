@@ -226,6 +226,7 @@
 	     inner join sys_code_mst scm
 			on msw.work_opr_type_cd = scm.code
 		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		   and scm.langs = #{lang}
 		 left outer join mdm_vendor mv
 	    	on msw.vendor_cd = mv.vendor_cd
 		 left outer join mdm_dept md

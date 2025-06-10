@@ -40,7 +40,7 @@
 		  from wod_work_request wwr
          inner join sys_code_mst plant 
             on wwr.plant_cd = plant.code 
-           and plant.code_grp_cd = 'PLANT_CD'
+           and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
          inner join mdm_user mu
             on wwr.user_id = mu.user_id
          inner join mdm_dept md
@@ -275,7 +275,7 @@
             on wwrd.dept_cd = md.dept_cd
          inner join sys_code_mst plant 
             on md.plant_cd = plant.code 
-           and plant.code_grp_cd = 'PLANT_CD'
+           and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
 		 where wwrd.wo_request_id = #{woRequestId}
 		 order by wwrd.dept_cd
     </select>

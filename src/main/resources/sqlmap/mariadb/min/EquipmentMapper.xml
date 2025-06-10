@@ -49,16 +49,16 @@
 				, me.revision_num
 				, me.revision_content
           FROM mdm_equipment me
-         INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+         INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
          INNER JOIN mdm_equipment_type eqt ON eqt.equipment_type_cd = me.equipment_type_cd
          LEFT OUTER JOIN (select rk.equipment_cd,rk.plant_cd, rk.grade from mdm_equipment_rank rk inner join (
 												 select plant_cd, equipment_cd, max(record_no) record_no from mdm_equipment_rank group by plant_cd, equipment_cd ) rd
 												 on rk.plant_cd = rd.plant_cd and rk.equipment_cd = rd.equipment_cd and rk.record_no = rd.record_no) ranks ON ranks.equipment_cd = me.equipment_cd and me.plant_cd = ranks.plant_cd
          left outer join mdm_func_location mfl on me.func_location_cd=mfl.func_location_cd
-         left outer JOIN sys_code_mst code1 ON ranks.grade = code1.code AND code1.code_grp_cd = 'MDM_EQUIP_GRADE_CD'
-         left outer JOIN sys_code_mst code3 ON me.pm_cycle_cd = code3.code AND code3.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
-         left outer JOIN sys_code_mst code4 ON me.inspection_cycle_cd = code4.code AND code4.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
-         left outer JOIN sys_code_mst code5 ON me.self_cycle_cd = code5.code AND code5.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
+         left outer JOIN sys_code_mst code1 ON ranks.grade = code1.code AND code1.code_grp_cd = 'MDM_EQUIP_GRADE_CD' and code1.langs = #{lang}
+         left outer JOIN sys_code_mst code3 ON me.pm_cycle_cd = code3.code AND code3.code_grp_cd = 'MDM_EQUIP_CYCLE_CD' and code3.langs = #{lang}
+         left outer JOIN sys_code_mst code4 ON me.inspection_cycle_cd = code4.code AND code4.code_grp_cd = 'MDM_EQUIP_CYCLE_CD' and code4.langs = #{lang}
+         left outer JOIN sys_code_mst code5 ON me.self_cycle_cd = code5.code AND code5.code_grp_cd = 'MDM_EQUIP_CYCLE_CD' and code5.langs = #{lang}
          left outer JOIN mdm_cost_center mcc ON me.cost_center_cd = mcc.cost_center_cd
 					inner join (select group_id, max(sys_revision) as sys_revision
 					  from mdm_equipment
@@ -217,9 +217,9 @@
 		  	, me.operation_sum_time
 		  	, me.operation_percent
           FROM mdm_equipment me
-         INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+         INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
          INNER JOIN mdm_equipment_type eqt ON eqt.equipment_type_cd = me.equipment_type_cd
-		 LEFT OUTER JOIN sys_code_mst code4 ON me.inspection_cycle_cd = code4.code AND code4.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
+		 LEFT OUTER JOIN sys_code_mst code4 ON me.inspection_cycle_cd = code4.code AND code4.code_grp_cd = 'MDM_EQUIP_CYCLE_CD' and code4.langs = #{lang}
          LEFT OUTER JOIN (select rk.equipment_cd,rk.plant_cd, rk.grade from mdm_equipment_rank rk inner join (
 		   select plant_cd, equipment_cd, max(record_no) record_no from mdm_equipment_rank group by plant_cd, equipment_cd ) rd
 		   on rk.plant_cd = rd.plant_cd and rk.equipment_cd = rd.equipment_cd and rk.record_no = rd.record_no) ranks ON ranks.equipment_cd = me.equipment_cd and me.plant_cd = ranks.plant_cd

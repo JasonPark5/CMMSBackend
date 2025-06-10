@@ -32,7 +32,7 @@
           from mdm_equipment_bom_out mebo
       ) ios ON ios.equipment_bom_cd = meb.equipment_bom_cd
       INNER JOIN mdm_equipment me ON me.equipment_cd = meb.equipment_cd
-      INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+      INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
       LEFT OUTER JOIN (
       	select sum(in_stock) as sum_in_stock
       		  , equipment_bom_cd

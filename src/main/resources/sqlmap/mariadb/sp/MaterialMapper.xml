@@ -24,7 +24,7 @@
 		  from mdm_material mm
          inner join sys_code_mst plant 
             on mm.plant_cd = plant.code 
-           and plant.code_grp_cd = 'PLANT_CD'
+           and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
           left outer join mdm_vendor mv
             on mm.vendor_cd = mv.vendor_cd
         <where>
@@ -255,7 +255,7 @@
 		 inner join mdm_equipment me
 		   on me.equipment_cd = mmo.equipment_cd
 		 inner join sys_code_mst scm
-		   on scm.code = mmo.plant_cd and scm.code_grp_cd = 'PLANT_CD'
+		   on scm.code = mmo.plant_cd and scm.code_grp_cd = 'PLANT_CD' and scm.langs = #{lang}
 		<where>
 			<if test='plantCd != null and !"".equals(plantCd)'>
 					and mmo.plant_cd in
@@ -374,7 +374,7 @@
 		  from mdm_material_conduct mm
          inner join sys_code_mst plant
             on mm.plant_cd = plant.code 
-           and plant.code_grp_cd = 'PLANT_CD'
+           and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
           left outer join mdm_dept md
             on mm.dept_cd = md.dept_cd
 			<where>
@@ -576,7 +576,7 @@
 		   on ios.material_cd = mm.material_cd 
          inner join sys_code_mst plant 
             on mm.plant_cd = plant.code 
-           and plant.code_grp_cd = 'PLANT_CD'
+           and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
         <where>
         <if test='plantCd != null and !"".equals(plantCd)'>
             and mm.plant_cd in 

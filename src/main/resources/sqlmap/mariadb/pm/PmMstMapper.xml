@@ -65,9 +65,9 @@
 		 ) wodPlan on  wodPlan.pm_mst_id = pm.pm_mst_id
 		 left outer join mdm_func_location mfl on pm.func_location_cd=mfl.func_location_cd
 		 left outer join mdm_cost_center ccc on pm.cost_center_cd=ccc.cost_center_cd
-		 inner join sys_code_mst code1 on pm.plant_cd = code1.code and code1.code_grp_cd = 'PLANT_CD'
-		 left outer join sys_code_mst code2 on pm.pm_type_cd = code2.code and code2.code_grp_cd = 'PM_TYPE_CD'
-		 left outer join sys_code_mst code3 on pm.pm_cycle_unit_cd = code3.code and code3.code_grp_cd = 'PM_CYCLE_UNIT_CD'
+		 inner join sys_code_mst code1 on pm.plant_cd = code1.code and code1.code_grp_cd = 'PLANT_CD' and code1.langs = #{lang}
+		 left outer join sys_code_mst code2 on pm.pm_type_cd = code2.code and code2.code_grp_cd = 'PM_TYPE_CD' and code2.langs = #{lang}
+		 left outer join sys_code_mst code3 on pm.pm_cycle_unit_cd = code3.code and code3.code_grp_cd = 'PM_CYCLE_UNIT_CD' and code3.langs = #{lang}
 		 inner join mdm_dept workDept on pm.work_dept_cd = workDept.dept_cd
 		 inner join mdm_user planUser on pm.plan_user_id = planUser.user_id
 		 left outer join mdm_equipment me on pm.equipment_cd = me.equipment_cd
@@ -143,9 +143,9 @@
 			left outer join wod_work_result_mst wwrm on wwpm2.work_plan_id  = wwrm.work_plan_id
 			group by wwpm2.pm_mst_id
 		 ) wwpm on wwpm.pm_mst_id = pm.pm_mst_id
-		 inner join sys_code_mst code1 on pm.plant_cd = code1.code and code1.code_grp_cd = 'PLANT_CD'
-		 left outer join sys_code_mst code2 on pm.pm_type_cd = code2.code and code2.code_grp_cd = 'PM_TYPE_CD'
-		 left outer join sys_code_mst code3 on pm.pm_cycle_unit_cd = code3.code and code3.code_grp_cd = 'PM_CYCLE_UNIT_CD'
+		 inner join sys_code_mst code1 on pm.plant_cd = code1.code and code1.code_grp_cd = 'PLANT_CD' and code1.langs = #{lang}
+		 left outer join sys_code_mst code2 on pm.pm_type_cd = code2.code and code2.code_grp_cd = 'PM_TYPE_CD' and code2.langs = #{lang}
+		 left outer join sys_code_mst code3 on pm.pm_cycle_unit_cd = code3.code and code3.code_grp_cd = 'PM_CYCLE_UNIT_CD' and code3.langs = #{lang}
 		 inner join mdm_dept workDept on pm.work_dept_cd = workDept.dept_cd
 		 left outer join mdm_equipment me on pm.equipment_cd = me.equipment_cd
         <where>
@@ -211,9 +211,9 @@
 		  from pm_mst pm
 		 left outer join wod_work_plan_mst wwpm on wwpm.pm_mst_id = pm.pm_mst_id
 		 left outer join wod_work_result_mst wwrm on wwpm.work_plan_id  = wwrm.work_plan_id
-		 inner join sys_code_mst code1 on pm.plant_cd = code1.code and code1.code_grp_cd = 'PLANT_CD'
-		 left outer join sys_code_mst code2 on pm.pm_type_cd = code2.code and code2.code_grp_cd = 'PM_TYPE_CD'
-		 left outer join sys_code_mst code3 on pm.pm_cycle_unit_cd = code3.code and code3.code_grp_cd = 'PM_CYCLE_UNIT_CD'
+		 inner join sys_code_mst code1 on pm.plant_cd = code1.code and code1.code_grp_cd = 'PLANT_CD' and code1.langs = #{lang}
+		 left outer join sys_code_mst code2 on pm.pm_type_cd = code2.code and code2.code_grp_cd = 'PM_TYPE_CD' and code2.langs = #{lang}
+		 left outer join sys_code_mst code3 on pm.pm_cycle_unit_cd = code3.code and code3.code_grp_cd = 'PM_CYCLE_UNIT_CD' and code3.langs = #{lang}
 		 inner join mdm_dept workDept on pm.work_dept_cd = workDept.dept_cd
 		 left outer join mdm_equipment me on pm.equipment_cd = me.equipment_cd
         <where>

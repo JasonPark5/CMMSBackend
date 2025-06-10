@@ -27,6 +27,7 @@
 		  inner join sys_code_mst scm 
 		    on scm.code_grp_cd = 'PLANT_CD'
 		   and ms.plant_cd = scm.code
+       and scm.langs = #{lang}
 		  inner join (select group_id, max(sys_revision) as sys_revision
 		  from mdm_sop
 		<where>
@@ -111,9 +112,11 @@
           INNER JOIN sys_code_mst hazardClass 
             ON rrh.ram_risk_hazard_class_cd = hazardClass.code 
             AND hazardClass.code_grp_cd = 'RAM_RISK_HAZARD_CLASS_CD'
+            and hazardClass.langs = #{lang}
 		  inner join sys_code_mst scm 
 		    on scm.code_grp_cd = 'PLANT_CD'
 		   and ms.plant_cd = scm.code
+       and scm.langs = #{lang}
 		  inner join (select group_id, max(sys_revision) as sys_revision
 		  from mdm_sop
 		<where>
@@ -210,6 +213,7 @@
 		  inner join sys_code_mst scm 
 		    on scm.code_grp_cd = 'PLANT_CD'
 		   and ms.plant_cd = scm.code
+       and scm.langs = #{lang}
 		  inner join (select group_id, max(sys_revision) as sys_revision
 		  from mdm_sop
 		<where>
@@ -289,9 +293,11 @@
           INNER JOIN sys_code_mst hazardClass 
             ON rrh.ram_risk_hazard_class_cd = hazardClass.code 
             AND hazardClass.code_grp_cd = 'RAM_RISK_HAZARD_CLASS_CD'
+            and hazardClass.langs = #{lang}
           inner join sys_code_mst scm 
             on scm.code_grp_cd = 'PLANT_CD'
            and ms.plant_cd = scm.code
+           and scm.langs = #{lang}
 		  inner join (select group_id, max(sys_revision) as sys_revision
 		  from mdm_sop
 		<where>
@@ -377,9 +383,11 @@
           INNER JOIN sys_code_mst hazardClass 
             ON rrh.ram_risk_hazard_class_cd = hazardClass.code 
             AND hazardClass.code_grp_cd = 'RAM_RISK_HAZARD_CLASS_CD'
+            and hazardClass.langs = #{lang}
           inner join sys_code_mst scm 
             on scm.code_grp_cd = 'PLANT_CD'
            and ms.plant_cd = scm.code
+           and scm.langs = #{lang}
 		  inner join (select group_id, max(sys_revision) as sys_revision
 		  from mdm_sop
 		<where>
@@ -465,9 +473,11 @@
           INNER JOIN sys_code_mst hazardClass 
             ON rrh.ram_risk_hazard_class_cd = hazardClass.code 
             AND hazardClass.code_grp_cd = 'RAM_RISK_HAZARD_CLASS_CD'
+            and hazardClass.langs = #{lang}
           inner join sys_code_mst scm 
             on scm.code_grp_cd = 'PLANT_CD'
            and ms.plant_cd = scm.code
+           and scm.langs = #{lang}
          inner join (select group_id, max(sys_revision) as sys_revision
                        from mdm_sop
                     <where>
@@ -561,18 +571,23 @@
 		  inner join sys_code_mst scm 
 		    on scm.code_grp_cd = 'PLANT_CD'
 		   and ms.plant_cd = scm.code
+       and scm.langs = #{lang}
 		  left outer join sys_code_mst scm2 
 		    on scm2.code_grp_cd = 'HAZARD_GRADE_CD'
 		   and ms.hazard_grade_cd = scm2.code
+       and scm2.langs = #{lang}
 		  left outer join sys_code_mst scm3 
 		    on scm3.code_grp_cd = 'WORK_TYPE_CD'
 		   and ms.work_type_cd = scm3.code
+       and scm3.langs = #{lang}
 		  left outer join sys_code_mst scm4 
 		    on scm4.code_grp_cd = 'WORK_KIND_CD'
 		   and ms.work_kind_cd = scm4.code
+       and scm4.langs = #{lang}
 		  left outer join sys_code_mst scm5 
 		    on scm5.code_grp_cd = 'WORK_CLASS_CD'
 		   and ms.work_class_cd = scm5.code
+       and scm5.langs = #{lang}
 		  left outer join (select group_id, max(sys_revision) as sys_revision
 		  from mdm_sop
 		<where>

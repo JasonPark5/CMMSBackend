@@ -24,6 +24,7 @@
          inner join sys_code_mst plant 
             on mdm.plant_cd = plant.code 
            and plant.code_grp_cd = 'PLANT_CD'
+			     and plant.langs = #{lang}
         <where>
         <if test='deptCd != null and !"".equals(deptCd)'>
             and mdm.dept_cd = #{deptCd}

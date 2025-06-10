@@ -15,7 +15,7 @@
         ,case when mqt.hazard_machine_flag = 'Y' then '유해위험기계기구' else '일반' end as hazard_machine_flag_nm
         ,case when mqt.use_flag = 'Y' then '사용' else '미사용' end as use_flag_nm
         FROM mdm_equipment_type mqt
-        INNER JOIN sys_code_mst plant ON mqt.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+        INNER JOIN sys_code_mst plant ON mqt.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
         <where>
             <if test='plantCd != null and !"".equals(plantCd)'>
                 AND mqt.plant_cd in
@@ -47,7 +47,14 @@
              ,mqt.daily_flag
              ,mqt.use_flag
         FROM mdm_equipment_type mqt
-        WHERE mqt.plant_cd = #{plantCd} and mqt.equipment_type_cd = #{equipmentTypeCd}
+        <where>
+            <if test='plantCd != null and !"".equals(plantCd)'>
+                AND mqt.plant_cd = #{plantCd}
+            </if>
+            <if test='equipmentTypeCd != null and !"".equals(equipmentTypeCd)'>
+                AND mqt.equipment_type_cd = #{equipmentTypeCd}
+            </if>
+        </where>
     </select>
 
     <select id="checkEquipmentClass" resultType="int">

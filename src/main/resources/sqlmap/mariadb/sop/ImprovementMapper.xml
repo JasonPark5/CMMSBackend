@@ -71,17 +71,17 @@
               ,fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,#{lang}) as approval_status_name
               -- [E]결재현황확인용 값
           FROM sop_improvement si
-         INNER JOIN sys_code_mst plant ON si.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
-         INNER JOIN sys_code_mst ibmClass ON si.ibm_class_cd = ibmClass.code AND ibmClass.code_grp_cd = 'IBM_CLASS_CD'
-         INNER JOIN sys_code_mst taskType ON si.ibm_task_type_cd = taskType.code AND taskType.code_grp_cd = 'IBM_TASK_TYPE_CD'
+         INNER JOIN sys_code_mst plant ON si.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
+         INNER JOIN sys_code_mst ibmClass ON si.ibm_class_cd = ibmClass.code AND ibmClass.code_grp_cd = 'IBM_CLASS_CD' and ibmClass.langs = #{lang}
+         INNER JOIN sys_code_mst taskType ON si.ibm_task_type_cd = taskType.code AND taskType.code_grp_cd = 'IBM_TASK_TYPE_CD' and taskType.langs = #{lang}
          <!-- INNER JOIN mdm_dept requestDept ON si.improve_request_dept_cd = requestDept.dept_cd
          INNER JOIN mdm_user requestUser ON si.improve_request_user_id = requestUser.user_id -->
           LEFT OUTER JOIN mdm_dept actionDept ON si.action_dept_cd = actionDept.dept_cd
           LEFT OUTER JOIN mdm_vendor actionVendor ON si.action_vendor_cd = actionVendor.vendor_cd
-         INNER JOIN sys_stepper_mst ibmStep ON si.ibm_step_cd = ibmStep.stepper_mst_cd AND ibmStep.stepper_grp_cd = 'IBM_STEP_CD'
+         INNER JOIN sys_stepper_mst ibmStep ON si.ibm_step_cd = ibmStep.stepper_mst_cd AND ibmStep.stepper_grp_cd = 'IBM_STEP_CD' and ibmStep.langs = #{lang}
           LEFT OUTER JOIN mdm_user checkUser ON si.action_complete_check_user_id = checkUser.user_id
           LEFT OUTER JOIN sys_stepper_mst ibmSuppleStep ON si.ibm_supple_step_cd = ibmSuppleStep.stepper_mst_cd 
-                                                       AND ibmSuppleStep.stepper_grp_cd = 'IBM_SUPPLE_STEP_CD'
+                                                       AND ibmSuppleStep.stepper_grp_cd = 'IBM_SUPPLE_STEP_CD' and ibmSuppleStep.langs = #{lang}
           -- [S]결재현황확인용 join
           LEFT OUTER JOIN (
             SELECT 
@@ -222,15 +222,15 @@
               ,si.supple_review_contents
               ,'Y' as supple_check_flag
           FROM sop_improvement si
-         INNER JOIN sys_code_mst plant ON si.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
-         INNER JOIN sys_code_mst ibmClass ON si.ibm_class_cd = ibmClass.code AND ibmClass.code_grp_cd = 'IBM_CLASS_CD'
-         INNER JOIN sys_code_mst taskType ON si.ibm_task_type_cd = taskType.code AND taskType.code_grp_cd = 'IBM_TASK_TYPE_CD'
+         INNER JOIN sys_code_mst plant ON si.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
+         INNER JOIN sys_code_mst ibmClass ON si.ibm_class_cd = ibmClass.code AND ibmClass.code_grp_cd = 'IBM_CLASS_CD' and ibmClass.langs = #{lang}
+         INNER JOIN sys_code_mst taskType ON si.ibm_task_type_cd = taskType.code AND taskType.code_grp_cd = 'IBM_TASK_TYPE_CD' and taskType.langs = #{lang}
          <!-- INNER JOIN mdm_dept requestDept ON si.improve_request_dept_cd = requestDept.dept_cd
          INNER JOIN mdm_user requestUser ON si.improve_request_user_id = requestUser.user_id -->
           LEFT OUTER JOIN mdm_dept actionDept ON si.action_dept_cd = actionDept.dept_cd
           LEFT OUTER JOIN mdm_vendor actionVendor ON si.action_vendor_cd = actionVendor.vendor_cd
           LEFT OUTER JOIN sys_stepper_mst ibmSuppleStep ON si.ibm_supple_step_cd = ibmSuppleStep.stepper_mst_cd 
-                                                       AND ibmSuppleStep.stepper_grp_cd = 'IBM_SUPPLE_STEP_CD'
+                                                       AND ibmSuppleStep.stepper_grp_cd = 'IBM_SUPPLE_STEP_CD' and ibmSuppleStep.langs = #{lang}
          WHERE si.ibm_step_cd = 'IS00000020'
            AND DATEDIFF(NOW(), si.action_complete_date) &gt;= (SELECT attr_val01 FROM sys_env_set_mst WHERE env_cd = 'IMPR_SUPPLE_DATE')
         <if test='plantCd != null and !"".equals(plantCd)'>

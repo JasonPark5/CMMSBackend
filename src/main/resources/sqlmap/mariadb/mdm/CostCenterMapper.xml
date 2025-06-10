@@ -16,6 +16,7 @@
 		 inner join sys_code_mst scm
 		    on mcc.plant_cd = scm.code
 		   and scm.code_grp_cd = 'PLANT_CD'
+			 and scm.langs = #{lang}
 		<where>
         <if test='plantCd != null and !"".equals(plantCd)'>
             and mcc.plant_cd in 

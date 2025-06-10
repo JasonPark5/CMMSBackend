@@ -16,6 +16,7 @@
 		  from mdm_equipment_spec_master mesm
 		  inner join sys_code_mst plant on plant.code = mesm.plant_cd
 		                                and plant.code_grp_cd = 'PLANT_CD'
+																		and plant.langs = #{lang}
 		<where>
 			<if test='plantCd != null and !"".equals(plantCd)'>
 			  AND mesm.plant_cd in

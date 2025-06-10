@@ -10,7 +10,7 @@
 			, COUNT(*) as plan_count
 			, SUM(CASE WHEN wp.wo_work_plan_step_cd = 'WWPSC00009' then 1 else 0 end) as complete_count
 		  from wod_work_plan_mst wp
-		 inner join sys_code_mst plant on wp.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
+		 inner join sys_code_mst plant on wp.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
         <where>
 			(wp.plan_start_dt IS NOT NULL or wp.plan_start_dt != '')
 			<if test='months != null and months.length>0'>
@@ -123,6 +123,8 @@
 			, plant.code_name as plant_name
 			, me.equipment_num
 			, me.equipment_name
+			, eqt.equipment_type_name
+			, mfl.func_location_name
 			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '01' THEN wwrb.breakdown_time ELSE 0 END) as mon1
 			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '02' THEN wwrb.breakdown_time ELSE 0 END) as mon2
 			, SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '03' THEN wwrb.breakdown_time ELSE 0 END) as mon3
@@ -148,6 +150,8 @@
 			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '11' THEN wwrb.breakdown_time ELSE 0 END)
 			  +SUM(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN wwrb.breakdown_time ELSE 0 END) as sum
 		 from mdm_equipment me
+		inner join mdm_equipment_type eqt ON eqt.equipment_type_cd = me.equipment_type_cd
+		left outer join mdm_func_location mfl on me.func_location_cd = mfl.func_location_cd
 		 inner join (
 				select
 						break1.breakdown_time
@@ -178,7 +182,7 @@
 				and DATE_FORMAT(wwrb.breakdown_start_dt, '%Y') = #{year}
 			</if>
 			<if test='equipmentTypeCd != null and !"".equals(equipmentTypeCd)'>
-			   AND eqt.equipment_type_cd = #{equipmentTypeCd}
+			   AND me.equipment_type_cd = #{equipmentTypeCd}
 			</if>
 			<if test='funcLocationCd != null and !"".equals(funcLocationCd)'>
 			   AND me.func_location_cd = #{funcLocationCd}

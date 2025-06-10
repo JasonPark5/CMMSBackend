@@ -33,7 +33,7 @@
               ,mu.skill_name
           FROM mdm_user mu
          INNER JOIN mdm_dept md ON mu.dept_cd = md.dept_cd
-         INNER JOIN sys_code_mst plant ON md.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+         INNER JOIN sys_code_mst plant ON md.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
         <where>
         <if test='plantCd != null and !"".equals(plantCd)'>
            and md.plant_cd in 

@@ -25,7 +25,7 @@
                     --  and m.equipment_check_kind_cd = mec.equipment_check_kind_cd
                     ) as recent_inspection_date
                     , (select result2.code_name from min_equipment_check m
-                        left outer join sys_code_mst result2 ON m.check_result_cd = result2.code AND result2.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+                        left outer join sys_code_mst result2 ON m.check_result_cd = result2.code AND result2.code_grp_cd = 'MIM_CHECK_RESULT_CD' and result2.langs = #{lang}
                         where m.check_schedule_date <![CDATA[<]]> mec.check_schedule_date
                         and m.equipment_cd = mec.equipment_cd and m.equipment_type_cd = mec.equipment_type_cd
                          order by m.check_date desc limit 1
@@ -45,9 +45,9 @@
                     INNER JOIN mdm_equipment_type met ON me.equipment_type_cd = met.equipment_type_cd
                     LEFT OUTER JOIN mdm_dept md ON md.dept_cd = mec.check_dept_cd
                     LEFT OUTER JOIN mdm_user mu ON mu.user_id = mec.check_user_id
-                    INNER JOIN sys_code_mst plant ON mec.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
-                    INNER JOIN sys_code_mst kind ON mec.equipment_check_kind_cd = kind.code AND kind.code_grp_cd = 'MDM_CHECK_KIND_CD'
-                    LEFT OUTER JOIN sys_code_mst result ON mec.check_result_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+                    INNER JOIN sys_code_mst plant ON mec.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
+                    INNER JOIN sys_code_mst kind ON mec.equipment_check_kind_cd = kind.code AND kind.code_grp_cd = 'MDM_CHECK_KIND_CD' and kind.langs = #{lang}
+                    LEFT OUTER JOIN sys_code_mst result ON mec.check_result_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD' and mec.langs = #{lang}
                     WHERE mec.check_status_cd = 'MCSC000015'
                         UNION ALL
                     SELECT
@@ -72,7 +72,7 @@
                     --   and m.equipment_check_type_cd = mem.equipment_check_type_cd
                     ) as recent_inspection_date
                     , (select result2.code_name from min_equipment_maintenance m
-                        left outer join sys_code_mst result2 ON m.insp_result_after_mem_cd = result2.code AND result2.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+                        left outer join sys_code_mst result2 ON m.insp_result_after_mem_cd = result2.code AND result2.code_grp_cd = 'MIM_CHECK_RESULT_CD' and result2.langs = #{lang}
                         where m.maintenance_due_date <![CDATA[<]]> mem.maintenance_due_date
                         and m.equipment_cd = mem.equipment_cd and m.equipment_type_cd = mem.equipment_type_cd
                         order by m.maintenance_due_date desc limit 1
@@ -91,9 +91,9 @@
                     INNER JOIN mdm_equipment_type met ON me.equipment_type_cd = met.equipment_type_cd
                     LEFT OUTER JOIN mdm_user mu ON mu.user_id = mem.mem_dept_entrant_user_id
                     LEFT OUTER JOIN mdm_user mu2 ON mu2.user_id = mem.maintenance_user_id
-                    INNER JOIN sys_code_mst plant ON mem.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
-                    INNER JOIN sys_code_mst type ON mem.equipment_check_type_cd = type.code AND type.code_grp_cd = 'MDM_MAINTENANCE_KIND_CD'
-                    LEFT OUTER JOIN sys_code_mst result ON mem.insp_result_after_mem_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+                    INNER JOIN sys_code_mst plant ON mem.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
+                    INNER JOIN sys_code_mst type ON mem.equipment_check_type_cd = type.code AND type.code_grp_cd = 'MDM_MAINTENANCE_KIND_CD' and type.langs = #{lang}
+                    LEFT OUTER JOIN sys_code_mst result ON mem.insp_result_after_mem_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD' and result.langs = #{lang}
                     WHERE mem.maintenance_status_cd = 'MCSC000015'
                 )
         SELECT * FROM A

@@ -56,10 +56,10 @@
             and plant_cd = m.plant_cd
             group by equipment_cd, plant_cd)
         group by equipment_cd, plant_cd) mer ON mer.equipment_cd = me.equipment_cd and mer.plant_cd = me.plant_cd
-        INNER JOIN sys_code_mst plant ON mem.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
-        LEFT OUTER JOIN sys_stepper_mst status ON mem.maintenance_status_cd = status.stepper_mst_cd AND status.stepper_grp_cd = 'MIM_MAIN_STATUS_CD'
-        INNER JOIN sys_code_mst type ON mem.equipment_check_type_cd = type.code AND type.code_grp_cd = 'MDM_MAINTENANCE_KIND_CD'
-        LEFT OUTER JOIN sys_code_mst result ON mem.insp_result_after_mem_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+        INNER JOIN sys_code_mst plant ON mem.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
+        LEFT OUTER JOIN sys_stepper_mst status ON mem.maintenance_status_cd = status.stepper_mst_cd AND status.stepper_grp_cd = 'MIM_MAIN_STATUS_CD' and status.langs = #{lang}
+        INNER JOIN sys_code_mst type ON mem.equipment_check_type_cd = type.code AND type.code_grp_cd = 'MDM_MAINTENANCE_KIND_CD' and type.langs = #{lang}
+        LEFT OUTER JOIN sys_code_mst result ON mem.insp_result_after_mem_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD' and result.langs = #{lang}
         <where>
             <if test='plantCd != null and !"".equals(plantCd)'>
                 AND mem.plant_cd in
@@ -181,11 +181,11 @@
         LEFT OUTER JOIN mdm_user mu ON mu.user_id = mem.maintenance_user_id
         LEFT OUTER JOIN mdm_user mu2 ON mu2.user_id = mem.mem_dept_entrant_user_id
         LEFT OUTER JOIN mdm_user mu3 ON mu3.user_id = mem.maintenance_due_user_id
-        INNER JOIN sys_code_mst plant ON mem.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
-        INNER JOIN sys_stepper_mst status ON mem.maintenance_status_cd = status.stepper_mst_cd AND status.stepper_grp_cd = 'MIM_MAIN_STATUS_CD'
-        INNER JOIN sys_code_mst type ON mem.equipment_check_type_cd = type.code AND type.code_grp_cd = 'MDM_MAINTENANCE_KIND_CD'
-        LEFT OUTER JOIN sys_code_mst results ON mem.insp_result_after_mem_cd = results.code AND results.code_grp_cd = 'MIM_CHECK_RESULT_CD'
-        LEFT OUTER JOIN sys_code_mst cycle2 ON me.pm_cycle_cd = cycle2.code AND cycle2.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
+        INNER JOIN sys_code_mst plant ON mem.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
+        INNER JOIN sys_stepper_mst status ON mem.maintenance_status_cd = status.stepper_mst_cd AND status.stepper_grp_cd = 'MIM_MAIN_STATUS_CD' and status.langs = #{lang}
+        INNER JOIN sys_code_mst type ON mem.equipment_check_type_cd = type.code AND type.code_grp_cd = 'MDM_MAINTENANCE_KIND_CD' and type.langs = #{lang}
+        LEFT OUTER JOIN sys_code_mst results ON mem.insp_result_after_mem_cd = results.code AND results.code_grp_cd = 'MIM_CHECK_RESULT_CD' and results.langs = #{lang}
+        LEFT OUTER JOIN sys_code_mst cycle2 ON me.pm_cycle_cd = cycle2.code AND cycle2.code_grp_cd = 'MDM_EQUIP_CYCLE_CD' and cycle2.langs = #{lang}
         left outer join sop_work_permit swp on swp.sop_work_permit_id = mem.sop_work_permit_id
         <where>
             <if test='minEquipmentMaintenanceId != null and !"".equals(minEquipmentMaintenanceId)'>

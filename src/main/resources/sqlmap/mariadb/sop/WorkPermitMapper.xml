@@ -69,18 +69,19 @@
               ,(SELECT GROUP_CONCAT(supWork.code_name)
                   FROM sop_supplement_work ssw
                  INNER JOIN sys_code_mst supWork ON ssw.supplement_work_type_cd = supWork.code 
-                                                AND supWork.code_grp_cd = 'SOP_SUPPLEMENT_WORK_TYPE_CD'
+                                                AND supWork.code_grp_cd = 'SOP_SUPPLEMENT_WORK_TYPE_CD' and supWork.langs = #{lang}
                  WHERE swp.sop_work_permit_id = ssw.sop_work_permit_id) as supplement_work_type_names
           FROM sop_work_permit swp
          INNER JOIN sys_code_mst plant ON swp.plant_cd = plant.code 
                                       AND plant.code_grp_cd = 'PLANT_CD'
+                                      and plant.langs = #{lang}
           LEFT OUTER JOIN mdm_sop ms ON swp.mdm_sop_id = ms.mdm_sop_id
          INNER JOIN sys_stepper_mst workStep ON swp.swp_step_cd = workStep.stepper_mst_cd
-                                            AND workStep.stepper_grp_cd = 'SWP_STEP_CD'
+                                            AND workStep.stepper_grp_cd = 'SWP_STEP_CD' and workStep.langs = #{lang}
          <!-- INNER JOIN mdm_dept appDept ON swp.application_dept_cd = appDept.dept_cd
          INNER JOIN mdm_user appUser ON swp.application_user_id = appUser.user_id -->
          INNER JOIN sys_code_mst permitType ON swp.permit_type_cd = permitType.code 
-                                           AND permitType.code_grp_cd = 'SOP_PERMIT_TYPE_CD'
+                                           AND permitType.code_grp_cd = 'SOP_PERMIT_TYPE_CD' and permitType.langs = #{lang}
           LEFT OUTER JOIN mdm_process mp ON swp.process_cd = mp.process_cd
           LEFT OUTER JOIN mdm_equipment me ON swp.equipment_cd = me.equipment_cd
           <!-- LEFT OUTER  JOIN mdm_dept issDept ON swp.issued_dept_cd = issDept.dept_cd

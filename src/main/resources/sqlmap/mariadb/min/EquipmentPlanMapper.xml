@@ -83,7 +83,7 @@
                 and plant_cd = m.plant_cd
                 group by equipment_cd, plant_cd)
             group by equipment_cd, plant_cd) mer ON mer.equipment_cd = me.equipment_cd and mer.plant_cd = me.plant_cd
-            INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+            INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
             <where>
                 <if test='inspectionCycleCd != null and !"".equals(inspectionCycleCd)'>
                     AND me.inspection_cycle_cd = #{inspectionCycleCd}
@@ -220,7 +220,7 @@
                 INNER JOIN mdm_equipment_type mqt ON mqt.equipment_type_cd = me.equipment_type_cd
                 LEFT OUTER JOIN mdm_equipment_type parent ON parent.equipment_type_cd = mqt.up_equipment_type_cd
                 INNER JOIN min_equipment_check mec ON mec.equipment_cd = me.equipment_cd
-                INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+                INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
                 LEFT OUTER JOIN (
                     select  equipment_cd,
                     plant_cd,
@@ -339,12 +339,12 @@
         INNER JOIN mdm_equipment_type met ON me.equipment_type_cd = met.equipment_type_cd
         LEFT OUTER JOIN sop_moc sm ON mec.sop_moc_id = sm.sop_moc_id
         LEFT OUTER JOIN sys_code_mst mocType ON sm.moc_type_cd = mocType.code
-            AND mocType.code_grp_cd = 'MOC_TYPE_CD'
+            AND mocType.code_grp_cd = 'MOC_TYPE_CD' and mocType.langs = #{lang}
         LEFT OUTER JOIN mdm_dept md ON md.dept_cd = mec.check_dept_cd
         LEFT OUTER JOIN mdm_user mu ON mu.user_id = mec.check_user_id
         LEFT OUTER JOIN mdm_user mu2 ON mu2.user_id = mec.check_schedule_user_id
-        INNER JOIN sys_code_mst kind ON mec.equipment_check_kind_cd = kind.code AND kind.code_grp_cd = 'MDM_CHECK_KIND_CD'
-        INNER JOIN sys_stepper_mst status ON mec.check_status_cd = status.stepper_mst_cd AND status.stepper_grp_cd = 'MIM_CHECK_STATUS_CD'
+        INNER JOIN sys_code_mst kind ON mec.equipment_check_kind_cd = kind.code AND kind.code_grp_cd = 'MDM_CHECK_KIND_CD' and kind.langs = #{lang}
+        INNER JOIN sys_stepper_mst status ON mec.check_status_cd = status.stepper_mst_cd AND status.stepper_grp_cd = 'MIM_CHECK_STATUS_CD' and status.langs = #{lang}
         WHERE mec.equipment_cd = #{equipmentCd}
         and DATE_FORMAT(mec.check_schedule_date, '%Y-%m') = #{checkDate}
         ORDER BY mec.min_equipment_check_id
@@ -397,11 +397,11 @@
         LEFT OUTER JOIN mdm_dept md ON md.dept_cd = mec.check_dept_cd
         LEFT OUTER JOIN mdm_user mu ON mu.user_id = mec.check_user_id
         LEFT OUTER JOIN mdm_user mu2 ON mu2.user_id = mec.check_schedule_user_id
-        INNER JOIN sys_code_mst plant ON mec.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
-        INNER JOIN sys_stepper_mst status ON mec.check_status_cd = status.stepper_mst_cd AND status.stepper_grp_cd = 'MIM_CHECK_STATUS_CD'
-        INNER JOIN sys_code_mst kind ON mec.equipment_check_kind_cd = kind.code AND kind.code_grp_cd = 'MDM_CHECK_KIND_CD'
-        LEFT OUTER JOIN sys_code_mst result ON mec.check_result_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD'
-        LEFT OUTER JOIN sys_code_mst cycle2 ON me.inspection_cycle_cd = cycle2.code AND cycle2.code_grp_cd = 'MDM_EQUIP_CYCLE_CD'
+        INNER JOIN sys_code_mst plant ON mec.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
+        INNER JOIN sys_stepper_mst status ON mec.check_status_cd = status.stepper_mst_cd AND status.stepper_grp_cd = 'MIM_CHECK_STATUS_CD' and status.langs = #{lang}
+        INNER JOIN sys_code_mst kind ON mec.equipment_check_kind_cd = kind.code AND kind.code_grp_cd = 'MDM_CHECK_KIND_CD' and kind.langs = #{lang}
+        LEFT OUTER JOIN sys_code_mst result ON mec.check_result_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD' and result1.langs = #{lang}
+        LEFT OUTER JOIN sys_code_mst cycle2 ON me.inspection_cycle_cd = cycle2.code AND cycle2.code_grp_cd = 'MDM_EQUIP_CYCLE_CD' and cycle2.langs = #{lang}
         <where>
             <if test='plantCd != null and !"".equals(plantCd)'>
                 AND mec.plant_cd in

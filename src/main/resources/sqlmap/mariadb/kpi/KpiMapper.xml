@@ -15,7 +15,7 @@
             , kty.kpi_than_cd
         FROM kpi_target_mst ktm
         INNER JOIN sys_code_mst plant
-         ON ktm.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD'
+         ON ktm.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
         LEFT OUTER JOIN kpi_target_year kty
          ON ktm.kpi_type_cd = kty.kpi_type_cd
          and kty.target_year = #{year}
