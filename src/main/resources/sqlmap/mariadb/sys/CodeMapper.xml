@@ -201,7 +201,7 @@
       group by scm.code_grp_cd, scg.code_grp_nm, scm.code
       order by scm.code_grp_cd, MAX(scm.sort_order)
   </select>
-  <insert id="insertCodeMst">
+  <insert id="insertCodeMst" parameterType="com.psm.boot.sys.model.CodeMstModel">
     /* CodeMapper.insertCodeMst */
     insert into sys_code_mst
     (
@@ -219,7 +219,7 @@
     )
      values (
         #{codeGrpCd}
-        , #{langs}
+        , #{lang}
         , #{code}
         , #{codeName}
         , #{attrVal1}
