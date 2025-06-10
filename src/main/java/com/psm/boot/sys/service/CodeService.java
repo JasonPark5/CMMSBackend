@@ -122,27 +122,8 @@ public class CodeService {
 	public int saveCodeMst(List<CodeMstModel> model) throws Exception {
 		int result = 0;
 		for (CodeMstModel mst : model) {
-			if ("C".equals(mst.getEditFlag())) {
-				result += comCodeMapper.insertCodeMst(mst);
-
-				mst.setCodeName("");
-				// en
-				mst.setLangs("en");
-				result += comCodeMapper.insertCodeMst(mst);
-				// ja
-				mst.setLangs("ja");
-				result += comCodeMapper.insertCodeMst(mst);
-				// zh_cn
-				mst.setLangs("zh_cn");
-				result += comCodeMapper.insertCodeMst(mst);
-				// zh_tw
-				mst.setLangs("zh_tw");
-				result += comCodeMapper.insertCodeMst(mst);
-				
-			} else if ("U".equals(mst.getEditFlag())) {
-				result += comCodeMapper.updateCodeMst(mst);
-				comCodeMapper.updateCodeMstByKr(mst); // 다국어 국문제외 정보 업데이트(code_name은 미 업데이트)
-			}
+			if ("C".equals(mst.getEditFlag())) result += comCodeMapper.insertCodeMst(mst);
+			else if ("U".equals(mst.getEditFlag())) result += comCodeMapper.updateCodeMst(mst);
 		}
 		return result;
 	}	
