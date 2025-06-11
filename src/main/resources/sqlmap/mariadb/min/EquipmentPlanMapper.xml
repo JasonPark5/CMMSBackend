@@ -400,7 +400,7 @@
         INNER JOIN sys_code_mst plant ON mec.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
         INNER JOIN sys_stepper_mst status ON mec.check_status_cd = status.stepper_mst_cd AND status.stepper_grp_cd = 'MIM_CHECK_STATUS_CD' and status.langs = #{lang}
         INNER JOIN sys_code_mst kind ON mec.equipment_check_kind_cd = kind.code AND kind.code_grp_cd = 'MDM_CHECK_KIND_CD' and kind.langs = #{lang}
-        LEFT OUTER JOIN sys_code_mst result ON mec.check_result_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD' and result1.langs = #{lang}
+        LEFT OUTER JOIN sys_code_mst result ON mec.check_result_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD' and result.langs = #{lang}
         LEFT OUTER JOIN sys_code_mst cycle2 ON me.inspection_cycle_cd = cycle2.code AND cycle2.code_grp_cd = 'MDM_EQUIP_CYCLE_CD' and cycle2.langs = #{lang}
         <where>
             <if test='plantCd != null and !"".equals(plantCd)'>
