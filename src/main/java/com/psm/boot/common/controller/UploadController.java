@@ -1,14 +1,8 @@
 package com.psm.boot.common.controller;
 
-import java.io.File;
-import java.io.FileInputStream;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.InputStreamResource;
-import org.springframework.core.io.Resource;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,7 +17,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.psm.boot.common.model.UploadEncryptModel;
 import com.psm.boot.common.model.UploadModel;
 import com.psm.boot.common.service.UploadService;
 
@@ -66,16 +59,6 @@ public class UploadController {
 	}
 
 	/**
-	 * 첨부파일 복사
-	 * @param
-	 * @return
-	 */
-	@PostMapping(value = "/upload/copy")
-	public ResponseEntity<String> uploadFileCopy(@RequestBody UploadModel upload) throws Exception {
-		return ResponseEntity.ok().body(uploadService.uploadFileCopy(upload));
-	}
-
-	/**
 	 * task key 변환 OR 첨부 설명 업데이트
 	 * @param
 	 * @return
@@ -83,6 +66,16 @@ public class UploadController {
 	@PutMapping(value = "/upload")
 	public ResponseEntity<Integer> updateUploadFile(@RequestBody UploadModel upload) throws Exception {
 		return ResponseEntity.ok().body(uploadService.updateUploadFile(upload));
+	}
+
+	/**
+	 * 첨부파일 복사
+	 * @param
+	 * @return
+	 */
+	@PostMapping(value = "/upload/copy")
+	public ResponseEntity<String> uploadFileCopy(@RequestBody UploadModel upload) throws Exception {
+		return ResponseEntity.ok().body(uploadService.uploadFileCopy(upload));
 	}
 
 	/**
@@ -121,7 +114,7 @@ public class UploadController {
 	 * @return
 	 */
 	@GetMapping(value = "/imageToByte")
-	public @ResponseBody UploadEncryptModel getImageToByte(@ModelAttribute UploadCriteria defaultParam) throws Exception {
+	public @ResponseBody byte[] getImageToByte(@ModelAttribute UploadCriteria defaultParam) throws Exception {
 		return uploadService.getImageToByte(defaultParam);
 	}
 
@@ -141,79 +134,8 @@ public class UploadController {
 	 * @return
 	 */
 	@GetMapping(value = "/fileToByte")
-	public @ResponseBody UploadEncryptModel getFileToByte(@ModelAttribute UploadCriteria defaultParam) throws Exception {
+	public @ResponseBody byte[] getFileToByte(@ModelAttribute UploadCriteria defaultParam) throws Exception {
 		return uploadService.getFileToByte(defaultParam);
 	}
 
-	/**
-	 * file byte로 변환하여 전달
-	 * @param
-	 * @return
-	 */
-	@GetMapping(value = "/fileToByte/large")
-	public ResponseEntity<ByteArrayResource>  getFileToByteLarge(@ModelAttribute UploadCriteria defaultParam) throws Exception {
-		UploadEncryptModel data = uploadService.getFileToByteNoEncoding(defaultParam);
-
-		ByteArrayResource resource = new ByteArrayResource(data.getBytes());
-		return ResponseEntity.ok()
-				.contentType(MediaType.APPLICATION_OCTET_STREAM)
-				.header("x-encrypted-file-id", data.getId())
-				.body(resource);
-	}
-
-
-	/**
-	 * file VOD로 변환하여 전달
-	 * @param
-	 * @return
-	 */
-	@GetMapping(value = "/fileToVods/{fileId}")
-	public ResponseEntity<Resource> getFileToVod(@PathVariable String fileId) throws Exception {
-		File videoFile = uploadService.getFileToVod(fileId);
-		InputStreamResource resource = new InputStreamResource(new FileInputStream(videoFile));
-
-		return ResponseEntity.ok()
-				.contentLength(videoFile.length())
-				.contentType(MediaType.APPLICATION_OCTET_STREAM)
-				.body(resource);
-	}
-	/**
-	 * file VOD로 변환하여 전달 (AWS S3 재생 URL)
-	 * @param
-	 * @return
-	 */
-	@GetMapping(value = "/fileToVod/s3")
-	public ResponseEntity<String> getFileToVodS3(@ModelAttribute UploadCriteria defaultParam) throws Exception {
-		return ResponseEntity.ok(uploadService.getFileToVodS3(defaultParam));
-	}
-
-//    private String getMimeType(String fileName) {
-//        String fileExtension = getFileExtension(fileName).toLowerCase();
-//
-//        switch (fileExtension) {
-//            case "txt":
-//                return "text/plain";
-//            case "pdf":
-//                return "application/pdf";
-//            case "jpg":
-//            case "jpeg":
-//                return "image/jpeg";
-//            case "png":
-//                return "image/png";
-//            case "xlsx":
-//                return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-//            case "ppt":
-//                return "application/vnd.ms-powerpoint";
-//            case "docx":
-//                return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-//            default:
-//                return "application/octet-stream";  // 기본적으로 바이너리 데이터로 처리
-//        }
-//    }
-//
-//	 // 파일명에서 확장자를 추출하는 메소드
-//	 private String getFileExtension(String fileName) {
-//	     int dotIndex = fileName.lastIndexOf('.');
-//	     return (dotIndex == -1) ? "" : fileName.substring(dotIndex + 1);
-//	 }
 }
