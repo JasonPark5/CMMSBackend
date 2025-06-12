@@ -1,16 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="보고서" pageWidth="600" pageHeight="600" orientation="Landscape" columnWidth="580" leftMargin="10" rightMargin="10" topMargin="10" bottomMargin="10" whenResourceMissingType="Error" uuid="9bb9f344-01c4-4eff-931f-b325b7f78c3b">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="보고서" pageWidth="600" pageHeight="700" orientation="Landscape" columnWidth="580" leftMargin="10" rightMargin="10" topMargin="10" bottomMargin="10" whenResourceMissingType="Error" uuid="9bb9f344-01c4-4eff-931f-b325b7f78c3b">
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
-	<property name="com.jaspersoft.studio.unit." value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
 	<parameter name="subreport_dir" class="java.lang.String"/>
 	<parameter name="datasourceWork" class="net.sf.jasperreports.engine.JRDataSource"/>
 	<queryString>
@@ -152,19 +144,9 @@
 				<text><![CDATA[전달사항]]></text>
 			</staticText>
 		</band>
-		<band height="80">
-			<image scaleImage="RealSize" hAlign="Center">
-				<reportElement stretchType="RelativeToBandHeight" x="80" y="0" width="500" height="80" isRemoveLineWhenBlank="true" uuid="c5bb28ae-9f09-432a-ae83-acd0bfe8909c">
-					<property name="com.jaspersoft.studio.unit.width" value="px"/>
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<box>
-					<pen lineWidth="0.25"/>
-				</box>
-				<imageExpression><![CDATA[$F{instructSrc}]]></imageExpression>
-			</image>
+		<band height="400">
 			<staticText>
-				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="80" height="80" forecolor="#000000" backcolor="#E8E8E8" uuid="c0a7c143-7113-418a-bfe9-26370e5a1b62"/>
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="80" height="400" forecolor="#000000" backcolor="#E8E8E8" uuid="c0a7c143-7113-418a-bfe9-26370e5a1b62"/>
 				<box leftPadding="3">
 					<pen lineWidth="0.25"/>
 				</box>
@@ -173,6 +155,19 @@
 				</textElement>
 				<text><![CDATA[작업지시 사진]]></text>
 			</staticText>
+			<frame>
+				<reportElement x="80" y="0" width="500" height="400" uuid="fc72448e-cc73-4850-86da-6a56769e9407"/>
+				<image scaleImage="RetainShape" hAlign="Center">
+					<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="500" height="400" isRemoveLineWhenBlank="true" uuid="c5bb28ae-9f09-432a-ae83-acd0bfe8909c">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<imageExpression><![CDATA[$F{instructSrc}]]></imageExpression>
+				</image>
+			</frame>
 		</band>
 	</detail>
 </jasperReport>
