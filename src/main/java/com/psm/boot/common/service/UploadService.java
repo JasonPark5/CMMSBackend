@@ -1,6 +1,12 @@
 package com.psm.boot.common.service;
 
-import java.io.*;
+import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -11,8 +17,6 @@ import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import com.psm.boot.base.utils.AES256Util;
-import com.psm.boot.common.model.UploadEncryptModel;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.FilenameUtils;
@@ -21,6 +25,8 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -29,11 +35,13 @@ import org.springframework.web.multipart.MultipartFile;
 import com.psm.boot.base.config.GlobalSettings;
 import com.psm.boot.base.security.util.DateUtil;
 import com.psm.boot.base.security.util.StringUtil;
+import com.psm.boot.base.utils.AES256Util;
 import com.psm.boot.base.utils.Methods;
 import com.psm.boot.base.utils.aws.AwsS3Downloader;
 import com.psm.boot.base.utils.aws.AwsS3Uploader;
 import com.psm.boot.common.controller.UploadCriteria;
 import com.psm.boot.common.mapper.UploadMapper;
+import com.psm.boot.common.model.UploadEncryptModel;
 import com.psm.boot.common.model.UploadModel;
 import com.psm.boot.common.model.UploadProperties;
 
@@ -83,6 +91,7 @@ public class UploadService {
 			List<UploadModel> rtnlist = new ArrayList<UploadModel>();
 			for (UploadModel file : files) {
 				file.setPreviewImage(awsS3Downloader.setPreviewImage(file));
+				file.setBigPreviewImage(awsS3Downloader.setBigPreviewImage(file));
 				rtnlist.add(file);
 			}
 			return rtnlist;
@@ -90,6 +99,7 @@ public class UploadService {
 			if (CollectionUtils.isNotEmpty(files)) {
 				for (UploadModel file : files) {
 					Methods.setPreviewImage(file, globalSettings.getFileStorePath());
+					Methods.setBigPreviewImage(file, globalSettings.getFileStorePath());
 				}
 			}
 			return files;
@@ -117,13 +127,8 @@ public class UploadService {
 			uploadMapper.insertUploadFile(uploadFile);
 			return uploadFile.getSysAttachFileId();
 		} else {
-			throw new Exception("파일 저장에 실패하였습니다.");
+			throw new FileNotFoundException("파일 저장에 실패하였습니다.");
 		}
-	}
-
-	public int updateUploadFile(UploadModel upload) throws Exception {
-		uploadMapper.updateUploadFile(upload);
-		return 1;
 	}
 
 	public String uploadFileCopy(UploadModel upload) throws Exception {
@@ -134,6 +139,44 @@ public class UploadService {
 		if (StringUtil.isNotEmpty(upload.getTaskClassCd())) {
 			uploadFile.setTaskClassCd(upload.getTaskClassCd());
 		}
+
+//    	// 새로운 파일 복사 작업 추가
+//        // 원본 파일 경로 설정 및 파일명 정의
+//        String fileName = upload.getOriFileNm(); // 업로드된 파일의 원본 파일명
+//        String extension = FilenameUtils.getExtension(fileName);
+//
+//        // 새로운 파일명 생성
+//        String tranFileName = UUID.randomUUID().toString();
+//        String target = tranFileName + '.' + extension;
+//
+//        // 파일 경로 설정
+//        String taskClassCd = Methods.snakeToCamel(upload.getTaskClassCd());
+//        String addFilePath = taskClassCd + File.separator;
+//        addFilePath += DateUtil.currentDateYYYYMMDD() + File.separator;
+//        addFilePath = addFilePath.replaceAll("\\\\", Matcher.quoteReplacement(File.separator));
+//
+//        // 저장할 경로 설정
+//        Path targetLocation = this.fileStorageLocation.resolve(addFilePath + target);
+//        Path checkUploadDir = this.fileStorageLocation.resolve(addFilePath);
+//
+//        // 디렉토리 체크 및 생성
+//        File dirCheck = new File(checkUploadDir.toString());
+//        dirCheck.setExecutable(false, true);
+//        dirCheck.setReadable(true);
+//        dirCheck.setWritable(false, true);
+//        if (!dirCheck.isDirectory()) {
+//            dirCheck.mkdirs();
+//        }
+//
+//        // 파일 복사
+//        Path originalFilePath = Paths.get(upload.getFilePhysicalPath()); // 원본 파일 경로
+//        Files.copy(originalFilePath, targetLocation, StandardCopyOption.REPLACE_EXISTING);
+//
+//        // 새로 생성된 파일의 경로 및 파일명 업데이트
+//        uploadFile.setOriFileNm(target);
+//        uploadFile.setFilePhysicalPath(targetLocation.toString());
+
+		// DB에 파일정보 저장
 		uploadMapper.insertUploadFile(uploadFile);
 		return uploadFile.getSysAttachFileId();
 	}
@@ -145,7 +188,7 @@ public class UploadService {
 		// 확장자
 		String extension = FilenameUtils.getExtension(fileName);
 		if (fileName == null || fileName.trim().length() == 0 || Pattern.compile(globalSettings.getFileIllegalExp()).matcher(fileName).find()) {
-			throw new Exception("파일명이 유효하지 않습니다. 파일명 : " + fileName);
+			throw new IOException("파일명이 유효하지 않습니다. 파일명 : " + fileName);
 		}
 
 		// 파일명 변환
@@ -182,7 +225,7 @@ public class UploadService {
 		// 확장자
 		String extension = FilenameUtils.getExtension(fileName);
 		if (fileName == null || fileName.trim().length() == 0 || Pattern.compile(globalSettings.getFileIllegalExp()).matcher(fileName).find()) {
-			throw new Exception("파일명이 유효하지 않습니다. 파일명 : " + fileName);
+			throw new IOException("파일명이 유효하지 않습니다. 파일명 : " + fileName);
 		}
 
 		// 파일명 변환
@@ -236,6 +279,11 @@ public class UploadService {
 		return 1;
 	}
 
+	public int updateUploadFile(UploadModel upload) throws Exception {
+		uploadMapper.updateUploadFile(upload);
+		return 1;
+	}
+
 	public int updateTaskKeyForTable(UploadModel upload) throws Exception {
 		uploadMapper.updateTaskKeyForTable(upload);
 		return 1;
@@ -257,11 +305,20 @@ public class UploadService {
 		return uploadMapper.deleteFiles(taskKey, taskClassCd);
 	}
 
-	public byte[] getImageToByte(UploadCriteria defaultParam) throws Exception {
+	public UploadEncryptModel getImageToByte(UploadCriteria defaultParam) throws Exception {
 		byte[] bytes = new byte[0];
 		InputStream inputStream = null;
 		String encodedString = "";
+		boolean checkId = StringUtil.isNotEmpty(defaultParam.getSysAttachFileId());
 		try {
+			AES256Util aes256Util = new AES256Util();
+			if (checkId) {
+				// 파일 id로 조회하는 경우
+				defaultParam.setSysAttachFileId(aes256Util.fullDecode(defaultParam.getSysAttachFileId()));
+			} else {
+				// taskClassCd, taskKey로 조회하는 경우 (excel upload)
+				// ** 암복호화 처리되어져 넘어옴
+			}
 			UploadModel uploadFileInfo = uploadMapper.getUploadedFile(defaultParam);
 			if (uploadFileInfo == null) {
 				throw new FileNotFoundException("파일 없음");
@@ -272,7 +329,7 @@ public class UploadService {
 				encodedString = new String(encoded);
 				bytes = encodedString.getBytes("UTF-8");
 			} else { // DISK
-				String fileDownPath = Methods.getStoreFilePath() + File.separator + uploadFileInfo.getFileDownPath().replaceAll("\\\\+", "\\\\");
+				String fileDownPath = uploadFileInfo.getFilePhysicalPath().replaceAll("\\\\+", "\\\\");
 				File file = new File(fileDownPath);
 
 				inputStream = new BufferedInputStream(new FileInputStream(file));
@@ -302,9 +359,12 @@ public class UploadService {
 				}
 			}
 		}
-		return bytes;
+		return getFileByteToEncoding(bytes, checkId ? defaultParam.getSysAttachFileId() : defaultParam.getTaskKey());
 	}
 	public String getImageToByteParamTask(String sysAttachFileId) throws Exception {
+		if (sysAttachFileId == null || sysAttachFileId.equals("")) {
+			return "";
+		}
 		UploadCriteria defaultParam = new UploadCriteria();
 		defaultParam.setSysAttachFileId(sysAttachFileId);
 		return getImageToByteParamTask(defaultParam);
@@ -326,7 +386,7 @@ public class UploadService {
 				encodedString = new String(encoded);
 				bytes = encodedString.getBytes("UTF-8");
 			} else { // DISK
-				String fileDownPath = Methods.getStoreFilePath() + File.separator + uploadFileInfo.getFileDownPath().replaceAll("\\\\+", "\\\\");
+				String fileDownPath = uploadFileInfo.getFilePhysicalPath().replaceAll("\\\\+", "\\\\");
 				File file = new File(fileDownPath);
 
 				inputStream = new BufferedInputStream(new FileInputStream(file));
@@ -356,7 +416,7 @@ public class UploadService {
 				}
 			}
 		}
-		return "data:" + uploadFileInfo.getContentType() + ";base64, " + new String(bytes);
+		return bytes != null && bytes.length > 0 ? "data:" + uploadFileInfo.getContentType() + ";base64, " + new String(bytes) : "";
 	}
 
 	public UploadEncryptModel getFileByteToEncoding(byte[] fileBytes, String id) throws Exception {
@@ -370,10 +430,19 @@ public class UploadService {
 		return ue;
 	}
 
-	public byte[] getFileToByte(UploadCriteria defaultParam) throws Exception {
+	public UploadEncryptModel getFileToByte(UploadCriteria defaultParam) throws Exception {
 		byte[] bytes = new byte[0];
 		InputStream inputStream = null;
+		boolean checkId = StringUtil.isNotEmpty(defaultParam.getSysAttachFileId());
 		try {
+			AES256Util aes256Util = new AES256Util();
+			if (checkId) {
+				// 파일 id로 조회하는 경우
+				defaultParam.setSysAttachFileId(aes256Util.fullDecode(defaultParam.getSysAttachFileId()));
+			} else {
+				// taskClassCd, taskKey로 조회하는 경우 (excel upload)
+				// ** 암복호화 처리되어져 넘어옴
+			}
 			UploadModel uploadFileInfo = uploadMapper.getUploadedFile(defaultParam);
 			if (uploadFileInfo == null || StringUtil.isEmpty(uploadFileInfo.getOriFileNm())) {
 				throw new FileNotFoundException("파일정보를 찾을 수 없습니다.");
@@ -384,7 +453,7 @@ public class UploadService {
 				String encodedString = new String(encoded);
 				bytes = encodedString.getBytes("UTF-8");
 			} else { // DISK
-				File file = new File(globalSettings.getFileStorePath() + File.separator + uploadFileInfo.getFileDownPath());
+				File file = new File(uploadFileInfo.getFilePhysicalPath());
 
 				inputStream = new BufferedInputStream(new FileInputStream(file));
 				byte[] buffer = IOUtils.toByteArray(inputStream);
@@ -393,7 +462,7 @@ public class UploadService {
 				bytes = encodedString.getBytes("UTF-8");
 			}
 		} catch (Exception e) {
-			throw new Exception("다운로드 도중 에러가 발생하였습니다.");
+			throw new IOException("다운로드 도중 에러가 발생하였습니다.");
 		} finally {
 			if (inputStream != null) {
 				if (uploadTarget.equals("DISK")) {
@@ -401,7 +470,99 @@ public class UploadService {
 				}
 			}
 		}
-		return bytes;
+		return getFileByteToEncoding(bytes, checkId ? defaultParam.getSysAttachFileId() : defaultParam.getTaskKey());
+	}
+
+	public UploadEncryptModel getFileToByteNoEncoding(UploadCriteria defaultParam) throws Exception {
+		byte[] bytes = new byte[0];
+		InputStream inputStream = null;
+		boolean checkId = StringUtil.isNotEmpty(defaultParam.getSysAttachFileId());
+		try {
+			AES256Util aes256Util = new AES256Util();
+			if (checkId) {
+				// 파일 id로 조회하는 경우
+				defaultParam.setSysAttachFileId(aes256Util.fullDecode(defaultParam.getSysAttachFileId()));
+			} else {
+				// taskClassCd, taskKey로 조회하는 경우 (excel upload)
+				// ** 암복호화 처리되어져 넘어옴
+			}
+			UploadModel uploadFileInfo = uploadMapper.getUploadedFile(defaultParam);
+			if (uploadFileInfo == null || StringUtil.isEmpty(uploadFileInfo.getOriFileNm())) {
+				throw new FileNotFoundException("파일정보를 찾을 수 없습니다.");
+			}
+			if (uploadTarget.equals("AWS")) { // AWS
+				bytes = awsS3Downloader.download(uploadFileInfo.getFileDownPath());
+			} else { // DISK
+				File file = new File(uploadFileInfo.getFilePhysicalPath());
+
+				inputStream = new BufferedInputStream(new FileInputStream(file));
+				bytes = IOUtils.toByteArray(inputStream);
+			}
+		} catch (Exception e) {
+			throw new IOException("다운로드 도중 에러가 발생하였습니다.");
+		} finally {
+			if (inputStream != null) {
+				if (uploadTarget.equals("DISK")) {
+					inputStream.close();
+				}
+			}
+		}
+		return getFileByteToEncoding(bytes, checkId ? defaultParam.getSysAttachFileId() : defaultParam.getTaskKey());
+	}
+
+	public byte[] getFileToByte2(UploadCriteria defaultParam) throws Exception {
+		byte[] videoBytes = new byte[0];
+		try {
+			UploadModel uploadFileInfo = uploadMapper.getUploadedFile(defaultParam);
+			if (uploadFileInfo == null || StringUtil.isEmpty(uploadFileInfo.getOriFileNm())) {
+				throw new FileNotFoundException("파일정보를 찾을 수 없습니다.");
+			}
+			File file = new File(uploadFileInfo.getFilePhysicalPath());
+			Resource videoResource = new FileSystemResource(file);
+
+			videoBytes = Files.readAllBytes(videoResource.getFile().toPath());
+
+		} catch (Exception e) {
+			throw new IOException("다운로드 도중 에러가 발생하였습니다.");
+		} finally {
+		}
+		return videoBytes;
+	}
+
+	public File getFileToVod(String fileId) throws Exception {
+		UploadCriteria defaultParam = new UploadCriteria();
+		defaultParam.setSysAttachFileId(fileId);
+		File videoResource = null;
+		try {
+			UploadModel uploadFileInfo = uploadMapper.getUploadedFile(defaultParam);
+			if (uploadFileInfo == null || StringUtil.isEmpty(uploadFileInfo.getOriFileNm())) {
+				throw new FileNotFoundException("파일정보를 찾을 수 없습니다.");
+			}
+
+			videoResource = new File(globalSettings.getFileStorePath() + File.separator + uploadFileInfo.getFileDownPath());
+		} catch (Exception e) {
+			throw new IOException("다운로드 도중 에러가 발생하였습니다.");
+		} finally {
+		}
+		return videoResource;
+	}
+
+	public String getFileToVodS3(UploadCriteria defaultParam) throws Exception {
+		String url = "";
+		try {
+			UploadModel uploadFileInfo = uploadMapper.getUploadedFile(defaultParam);
+			if (uploadFileInfo == null || StringUtil.isEmpty(uploadFileInfo.getOriFileNm())) {
+				throw new FileNotFoundException("파일정보를 찾을 수 없습니다.");
+			}
+
+			if (uploadTarget.equals("AWS")) { // AWS
+				url = awsS3Downloader.downloadVod(uploadFileInfo.getFileDownPath());
+			}
+		} catch (Exception e) {
+			throw new IOException("다운로드 도중 에러가 발생하였습니다.");
+		} finally {
+		}
+		return url;
 	}
 
 	public InputStream getFileToInputStream(UploadCriteria defaultParam) throws Exception {
@@ -438,7 +599,7 @@ public class UploadService {
 		return inputStream;
 	}
 
-	public ByteArrayOutputStream getWorkbookToOutputStream(Workbook workbook) throws Exception {
+	public ByteArrayOutputStream getWorkbookToOutputStream(Workbook  workbook) throws Exception {
 		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 		try {
 			workbook.write(outputStream);
