@@ -66,7 +66,7 @@
 		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD' and scm.langs = #{lang}
 		 inner join sys_code_mst scm2
 		    on (case when wwrwd.work_end_flag is null then 'WDRC000001' else wwrwd.work_end_flag end) = scm2.code
-		   and scm2.code_grp_cd = 'WO_OPR_TYPE_CD' and scm2.langs = #{lang}
+		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD' and scm2.langs = #{lang}
 		 left outer join mdm_vendor mv
 		   on case when wwrwd.vendor_cd is null then wwpw.vendor_cd else wwrwd.vendor_cd end = mv.vendor_cd
 		 left outer join mdm_dept mdwork
