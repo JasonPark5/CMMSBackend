@@ -79,4 +79,8 @@ public class ProcessService {
 		model.setProcessCd(processCd);
 		return processMapper.deleteProcess(model);
 	}
+	
+	public List<ProcessModel> getUpProcesses() throws Exception {
+		return processMapper.getUpProcesses();
+    }
 }

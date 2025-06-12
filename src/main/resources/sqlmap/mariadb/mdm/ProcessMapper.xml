@@ -218,4 +218,11 @@
 		delete from mdm_process_dept
 		where process_cd = #{processCd}
 	</delete>
+	
+	<select id="getUpProcesses" resultType="com.psm.boot.mdm.model.ProcessModel">
+	  /* ProcessMapper.getUpProcesses */
+	  SELECT DISTINCT prc.up_process_cd, upprc.process_name FROM mdm_process prc
+	    INNER JOIN mdm_process upprc ON prc.up_process_cd = upprc.process_cd
+	    WHERE prc.del_flag='N' AND prc.up_process_cd != '' AND prc.up_process_cd IS NOT NULL
+	  </select>
 </mapper>

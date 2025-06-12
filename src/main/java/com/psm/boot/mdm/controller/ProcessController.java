@@ -94,5 +94,15 @@ public class ProcessController {
 	public ResponseEntity<Integer> deleteProcess(@PathVariable String processCd) throws Exception {
 		return ResponseEntity.ok(processService.deleteProcess(processCd));
 	}
+    
+    /**
+	 * 상위공정 목록
+	 * @param 
+	 * @return
+	 */
+    @GetMapping(value = "/upprocesses")
+	public ResponseEntity<List<ProcessModel>> getUpProcesses() throws Exception {
+		return ResponseEntity.ok().body(processService.getUpProcesses());
+	}
 
 }

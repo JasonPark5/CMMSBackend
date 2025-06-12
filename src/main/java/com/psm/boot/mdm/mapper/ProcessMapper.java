@@ -22,4 +22,5 @@ public interface ProcessMapper {
 	int insertProcessDept(ProcessDeptModel model) throws Exception;
 	int updateProcessDept(ProcessDeptModel model) throws Exception;
 	int deleteProcessDept(ProcessCriteria defaultParam) throws Exception;
+	List<ProcessModel> getUpProcesses() throws Exception;
 }
