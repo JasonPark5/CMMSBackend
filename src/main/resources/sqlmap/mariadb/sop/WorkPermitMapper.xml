@@ -66,7 +66,7 @@
               ,appr.approval_status_cd
 			  ,fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,'kr') as approval_status_name
           	-- [E]결재현황확인용 값
-              ,(SELECT GROUP_CONCAT(supWork.code_name)
+              ,(SELECT GROUP_CONCAT(supWork.code_name SEPARATOR ', ')
                   FROM sop_supplement_work ssw
                  INNER JOIN sys_code_mst supWork ON ssw.supplement_work_type_cd = supWork.code 
                                                 AND supWork.code_grp_cd = 'SOP_SUPPLEMENT_WORK_TYPE_CD' and supWork.langs = #{lang}

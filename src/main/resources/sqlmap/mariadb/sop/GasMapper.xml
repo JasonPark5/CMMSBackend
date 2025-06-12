@@ -75,7 +75,10 @@
         SELECT sop_gas_id
               ,sop_work_type_cd
           FROM sop_gas_has_work_type
-         WHERE sop_gas_id = #{sopGasId}
+         WHERE sop_gas_id = #{sopGasId} 
+        <if test='sopWorkTypeCd != null and !"".equals(sopWorkTypeCd)'>
+           AND sop_work_type_cd = #{sopWorkTypeCd}
+        </if>
     </select>
     
     <insert id="insertGasHasWorkType" parameterType="com.psm.boot.sop.model.GasHasWorkTypeModel">
