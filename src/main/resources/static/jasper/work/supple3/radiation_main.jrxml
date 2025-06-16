@@ -165,7 +165,7 @@
 				<textElement textAlignment="Center" verticalAlignment="Top">
 					<font fontName="NanumGothic" size="12" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA["방사능 작업  허가서"]]></textFieldExpression>
+				<textFieldExpression><![CDATA["방사선 작업  허가서"]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement x="0" y="0" width="213" height="25" uuid="4002a84d-3be5-4847-9431-fdc595dd1bd2"/>
