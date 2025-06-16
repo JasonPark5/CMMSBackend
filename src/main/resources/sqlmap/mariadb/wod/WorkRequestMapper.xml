@@ -97,6 +97,9 @@
 		<if test='minEquipmentCheckId != null and !"".equals(minEquipmentCheckId)'>
 			and wwr.min_equipment_check_id = #{minEquipmentCheckId}
 		</if>
+		<if test='equipmentCd != null and !"".equals(equipmentCd)'>
+			and wwr.equipment_cd = #{equipmentCd}
+		</if>
         <if test='requestDts != null and requestDts.length > 0 and requestDts[0] != null and requestDts[1] != null'>
           and wwr.wo_request_dt between 
           <foreach collection="requestDts" item="requestDt" index= "index">
