@@ -660,11 +660,7 @@
     <delete id="deletePlan">
         /* EquipmentPlanMapper.deletePlan */
         DELETE FROM min_equipment_check
-        <where>
-            <if test='minEquipmentCheckId != null and !"".equals( minEquipmentCheckId)'>
-                and min_equipment_check_id = #{minEquipmentCheckId}
-            </if>
-        </where>
+        where min_equipment_check_id = #{minEquipmentCheckId}
     </delete>
 
     <select id="getResults" resultType="com.psm.boot.min.model.EquipmentResultModel">
@@ -750,11 +746,9 @@
               , meci.sort_order
               , "C" as edit_flag
           FROM mdm_equipment_check_item meci
-          LEFT OUTER JOIN sys_code_mst met
-           ON meci.check_method_cd = met.code
+          LEFT OUTER JOIN sys_code_mst met ON meci.check_method_cd = met.code
            AND met.code_grp_cd = 'MDM_METHOD_CHECK_CD'
-          LEFT OUTER JOIN sys_code_mst cbmType
-           ON meci.cbm_type_cd = cbmType.code
+          LEFT OUTER JOIN sys_code_mst cbmType ON meci.cbm_type_cd = cbmType.code
            AND cbmType.code_grp_cd = 'CBM_TYPE_CD'
           WHERE meci.check_item_part_cd = 'CIPC000002'
             and meci.equipment_cd = #{equipmentCd}
@@ -878,11 +872,7 @@
     <delete id="deleteResult">
         /* EquipmentPlanMapper.deleteResult */
         DELETE FROM min_equipment_check_item_result
-        <where>
-            <if test='minEquipmentCheckId != null and !"".equals(minEquipmentCheckId)'>
-                and min_equipment_check_id = #{minEquipmentCheckId}
-            </if>
-        </where>
+        WHERE min_equipment_check_id = #{minEquipmentCheckId}
     </delete>
 
     <select id="getDailyPlans" resultType="com.psm.boot.min.model.DailyModel">
