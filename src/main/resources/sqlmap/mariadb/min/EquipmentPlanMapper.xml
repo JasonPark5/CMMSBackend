@@ -963,7 +963,7 @@
                 AND medc.check_date = #{month}
             </if>
         </where>
-        ORDER BY plant_cd, medc.check_date, medc.daily_check_id desc
+        ORDER BY plant_cd, medc.check_date desc, medc.daily_check_id desc
     </select>
 
     <select id="getDailyPlan" resultType="com.psm.boot.min.model.DailyModel">

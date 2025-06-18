@@ -44,9 +44,9 @@ public class MaterialService {
 		 if (CollectionUtils.isNotEmpty(model.getMaterialInData())) {
 			for (MaterialInModel dom : model.getMaterialInData()) {
 				dom.setMaterialCd(model.getMaterialCd());
-				if (dom.getEditFlag().equals("C")) {
+				if ("C".equals(dom.getEditFlag())) {
 					materialMapper.insertMaterialIn(dom);
-				} else if (dom.getEditFlag().equals("U")) {
+				} else if ("U".equals(dom.getEditFlag())) {
 					materialMapper.updateMaterialIn(dom);
 				}
 			}
@@ -54,9 +54,9 @@ public class MaterialService {
 		 if (CollectionUtils.isNotEmpty(model.getMaterialOutInputData())) {
 			 for(MaterialOutModel out : model.getMaterialOutInputData()) {
 				 out.setMaterialCd(model.getMaterialCd());
-				 if (out.getEditFlag().equals("C")) {
+				 if ("C".equals(out.getEditFlag())) {
 					materialMapper.insertMaterialOut(out);
-				 } else if (out.getEditFlag().equals("U")) {
+				 } else if ("U".equals(out.getEditFlag())) {
 					materialMapper.updateMaterialOut(out);
 				 }
 			 }
@@ -75,9 +75,9 @@ public class MaterialService {
 		 if (CollectionUtils.isNotEmpty(model.getMaterialInData())) {
 			for (MaterialInModel dom : model.getMaterialInData()) {
 				dom.setMaterialCd(model.getMaterialCd());
-				if (dom.getEditFlag().equals("C")) {
+				if ("C".equals(dom.getEditFlag())) {
 					materialMapper.insertMaterialIn(dom);
-				} else if (dom.getEditFlag().equals("U")) {
+				} else if ("U".equals(dom.getEditFlag())) {
 					materialMapper.updateMaterialIn(dom);
 				}
 			}
@@ -85,9 +85,9 @@ public class MaterialService {
 		if (CollectionUtils.isNotEmpty(model.getMaterialOutInputData())) {
 		 for(MaterialOutModel out : model.getMaterialOutInputData()) {
 			 out.setMaterialCd(model.getMaterialCd());
-			 if (out.getEditFlag().equals("C")) {
+			 if ("C".equals(out.getEditFlag())) {
 				materialMapper.insertMaterialOut(out);
-			 } else if (out.getEditFlag().equals("U")) {
+			 } else if ("U".equals(out.getEditFlag())) {
 				materialMapper.updateMaterialOut(out);
 			 }
 		 }

@@ -91,6 +91,7 @@ public interface WorkOrderResultMapper {
 
 	List<WorkOrderResultWorkerModel> getWorkOrderResultWorkers(WorkOrderCriteria defaultParam) throws Exception;
 	List<WorkOrderResultWorkerModel> getWorkOrderResultAllWorkers(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderResultWorkerModel> getWorkOrderResultAllWorkers2(WorkOrderCriteria defaultParam) throws Exception;
 	List<WorkOrderResultWorkerModel> getWorkOrderResultWorkerAndDaily(WorkOrderCriteria defaultParam) throws Exception;
 	int insertWorkOrderResultWorker(WorkOrderResultWorkerModel model) throws Exception;
 	int updateWorkOrderResultWorker(WorkOrderResultWorkerModel model) throws Exception;

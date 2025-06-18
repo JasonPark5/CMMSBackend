@@ -452,4 +452,14 @@ public class WorkOrderResultService {
 		}
 		return workList;
 	}
+	public List<WorkOrderResultWorkerModel> getWorkOrderResultAllWorkers2(WorkOrderCriteria defaultParam) throws Exception {
+		List<WorkOrderResultWorkerModel> workList = workOrderMapper.getWorkOrderResultAllWorkers2(defaultParam);
+		if (CollectionUtils.isNotEmpty(workList)) {
+			for (WorkOrderResultWorkerModel workerModel : workList) {
+				defaultParam.setWorkResultWorkerId(workerModel.getWorkResultWorkerId());
+				workerModel.setDailyList(workOrderMapper.getWorkOrderResultDailies(defaultParam));
+			}
+		}
+		return workList;
+	}
 }
