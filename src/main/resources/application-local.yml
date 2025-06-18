@@ -39,7 +39,7 @@ minio:
   endpoint: https//s3.andami.kr # 🔧 추가됨 (MinIO endpoint 명시)
   
 frontendmobile:
-  url: http://localhost:60013
+  url: http://localhost:51013
   
 lang:
   jsonFilePath: src/main/resources/static/lang/
