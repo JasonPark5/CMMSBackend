@@ -131,13 +131,22 @@
 	<update id="updateMaterialStock">
 		/* MaterialMapper.updateMaterialStock */
 		update mdm_material mm
-		left outer join (select material_cd, sum(in_stock) as in_stock from mdm_material_in where material_cd = #{materialCd} group by material_cd) mmi 
-		  on mm.material_cd = mmi.material_cd 
-		left outer join (select material_cd, sum(out_stock) as out_stock from mdm_material_out where material_cd = #{materialCd} group by material_cd) mmo 
-		  on mm.material_cd = mmo.material_cd 
-		left outer join (select material_cd, sum(calc_stock) as calc_stock from mdm_material_conduct_item where material_cd = #{materialCd} group by material_cd) mmc 
-		  on mm.material_cd = mmc.material_cd 
-		set mm.real_stock = (case when mmi.in_stock is null then 0 else mmi.in_stock end) - (case when mmo.out_stock is null then 0 else mmo.out_stock end) + (case when mmc.calc_stock is null then 0 else mmc.calc_stock end)
+		left outer join (select material_cd, sum(in_stock) as in_stock from mdm_material_in where material_cd = #{materialCd} group by material_cd) mmi
+		  on mm.material_cd = mmi.material_cd
+		left outer join (select material_cd, sum(out_stock) as out_stock from mdm_material_out where material_cd = #{materialCd} group by material_cd) mmo
+		  on mm.material_cd = mmo.material_cd
+		left outer join (select material_cd, sum(calc_stock) as calc_stock from mdm_material_conduct_item where material_cd = #{materialCd} group by material_cd) mmc
+		  on mm.material_cd = mmc.material_cd
+		left outer join (select  mmo.material_cd, sum(out_stock) as result_out_stock
+				from mdm_material_out mmo
+				inner join wod_work_result_mst wwrm
+				on mmo.work_order_cd = wwrm.work_plan_id
+				inner join mdm_equipment me
+				on me.equipment_cd = mmo.equipment_cd
+				where mmo.material_cd = #{materialCd} group by material_cd) mmcr
+		  on mm.material_cd = mmc.material_cd
+		set mm.real_stock = (case when mmi.in_stock is null then 0 else mmi.in_stock end) - (case when mmcr.result_out_stock is null then 0 else mmcr.result_out_stock end) - (case when mmo.out_stock is null then 0 else mmo.out_stock end)
+-- 			+ (case when mmc.calc_stock is null then 0 else mmc.calc_stock end)
 		where mm.material_cd = #{materialCd}
 	</update>
 	<delete id="deleteMaterial">
