@@ -84,16 +84,18 @@ public class WebMvcConfig implements WebMvcConfigurer {
         registry.addResourceHandler("/resources/**").addResourceLocations("/resources/");
         registry.addResourceHandler("/image/**").addResourceLocations("classpath:/static/image/");
 
-        if (!"local".equals(active)) {
-            File dir = new File(jsonPath);
-            //registry.addResourceHandler("/json/lang/**").addResourceLocations(jsonUrl + dir.getAbsolutePath() + "/");
-            registry.addResourceHandler("/json/lang/**").addResourceLocations(jsonUrl);
-//        	logger.debug("## local x" + jsonUrl + dir.getAbsolutePath() + "/");
-        } else {
-            registry.addResourceHandler("/json/lang/**").addResourceLocations(jsonUrl);
-//        	logger.debug("## local" + jsonUrl);
-        }
-//        registry.addResourceHandler("/json/lang/**").addResourceLocations(new String[] {"classpath:/static/lang/", "file:///"});
+//        if (!"local".equals(active)) {
+//            File dir = new File(jsonPath);
+//            registry.addResourceHandler("/json/lang/**").addResourceLocations(jsonUrl + dir.getAbsolutePath() + "/");
+////        	logger.debug("## local x" + jsonUrl + dir.getAbsolutePath() + "/");
+//        } else {
+//            registry.addResourceHandler("/json/lang/**").addResourceLocations(jsonUrl);
+////        	logger.debug("## local" + jsonUrl);
+//        }
+////        registry.addResourceHandler("/json/lang/**").addResourceLocations(new String[] {"classpath:/static/lang/", "file:///"});
+
+        registry.addResourceHandler("/json/lang/**").addResourceLocations("classpath:/static/lang/");
+
     }
 
     /**
