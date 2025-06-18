@@ -79,6 +79,7 @@
 		select
 			me.plant_cd
 			, plant.code_name as plant_name
+			, me.equipment_cd
 			, me.equipment_num
 			, me.equipment_name
 			, 0 as mon1

@@ -39,7 +39,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                		.allowedOrigins("http://localhost:10000", "http://10.10.11.6:10000", "http://52.78.11.36/")
+                		.allowedOrigins("http://localhost:50013", "http://10.10.11.6:51013", "http://52.78.11.36/")
                 		.allowedMethods("*")
                         .allowCredentials(true)
                         .maxAge(3600);
@@ -84,15 +84,18 @@ public class WebMvcConfig implements WebMvcConfigurer {
         registry.addResourceHandler("/resources/**").addResourceLocations("/resources/");
         registry.addResourceHandler("/image/**").addResourceLocations("classpath:/static/image/");
 
-        if (!"local".equals(active)) {
-            File dir = new File(jsonPath);
-            registry.addResourceHandler("/json/lang/**").addResourceLocations(jsonUrl + dir.getAbsolutePath() + "/");
-//        	logger.debug("## local x" + jsonUrl + dir.getAbsolutePath() + "/");
-        } else {
-            registry.addResourceHandler("/json/lang/**").addResourceLocations(jsonUrl);
-//        	logger.debug("## local" + jsonUrl);
-        }
-//        registry.addResourceHandler("/json/lang/**").addResourceLocations(new String[] {"classpath:/static/lang/", "file:///"});
+//        if (!"local".equals(active)) {
+//            File dir = new File(jsonPath);
+//            registry.addResourceHandler("/json/lang/**").addResourceLocations(jsonUrl + dir.getAbsolutePath() + "/");
+////        	logger.debug("## local x" + jsonUrl + dir.getAbsolutePath() + "/");
+//        } else {
+//            registry.addResourceHandler("/json/lang/**").addResourceLocations(jsonUrl);
+////        	logger.debug("## local" + jsonUrl);
+//        }
+////        registry.addResourceHandler("/json/lang/**").addResourceLocations(new String[] {"classpath:/static/lang/", "file:///"});
+
+        registry.addResourceHandler("/json/lang/**").addResourceLocations("classpath:/static/lang/");
+
     }
 
     /**
