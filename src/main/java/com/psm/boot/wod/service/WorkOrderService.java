@@ -180,6 +180,26 @@ public class WorkOrderService {
 		}
 		return model;
     }
+    public WorkOrderPlanModel getWorkOrderFindPlan(WorkOrderCriteria defaultParam) throws Exception {
+    	WorkOrderPlanModel model = workOrderMapper.getWorkOrderFindPlan(defaultParam);
+
+		if (model != null) {
+			model.setEquipList(workOrderMapper.getWorkOrderPlanEquips(defaultParam));
+			model.setCostList(workOrderMapper.getWorkOrderPlanCosts(defaultParam));
+			model.setWorkList(workOrderMapper.getWorkOrderPlanWorks(defaultParam));
+
+			if (CollectionUtils.isNotEmpty(model.getWorkList())) {
+				for (WorkOrderPlanWorkModel workModel : model.getWorkList()) {
+					defaultParam.setWorkPlanWorkId(workModel.getWorkPlanWorkId());
+					workModel.setMaterialList(workOrderMapper.getWorkOrderPlanMaterials(defaultParam));
+					workModel.setServiceList(workOrderMapper.getWorkOrderPlanServices(defaultParam));
+					workModel.setToolList(workOrderMapper.getWorkOrderPlanTools(defaultParam));
+					workModel.setWorkerList(workOrderMapper.getWorkOrderPlanWorkers(defaultParam));
+				}
+			}
+		}
+		return model;
+    }
 
 	@Transactional
 	public void copyWorkOrder(WorkOrderPlanModel model) throws Exception {

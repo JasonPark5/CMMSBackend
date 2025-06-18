@@ -22,6 +22,7 @@ public interface WorkOrderMapper {
 	List<WorkOrderPlanModel> getWorkOrderPlans(WorkOrderCriteria defaultParam) throws Exception;
 	List<WorkOrderPlanCalendarModel> getWorkOrderPlansCalendar(WorkOrderCriteria defaultParam) throws Exception;
 	WorkOrderPlanModel getWorkOrderPlan(WorkOrderCriteria defaultParam) throws Exception;
+	WorkOrderPlanModel getWorkOrderFindPlan(WorkOrderCriteria defaultParam) throws Exception;
 	WorkOrderPlanModel getWorkOrderPlanInstruct(WorkOrderCriteria defaultParam) throws Exception;
 	int insertWorkOrderPlan(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlan(WorkOrderPlanModel model) throws Exception;

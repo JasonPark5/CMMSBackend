@@ -113,6 +113,15 @@ public class WorkOrderController {
     public ResponseEntity<WorkOrderPlanModel> getWorkOrderCopyPlan(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
     	return ResponseEntity.ok().body(workOrderService.getWorkOrderCopyPlan(defaultParam));
     }
+    /**
+     * 정비오더 정보
+     * @param
+     * @return
+     */
+    @GetMapping(value = "/plan/find")
+    public ResponseEntity<WorkOrderPlanModel> getWorkOrderFindPlan(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+    	return ResponseEntity.ok().body(workOrderService.getWorkOrderFindPlan(defaultParam));
+    }
 	/**
 	 * 정비오더 불러오기 저장
 	 * @param
