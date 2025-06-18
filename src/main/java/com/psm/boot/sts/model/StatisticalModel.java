@@ -9,6 +9,7 @@ public class StatisticalModel extends BaseModel {
     private String plantCd;
     private String plantName;
 
+    private String equipmentCd;
     private String equipmentName;
     private String equipmentNum;
 
