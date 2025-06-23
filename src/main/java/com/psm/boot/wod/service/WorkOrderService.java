@@ -143,7 +143,9 @@ public class WorkOrderService {
     }
     public WorkOrderPlanModel getWorkOrderPlan(WorkOrderCriteria defaultParam) throws Exception {
     	WorkOrderPlanModel model = workOrderMapper.getWorkOrderPlan(defaultParam);
-    	model.setPlanDts(new String[]{model.getPlanStartDt(), model.getPlanEndDt()});
+		if (StringUtils.isNotBlank(model.getPlanStartDt())) {
+			model.setPlanDts(new String[]{model.getPlanStartDt(), model.getPlanEndDt()});
+		}
     	model.setCostList(workOrderMapper.getWorkOrderPlanCosts(defaultParam));
     	model.setWorkList(workOrderMapper.getWorkOrderPlanWorks(defaultParam));
 //		if (CollectionUtils.isNotEmpty(model.getWorkList())) {

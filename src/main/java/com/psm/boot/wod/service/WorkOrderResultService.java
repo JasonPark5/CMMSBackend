@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.psm.boot.wod.model.*;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,8 +20,12 @@ public class WorkOrderResultService {
 	
     public WorkOrderResultModel getWorkOrderResult(WorkOrderCriteria defaultParam) throws Exception {
     	WorkOrderResultModel model = workOrderMapper.getWorkOrderResult(defaultParam);
-    	model.setPlanDts(new String[]{model.getPlanStartDt(), model.getPlanEndDt()});
-    	model.setResultDts(new String[]{model.getResultStartDt(), model.getResultEndDt()});
+		if (StringUtils.isNotBlank(model.getPlanStartDt())) {
+			model.setPlanDts(new String[]{model.getPlanStartDt(), model.getPlanEndDt()});
+		}
+		if (StringUtils.isNotBlank(model.getResultStartDt())) {
+			model.setResultDts(new String[]{model.getResultStartDt(), model.getResultEndDt()});
+		}
     	model.setCostList(workOrderMapper.getWorkOrderResultCosts(defaultParam));
 		return model;
     }

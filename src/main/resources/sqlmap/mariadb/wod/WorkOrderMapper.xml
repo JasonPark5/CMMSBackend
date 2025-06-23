@@ -176,7 +176,7 @@
 			, wwpw.work_opr_type_cd 
 			, scm.code_name as work_opr_type_name
 		  from wod_work_plan_mst wwpm
-		 INNER JOIN wod_work_plan_work wwpw ON wwpm.work_plan_id = wwpw.work_plan_id
+		 left outer JOIN wod_work_plan_work wwpw ON wwpm.work_plan_id = wwpw.work_plan_id
 		-- [S]결재현황확인용 join
 		left outer join (
 			select max(sal.approval_dt) as approval_dt
@@ -196,7 +196,7 @@
 		 left outer join mdm_dept md2 on wwpm.work_dept_cd = md2.dept_cd
 		 inner join sys_code_mst code1 on wwpm.wo_work_type_cd = code1.code and code1.code_grp_cd = 'WO_WORK_TYPE_CD' and code1.langs = #{lang}
 		 inner join sys_code_mst code2 on wwpm.wo_work_plan_step_cd = code2.code and code2.code_grp_cd = 'WO_WORK_PLAN_STEP_CD' and code2.langs = #{lang}
-		 inner join sys_code_mst scm on wwpw.work_opr_type_cd = scm.code and scm.code_grp_cd = 'WO_OPR_TYPE_CD' and scm.langs = #{lang}
+		 left outer join sys_code_mst scm on wwpw.work_opr_type_cd = scm.code and scm.code_grp_cd = 'WO_OPR_TYPE_CD' and scm.langs = #{lang}
         <where>
 			<if test='plantCd != null and !"".equals(plantCd)'>
 				and wwpm.plant_cd in
