@@ -24,6 +24,8 @@ public class MaterialInModel extends BaseModel {
 	private String vendorCd;
 	private String vendorName;
 
+	private String remark;
+
 	// 입고수량
 	private float inStock;
 

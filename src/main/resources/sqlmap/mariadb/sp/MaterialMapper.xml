@@ -162,6 +162,7 @@
 		    , mmi.in_stock
 		    , mmi.in_unit_price
 		    , mmi.in_total_price
+		    , mmi.remark
 		  from mdm_material_in mmi
           left outer join mdm_vendor mv
             on mmi.vendor_cd = mv.vendor_cd
@@ -183,6 +184,7 @@
 		    , in_stock
 		    , in_unit_price
 		    , in_total_price
+		    , remark
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -195,6 +197,7 @@
 		    , #{inStock}
 		    , #{inUnitPrice}
 		    , #{inTotalPrice}
+		    , #{remark}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -207,6 +210,7 @@
 		    , in_stock = #{inStock}
 		    , in_unit_price = #{inUnitPrice}
 		    , in_total_price = #{inTotalPrice}
+		    , remark = #{remark}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where material_in_cd = #{materialInCd}
