@@ -1210,9 +1210,10 @@
 		select
 		    #{workResultId} as work_result_id
 		    , #{workResultWorkId} as work_result_work_id
-			, work_plan_worker_id
-			, worker_name
+				, work_plan_worker_id
+				, worker_name
    			, skill_name
+   			, dept_cd
 		  from wod_work_plan_worker
 		 where work_plan_id = #{workPlanId}
 		   and work_plan_work_id = #{workPlanWorkId}
@@ -1225,6 +1226,7 @@
 		   , work_result_worker_id
 		   , worker_name
 		   , skill_name
+		   , dept_cd
 		 from wod_work_result_worker
 		 where work_result_work_id = #{workResultWorkId}
 	 </select>
@@ -1236,6 +1238,7 @@
 			, worker.work_result_worker_id
 			, worker.worker_name
 			, worker.skill_name
+			, worker.dept_cd
 			, wwpw.work_result_work_name
 			, wwpw.sort_order
 			, wwpw.work_start_dt
@@ -1297,6 +1300,7 @@
 			, worker.work_result_worker_id
 			, worker.worker_name
 			, worker.skill_name
+			, worker.dept_cd
 			, wwpw.work_result_work_name
 			, wwpw.sort_order
 			, wwpw.work_start_dt
@@ -1347,6 +1351,12 @@
 			<if test='workResultId != null and !"".equals(workResultId)'>
 				worker.work_result_id = #{workResultId}
 			</if>
+			 <if test='deptCds != null and deptCds.length > 0 '>
+				 AND worker.dept_cd in
+				 <foreach collection="deptCds" item="item" index="index" open="(" close=")" separator=",">
+					 #{item}
+				 </foreach>
+			 </if>
 	   </where>
 		 order by worker.worker_name, wwpw.work_result_work_id, wwpw.sort_order, wwpw.work_start_dt
 	 </select>
@@ -1358,6 +1368,7 @@
 		   , wwrw.work_result_worker_id
 		   , wwrw.worker_name
 		   , wwrw.skill_name
+		   , wwrw.dept_cd
 		   , wwrwd.work_date
 		   , wwrwd.work_time
 		   , wwrwd.work_result_daily_id
@@ -1380,6 +1391,7 @@
 		   , work_result_worker_id
 		   , worker_name
 		   , skill_name
+		   , dept_cd
 		)
 		values (
 		   #{workResultId}
@@ -1387,6 +1399,7 @@
 		   , #{workResultWorkerId}
 		   , #{workerName}
 		   , #{skillName}
+		   , #{deptCd}
 		)
 	</insert>
 	<update id="updateWorkOrderResultWorker">

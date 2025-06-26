@@ -40,5 +40,8 @@ public class WorkOrderResultWorkerModel extends BaseModel {
 	private String workStartDt;
 	private String workEndDt;
 
+	private String deptCd;
+	private String deptName;
+
 	private List<WorkOrderResultWorkerDailyModel> dailyList;
 }

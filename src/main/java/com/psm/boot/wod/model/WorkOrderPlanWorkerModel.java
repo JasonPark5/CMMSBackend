@@ -29,5 +29,8 @@ public class WorkOrderPlanWorkerModel extends BaseModel {
 	private String workStartDt;
 	private String workEndDt;
 
+	private String deptCd;
+	private String deptName;
+
 	private List<WorkOrderPlanWorkerDailyModel> dailyList;
 }
