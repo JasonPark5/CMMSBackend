@@ -165,6 +165,7 @@
         , equipment_bom_cd
         , out_dt
         , out_stock
+        , remark
       from mdm_equipment_bom_out
       where equipment_bom_cd = #{equipmentBomCd}
   </select>
@@ -183,6 +184,7 @@
         , work_order_cd
         , work_order_name
         , out_stock
+        , remark
         , reg_user_id
         , reg_dt
         )
@@ -194,6 +196,7 @@
         , #{workOrderCd}
         , #{workOrderName}
         , #{outStock}
+        , #{remark}
         , #{regUserId}
         , #{regDt}
       )
@@ -208,6 +211,7 @@
             , work_order_cd = #{workOrderCd}
             , work_order_name = #{workOrderName}
             , out_stock = #{outStock}
+            , remark = #{remark}
             , chg_user_id = #{chgUserId}
             , chg_dt = #{chgDt}
          where equipment_out_cd = #{equipmentOutCd}

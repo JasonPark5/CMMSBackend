@@ -33,4 +33,6 @@ public class WorkOrderResultInoutModel extends BaseModel  {
 
 		// 출고수량
 		private float outStock;
+
+		private String remark;
 }
