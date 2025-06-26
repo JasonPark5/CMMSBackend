@@ -248,6 +248,7 @@
 		    , mmo.out_stock
 		    , mmo.out_dt
 		    , mmo.equipment_cd
+		    , mmo.remark
 		    , me.equipment_name
 				, fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
 		  from mdm_material_out mmo
@@ -294,6 +295,7 @@
 		    , mmo.work_order_cd
 		    , mmo.out_stock
 		    , mmo.equipment_cd
+		    , mmo.remark
 		    , me.equipment_name
 		    , wwrm.work_plan_id
 		    , wwrm.work_result_id
@@ -317,6 +319,7 @@
 		    , mmo.work_order_cd
 		    , mmo.out_stock
 		    , mmo.equipment_cd
+		    , mmo.remark
 		  from mdm_material_out mmo
 		 where mmo.material_cd = #{materialCd}
 			   and ifnull(mmo.work_order_cd, '') = ''
@@ -337,6 +340,7 @@
 		    , work_order_cd
 		    , out_stock
 		    , equipment_cd
+		    , remark
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -349,6 +353,7 @@
 		    , #{workOrderCd}
 		    , #{outStock}
 		    , #{equipmentCd}
+		    , #{remark}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -361,6 +366,7 @@
 			, work_order_cd = #{workOrderCd}
 			, work_order_name = #{workOrderName}
 			, out_stock = #{outStock}
+			, remark = #{remark}
 			, reg_user_id = #{regUserId}
 			, reg_dt = #{regDt}
 			, chg_user_id = #{chgUserId}
