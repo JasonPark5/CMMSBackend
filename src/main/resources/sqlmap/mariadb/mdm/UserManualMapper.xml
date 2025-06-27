@@ -1,0 +1,116 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.mdm.mapper.UserManualMapper">
+    <select id="getUserManuals" resultType="com.psm.boot.mdm.model.UserManualModel">
+        /* UserManualMapper.getUserManuals */
+        SELECT umm.user_manual_id
+            ,umm.task_name
+            ,umm.revision_num
+            ,umm.revision_content
+            ,mu.user_name as reg_user_name
+            , udf_DATE_FORMAT(umm.reg_dt, '%Y-%m-%d %H:%i:%S') as reg_dt_str_time
+            ,saf.file_down_path AS pdf_down_path
+        FROM user_manual_mst umm
+        INNER JOIN (SELECT group_id, max(sys_revision) as sys_revision
+                    FROM user_manual_mst
+                    WHERE delete_flag = 'N'
+                    GROUP BY group_id) rev
+        ON umm.group_id = rev.group_id
+        AND umm.sys_revision = rev.sys_revision
+        INNER JOIN mdm_user mu ON mu.user_id = umm.reg_user_id
+        LEFT OUTER JOIN sys_attach_file saf
+        ON saf.task_class_cd = 'USER_MANUAL' AND saf.task_key = umm.user_manual_id
+        WHERE umm.delete_flag = 'N'
+        ORDER BY umm.user_manual_id DESC
+    </select>
+
+    <select id="getUserManualRevs" resultType="com.psm.boot.mdm.model.UserManualModel">
+        /* UserManualMapper.getUserManualRevs */
+        SELECT user_manual_id
+             , group_id
+             , sys_revision
+             , revision_num
+             , revision_content
+             , umm.reg_dt as reg_dt_str
+             , reg.user_name as reg_user_name
+        from user_manual_mst umm left outer join mdm_user reg
+                                              on umm.reg_user_id = reg.user_id
+        where umm.group_id = #{groupId}
+          and umm.delete_flag = 'N'
+        order by sys_revision desc
+    </select>
+
+    <select id="getUserManual" resultType="com.psm.boot.mdm.model.UserManualModel">
+        /* UserManualMapper.getUserManual */
+        SELECT umm.user_manual_id
+            ,umm.task_name
+            ,umm.task_summary
+            ,umm.group_id
+            ,umm.sys_revision
+            ,umm.revision_num
+            ,umm.revision_content
+            ,umm.reg_dt as reg_dt_str
+            , fn_GetUserName(umm.reg_user_id) as reg_user_name
+			, fn_GetUserDeptName(umm.reg_user_id) as reg_user_dept_name
+            , fn_GetUserName(umm.chg_user_id) as chg_user_name
+            , fn_GetUserDeptName(umm.chg_user_id) as chg_user_dept_name
+            , udf_DATE_FORMAT(umm.reg_dt, '%Y-%m-%d %H:%i:%S') as reg_dt_str_time
+            , udf_DATE_FORMAT(umm.chg_dt, '%Y-%m-%d %H:%i:%S') as chg_dt_str_time
+        FROM user_manual_mst umm
+        WHERE umm.user_manual_id = #{userManualId}
+    </select>
+
+    <insert id="insertUserManual">
+        /* UserManualMapper.insertUserManual */
+        <selectKey keyProperty="userManualId" resultType="String" order="BEFORE">
+            select seq_nextval('USER_MANUAL_ID')
+        </selectKey>
+            INSERT INTO user_manual_mst
+            (
+             user_manual_id
+            ,task_name
+            ,task_summary
+            ,delete_flag
+            ,sys_revision
+            ,revision_num
+            ,group_id
+            ,revision_content
+            ,reg_user_id
+            ,reg_dt
+        )
+            VALUES (
+        #{userManualId}
+        ,#{taskName}
+        ,#{taskSummary}
+        ,#{deleteFlag}
+        ,#{sysRevision}
+        ,#{revisionNum}
+        <if test="sysRevision == 1">
+            ,#{userManualId}
+        </if>
+        <if test="sysRevision > 1">
+            ,#{groupId}
+        </if>
+        ,#{revisionContent}
+        ,#{regUserId}
+        ,#{regDt}
+        )
+    </insert>
+
+    <update id="updateUserManual">
+        /* UserManualMapper.insertUserManual */
+        UPDATE user_manual_mst
+        SET task_name = #{taskName}
+            ,task_summary = #{taskSummary}
+            ,chg_user_id = #{chgUserId}
+            ,chg_dt = #{chgDt}
+        WHERE user_manual_id = #{userManualId}
+    </update>
+
+    <delete id="deleteUserManual">
+        /* UserManualMapper.deleteUserManual */
+        UPDATE user_manual_mst
+           SET delete_flag = 'Y'
+         WHERE user_manual_id = #{userManualId}
+    </delete>
+</mapper>
