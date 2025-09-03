@@ -427,7 +427,7 @@ public class EquipmentService {
 	public int saveEquipmentBreakdown(List<EquipmentBreakdownModel> models) throws Exception {
 		if (CollectionUtils.isNotEmpty(models)) {
 			for (EquipmentBreakdownModel model : models) {
-				if (model.getIsUpdate().equals("Y")) {
+				if ("Y".equals(model.getIsUpdate())) {
 					if ("C".equals(model.getEditFlag())) {
 						String tempKey = model.getEquipmentBreakdownId();
 						equipmentMapper.insertEquipmentBreakdown(model);
@@ -451,7 +451,7 @@ public class EquipmentService {
 						dom.setEquipmentBreakdownId(model.getEquipmentBreakdownId());
 						equipmentMapper.insertEquipmentBreakdownCode(dom);
 					}
-				} else if (model.getIsUpdate().equals("N")) {
+				} else if ("N".equals(model.getIsUpdate())) {
 					equipmentMapper.updateEquipmentBreakdownMttf(model);
 				}
 			}
@@ -496,5 +496,8 @@ public class EquipmentService {
 			}
 		}
 		return 1;
+	}
+	public List<EquipmentManageLogModel> getEquipmentManageLogs(EquipmentCriteria defaultParam) throws Exception {
+		return equipmentMapper.getEquipmentManageLogs(defaultParam);
 	}
 }

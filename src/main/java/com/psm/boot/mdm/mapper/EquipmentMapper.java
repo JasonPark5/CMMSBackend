@@ -60,4 +60,6 @@ public interface EquipmentMapper {
 
 	List<EquipmentPsmModel> getEquipmentPsm(EquipmentCriteria defaultParam) throws Exception;
 	List<EquipmentLicenseModel> getEquipmentLicense(EquipmentCriteria defaultParam) throws Exception;
+
+	List<EquipmentManageLogModel> getEquipmentManageLogs(EquipmentCriteria defaultParam) throws Exception;
 }

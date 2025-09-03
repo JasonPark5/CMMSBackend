@@ -305,4 +305,14 @@ public class EquipmentController {
 		return ResponseEntity.ok(equipmentService.deleteEquipmentOperate(model));
 	}
 
+	/**
+	 * 설비관리대장
+	 * @param
+	 * @return
+	 */
+	@GetMapping(value = "/equipment/manageLogs")
+	public ResponseEntity<List<EquipmentManageLogModel>> getEquipmentManageLogs(@ModelAttribute EquipmentCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(equipmentService.getEquipmentManageLogs(defaultParam));
+	}
+
 }

@@ -28,6 +28,9 @@ public class EquipmentModel extends BaseModel {
 	// 설비명
 	private String equipmentName;
 
+	private String upEquipmentCd;
+	private String upEquipmentName;
+
 	// 코스트센터
 	private String costCenterCd;
 	private String costCenterNo;
