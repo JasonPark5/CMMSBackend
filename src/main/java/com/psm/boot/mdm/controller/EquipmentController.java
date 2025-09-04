@@ -306,6 +306,15 @@ public class EquipmentController {
 	}
 
 	/**
+	 * 설비별 설비관리대장 정보
+	 * @param
+	 * @return
+	 */
+	@GetMapping(value = "/equipment/manageLog")
+	public ResponseEntity<EquipmentModel> getEquipmentManageLog(@ModelAttribute EquipmentCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(equipmentService.getEquipmentManageLog(defaultParam));
+	}
+	/**
 	 * 설비관리대장
 	 * @param
 	 * @return

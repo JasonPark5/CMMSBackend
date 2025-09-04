@@ -497,6 +497,9 @@ public class EquipmentService {
 		}
 		return 1;
 	}
+	public EquipmentModel getEquipmentManageLog(EquipmentCriteria defaultParam) throws Exception {
+		return equipmentMapper.getEquipmentManageLog(defaultParam);
+	}
 	public List<EquipmentManageLogModel> getEquipmentManageLogs(EquipmentCriteria defaultParam) throws Exception {
 		return equipmentMapper.getEquipmentManageLogs(defaultParam);
 	}

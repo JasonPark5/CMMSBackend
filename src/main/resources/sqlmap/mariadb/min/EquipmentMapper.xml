@@ -1094,6 +1094,93 @@
 	   		and equipment_cd = #{equipmentCd}
 	</delete>
 
+
+	<select id="getEquipmentManageLog" resultType="com.psm.boot.mdm.model.EquipmentModel">
+		/* EquipmentMapper.getEquipmentManageLog */
+		select
+			me.plant_cd
+			, plant.code_name as plant_name
+			, me.equipment_type_cd
+			, eqt.equipment_type_name as equipment_type_name
+			, fn_GetCommCdNm('MDM_EQUIP_GRADE_CD',ranks.grade,#{lang}) as equip_grade_name
+			, me.equipment_cd
+			, me.equipment_no
+			, me.equipment_num
+			, me.equipment_name
+			, me.sub_process_cd
+			, fn_GetSplitName('RELATED_PROCESS_UNIT',me.sub_process_cd) as sub_process_name
+			, me.management_depts
+			, fn_GetSplitName('RELATED_DEPT',me.management_depts) as management_dept_name
+			, me.equipment_location
+			, me.func_location_cd
+			, me.install_date
+			, me.install_vendor
+			, mv2.vendor_name as install_vendor_name
+			, me.opertation_date
+			, me.check_pass_no
+			, me.check_pass_date
+			, me.discard_flag
+			, me.discard_date
+			, me.psm_flag
+			, me.law_equipment_flag
+			, me.amount
+			, me.inspection_cycle_cd
+			, code4.code_name  as inspection_cycle_name
+			, me.pm_cycle_cd
+			, me.self_cycle_cd
+			, fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.pm_cycle_cd,#{lang}) as pm_cycle_name
+			, me.related_laws
+			, me.hazardous_flag
+			, me.pm_flag
+			, me.predictive_flag
+			, me.cm_flag
+			, me.oper_flag
+			, me.equip_grade_cd
+			, me.mainten_vendor_cd
+			, mv1.vendor_name as mainten_vendor_name
+			, me.plan_non_operate
+			, (select max(m.check_date) from min_equipment_check m
+			where m.equipment_cd = me.equipment_cd
+			) as recent_inspection_date
+			, me.outsourcing_vendor
+			, me.cost_center_cd
+			, fn_GetUserInfo(me.reg_user_id) as reg_user_name
+			, fn_GetUserInfo(me.chg_user_id) as chg_user_name
+			, date_format(me.reg_dt, '%Y-%m-%d %H:%i:%S') as reg_dt_str_time
+			, date_format(me.chg_dt, '%Y-%m-%d %H:%i:%S') as chg_dt_str_time
+			, me.group_id
+			, me.sys_revision
+			, me.revision_num
+			, me.revision_content
+			, me.operate_time
+			, me.holiday_flag
+			, me.operation_start_date
+			, me.lapse_time
+			, me.operation_sum_time
+			, me.operation_percent
+			, me.up_equipment_cd
+			, upMe.equipment_name as up_equipment_name
+		FROM mdm_equipment me
+		INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
+		LEFT OUTER JOIN mdm_equipment upMe ON upMe.equipment_cd = me.up_equipment_cd
+		INNER JOIN mdm_equipment_type eqt ON eqt.equipment_type_cd = me.equipment_type_cd
+		LEFT OUTER JOIN (select rk.equipment_cd,rk.plant_cd, rk.grade from mdm_equipment_rank rk inner join (
+											select plant_cd, equipment_cd, max(record_no) record_no from mdm_equipment_rank group by plant_cd, equipment_cd ) rd
+											on rk.plant_cd = rd.plant_cd and rk.equipment_cd = rd.equipment_cd and rk.record_no = rd.record_no) ranks ON ranks.equipment_cd = me.equipment_cd and me.plant_cd = ranks.plant_cd
+		left outer JOIN sys_code_mst code1 ON ranks.grade = code1.code AND code1.code_grp_cd = 'MDM_EQUIP_GRADE_CD' and code1.langs = #{lang}
+		LEFT OUTER JOIN sys_code_mst code4 ON me.inspection_cycle_cd = code4.code AND code4.code_grp_cd = 'MDM_EQUIP_CYCLE_CD' and code4.langs = #{lang}
+		LEFT OUTER JOIN mdm_vendor mv1 ON mv1.vendor_cd = me.mainten_vendor_cd
+		LEFT OUTER JOIN mdm_vendor mv2 ON mv2.vendor_cd = me.install_vendor
+		LEFT OUTER JOIN mdm_process mp on me.sub_process_cd = mp.process_cd
+		where me.equipment_cd = #{equipmentCd}
+		<if test='plantCd != null and !"".equals(plantCd)'>
+			AND me.plant_cd in
+			<foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			</foreach>
+		</if>
+	</select>
+
 	<select id="getEquipmentManageLogs" resultType="com.psm.boot.mdm.model.EquipmentManageLogModel">
 		/* EquipmentMapper.getEquipmentManageLogs */
 		select *

@@ -38,6 +38,7 @@ public class EquipmentModel extends BaseModel {
 
 	// 단위공정
 	private String subProcessCd;
+	private String subProcessName;
 	private String processName;
 	private List<CodeMstModel> processCds;
 
@@ -57,6 +58,7 @@ public class EquipmentModel extends BaseModel {
 
 	// 설치업체
 	private String installVendor;
+	private String installVendorName;
 
 	// 가동일자
 	private String opertationDate;
@@ -121,6 +123,7 @@ public class EquipmentModel extends BaseModel {
 	private String hazardousFlag;
 
 	private String maintenVendorCd;
+	private String maintenVendorName;
 
 	private String holidayFlag;
 	private String operateTime;
