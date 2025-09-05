@@ -1113,6 +1113,7 @@
 			, fn_GetSplitName('RELATED_DEPT',me.management_depts) as management_dept_name
 			, me.equipment_location
 			, me.func_location_cd
+			, mfl.func_location_name
 			, me.install_date
 			, me.install_vendor
 			, mv2.vendor_name as install_vendor_name
@@ -1126,6 +1127,8 @@
 			, me.amount
 			, me.inspection_cycle_cd
 			, code4.code_name  as inspection_cycle_name
+			, code3.code_name  as pm_cycle_name
+			, code5.code_name  as self_cycle_name
 			, me.pm_cycle_cd
 			, me.self_cycle_cd
 			, fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.pm_cycle_cd,#{lang}) as pm_cycle_name
@@ -1172,6 +1175,9 @@
 		LEFT OUTER JOIN mdm_vendor mv1 ON mv1.vendor_cd = me.mainten_vendor_cd
 		LEFT OUTER JOIN mdm_vendor mv2 ON mv2.vendor_cd = me.install_vendor
 		LEFT OUTER JOIN mdm_process mp on me.sub_process_cd = mp.process_cd
+		left outer JOIN sys_code_mst code5 ON me.self_cycle_cd = code5.code AND code5.code_grp_cd = 'MDM_EQUIP_CYCLE_CD' and code5.langs = #{lang}
+		left outer JOIN sys_code_mst code3 ON me.pm_cycle_cd = code3.code AND code3.code_grp_cd = 'MDM_EQUIP_CYCLE_CD' and code3.langs = #{lang}
+		left outer join mdm_func_location mfl on me.func_location_cd=mfl.func_location_cd
 		where me.equipment_cd = #{equipmentCd}
 		<if test='plantCd != null and !"".equals(plantCd)'>
 			AND me.plant_cd in
