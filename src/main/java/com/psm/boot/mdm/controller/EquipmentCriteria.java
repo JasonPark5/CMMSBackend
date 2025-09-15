@@ -10,6 +10,7 @@ import lombok.EqualsAndHashCode;
 public class EquipmentCriteria extends ParamModel {	
 	// 설비코드
 	private String equipmentCd;
+	private String[] equipmentCds;
 	private String equipmentNo;
 
 	// 사업장코드

@@ -129,6 +129,12 @@
 		<if test='equipmentCd != null and !"".equals(equipmentCd)'>
 			 AND me.equipment_cd = #{equipmentCd}
 		</if>
+		<if test="equipmentCds != null and equipmentCds.length > 0">
+			AND me.equipment_cd in
+			<foreach collection="equipmentCds" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			</foreach>
+		</if>
 		<if test='subProcessCd != null and !"".equals(subProcessCd)'>
 				AND me.sub_process_cd like concat('%',#{subProcessCd},'%')
 		</if>

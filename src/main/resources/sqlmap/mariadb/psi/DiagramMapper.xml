@@ -1,0 +1,191 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.psi.mapper.DiagramMapper">
+    <select id="getDiagrams" resultType="com.psm.boot.psi.model.DiagramModel">
+        /* DiagramMapper.getDiagrams */
+		select 
+			pd.plant_cd
+		  , plant.code_name as plant_name
+			, pd.psi_diagram_id 
+			, pd.process_cd 
+			, mp.process_name 
+			, pd.dept_cd
+			, md.dept_name
+			, pdk.diagram_class_cd
+			, pdk.diagram_kind_name
+			, pd.diagram_no 
+			, pd.diagram_title
+			, pd.sop_moc_id
+		  , pd.revision_num 
+		  , pd.equipment_cd
+		  , fn_GetSplitName('EQUIPMENT_NM',pd.equipment_cd) as equipment_name
+	  from psi_diagram pd inner join psi_diagram_kind pdk
+		    on pd.diagram_class_cd = pdk.diagram_class_cd
+		 left outer join mdm_process mp
+		    on pd.process_cd = mp.process_cd  and mp.del_flag='N'
+		 left outer join mdm_dept md 
+		    on pd.dept_cd = md.dept_cd 
+		 inner join (select group_id, max(sys_revision) as sys_revision
+		  from psi_diagram
+		 where delete_flag = 'N'
+		  group by group_id) rev
+		    on pd.group_id = rev.group_id
+		   and pd.sys_revision = rev.sys_revision
+		 LEFT OUTER JOIN sys_code_mst plant on pd.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
+      <where>
+       <if test='plantCd != null and !"".equals(plantCd)'>
+           and pd.plant_cd in 
+					<foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+					#{item}
+					</foreach>
+       </if>
+       <if test='useFlag != null and !"".equals(useFlag)'>
+           and pd.use_flag = #{useFlag}
+       </if>
+       <if test='deptCd != null and !"".equals(deptCd)'>
+           and pd.dept_cd = #{deptCd}
+       </if>
+       <if test='processCd != null and !"".equals(processCd)'>
+           and pd.process_cd = #{processCd}
+       </if>
+       <if test='diagramClassCd != null and !"".equals(diagramClassCd)'>
+           and pdk.diagram_class_cd = #{diagramClassCd}
+       </if>
+       <if test='diagramTitle != null and !"".equals(diagramTitle)'>
+           and pd.diagram_title like concat('%',#{diagramTitle},'%') 
+       </if>
+       </where>
+        order by pd.plant_cd, pd.diagram_class_cd, pd.diagram_no
+    </select>
+    <select id="getDiagramKinds" resultType="com.psm.boot.psi.model.DiagramKindModel">
+        /* DiagramMapper.getDiagramKinds */
+		select 
+			diagram_class_cd
+			, diagram_kind_name
+		  from psi_diagram_kind
+		 where use_flag = 'Y'
+		 order by sort_order
+    </select>
+    <select id="getDiagramRevs" resultType="com.psm.boot.psi.model.DiagramModel">
+        /* DiagramMapper.getDiagramRevs */
+		select
+		    psi_diagram_id
+		    , group_id
+		    , sys_revision
+		    , revision_num
+		    , revision_content
+		    , ppe.reg_dt as reg_dt_str
+		    , reg.user_name as reg_user_name
+		  from psi_diagram ppe left outer join mdm_user reg 
+		    on ppe.reg_user_id = reg.user_id
+         where ppe.group_id = #{groupId}
+           and ppe.delete_flag='N'
+        order by sys_revision desc
+    </select>
+    <select id="getDiagram" resultType="com.psm.boot.psi.model.DiagramModel">
+        /* DiagramMapper.getDiagram */
+		select	
+			pd.plant_cd
+		  , pd.psi_diagram_id 
+			, pd.process_cd 
+			, pd.dept_cd
+			, pd.diagram_class_cd
+			, pd.diagram_no 
+			, pd.diagram_title
+			, pd.diagram_contents 
+			, pd.equipment_cd
+	    , group_id
+	    , sys_revision
+	    , revision_num
+	    , revision_content
+	    , pd.reg_dt as reg_dt_str
+	    , reg.user_name as reg_user_name 
+	    , sop_moc_id
+	    , pd.use_flag
+      , pd.reg_dt -- moc 연결을 위해
+			, fn_GetUserName(pd.reg_user_id) as reg_user_name
+			, fn_GetUserDeptName(pd.reg_user_id) as reg_user_dept_name
+			, fn_GetUserName(pd.chg_user_id) as chg_user_name
+			, fn_GetUserDeptName(pd.chg_user_id) as chg_user_dept_name
+			, udf_DATE_FORMAT(pd.reg_dt, '%Y-%m-%d %H:%i:%S') as reg_dt_str_time
+			, udf_DATE_FORMAT(pd.chg_dt, '%Y-%m-%d %H:%i:%S') as chg_dt_str_time
+	  from psi_diagram pd inner join psi_diagram_kind pdk
+	    on pd.diagram_class_cd = pdk.diagram_class_cd
+	  left outer join mdm_user reg 
+	    on pd.reg_user_id = reg.user_id
+	 where psi_diagram_id = #{psiDiagramId}
+    </select>
+		<insert id="insertDiagram">
+			/* DiagramMapper.insertDiagram */
+			<selectKey keyProperty="psiDiagramId" resultType="String" order="BEFORE">
+					select seq_nextval('PSI_DIAGRAM_ID')
+			</selectKey>
+			insert into psi_diagram
+			(
+				diagram_class_cd
+				, psi_diagram_id
+				, diagram_no
+				, plant_cd
+				, dept_cd
+				, process_cd
+				, diagram_title
+				, diagram_contents
+				, use_flag
+				, delete_flag
+				, reg_user_id
+				, reg_dt
+				, group_id
+				, sys_revision
+				, revision_num
+				, revision_content
+				, sop_moc_id
+				, equipment_cd
+			)
+		 values (
+				#{diagramClassCd}
+				, #{psiDiagramId}
+				, #{diagramNo}
+				, #{plantCd}
+				, #{deptCd}
+				, #{processCd}
+				, #{diagramTitle}
+				, #{diagramContents}
+				, #{useFlag}
+				, #{deleteFlag}
+				, #{regUserId}
+				, #{regDt}
+				<if test='sysRevision == 1'>
+				, #{psiDiagramId}
+				</if>
+				<if test='sysRevision > 1'>
+				, #{groupId}
+				</if>
+				, #{sysRevision}
+				, #{revisionNum}
+				, #{revisionContent}
+				, #{sopMocId}
+				, #{equipmentCd}
+			)
+		</insert>
+		<update id="updateDiagram">
+			/* DiagramMapper.updateDiagram */
+			update psi_diagram
+				 set diagram_no = #{diagramNo}
+					, plant_cd = #{plantCd}
+					, dept_cd = #{deptCd}
+					, process_cd = #{processCd}
+					, diagram_title = #{diagramTitle}
+					, diagram_contents = #{diagramContents}
+					, equipment_cd = #{equipmentCd}
+					, use_flag = #{useFlag}
+					, chg_user_id = #{chgUserId}
+					, chg_dt = #{chgDt}
+			 where psi_diagram_id = #{psiDiagramId}
+		</update>
+		<delete id="deleteDiagram">
+			/* DiagramMapper.deleteDiagram */
+			update psi_diagram
+				 set delete_flag = 'Y'
+			 where psi_diagram_id = #{psiDiagramId}
+		</delete>
+</mapper>
