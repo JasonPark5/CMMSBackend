@@ -15,7 +15,7 @@ public class S3Config {
     private String accessKey = "andami";
 
 //    @Value("${cloud.aws.credentials.secretKey}")
-    private String secretKey = "andami@0331";
+    private String secretKey = "andami@0801**";
 
 //    @Value("${minio.endpoint}")
     private String endpoint = "https://s3.andami.kr";
