@@ -498,25 +498,6 @@
           from mdm_equipment_spec 
          where equipment_cd = #{equipmentCd}
            and plant_cd = #{plantCd}
-         
-        UNION 
-        
-        select
-            plant_cd
-            , #{equipmentCd} as equipment_cd
-            , equipment_type_spec_id as equipment_spec_id
-            , sort_order 
-            , item 
-            , item_desc 
-            , item_value 
-            , item_unit 
-            , 'C' as edit_flag
-          from mdm_equipment_type_spec 
-         where equipment_type_cd = (select equipment_type_cd from mdm_equipment where equipment_cd = #{equipmentCd})
-           and plant_cd = #{plantCd}
-           and item not in (select item from mdm_equipment_spec where equipment_cd = #{equipmentCd})
-           
-         order by sort_order
 	</select>
 	<insert id="insertEquipmentSpec">
 		/* EquipmentMapper.insertEquipmentSpec */
