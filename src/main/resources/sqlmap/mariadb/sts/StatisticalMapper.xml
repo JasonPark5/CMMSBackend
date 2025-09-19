@@ -251,6 +251,9 @@
 				#{item}
 			   </foreach>
 			</if>
+            <if test='deptCd != null and !"".equals(deptCd)'>
+                AND me.management_depts = #{deptCd}
+            </if>
 			<if test='equipmentTypeCd != null and !"".equals(equipmentTypeCd)'>
 			   AND eqt.equipment_type_cd = #{equipmentTypeCd}
 		   </if>
