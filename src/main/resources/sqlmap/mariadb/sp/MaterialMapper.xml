@@ -508,6 +508,7 @@
          , mci.conduct_dt
          , mci.conduct_stock
          , mci.calc_stock
+         , mci.remark
     from mdm_material_conduct_item mci
            inner join mdm_material mm
                       on mci.material_cd = mm.material_cd
@@ -527,6 +528,7 @@
     , conduct_dt
     , conduct_stock
     , calc_stock
+    , remark
     , reg_user_id
     , reg_dt
     )
@@ -548,6 +550,7 @@
       , conduct_dt = #{conductDt}
       , conduct_stock = #{conductStock}
       , calc_stock = #{conductStock}
+      , remark = #{remark}
       , chg_user_id = #{chgUserId}
       , chg_dt = #{chgDt}
     where conduct_item_id = #{conductItemId}

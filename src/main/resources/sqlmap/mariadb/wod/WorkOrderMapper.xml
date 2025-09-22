@@ -821,6 +821,7 @@
 		    , vendor_cd
 		    , vendor_worker_cnt
 		    , work_holiday_flag
+		    , remark
 		  from wod_work_plan_work
 		 where work_plan_id = #{workPlanId}
 		   and work_plan_work_id = #{workPlanWorkId}

@@ -34,6 +34,9 @@ public class MaterialConductItemModel extends BaseModel {
 	// 자재 재질
 	private String materialQuality;
 
+	// 비고
+	private String remark;
+
 	// 안전재고량
 	private float safetyStock;
 
