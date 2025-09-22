@@ -531,4 +531,22 @@
 		delete from sys_approval_transfer
 		where sys_approval_transfer_id = #{sysApprovalTransferId}
 	</delete>
+	<select id="getLastLineCount" resultType="int">
+		/* ApprovalMapper.getLastLineCount */
+		select
+			max(sal.approval_line_no)
+		from sys_approval_request sar
+					 inner join sys_approval_line sal on sar.sys_approval_request_id  = sal.sys_approval_request_id
+		where sar.sys_approval_request_id = #{sysApprovalRequestId}
+	</select>
+
+	<update id="updateApprovalLineNotUpdateSig">
+		/* ApprovalMapper.updateApprovalLineNotUpdateSig */
+		update sys_approval_line
+		set approval_status_cd = #{approvalStatusCd}
+			, approval_dt = #{approvalDt}
+			, return_reason = #{returnReason}
+		where sys_approval_request_id = #{sysApprovalRequestId}
+			and approval_line_no = #{approvalLineNo}
+	</update>
 </mapper>
