@@ -27,6 +27,8 @@ public class ApprovalLineModel extends BaseModel {
 	private String approvalUserName;
 	private String deptName;
 
+	private String approvalTransferUserId;
+
 	// 결재일시
 	private String approvalDt;
 

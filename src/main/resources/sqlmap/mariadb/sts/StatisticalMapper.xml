@@ -860,7 +860,7 @@
 					on wwr.wo_request_id  = wwpm.wo_request_id
 				 left outer join mdm_func_location mfl
 					on wwpm.func_location_cd = mfl.func_location_cd
-				 left outer join mdm_equipment me
+				 inner join mdm_equipment me
 					on wwpm.equipment_cd = me.equipment_cd
 				 left outer join mdm_user mu1
 					on wwpm.req_user_id = mu1.user_id

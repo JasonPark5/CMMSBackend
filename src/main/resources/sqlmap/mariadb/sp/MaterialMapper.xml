@@ -1,0 +1,666 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.sp.mapper.MaterialMapper">
+  <select id="getMaterials" resultType="com.psm.boot.sp.model.MaterialModel">
+    /* MaterialMapper.getMaterials */
+    select
+    mm.plant_cd
+    ,plant.code_name as plant_name
+    , mm.material_cd
+    , mm.material_no
+    , mm.material_name
+    , mm.material_unit_cd
+    , fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
+    , mm.material_standard
+    , mm.material_quality
+    , mm.vendor_cd
+    , mv.vendor_name
+    , mm.supplant_material_cd
+    , mm.rop_stock
+    , mm.safety_stock
+    , mm.real_stock
+    , mm.del_flag
+    , mm.price
+    from mdm_material mm
+    inner join sys_code_mst plant
+    on mm.plant_cd = plant.code
+    and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
+    left outer join mdm_vendor mv
+    on mm.vendor_cd = mv.vendor_cd
+    <where>
+      <if test='plantCd != null and !"".equals(plantCd)'>
+        and mm.plant_cd in
+        <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+          #{item}
+        </foreach>
+      </if>
+      <if test='delFlag != null and !"".equals(delFlag)'>
+        and mm.del_flag = #{delFlag}
+      </if>
+      <if test='supplantMaterialCd != null and !"".equals(supplantMaterialCd)'>
+        and mm.material_cd <![CDATA[<>]]> #{supplantMaterialCd}
+      </if>
+    </where>
+    order by mm.material_cd desc
+  </select>
+  <select id="getMaterial" resultType="com.psm.boot.sp.model.MaterialModel">
+    /* MaterialMapper.getMaterial */
+    select
+      plant_cd
+         , material_cd
+         , material_no
+         , material_name
+         , material_unit_cd
+         , material_standard
+         , material_quality
+         , vendor_cd
+         , supplant_material_cd
+         , rop_stock
+         , safety_stock
+         , real_stock
+         , del_flag
+         , price
+         , fn_GetUserInfo(reg_user_id) as reg_user_name
+         , fn_GetUserInfo(chg_user_id) as chg_user_name
+         , date_format(reg_dt, '%Y-%m-%d %H:%i:%S') as reg_dt_str_time
+         , date_format(chg_dt, '%Y-%m-%d %H:%i:%S') as chg_dt_str_time
+    from mdm_material
+    where material_cd = #{materialCd}
+  </select>
+  <insert id="insertMaterial">
+    /* MaterialMapper.insertMaterial */
+    <selectKey keyProperty="materialCd" resultType="String" order="BEFORE">
+      select seq_nextval('MATERIAL_CD')
+    </selectKey>
+    insert into mdm_material
+    (
+    plant_cd
+    , material_cd
+    , material_no
+    , material_name
+    , material_unit_cd
+    , material_standard
+    , material_quality
+    , price
+    , vendor_cd
+    , supplant_material_cd
+    , rop_stock
+    , safety_stock
+    , real_stock
+    , del_flag
+    , reg_user_id
+    , reg_dt
+    )
+    values (
+    #{plantCd}
+    , #{materialCd}
+    , #{materialNo}
+    , #{materialName}
+    , #{materialUnitCd}
+    , #{materialStandard}
+    , #{materialQuality}
+    , #{price}
+    , #{vendorCd}
+    , #{supplantMaterialCd}
+    , #{ropStock}
+    , #{safetyStock}
+    , #{realStock}
+    , 'N'
+    , #{regUserId}
+    , #{regDt}
+    )
+  </insert>
+  <update id="updateMaterial">
+    /* MaterialMapper.updateMaterial */
+    update mdm_material
+    set material_no = #{materialNo}
+      , material_name = #{materialName}
+      , material_unit_cd = #{materialUnitCd}
+      , material_standard = #{materialStandard}
+      , material_quality = #{materialQuality}
+      , price = #{price}
+      , vendor_cd = #{vendorCd}
+      , supplant_material_cd = #{supplantMaterialCd}
+      , rop_stock = #{ropStock}
+      , safety_stock = #{safetyStock}
+      , real_stock = #{realStock}
+      , chg_user_id = #{chgUserId}
+      , chg_dt = #{chgDt}
+    where material_cd = #{materialCd}
+  </update>
+  <update id="updateMaterialStock">
+    /* MaterialMapper.updateMaterialStock */
+    update mdm_material mm
+      left outer join (select material_cd, sum(in_stock) as in_stock from mdm_material_in where material_cd = #{materialCd} group by material_cd) mmi
+    on mm.material_cd = mmi.material_cd
+      left outer join (select material_cd, sum(out_stock) as out_stock from mdm_material_out where material_cd = #{materialCd} group by material_cd) mmo
+      on mm.material_cd = mmo.material_cd
+      left outer join (select material_cd, sum(calc_stock) as calc_stock from mdm_material_conduct_item where material_cd = #{materialCd} group by material_cd) mmc
+      on mm.material_cd = mmc.material_cd
+      set mm.real_stock = (case when mmi.in_stock is null then 0 else mmi.in_stock end)  - (case when mmo.out_stock is null then 0 else mmo.out_stock end)
+
+    where mm.material_cd = #{materialCd}
+  </update>
+  <delete id="deleteMaterial">
+    /* MaterialMapper.deleteMaterial */
+    update mdm_material
+    set del_flag = 'Y'
+      , chg_user_id = #{chgUserId}
+      , chg_dt = #{chgDt}
+    where material_cd = #{materialCd}
+  </delete>
+
+  <select id="getMaterialIns" resultType="com.psm.boot.sp.model.MaterialInModel">
+    /* MaterialMapper.getMaterialIns */
+    select
+      mmi.plant_cd
+         , mmi.material_in_cd
+         , mmi.material_cd
+         , mmi.in_dt
+         , mmi.vendor_cd
+         , mv.vendor_name
+         , mmi.in_stock
+         , mmi.in_unit_price
+         , mmi.in_total_price
+         , mmi.remark
+    from mdm_material_in mmi
+           left outer join mdm_vendor mv
+                           on mmi.vendor_cd = mv.vendor_cd
+    where material_cd = #{materialCd}
+    order by in_dt desc
+  </select>
+  <insert id="insertMaterialIn">
+    /* MaterialMapper.insertMaterialIn */
+    <selectKey keyProperty="materialInCd" resultType="String" order="BEFORE">
+      select seq_nextval('MATERIAL_IN_CD')
+    </selectKey>
+    insert into mdm_material_in
+    (
+    plant_cd
+    , material_in_cd
+    , material_cd
+    , in_dt
+    , vendor_cd
+    , in_stock
+    , in_unit_price
+    , in_total_price
+    , remark
+    , reg_user_id
+    , reg_dt
+    )
+    values (
+    #{plantCd}
+    , #{materialInCd}
+    , #{materialCd}
+    , #{inDt}
+    , #{vendorCd}
+    , #{inStock}
+    , #{inUnitPrice}
+    , #{inTotalPrice}
+    , #{remark}
+    , #{regUserId}
+    , #{regDt}
+    )
+  </insert>
+  <update id="updateMaterialIn">
+    /* MaterialMapper.updateMaterialIn */
+    update mdm_material_in
+    set in_dt = #{inDt}
+      , vendor_cd = #{vendorCd}
+      , in_stock = #{inStock}
+      , in_unit_price = #{inUnitPrice}
+      , in_total_price = #{inTotalPrice}
+      , remark = #{remark}
+      , chg_user_id = #{chgUserId}
+      , chg_dt = #{chgDt}
+    where material_in_cd = #{materialInCd}
+  </update>
+  <delete id="deleteMaterialIn">
+    /* MaterialMapper.deleteMaterialIn */
+    delete from mdm_material_in
+    where material_in_cd = #{materialInCd}
+  </delete>
+
+  <select id="getMaterialOutTargets" resultType="com.psm.boot.sp.model.MaterialOutModel">
+    /* MaterialMapper.getMaterialOutTargets */
+    select
+      wwrm.plant_cd
+         , wwrm2.material_cd
+         , wwrm.result_end_dt as out_dt
+         , wwrm2.work_result_work_id as work_order_name
+         , wwrm.work_plan_id as work_order_cd
+         , wwrm2.unit_ea as out_stock
+         , wwrm2.reg_user_id
+         , wwrm2.equipment_cd
+         , me.equipment_no
+         , me.equipment_name
+    from wod_work_result_mst wwrm
+           inner join wod_work_result_material wwrm2
+                      on wwrm.work_result_id = wwrm2.work_result_id
+           left outer join mdm_equipment me
+                           on wwrm2.equipment_cd = me.equipment_cd
+    where wwrm.work_plan_id = #{workPlanId}
+  </select>
+  <select id="getMaterialOutsStatus" resultType="com.psm.boot.sp.model.MaterialOutModel">
+    /* MaterialMapper.getMaterialOutsStatus */
+    select
+    mmo.plant_cd
+    , scm.code_name as plant_name
+    , mmo.material_out_cd
+    , mmo.material_cd
+    , mm.material_name
+    , mmo.out_stock
+    , mmo.out_dt
+    , mmo.equipment_cd
+    , mmo.remark
+    , me.equipment_name
+    , fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
+    from mdm_material_out mmo
+    inner join mdm_material mm
+    on mm.material_cd = mmo.material_cd
+    inner join mdm_equipment me
+    on me.equipment_cd = mmo.equipment_cd
+    inner join sys_code_mst scm
+    on scm.code = mmo.plant_cd and scm.code_grp_cd = 'PLANT_CD' and scm.langs = #{lang}
+    <where>
+      <if test='plantCd != null and !"".equals(plantCd)'>
+        and mmo.plant_cd in
+        <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+          #{item}
+        </foreach>
+      </if>
+      <if test='outDts != null and outDts.length > 0'>
+        <foreach collection="outDts" item="outDt" index= "index">
+          <if test='0 eq index'>
+            AND mmo.out_dt <![CDATA[>=]]> #{outDt}
+          </if>
+          <if test='1 eq index'>
+            AND mmo.out_dt <![CDATA[<=]]> #{outDt}
+          </if>
+        </foreach>
+      </if>
+      <if test='materialCd != null and !"".equals(materialCd)'>
+        and mmo.material_cd = #{materialCd}
+      </if>
+      <if test='equipmentCd != null and !"".equals(equipmentCd)'>
+        and mmo.equipment_cd = #{equipmentCd}
+      </if>
+    </where>
+    order by mmo.equipment_cd
+  </select>
+  <select id="getMaterialOuts" resultType="com.psm.boot.sp.model.MaterialOutModel">
+    /* MaterialMapper.getMaterialOuts */
+    select
+      mmo.plant_cd
+         , mmo.material_out_cd
+         , mmo.material_cd
+         , mmo.out_dt
+         , wwrm.work_result_name as work_order_name
+         , mmo.work_order_cd
+         , mmo.out_stock
+         , mmo.equipment_cd
+         , mmo.remark
+         , me.equipment_name
+         , wwrm.work_plan_id
+         , wwrm.work_result_id
+         , wwrm.wo_work_plan_step_cd
+         , wwrm.wo_request_id
+    from mdm_material_out mmo
+           inner join wod_work_result_mst wwrm
+                      on mmo.work_order_cd = wwrm.work_plan_id
+           inner join mdm_equipment me
+                      on me.equipment_cd = mmo.equipment_cd
+    where mmo.material_cd = #{materialCd}
+    order by mmo.out_dt desc
+  </select>
+  <select id="getMaterialOutsInput" resultType="com.psm.boot.sp.model.MaterialOutModel">
+    /* MaterialMapper.getMaterialOutsInput */
+    select
+      mmo.plant_cd
+         , mmo.material_out_cd
+         , mmo.material_cd
+         , mmo.out_dt
+         , mmo.work_order_cd
+         , mmo.out_stock
+         , mmo.equipment_cd
+         , mmo.remark
+    from mdm_material_out mmo
+    where mmo.material_cd = #{materialCd}
+      and ifnull(mmo.work_order_cd, '') = ''
+    order by mmo.out_dt desc
+  </select>
+  <insert id="insertMaterialOut">
+    /* MaterialMapper.insertMaterialOut */
+    <selectKey keyProperty="materialOutCd" resultType="String" order="BEFORE">
+      select seq_nextval('MATERIAL_OUT_CD')
+    </selectKey>
+    insert into mdm_material_out
+    (
+    plant_cd
+    , material_out_cd
+    , material_cd
+    , out_dt
+    , work_order_name
+    , work_order_cd
+    , out_stock
+    , equipment_cd
+    , remark
+    , reg_user_id
+    , reg_dt
+    )
+    values (
+    #{plantCd}
+    , #{materialOutCd}
+    , #{materialCd}
+    , #{outDt}
+    , #{workOrderName}
+    , #{workOrderCd}
+    , #{outStock}
+    , #{equipmentCd}
+    , #{remark}
+    , #{regUserId}
+    , #{regDt}
+    )
+  </insert>
+  <delete id="updateMaterialOut">
+    /* MaterialMapper.updateMaterialOut */
+    update mdm_material_out
+    set material_cd = #{materialCd}
+      , out_dt = #{outDt}
+      , work_order_cd = #{workOrderCd}
+      , work_order_name = #{workOrderName}
+      , out_stock = #{outStock}
+      , remark = #{remark}
+      , reg_user_id = #{regUserId}
+      , reg_dt = #{regDt}
+      , chg_user_id = #{chgUserId}
+      , chg_dt = #{chgDt}
+      , equipment_cd = #{equipmentCd}
+    where plant_cd = #{plantCd}
+      and material_out_cd = #{materialOutCd}
+  </delete>
+  <delete id="deleteMaterialOut">
+    /* MaterialMapper.deleteMaterialOut */
+    delete from mdm_material_out
+    where material_out_cd = #{materialOutCd}
+  </delete>
+
+  <select id="getMaterialConducts" resultType="com.psm.boot.sp.model.MaterialConductModel">
+    /* MaterialMapper.getMaterialConducts */
+    select
+    mm.plant_cd
+    ,plant.code_name as plant_name
+    , mm.conduct_id
+    , mm.conduct_name
+    , mm.conduct_start_dt
+    , mm.conduct_end_dt
+    , concat_ws(' ~ ', mm.conduct_start_dt, mm.conduct_end_dt) as conduct_dt
+    , mm.dept_cd
+    , md.dept_name
+    , mm.remark
+    from mdm_material_conduct mm
+    inner join sys_code_mst plant
+    on mm.plant_cd = plant.code
+    and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
+    left outer join mdm_dept md
+    on mm.dept_cd = md.dept_cd
+    <where>
+      <if test='plantCd != null and !"".equals(plantCd)'>
+        and mm.plant_cd in
+        <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+          #{item}
+        </foreach>
+      </if>
+      <if test='conductDts != null and conductDts.length > 0 and conductDts[0] != null and conductDts[1] != null'>
+        <foreach collection="conductDts" item="conductDt" index= "index">
+          <if test='0 eq index'>
+            AND mm.conduct_end_dt <![CDATA[>=]]> #{conductDt}
+          </if>
+          <if test='1 eq index'>
+            AND mm.conduct_start_dt <![CDATA[<=]]> #{conductDt}
+          </if>
+        </foreach>
+      </if>
+    </where>
+    order by mm.conduct_id desc
+  </select>
+  <select id="getMaterialConduct" resultType="com.psm.boot.sp.model.MaterialConductModel">
+    /* MaterialMapper.getMaterialConduct */
+    select
+      plant_cd
+         , conduct_id
+         , conduct_name
+         , conduct_start_dt
+         , conduct_end_dt
+         , dept_cd
+         , remark
+         , fn_GetUserInfo(reg_user_id) as reg_user_name
+         , fn_GetUserInfo(chg_user_id) as chg_user_name
+         , date_format(reg_dt, '%Y-%m-%d %H:%i:%S') as reg_dt_str_time
+         , date_format(chg_dt, '%Y-%m-%d %H:%i:%S') as chg_dt_str_time
+    from mdm_material_conduct
+    where conduct_id = #{conductId}
+  </select>
+  <insert id="insertMaterialConduct">
+    /* MaterialMapper.insertMaterialConduct */
+    <selectKey keyProperty="conductId" resultType="String" order="BEFORE">
+      select seq_nextval('CONDUCT_ID')
+    </selectKey>
+    insert into mdm_material_conduct
+    (
+    plant_cd
+    , conduct_id
+    , conduct_name
+    , conduct_start_dt
+    , conduct_end_dt
+    , dept_cd
+    , remark
+    , reg_user_id
+    , reg_dt
+    )
+    values (
+    #{plantCd}
+    , #{conductId}
+    , #{conductName}
+    , #{conductStartDt}
+    , #{conductEndDt}
+    , #{deptCd}
+    , #{remark}
+    , #{regUserId}
+    , #{regDt}
+    )
+  </insert>
+  <update id="updateMaterialConduct">
+    /* MaterialMapper.updateMaterialConduct */
+    update mdm_material_conduct
+    set conduct_name = #{conductName}
+      , conduct_start_dt = #{conductStartDt}
+      , conduct_end_dt = #{conductEndDt}
+      , dept_cd = #{deptCd}
+      , remark = #{remark}
+      , chg_user_id = #{chgUserId}
+      , chg_dt = #{chgDt}
+    where conduct_id = #{conductId}
+  </update>
+  <delete id="deleteMaterialConduct">
+    /* MaterialMapper.deleteMaterialConduct */
+    delete from mdm_material_conduct
+    where conduct_id = #{conductId};
+    delete from mdm_material_conduct_item
+    where conduct_id = #{conductId};
+  </delete>
+  <select id="getMaterialConductItems" resultType="com.psm.boot.sp.model.MaterialConductItemModel">
+    /* MaterialMapper.getMaterialConductItems */
+    select
+      mci.conduct_id
+         , mci.conduct_item_id
+         , mci.material_cd
+         , mm.material_no
+         , mm.material_name
+         , mm.material_unit_cd
+         , fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
+         , mm.material_standard
+         , mm.material_quality
+         , mm.supplant_material_cd
+         , mm.rop_stock
+         , mm.safety_stock
+         , mm.real_stock
+         , mci.conduct_dt
+         , mci.conduct_stock
+         , mci.calc_stock
+    from mdm_material_conduct_item mci
+           inner join mdm_material mm
+                      on mci.material_cd = mm.material_cd
+    where mci.conduct_id = #{conductId}
+    order by mci.conduct_item_id
+  </select>
+  <insert id="insertMaterialConductItem">
+    /* MaterialMapper.insertMaterialConductItem */
+    <selectKey keyProperty="conductItemId" resultType="String" order="BEFORE">
+      select seq_nextval('CONDUCT_ITEM_ID')
+    </selectKey>
+    insert into mdm_material_conduct_item
+    (
+    conduct_id
+    , conduct_item_id
+    , material_cd
+    , conduct_dt
+    , conduct_stock
+    , calc_stock
+    , reg_user_id
+    , reg_dt
+    )
+    values (
+    #{conductId}
+    , #{conductItemId}
+    , #{materialCd}
+    , #{conductDt}
+    , #{conductStock}
+    , #{calcStock}
+    , #{regUserId}
+    , #{regDt}
+    )
+  </insert>
+  <update id="updateMaterialConductItem">
+    /* MaterialMapper.updateMaterialConductItem */
+    update mdm_material_conduct_item
+    set material_cd = #{materialCd}
+      , conduct_dt = #{conductDt}
+      , conduct_stock = #{conductStock}
+      , calc_stock = #{conductStock}
+      , chg_user_id = #{chgUserId}
+      , chg_dt = #{chgDt}
+    where conduct_item_id = #{conductItemId}
+  </update>
+  <delete id="deleteMaterialConductItem">
+    /* MaterialMapper.deleteMaterialConductItem */
+    delete from mdm_material_conduct_item
+    where conduct_item_id = #{conductItemId}
+  </delete>
+  <select id="getMaterialConductItemsHis" resultType="com.psm.boot.sp.model.MaterialConductItemModel">
+    /* MaterialMapper.getMaterialConductItemsHis */
+    select
+      conduct_dt
+         , conduct_stock
+         , calc_stock
+    from mdm_material_conduct_item
+    where material_cd = #{materialCd}
+    order by conduct_dt desc
+  </select>
+
+  <select id="getMaterialInOuts" resultType="com.psm.boot.sp.model.MaterialInOutMode">
+    /* MaterialMapper.getMaterialInOuts */
+    select
+    mm.plant_cd
+    , plant.code_name as plant_name
+    , fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
+    , mm.material_cd
+    , mm.material_no
+    , mm.material_name
+    , mm.material_unit_cd
+    , ios.inout_type
+    , ios.inout_dt
+    , ios.inout_stock
+    from
+    (
+    select
+    material_cd
+    , '입고' as inout_type
+    , in_dt as inout_dt
+    , in_stock as inout_stock
+    from mdm_material_in
+
+    union all
+
+    select
+    material_cd
+    , '출고' as inout_type
+    , out_dt as inout_dt
+    , out_stock as inout_stock
+    from mdm_material_out
+    ) ios
+    inner join mdm_material mm
+    on ios.material_cd = mm.material_cd
+    inner join sys_code_mst plant
+    on mm.plant_cd = plant.code
+    and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
+    <where>
+      <if test='plantCd != null and !"".equals(plantCd)'>
+        and mm.plant_cd in
+        <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+          #{item}
+        </foreach>
+      </if>
+      <if test='inoutDts != null and inoutDts.length > 1'>
+        and ios.inout_dt between
+        <foreach collection="inoutDts" item="inoutDt" index= "index">
+          <if test='0 eq index'>
+            #{inoutDt}
+          </if>
+          <if test='1 eq index'>
+            AND #{inoutDt}
+          </if>
+        </foreach>
+      </if>
+      <if test='inoutType != null and !"".equals(inoutType)'>
+        and ios.inout_type = #{inoutType}
+      </if>
+      <if test='materialCd != null and !"".equals(materialCd)'>
+        and mm.material_cd = #{materialCd}
+      </if>
+    </where>
+    order by mm.plant_cd, mm.material_cd, ios.inout_dt, ios.inout_type
+  </select>
+
+  <insert id="insertMaterialEquipment">
+    /* MaterialMapper.insertMaterialEquipment */
+    INSERT INTO mdm_material_equipment
+    (
+      material_cd
+    , equipment_cd
+    )
+    VALUES (
+             #{materialCd}
+           , #{equipmentCd}
+           )
+  </insert>
+  <delete id="deleteMaterialEquipment">
+    /* MaterialMapper.deleteMaterialEquipment */
+    DELETE FROM mdm_material_equipment
+    WHERE material_cd = #{materialCd}
+      AND equipment_cd = #{equipmentCd}
+  </delete>
+  <select id="getMaterialEquipments" resultType="com.psm.boot.mdm.model.EquipmentModel">
+    /* MaterialMapper.getMaterialEquipments */
+    SELECT mme.material_cd
+         ,mme.equipment_cd
+         ,me.equipment_no
+         ,me.equipment_name
+         , me.revision_num
+         , me.management_depts
+         , fn_GetSplitName('RELATED_DEPT',me.management_depts) as management_dept_name
+    FROM mdm_material_equipment mme
+           INNER JOIN mdm_equipment me ON mme.equipment_cd = me.equipment_cd
+    WHERE mme.material_cd = #{materialCd}
+  </select>
+</mapper>

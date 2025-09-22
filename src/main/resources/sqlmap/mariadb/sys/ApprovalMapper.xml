@@ -4,333 +4,372 @@
 	<select id="getApprovalTypes" resultType="com.psm.boot.sys.model.ApprovalTypeModel">
 		/* ApprovalMapper.getApprovalTypes */
 		select
-		    approval_type_cd
-		    , approval_type_name
-		    , approval_url
-		    , approval_param
-		    , approval_content
-		    , use_flag
-		  from sys_approval_type
-	    <where>
-        <if test='useFlag != null and !"".equals(useFlag)'>
-            and use_flag = #{useFlag}
-        </if>
-        </where>
-	     order by approval_type_cd
+		approval_type_cd
+		, approval_type_name
+		, approval_url
+		, approval_param
+		, approval_content
+		, use_flag
+		from sys_approval_type
+		<where>
+			<if test='useFlag != null and !"".equals(useFlag)'>
+				and use_flag = #{useFlag}
+			</if>
+		</where>
+		order by approval_type_cd
 	</select>
 	<select id="getApprovalType" resultType="com.psm.boot.sys.model.ApprovalTypeModel">
 		/* ApprovalMapper.getApprovalType */
 		select
-		    approval_type_cd
-		    , approval_type_name
-		    , approval_url
-		    , approval_param
-		    , approval_content
-		    , use_flag
-		  from sys_approval_type
-	     where approval_type_cd = #{approvalTypeCd}
+			approval_type_cd
+				 , approval_type_name
+				 , approval_url
+				 , approval_param
+				 , approval_content
+				 , use_flag
+		from sys_approval_type
+		where approval_type_cd = #{approvalTypeCd}
 	</select>
 	<insert id="insertApprovalType">
 		/* ApprovalMapper.insertApprovalType */
-        <selectKey keyProperty="approvalTypeCd" resultType="String" order="BEFORE">
-        	SELECT seq_nextval('APPROVAL_TYPE_CD')
-        </selectKey>
+		<selectKey keyProperty="approvalTypeCd" resultType="String" order="BEFORE">
+			SELECT seq_nextval('APPROVAL_TYPE_CD')
+		</selectKey>
 		insert into sys_approval_type
 		(
-		    approval_type_cd
-		    , approval_type_name
-		    , approval_url
-		    , approval_param
-		    , approval_content
-		    , use_flag
+		approval_type_cd
+		, approval_type_name
+		, approval_url
+		, approval_param
+		, approval_content
+		, use_flag
 		)
-		 values (
-		    #{approvalTypeCd}
-		    , #{approvalTypeName}
-		    , #{approvalUrl}
-		    , #{approvalParam}
-		    , #{approvalContent}
-		    , #{useFlag}
+		values (
+		#{approvalTypeCd}
+		, #{approvalTypeName}
+		, #{approvalUrl}
+		, #{approvalParam}
+		, #{approvalContent}
+		, #{useFlag}
 		)
 	</insert>
 	<update id="updateApprovalType">
 		/* ApprovalMapper.updateApprovalType */
 		update sys_approval_type
-		   set approval_type_name = #{approvalTypeName}
-		    , approval_url = #{approvalUrl}
-		    , approval_param = #{approvalParam}
-		    , approval_content = #{approvalContent}
-		    , use_flag = #{useFlag}
-		 where approval_type_cd = #{approvalTypeCd}
+		set approval_type_name = #{approvalTypeName}
+			, approval_url = #{approvalUrl}
+			, approval_param = #{approvalParam}
+			, approval_content = #{approvalContent}
+			, use_flag = #{useFlag}
+		where approval_type_cd = #{approvalTypeCd}
 	</update>
 	<delete id="deleteApprovalType">
 		/* ApprovalMapper.deleteApprovalType */
 		delete from sys_approval_type
-		 where approval_type_cd = #{approvalTypeCd}
+		where approval_type_cd = #{approvalTypeCd}
 	</delete>
 	<select id="getApprovalLastLines" resultType="com.psm.boot.sys.model.ApprovalLineModel">
 		/* ApprovalMapper.getApprovalLastLines */
 		select
-			sal.approval_line_no
-			, sal.approval_line_grp
-			, sal.approval_kind_cd
-			, fn_GetCommCdNm('APPROVAL_KIND_CD',sal.approval_kind_cd,#{lang}) as approval_kind_name
-			, sal.approval_user_id
-			, case when sal.approval_kind_cd in ('AKC0000001','AKC0000010') then sal.approval_status_cd else '' end approval_status_cd
-			, sal.electron_signature
-			, mu.user_name as approval_user_name
-			, md.dept_name
-			, case when sal.approval_kind_cd = #{approvalKindCd} then false else true end as draggable
-			, case when sal.approval_kind_cd = #{approvalKindCd} then 'ASC0000000' else '' end as approval_status_cd
-		  from sys_approval_line sal inner join (
+		sal.approval_line_no
+		, sal.approval_line_grp
+		, sal.approval_kind_cd
+		, scm1.code_name as approval_kind_name
+		, sal.approval_user_id
+		, case when sal.approval_kind_cd in ('AKC0000001','AKC0000010') then sal.approval_status_cd else '' end approval_status_cd
+		, sal.electron_signature
+		, mu.user_name as approval_user_name
+		, md.dept_name
+		, case when sal.approval_kind_cd = #{approvalKindCd} then 0 else 1 end as draggable
+		, case when sal.approval_kind_cd = #{approvalKindCd} then 'ASC0000000' else '' end as approval_status_cd
+		from sys_approval_line sal inner join (
+		select
+		max(sar.sys_approval_request_id) as sys_approval_request_id
+		from sys_approval_request sar inner join sys_approval_line sal
+		on sar.sys_approval_request_id = sal.sys_approval_request_id
+		where sar.approval_type_cd = #{approvalTypeCd}
+		and sal.approval_user_id = #{approvalUserId}
+		and sal.approval_kind_cd = #{approvalKindCd}
+		) sar
+		on sal.sys_approval_request_id = sar.sys_approval_request_id
+		left outer join sys_code_mst scm1 on sal.approval_kind_cd = scm1.code and scm1.code_grp_cd = 'APPROVAL_KIND_CD' and scm1.langs = #{lang}
+		<if test='"N".equals(passFlag)'>
+			inner join (
 			select
-				max(sar.sys_approval_request_id) as sys_approval_request_id
-			  from sys_approval_request sar inner join sys_approval_line sal
-			    on sar.sys_approval_request_id = sal.sys_approval_request_id
-			 where sar.approval_type_cd = #{approvalTypeCd}
-			   and sal.approval_user_id = #{approvalUserId}
-			   and sal.approval_kind_cd = #{approvalKindCd}
-		 ) sar
-		    on sal.sys_approval_request_id = sar.sys_approval_request_id
-        <if test='"N".equals(passFlag)'>
-		 inner join (
-			select
-				sar.sys_approval_request_id, max(sal.approval_line_grp) as approval_line_grp
-			  from sys_approval_request sar inner join sys_approval_line sal
-			    on sar.sys_approval_request_id = sal.sys_approval_request_id
-			 where sar.approval_type_cd = #{approvalTypeCd}
-			   and sal.approval_user_id = #{approvalUserId}
-               and sal.approval_kind_cd <![CDATA[<>]]> #{passFlagKindCd}
-			 group by sar.sys_approval_request_id
-		 ) sar2
-		    on sal.sys_approval_request_id = sar2.sys_approval_request_id
-		    and sal.approval_line_grp = sar2.approval_line_grp
-        </if>
-		 inner join mdm_user mu
-		    on sal.approval_user_id = mu.user_id
-		 inner join mdm_dept md
-		    on mu.dept_cd = md.dept_cd
+			sar.sys_approval_request_id, max(sal.approval_line_grp) as approval_line_grp
+			from sys_approval_request sar inner join sys_approval_line sal
+			on sar.sys_approval_request_id = sal.sys_approval_request_id
+			where sar.approval_type_cd = #{approvalTypeCd}
+			and sal.approval_user_id = #{approvalUserId}
+			and sal.approval_kind_cd <![CDATA[<>]]> #{passFlagKindCd}
+			group by sar.sys_approval_request_id
+			) sar2
+			on sal.sys_approval_request_id = sar2.sys_approval_request_id
+			and sal.approval_line_grp = sar2.approval_line_grp
+		</if>
+		inner join mdm_user mu
+		on sal.approval_user_id = mu.user_id
+		inner join mdm_dept md
+		on mu.dept_cd = md.dept_cd
 		<where>
-        <if test='"Y".equals(passFlag)'>
-            and sal.approval_kind_cd = #{passFlagKindCd}
-        </if>
-        <if test='"N".equals(passFlag)'>
-            and sal.approval_kind_cd <![CDATA[<>]]> #{passFlagKindCd}
-        </if>
-        </where>
-		 order by sal.approval_line_no
+			<if test='"Y".equals(passFlag)'>
+				and sal.approval_kind_cd = #{passFlagKindCd}
+			</if>
+			<if test='"N".equals(passFlag)'>
+				and sal.approval_kind_cd <![CDATA[<>]]> #{passFlagKindCd}
+			</if>
+		</where>
+		order by sal.approval_line_no
 	</select>
 
 	<insert id="insertApprovalRequest">
 		/* ApprovalMapper.insertApprovalRequest */
-        <selectKey keyProperty="sysApprovalRequestId" resultType="String" order="BEFORE">
-        	SELECT seq_nextval('SYS_APPROVAL_REQUEST_ID')
-        </selectKey>
+		<selectKey keyProperty="sysApprovalRequestId" resultType="String" order="BEFORE">
+			SELECT seq_nextval('SYS_APPROVAL_REQUEST_ID')
+		</selectKey>
 		insert into sys_approval_request
 		(
-		    sys_approval_request_id
-		    , approval_type_cd
-		    , approval_request_name
-		    , approval_status_cd
-		    , approval_param
-		    , request_dt
+		sys_approval_request_id
+		, approval_type_cd
+		, approval_request_name
+		, approval_status_cd
+		, approval_param
+		, request_dt
 		)
-		 values (
-		    #{sysApprovalRequestId}
-		    , #{approvalTypeCd}
-		    , #{approvalRequestName}
-		    , #{approvalStatusCd}
-		    , #{approvalParam}
-		    , #{requestDt}
+		values (
+		#{sysApprovalRequestId}
+		, #{approvalTypeCd}
+		, #{approvalRequestName}
+		, #{approvalStatusCd}
+		, #{approvalParam}
+		, #{requestDt}
 		)
 	</insert>
 	<insert id="insertApprovalLine">
 		/* ApprovalMapper.insertApprovalLine */
 		insert into sys_approval_line
 		(
-		    sys_approval_request_id
-		    , approval_line_grp
-		    , approval_line_no
-		    , approval_kind_cd
-		    , approval_user_id
-		    , approval_dt
-		    , approval_status_cd
-		    , electron_signature
+			sys_approval_request_id
+		, approval_line_grp
+		, approval_line_no
+		, approval_kind_cd
+		, approval_user_id
+		, approval_dt
+		, approval_status_cd
+		, electron_signature
 		)
-		 values (
-		    #{sysApprovalRequestId}
-		    , #{approvalLineGrp}
-		    , #{approvalLineNo}
-		    , #{approvalKindCd}
-		    , #{approvalUserId}
-		    , #{approvalDt}
-		    , #{approvalStatusCd}
-		    , #{electronSignature}
-		)
+		values (
+						 #{sysApprovalRequestId}
+					 , #{approvalLineGrp}
+					 , #{approvalLineNo}
+					 , #{approvalKindCd}
+					 , #{approvalUserId}
+					 , #{approvalDt}
+					 , #{approvalStatusCd}
+					 , #{electronSignature}
+					 )
 	</insert>
 
 	<select id="getApprovalLines" resultType="com.psm.boot.sys.model.ApprovalLineModel">
 		/* ApprovalMapper.getApprovalLines */
 		select
 			sar.sys_approval_request_id
-			, sal.approval_line_no
-			, sal.approval_line_grp
-			, sal.approval_kind_cd
-			, fn_GetCommCdNm('APPROVAL_KIND_CD',sal.approval_kind_cd,#{lang}) as approval_kind_name
-			, sal.approval_user_id
-			, mu.user_name as approval_user_name
-			, md.dept_name
-			, sal.approval_dt
-			, sal.approval_status_cd
-			, fn_GetCommCdNm('APPROVAL_STATUS_CD',sal.approval_status_cd,#{lang}) as approval_status_name
-			, sal.return_reason
-			, sal.electron_signature
-		  from sys_approval_request sar inner join sys_approval_line sal
-		    on sar.sys_approval_request_id = sal.sys_approval_request_id
-		 inner join mdm_user mu
-		    on sal.approval_user_id = mu.user_id
-		 inner join mdm_dept md
-		    on mu.dept_cd = md.dept_cd
-		 where sar.sys_approval_request_id = #{sysApprovalRequestId}
-		 order by sal.approval_line_no
+				 , sal.approval_line_no
+				 , sal.approval_line_grp
+				 , sal.approval_kind_cd
+				 , scm1.code_name as approval_kind_name
+				 , sal.approval_user_id
+				 , case when mu2.user_name is null then mu.user_name else concat(mu.user_name,'<![CDATA[<br/>]]>(이양:',mu2.user_name,')') end as approval_user_name
+				 , md.dept_name
+				 , udf_DATE_FORMAT(sal.approval_dt, '%Y-%m-%d %H:%i:%S') as approval_dt
+				 , sal.approval_status_cd
+				 , scm2.code_name as approval_status_name
+				 , sal.return_reason
+				 , sal.electron_signature
+				 , case when tra.transfer_user_id is null then '' else tra.transfer_user_id end as approval_transfer_user_id
+		from sys_approval_request sar inner join sys_approval_line sal
+																						 on sar.sys_approval_request_id = sal.sys_approval_request_id
+																	inner join mdm_user mu
+																						 on sal.approval_user_id = mu.user_id
+																	inner join mdm_dept md
+																						 on mu.dept_cd = md.dept_cd
+																	left outer join (
+			select user_id, GROUP_CONCAT(transfer_user_id) as transfer_user_id  from sys_approval_transfer
+			where udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') between (case when forever_flag='N' then transfer_start_dt else udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') end)
+							and  (case when forever_flag='N' then transfer_end_dt else udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') end)
+			group by user_id
+		) tra on sal.approval_user_id = tra.user_id
+																	left outer join mdm_user mu2
+																									on sal.approval_transfer_user_id = mu2.user_id
+																	left outer join sys_code_mst scm1 on sal.approval_kind_cd = scm1.code and scm1.code_grp_cd = 'APPROVAL_KIND_CD' and scm1.langs = #{lang}
+																	left outer join sys_code_mst scm2 on sal.approval_status_cd = scm2.code and scm2.code_grp_cd = 'APPROVAL_STATUS_CD' and scm2.langs = #{lang}
+		where sar.sys_approval_request_id = #{sysApprovalRequestId}
+		order by sal.approval_line_no
 	</select>
 
 	<select id="getApprovalListByTodo" resultType="com.psm.boot.sys.model.ApprovalListModel">
 		/* ApprovalMapper.getApprovalListByTodo */
 		select
-			sar.sys_approval_request_id
-			, sar.approval_type_cd
-			, sat.approval_type_name
-			, sar.approval_request_name
-			, sar.approval_status_cd
-			, mu.user_name as req_user_name
-			, md.dept_name as req_dept_name
-			, fn_GetCommCdNm('APPROVAL_STATUS_CD',sar.approval_status_cd,#{lang}) as approval_status_name
-			, sar.approval_param
-			, sat.approval_url
-			, sal.approval_kind_cd
-			, fn_GetCommCdNm('APPROVAL_KIND_CD',sal.approval_kind_cd,#{lang}) as approval_kind_name
-			, sal.approval_line_no
-			, sal.electron_signature
-			, sal.approval_user_id
-			, sar.request_dt
-		  from sys_approval_request sar inner join sys_approval_line sal
-		    on sar.sys_approval_request_id = sal.sys_approval_request_id
-		 inner join sys_approval_type sat
-		    on sar.approval_type_cd = sat.approval_type_cd
-		 left outer join (select * from sys_approval_line where approval_kind_cd = 'AKC0000001') mm
-		    on sar.sys_approval_request_id = mm.sys_approval_request_id
-		 left outer join mdm_user mu
-		    on mm.approval_user_id = mu.user_id
-		 left outer join mdm_dept md
-		    on mu.dept_cd = md.dept_cd
-		 where sal.approval_user_id = #{approvalUserId}
-         <if test= "approvalStatusCd != null and !approvalStatusCd.equals('')">
-  		   and sal.approval_status_cd in (#{approvalStatusCd},(select case when #{approvalStatusCd}='ASC9999999' then 'ASC0000002' else 'xxxxxx' end))
-         </if>
-         <if test= "startYmd != null and !startYmd.equals('') and endYmd != null and !endYmd.equals('')">
-           and DATE_FORMAT(sar.request_dt, '%Y-%m-%d') BETWEEN  DATE_FORMAT(#{startYmd}, '%Y-%m-%d') and DATE_FORMAT(#{endYmd}, '%Y-%m-%d')
-         </if>
-         <if test= "approvalKindCd != null and !approvalKindCd.equals('')">
-  	       and sal.approval_kind_cd in (#{approvalKindCd},(select case when #{approvalKindCd}='AKC0000001' then 'AKC0000010' else 'xxxxxx' end))
-         </if>
-		 order by sar.request_dt desc
+		sar.sys_approval_request_id
+		, sar.approval_type_cd
+		, sat.approval_type_name
+		, sar.approval_request_name
+		, sar.approval_status_cd
+		, mu.user_name as req_user_name
+		, md.dept_name as req_dept_name
+		, scm1.code_name as approval_status_name
+		, sar.approval_param
+		, sat.approval_url
+		, sal.approval_kind_cd
+		, sal.approval_line_no
+		, sal.electron_signature
+		, sal.approval_user_id
+		, sar.request_dt
+		<choose>
+			<when test= "approvalStatusCd.equals('ASC9999999')">
+				, CASE WHEN sal.approval_transfer_user_id is null then scm2.code_name else concat(scm2.code_name, '(이양)') end as approval_kind_name
+			</when>
+			<otherwise>
+				, scm2.code_name as approval_kind_name
+			</otherwise>
+		</choose>
+		from sys_approval_request sar
+		inner join sys_approval_line sal on sar.sys_approval_request_id = sal.sys_approval_request_id
+		inner join sys_approval_type sat on sar.approval_type_cd = sat.approval_type_cd
+		left join (select * from sys_approval_line where approval_kind_cd = 'AKC0000001') mm
+		on sar.sys_approval_request_id = mm.sys_approval_request_id
+		left join mdm_user mu on mm.approval_user_id = mu.user_id
+		left join mdm_dept md on mu.dept_cd = md.dept_cd
+		left join sys_code_mst scm1 on sar.approval_status_cd = scm1.code and scm1.code_grp_cd = 'APPROVAL_STATUS_CD' and scm1.langs = #{lang}
+		left join sys_code_mst scm2 on sal.approval_kind_cd = scm2.code and scm2.code_grp_cd = 'APPROVAL_KIND_CD' and scm2.langs = #{lang}
+		where (sal.approval_user_id = #{approvalUserId}
+		<if test="approvalStatusCd.equals('ASC0000001')">
+			or sal.approval_user_id in (
+			select user_id
+			from sys_approval_transfer
+			where transfer_user_id = #{approvalUserId}
+			and udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') between (case when forever_flag='N' then transfer_start_dt else udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') end)
+			and  (case when forever_flag='N' then transfer_end_dt else udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') end)
+			)
+		</if>
+		<if test="approvalStatusCd.equals('ASC9999999')">
+			or sal.approval_user_id in (
+			select user_id
+			from sys_approval_transfer
+			where transfer_user_id = #{approvalUserId}
+			and udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') between (case when forever_flag='N' then transfer_start_dt else udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') end)
+			and  (case when forever_flag='N' then transfer_end_dt else udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') end)
+			) and sal.approval_transfer_user_id = #{approvalUserId}
+		</if>
+		)
+		<if test= "approvalStatusCd != null and !approvalStatusCd.equals('')">
+			and sal.approval_status_cd in (#{approvalStatusCd},(select case when #{approvalStatusCd}='ASC9999999' then 'ASC0000002' else 'xxxxxx' end))
+		</if>
+		<if test= "startYmd != null and !startYmd.equals('') and endYmd != null and !endYmd.equals('')">
+			and udf_DATE_FORMAT(sar.request_dt, '%Y-%m-%d') BETWEEN  udf_DATE_FORMAT(#{startYmd}, '%Y-%m-%d') and udf_DATE_FORMAT(#{endYmd}, '%Y-%m-%d')
+		</if>
+		<if test= "approvalKindCd != null and !approvalKindCd.equals('')">
+			and sal.approval_kind_cd = #{approvalKindCd}
+
+		</if>
+		<if test= "approvalTypeCd != null and !''.equals(approvalTypeCd)">
+			and sar.approval_type_cd = #{approvalTypeCd}
+
+		</if>
+		order by sar.request_dt desc
 	</select>
 
 	<select id="getApprovalCount" resultType="com.psm.boot.sys.model.ApprovalCountModel">
 		/* ApprovalMapper.getApprovalCount */
 		select
 			sum(appr_cnt1) as appr_cnt1
-			, sum(appr_cnt2) as appr_cnt2
-			, sum(appr_cnt3) as appr_cnt3
-			, sum(appr_cnt4) as appr_cnt4
-		  from (
-			select
-				IFNULL(SUM(case when sal.approval_kind_cd = 'AKC0000003' then 1 else 0 end),0) as appr_cnt1
-				, IFNULL(SUM(case when sal.approval_kind_cd = 'AKC0000002' then 1 else 0 end),0) as appr_cnt2
-				, IFNULL(SUM(case when sal.approval_kind_cd = 'AKC0000004' then 1 else 0 end),0) as appr_cnt3
-				,0 as appr_cnt4
-			  from sys_approval_request sar inner join sys_approval_line sal
-			    on sar.sys_approval_request_id = sal.sys_approval_request_id
-			 where sal.approval_user_id = #{approvalUserId}
-			   and sal.approval_status_cd = 'ASC0000001'
+				 , sum(appr_cnt2) as appr_cnt2
+				 , sum(appr_cnt3) as appr_cnt3
+				 , sum(appr_cnt4) as appr_cnt4
+		from (
+					 select
+						 udf_IFNULL(SUM(case when sal.approval_kind_cd = 'AKC0000003' then 1 else 0 end),0) as appr_cnt1
+								, udf_IFNULL(SUM(case when sal.approval_kind_cd = 'AKC0000002' then 1 else 0 end),0) as appr_cnt2
+								, udf_IFNULL(SUM(case when sal.approval_kind_cd = 'AKC0000004' then 1 else 0 end),0) as appr_cnt3
+								,0 as appr_cnt4
+					 from sys_approval_request sar inner join sys_approval_line sal
+																										on sar.sys_approval_request_id = sal.sys_approval_request_id
+					 where (sal.approval_user_id = #{approvalUserId}
+						 or sal.approval_user_id in (
+							 select user_id
+							 from sys_approval_transfer
+							 where transfer_user_id = #{approvalUserId}
+								 and udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') between (case when forever_flag='N' then transfer_start_dt else udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') end)
+								 and  (case when forever_flag='N' then transfer_end_dt else udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') end)
+						 ))
+						 and sal.approval_status_cd = 'ASC0000001'
 
-			 UNION
+					 UNION
 
-			select
-				0 as appr_cnt1
-				, 0 as appr_cnt2
-				, 0 as appr_cnt3
-				, count(*) as appr_cnt4
-			  from sys_approval_request sar inner join sys_approval_line sal
-			    on sar.sys_approval_request_id = sal.sys_approval_request_id
-			 where sal.approval_user_id = #{approvalUserId}
-			   and sal.approval_kind_cd = 'AKC0000009'
-			   and DATE_FORMAT(sar.request_dt, '%Y-%m-%d') between DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 7 DAY), '%Y-%m-%d') and DATE_FORMAT(NOW(), '%Y-%m-%d')
-	 	) x
+					 select
+						 0 as appr_cnt1
+								, 0 as appr_cnt2
+								, 0 as appr_cnt3
+								, count(*) as appr_cnt4
+					 from sys_approval_request sar inner join sys_approval_line sal
+																										on sar.sys_approval_request_id = sal.sys_approval_request_id
+					 where (sal.approval_user_id = #{approvalUserId}
+						 or sal.approval_user_id in (
+							 select user_id
+							 from sys_approval_transfer
+							 where transfer_user_id = #{approvalUserId}
+								 and udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') between (case when forever_flag='N' then transfer_start_dt else udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') end)
+								 and  (case when forever_flag='N' then transfer_end_dt else udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') end)
+						 ))
+						 and sal.approval_kind_cd = 'AKC0000009'
+						 and udf_DATE_FORMAT(sar.request_dt, '%Y-%m-%d') between udf_DATE_FORMAT(udf_DATE_ADD(udf_NOW(), 'D', -7), '%Y-%m-%d') and udf_DATE_FORMAT(udf_NOW(), '%Y-%m-%d')
+				 ) x
 	</select>
 
 	<select id="getApprovalInfo" resultType="com.psm.boot.sys.model.ApprovalRequestModel">
 		/* ApprovalMapper.getApprovalInfo */
 		select
 			sar.sys_approval_request_id
-			, sar.approval_type_cd
-			, sat.approval_type_name
-			, sar.approval_request_name
-			, sar.approval_status_cd
-			, fn_GetCommCdNm('APPROVAL_STATUS_CD',sar.approval_status_cd,'kr') as approval_status_name
-			, sar.approval_param
-			, sat.approval_url
-			, sar.request_dt
-			, sac.approval_conn_id
-		  from sys_approval_request sar
-		 inner join sys_approval_type sat
-		    on sar.approval_type_cd = sat.approval_type_cd
-		 inner join sys_approval_connect sac
-		    on sar.sys_approval_request_id = sac.sys_approval_request_id
-		   and sar.approval_type_cd = sac.approval_type_cd
-		 where sar.sys_approval_request_id = #{sysApprovalRequestId}
-	</select>
-
-	<select id="getLastLineCount" resultType="int">
-		/* ApprovalMapper.getLastLineCount */
-		select
-		    max(sal.approval_line_no)
+				 , sar.approval_type_cd
+				 , sat.approval_type_name
+				 , sar.approval_request_name
+				 , sar.approval_status_cd
+				 , scm1.code_name as approval_status_name
+				 , sar.approval_param
+				 , sat.approval_url
+				 , sar.request_dt
+				 , sac.approval_conn_id
 		from sys_approval_request sar
-		inner join sys_approval_line sal on sar.sys_approval_request_id  = sal.sys_approval_request_id
+					 inner join sys_approval_type sat
+											on sar.approval_type_cd = sat.approval_type_cd
+					 inner join sys_approval_connect sac
+											on sar.sys_approval_request_id = sac.sys_approval_request_id
+												and sar.approval_type_cd = sac.approval_type_cd
+					 left outer join sys_code_mst scm1 on sar.approval_status_cd = scm1.code and scm1.code_grp_cd = 'APPROVAL_STATUS_CD' and scm1.langs = #{lang}
 		where sar.sys_approval_request_id = #{sysApprovalRequestId}
 	</select>
-
 	<update id="updateApprovalLine">
 		/* ApprovalMapper.updateApprovalLine */
 		update sys_approval_line
-		   set approval_status_cd = #{approvalStatusCd}
-		    , approval_dt = #{approvalDt}
-		    , electron_signature = #{electronSignature}
-		    , return_reason = #{returnReason}
-		 where sys_approval_request_id = #{sysApprovalRequestId}
-		   and approval_line_no = #{approvalLineNo}
-	</update>
-	<update id="updateApprovalLineNotUpdateSig">
-		/* ApprovalMapper.updateApprovalLineNotUpdateSig */
-		update sys_approval_line
-		   set approval_status_cd = #{approvalStatusCd}
-		    , approval_dt = #{approvalDt}
-		    , return_reason = #{returnReason}
-		 where sys_approval_request_id = #{sysApprovalRequestId}
-		   and approval_line_no = #{approvalLineNo}
+		set approval_status_cd = #{approvalStatusCd}
+			, approval_dt = #{approvalDt}
+			, electron_signature = #{electronSignature}
+			, return_reason = #{returnReason}
+			, approval_transfer_user_id = #{approvalTransferUserId}
+		where sys_approval_request_id = #{sysApprovalRequestId}
+			and approval_line_no = #{approvalLineNo}
 	</update>
 	<update id="updateApprovalRequest">
 		/* ApprovalMapper.updateApprovalRequest */
 		update sys_approval_request
-		   set approval_status_cd = #{approvalStatusCd}
-		 where sys_approval_request_id = #{sysApprovalRequestId}
+		set approval_status_cd = #{approvalStatusCd}
+		where sys_approval_request_id = #{sysApprovalRequestId}
 	</update>
 	<delete id="deleteApprovalLineReturn">
 		/* ApprovalMapper.deleteApprovalLinePrev */
 		delete from sys_approval_line
-		 where sys_approval_request_id = #{sysApprovalRequestId}
-		   and (approval_status_cd is null or approval_status_cd = '')
+		where sys_approval_request_id = #{sysApprovalRequestId}
+			and (approval_status_cd is null or approval_status_cd = '')
 	</delete>
 
 	<delete id="deleteApprovalRequest">
@@ -355,48 +394,63 @@
 		/* ApprovalMapper.insertApprovalConnect */
 		insert into sys_approval_connect
 		(
-		    sys_approval_request_id
-		    , approval_type_cd
-		    , approval_conn_id
+			sys_approval_request_id
+		, approval_type_cd
+		, approval_conn_id
 		)
-		 values (
-		    #{sysApprovalRequestId}
-		    , #{approvalTypeCd}
-		    , #{approvalConnId}
-		)
+		values (
+						 #{sysApprovalRequestId}
+					 , #{approvalTypeCd}
+					 , #{approvalConnId}
+					 )
 	</insert>
 
 
 	<select id="getApprovalSignature" resultType="String">
 		/* ApprovalMapper.getApprovalSignature */
-		select
+		SELECT
 			electron_signature
-		  from sys_approval_line
-		 where approval_user_id = #{userId}
-		   and (case when electron_signature is null then '' else electron_signature end) <![CDATA[<>]]> ''
-		 order by approval_dt desc
-		 limit 1
+		from
+			(
+				select
+					approval_dt, electron_signature
+				from sys_approval_line
+				where approval_user_id = #{userId}
+					and approval_transfer_user_id is null
+					and (case when electron_signature is null then '' else electron_signature end) <![CDATA[<>]]> ''
+
+				UNION
+
+				select
+					approval_dt, electron_signature
+				from sys_approval_line
+				where approval_transfer_user_id = #{userId}
+					and (case when electron_signature is null then '' else electron_signature end) <![CDATA[<>]]> ''
+			) cx
+		order by approval_dt desc
+			limit 1
 	</select>
 
 	<select id="getApprovalExist" resultType="com.psm.boot.sys.model.ApprovalExistModel">
 		/* ApprovalMapper.getApprovalExist */
 		select
 			sac.sys_approval_request_id
-			, sal.approval_user_id
-			, mu.user_name
-		    , fn_GetCommCdNm('SPOT_CD',mu.spot_cd,'kr') as spot_name
-		    , md.dept_name
-		  from sys_approval_connect sac
-		 inner join sys_approval_request sar
-		    on sac.sys_approval_request_id = sar.sys_approval_request_id
-		 left outer join (select * from sys_approval_line where approval_kind_cd='AKC0000001')  sal
-		    on sar.sys_approval_request_id = sal.sys_approval_request_id
-		 left outer join mdm_user mu
-		    on sal.approval_user_id = mu.user_id
-		 left outer join mdm_dept md
-		    on md.dept_cd = mu.dept_cd
-		 where sac.approval_type_cd = #{approvalTypeCd}
-		   and sac.approval_conn_id = #{approvalConnId}
+				 , sal.approval_user_id
+				 , mu.user_name
+				 , scm1.code_name as spot_name
+				 , md.dept_name
+		from sys_approval_connect sac
+					 inner join sys_approval_request sar
+											on sac.sys_approval_request_id = sar.sys_approval_request_id
+					 left outer join (select * from sys_approval_line where approval_kind_cd='AKC0000001')  sal
+													 on sar.sys_approval_request_id = sal.sys_approval_request_id
+					 left outer join mdm_user mu
+													 on sal.approval_user_id = mu.user_id
+					 left outer join mdm_dept md
+													 on md.dept_cd = mu.dept_cd
+					 left outer join sys_code_mst scm1 on mu.spot_cd = scm1.code and scm1.code_grp_cd = 'SPOT_CD' and scm1.langs = 'kr'
+		where sac.approval_type_cd = #{approvalTypeCd}
+			and sac.approval_conn_id = #{approvalConnId}
 	</select>
 	<select id="getApprovalTransfers" resultType="com.psm.boot.sys.model.ApprovalTransferModel">
 		/* ApprovalMapper.getApprovalTransfers */
@@ -434,12 +488,12 @@
 	<select id="getApprovalTransfersByUser" resultType="com.psm.boot.sys.model.ApprovalTransferModel">
 		/* ApprovalMapper.getApprovalTransfersByUser */
 		select
-		user_id
-		, transfer_user_id
+			user_id
+				 , transfer_user_id
 		from sys_approval_transfer
 		where user_id = #{userId}
-		and udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') between (case when forever_flag='N' then transfer_start_dt else udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') end)
-		and  (case when forever_flag='N' then transfer_end_dt else udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') end)
+			and udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') between (case when forever_flag='N' then transfer_start_dt else udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') end)
+			and  (case when forever_flag='N' then transfer_end_dt else udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') end)
 	</select>
 	<insert id="insertApprovalTransfer" parameterType="com.psm.boot.sys.model.ApprovalTransferModel">
 		/* ApprovalMapper.insertApprovalTransfer */
@@ -468,8 +522,8 @@
 		/* ApprovalMapper.updateApprovalTransfer */
 		update sys_approval_transfer
 		set forever_flag = #{foreverFlag}
-		, transfer_start_dt = #{transferStartDt}
-		, transfer_end_dt = #{transferEndDt}
+			, transfer_start_dt = #{transferStartDt}
+			, transfer_end_dt = #{transferEndDt}
 		where sys_approval_transfer_id = #{sysApprovalTransferId}
 	</update>
 	<delete id="deleteApprovalTransfer">
