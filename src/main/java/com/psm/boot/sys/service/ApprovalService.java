@@ -22,7 +22,6 @@ import com.psm.boot.sys.controller.ApprovalCriteria;
 import com.psm.boot.sys.mapper.ApprovalMapper;
 import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.mapper.WorkOrderMapper;
-import com.psm.boot.wod.mapper.WorkOrderResultMapper;
 import com.psm.boot.wod.mapper.WorkRequestMapper;
 
 @Service
@@ -40,8 +39,6 @@ public class ApprovalService {
 	private WorkRequestMapper workRequestMapper;
 	@Autowired
 	private WorkOrderMapper workOrderMapper;
-	@Autowired
-	private WorkOrderResultMapper workOrderResultMapper;
 
 	@Autowired
 	private MaterialMapper materialMapper;
@@ -285,52 +282,6 @@ public class ApprovalService {
         			workOrderMapper.updateWorkOrderPlanByStepAppr(_step2);
         			// 작업계획 정보를 작업결과에 COPY
         			// 작업결과 마스터 저장
-        			WorkOrderCriteria param = new WorkOrderCriteria();
-        			param.setWorkPlanId(_modelRequest.getApprovalConnId());
-        			WorkOrderResultModel _mst = workOrderResultMapper.getWorkOrderResultByPlan(param);
-        			_mst.setRegUserId(model.getRegUserId());
-        			workOrderResultMapper.insertWorkOrderResult(_mst);
-        			// 작업결과별 대상설비 저장
-        			param.setWorkResultId(_mst.getWorkResultId());
-        			for(WorkOrderResultEquipModel _equip: workOrderResultMapper.getWorkOrderResultEquipByPlan(param)) {
-        				workOrderResultMapper.insertWorkOrderResultEquip(_equip);
-        			}
-        			// 정산규칙 저장
-        			for(WorkOrderResultCostModel _cost: workOrderResultMapper.getWorkOrderResultCostByPlan(param)) {
-        				workOrderResultMapper.insertWorkOrderResultCost(_cost);
-        			}
-        			// 작업결과별 작업계획 저장
-        			for(WorkOrderResultWorkModel _work: workOrderResultMapper.getWorkOrderResultWorkByPlan(param)) {
-            			param.setWorkPlanWorkId(_work.getWorkPlanWorkId());
-        				workOrderResultMapper.insertWorkOrderResultWork(_work);
-            			param.setWorkResultWorkId(_work.getWorkResultWorkId());
-            			// 작업계획별 소요자재 저장
-            			for(WorkOrderResultMaterialModel _material: workOrderResultMapper.getWorkOrderResultMaterialByPlan(param)) {
-            				workOrderResultMapper.insertWorkOrderResultMaterial(_material);
-            			}
-            			// 작업계획별 서비스(외주) 저장
-            			for(WorkOrderResultServiceModel _service: workOrderResultMapper.getWorkOrderResultServiceByPlan(param)) {
-            				workOrderResultMapper.insertWorkOrderResultService(_service);
-            			}
-            			// 작업계획별 공기구 저장
-            			for(WorkOrderResultToolModel _tool: workOrderResultMapper.getWorkOrderResultToolByPlan(param)) {
-            				workOrderResultMapper.insertWorkOrderResultTool(_tool);
-            			}
-            			// 작업계획별 예비품 저장
-            			for(WorkOrderResultSpareModel _spare: workOrderResultMapper.getWorkOrderResultSpareByPlan(param)) {
-            				workOrderResultMapper.insertWorkOrderResultSpare(_spare);
-            			}
-            			// 작업계획별 작업자 저장
-            			for(WorkOrderResultWorkerModel _worker: workOrderResultMapper.getWorkOrderResultWorkerByPlan(param)) {
-            				workOrderResultMapper.insertWorkOrderResultWorker(_worker);
-							param.setWorkPlanWorkerId(_worker.getWorkPlanWorkerId());
-							for (WorkOrderResultWorkerDailyModel _daily : workOrderResultMapper.getWorkOrderResultWorkerDailyByPlan(param)) {
-								_daily.setWorkResultWorkerId(_worker.getWorkResultWorkerId());
-								_daily.setWorkResultWorkId(_work.getWorkResultWorkId());
-								workOrderResultMapper.insertWorkOrderResultDaily(_daily);
-							}
-            			}
-        			}
         			break;
         		case "APTC000006": // 작업결과 승인요청
         			WorkOrderPlanModel _step3 = new WorkOrderPlanModel();

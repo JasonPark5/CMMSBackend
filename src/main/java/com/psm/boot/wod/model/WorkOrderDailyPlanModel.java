@@ -15,9 +15,9 @@ public class WorkOrderDailyPlanModel extends BaseModel {
 	private String workPlanId;
 	private String workResultId;
 	private String workOrderNo;
-	private String workResultName;
+	private String workPlanName;
 	private String workResultWorkId;
-	private String workResultWorkName;
+	private String workPlanWorkName;
 	private String workDt;
 	private int sortOrder;
 	private String equipmentName;

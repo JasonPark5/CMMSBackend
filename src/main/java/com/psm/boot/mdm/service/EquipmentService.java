@@ -9,13 +9,9 @@ import com.psm.boot.common.service.CommService;
 import com.psm.boot.common.service.UploadService;
 import com.psm.boot.mdm.controller.EquipmentBomCriteria;
 import com.psm.boot.mdm.controller.EquipmentClassItemCriteria;
-import com.psm.boot.mdm.controller.SwsCriteria;
 import com.psm.boot.mdm.mapper.EquipmentClassItemMapper;
 import com.psm.boot.mdm.model.*;
 import com.psm.boot.min.model.EquipmentDailyItemModel;
-import com.psm.boot.wod.controller.WorkOrderCriteria;
-import com.psm.boot.wod.mapper.WorkOrderResultMapper;
-import com.psm.boot.wod.model.WorkOrderResultBreakdownCodeModel;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -43,8 +39,6 @@ public class EquipmentService {
 	private UploadService uploadService;
 	@Autowired
 	private CommService commService;
-	@Autowired
-	private WorkOrderResultMapper workOrderResultMapper;
 
     public List<EquipmentModel> getEquipments(EquipmentCriteria defaultParam) throws Exception {
 		return equipmentMapper.getEquipments(defaultParam);

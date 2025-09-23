@@ -43,6 +43,8 @@ public class WorkOrderResultBreakdownModel extends BaseModel {
 	private String remark;
 	private String breakRemark;
 
+	private String workPlanId;
+
 	private List<WorkOrderResultBreakdownCodeModel> causeList;
 	private List<WorkOrderResultBreakdownCodeModel> phenomenonList;
 	private List<WorkOrderResultBreakdownCodeModel> actionList;

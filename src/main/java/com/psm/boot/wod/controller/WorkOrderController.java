@@ -109,6 +109,16 @@ public class WorkOrderController {
      * @param
      * @return
      */
+    @GetMapping(value = "/result")
+    public ResponseEntity<WorkOrderPlanModel> getWorkResultPlan(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+    	return ResponseEntity.ok().body(workOrderService.getWorkResultPlan(defaultParam));
+    }
+
+    /**
+     * 정비오더 정보
+     * @param
+     * @return
+     */
     @GetMapping(value = "/plan/copy")
     public ResponseEntity<WorkOrderPlanModel> getWorkOrderCopyPlan(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
     	return ResponseEntity.ok().body(workOrderService.getWorkOrderCopyPlan(defaultParam));
@@ -184,13 +194,22 @@ public class WorkOrderController {
 		return ResponseEntity.ok(workOrderService.insertWorkOrderPlanEquip(model));
 	}
 	/**
-	 * 정비오더별 대상설비 삭제
+	 * 정비오더별 대상설비 삭제(복수)
 	 * @param 
 	 * @return
 	 */
 	@DeleteMapping(value="/plan/equip")
-	public ResponseEntity<Integer> deleteWorkOrderPlanEquip(@RequestBody List<WorkOrderPlanEquipModel> model) throws Exception {
-		return ResponseEntity.ok(workOrderService.deleteWorkOrderPlanEquip(model));
+	public ResponseEntity<Integer> deleteWorkOrderPlanEquips(@RequestBody List<WorkOrderPlanEquipModel> model) throws Exception {
+		return ResponseEntity.ok(workOrderService.deleteWorkOrderPlanEquips(model));
+	}
+	/**
+	 * 정비오더별 대상설비 삭제
+	 * @param
+	 * @return
+	 */
+	@DeleteMapping(value="/plan/equip/{equipmentCd}/{workPlanId}")
+	public ResponseEntity<Integer> deleteWorkOrderPlanEquip(@PathVariable("equipmentCd") String equipmentCd, @PathVariable("workPlanId") String workPlanId) throws Exception {
+		return ResponseEntity.ok(workOrderService.deleteWorkOrderPlanEquip(equipmentCd, workPlanId));
 	}
 	/**
 	 * 정비오더별 작업계획
@@ -353,4 +372,67 @@ public class WorkOrderController {
 		return Methods.getFileToBytes(workOrderService.printWorkOrderInstruct(defaultParam));
 	}
 
+	/**
+	 * 정비오더별 작업계획 저장
+	 * @param
+	 * @return
+	 */
+	@PostMapping(value="/result/work")
+	public ResponseEntity<String> insertWorkOrderResultWork(@RequestBody WorkOrderPlanWorkModel model) throws Exception {
+		return ResponseEntity.ok(workOrderService.insertWorkOrderResultWork(model));
+	}
+	@PutMapping(value="/result/work")
+	public ResponseEntity<String> updateWorkOrderResultWork(@RequestBody WorkOrderPlanWorkModel model) throws Exception {
+		return ResponseEntity.ok(workOrderService.updateWorkOrderResultWork(model));
+	}
+
+	/**
+	 * 일일작업계획
+	 * @param
+	 * @return
+	 */
+	@GetMapping(value = "/result/work/daily")
+	public ResponseEntity<WorkOrderResultWorkDailyModel> getWorkOrderResultWorkDaily(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultWorkDaily(defaultParam));
+	}
+	@PostMapping(value="/result/work/daily")
+	public ResponseEntity<WorkOrderResultWorkDailyModel> insertWorkOrderResultWorkDaily(@RequestBody WorkOrderResultWorkDailyModel model) throws Exception {
+		return ResponseEntity.ok(workOrderService.insertWorkOrderResultWorkDaily(model));
+	}
+	@PutMapping(value="/result/work/daily")
+	public ResponseEntity<WorkOrderResultWorkDailyModel> updateWorkOrderResultWorkDaily(@RequestBody WorkOrderResultWorkDailyModel model) throws Exception {
+		return ResponseEntity.ok(workOrderService.updateWorkOrderResultWorkDaily(model));
+	}
+
+	/**
+	 * 작업결과 설비별 고장정보
+	 * @param
+	 * @return
+	 */
+	@GetMapping(value = "/result/breakdown")
+	public ResponseEntity<WorkOrderResultBreakdownModel> getWorkOrderResultBreakdown(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultBreakdown(defaultParam));
+	}
+	@GetMapping(value = "/result/breakdown/prev")
+	public ResponseEntity<WorkOrderResultBreakdownModel> getPrevBreakdownDate(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getPrevBreakdownDate(defaultParam));
+	}
+	/**
+	 * 작업결과 설비별 고장정보 저장
+	 * @param
+	 * @return
+	 */
+	@PostMapping(value="/result/breakdown")
+	public ResponseEntity<Integer> insertWorkOrderResultBreakdown(@RequestBody WorkOrderResultBreakdownModel model) throws Exception {
+		return ResponseEntity.ok(workOrderService.insertWorkOrderResultBreakdown(model));
+	}
+	/**
+	 * 작업결과 설비별 고장정보 수정
+	 * @param
+	 * @return
+	 */
+	@PutMapping(value="/result/breakdown")
+	public ResponseEntity<Integer> updateWorkOrderResultBreakdown(@RequestBody WorkOrderResultBreakdownModel model) throws Exception {
+		return ResponseEntity.ok(workOrderService.updateWorkOrderResultBreakdown(model));
+	}
 }

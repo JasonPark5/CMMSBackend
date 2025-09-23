@@ -22,10 +22,12 @@ public interface WorkOrderMapper {
 	List<WorkOrderPlanModel> getWorkOrderPlans(WorkOrderCriteria defaultParam) throws Exception;
 	List<WorkOrderPlanCalendarModel> getWorkOrderPlansCalendar(WorkOrderCriteria defaultParam) throws Exception;
 	WorkOrderPlanModel getWorkOrderPlan(WorkOrderCriteria defaultParam) throws Exception;
+	WorkOrderPlanModel getWorkResultPlan(WorkOrderCriteria defaultParam) throws Exception;
 	WorkOrderPlanModel getWorkOrderFindPlan(WorkOrderCriteria defaultParam) throws Exception;
 	WorkOrderPlanModel getWorkOrderPlanInstruct(WorkOrderCriteria defaultParam) throws Exception;
 	int insertWorkOrderPlan(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlan(WorkOrderPlanModel model) throws Exception;
+	int updateWorkOrderPlanEquip(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlanInstruct(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlanByStep(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlanByStepAppr(WorkOrderPlanModel model) throws Exception;
@@ -88,4 +90,20 @@ public interface WorkOrderMapper {
 	int updateWorkOrderPlanDaily(WorkOrderPlanWorkerDailyModel model) throws Exception;
 	int deleteWorkOrderPlanDailies(@Param("workPlanWorkerId") String workPlanWorkerId) throws Exception;
 	int deleteWorkOrderPlanDaily(WorkOrderPlanWorkerDailyModel model) throws Exception;
+
+
+	WorkOrderResultBreakdownModel getPrevBreakdownDate(WorkOrderCriteria defaultParam) throws Exception;
+	WorkOrderResultBreakdownModel getWorkOrderResultBreakdown(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderResultBreakdownCodeModel> getWorkOrderResultBreakdownCodes(@Param("workResultBreakdownId") String workResultBreakdownId, @Param("breakdownResultTypeCd") String breakdownResultTypeCd) throws Exception;
+	int insertWorkOrderResultBreakdown(WorkOrderResultBreakdownModel model) throws Exception;
+	int updateWorkOrderResultBreakdown(WorkOrderResultBreakdownModel model) throws Exception;
+	int deleteWorkOrderResultBreakdownCode(WorkOrderResultBreakdownModel model) throws Exception;
+	int insertWorkOrderResultBreakdownCode(WorkOrderResultBreakdownCodeModel model) throws Exception;
+
+	WorkOrderResultWorkDailyModel getWorkOrderResultWorkDaily(WorkOrderCriteria defaultParam) throws Exception;
+	int insertWorkOrderResultWorkDaily(WorkOrderResultWorkDailyModel model) throws Exception;
+	int updateWorkOrderResultWorkDaily(WorkOrderResultWorkDailyModel model) throws Exception;
+
+	List<WorkOrderPlanWorkerModel> getWorkOrderResultWorkerAndDaily(WorkOrderCriteria defaultParam) throws Exception;
+
 }

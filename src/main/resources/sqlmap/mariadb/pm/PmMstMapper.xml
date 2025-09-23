@@ -140,7 +140,6 @@
 				, wwpm2.wo_work_plan_step_cd
 				, wwpm2.work_plan_name
 			from wod_work_plan_mst wwpm2
-			left outer join wod_work_result_mst wwrm on wwpm2.work_plan_id  = wwrm.work_plan_id
 			group by wwpm2.pm_mst_id
 		 ) wwpm on wwpm.pm_mst_id = pm.pm_mst_id
 		 inner join sys_code_mst code1 on pm.plant_cd = code1.code and code1.code_grp_cd = 'PLANT_CD' and code1.langs = #{lang}
@@ -199,8 +198,8 @@
 			end as pm_order_date
 			, wwpm.work_plan_name as title
 			, workDept.dept_name as work_dept_name
-			, case when ifnull(wwrm.result_start_dt, '') = '' then wwpm.plan_start_dt else wwrm.result_start_dt end as start
-			, case when ifnull(wwrm.result_end_dt, '') = '' then wwpm.plan_end_dt else wwrm.result_end_dt end as end
+			, case when ifnull(wwpm.result_start_dt, '') = '' then wwpm.plan_start_dt else wwpm.result_start_dt end as start
+			, case when ifnull(wwpm.result_end_dt, '') = '' then wwpm.plan_end_dt else wwpm.result_end_dt end as end
 			, fn_GetCommCdNm('WO_WORK_TYPE_CD',wwpm.wo_work_type_cd,'kr') as wo_work_type_name
 			, wwpm.wo_work_plan_step_cd
 			, wwpm.wo_request_id
@@ -210,7 +209,6 @@
 			, fn_GetCommCdNm('WO_WORK_PLAN_STEP_CD',wwpm.wo_work_plan_step_cd,'kr') as wo_work_plan_step_name
 		  from pm_mst pm
 		 left outer join wod_work_plan_mst wwpm on wwpm.pm_mst_id = pm.pm_mst_id
-		 left outer join wod_work_result_mst wwrm on wwpm.work_plan_id  = wwrm.work_plan_id
 		 inner join sys_code_mst code1 on pm.plant_cd = code1.code and code1.code_grp_cd = 'PLANT_CD' and code1.langs = #{lang}
 		 left outer join sys_code_mst code2 on pm.pm_type_cd = code2.code and code2.code_grp_cd = 'PM_TYPE_CD' and code2.langs = #{lang}
 		 left outer join sys_code_mst code3 on pm.pm_cycle_unit_cd = code3.code and code3.code_grp_cd = 'PM_CYCLE_UNIT_CD' and code3.langs = #{lang}

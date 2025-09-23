@@ -330,13 +330,17 @@
 				  , date_format(wwpm.plan_start_dt, '%Y') as start_date
 			from wod_work_plan_mst wwpm
 			where wwpm.wo_work_type_cd = 'WWTC000001'
-			union all
+			and wo_work_plan_step_cd in ('WWPSC00001', 'WWPSC00002')
+			and ifnull(pm_mst_id, '') != ''
+		union all
 			 select 'RSLT' as name
 				 , wwrm.plant_cd
 				 , wwrm.work_dept_cd as dept_cd
 				 , date_format(wwrm.plan_start_dt, '%Y') as start_date
-		   from wod_work_result_mst wwrm
+		   from wod_work_plan_mst wwm
 			where wwrm.wo_work_type_cd = 'WWTC000001'
+		   and wo_work_plan_step_cd in ('WWPSC00009', 'WWPSC00004', 'WWPSC00003')
+			 and ifnull(pm_mst_id, '') != ''
 		) ordRslt
 		<where>
 			<if test='plantCd != null and !"".equals(plantCd)'>
@@ -383,6 +387,8 @@
 			from wod_work_plan_mst wwpm
 			<where>
 				wwpm.wo_work_type_cd = 'WWTC000001'
+				 and wo_work_plan_step_cd in ('WWPSC00001', 'WWPSC00002')
+				 and ifnull(pm_mst_id, '') != ''
 				<if test='year != null and !"".equals(year)'>
 					and DATE_FORMAT(wwpm.plan_start_dt, '%Y') = #{year}
 				</if>
@@ -392,9 +398,11 @@
 				 , wwrm.plant_cd
 				 , wwrm.work_dept_cd as dept_cd
 				 , date_format(wwrm.plan_start_dt, '%m') as start_date
-		    from wod_work_result_mst wwrm
+		    from wod_work_plan_mst wwrm
 			<where>
 				wwrm.wo_work_type_cd = 'WWTC000001'
+				 and wo_work_plan_step_cd in ('WWPSC00009', 'WWPSC00004', 'WWPSC00003')
+				 and ifnull(pm_mst_id, '') != ''
 				<if test='year != null and !"".equals(year)'>
 					and DATE_FORMAT(wwrm.plan_start_dt, '%Y') = #{year}
 				</if>
@@ -455,6 +463,8 @@
 			from wod_work_plan_mst wwpm
 			<where>
 				wwpm.wo_work_type_cd = 'WWTC000001'
+				and wo_work_plan_step_cd in ('WWPSC00001', 'WWPSC00002')
+				and ifnull(pm_mst_id, '') != ''
 				<if test='year != null and !"".equals(year)'>
 					and DATE_FORMAT(wwpm.plan_start_dt, '%Y') = #{year}
 				</if>
@@ -464,9 +474,11 @@
 				 , wwrm.plant_cd
 				 , wwrm.work_dept_cd as dept_cd
 				 , date_format(wwrm.plan_start_dt, '%m') as start_date
-			from wod_work_result_mst wwrm
+			from wod_work_plan_mst wwrm
 			<where>
 				wwrm.wo_work_type_cd = 'WWTC000001'
+				and wo_work_plan_step_cd in ('WWPSC00009', 'WWPSC00004', 'WWPSC00003')
+				and ifnull(pm_mst_id, '') != ''
 				<if test='year != null and !"".equals(year)'>
 					and DATE_FORMAT(wwrm.plan_start_dt, '%Y') = #{year}
 				</if>
@@ -517,8 +529,8 @@
 			  +COUNT(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN 1 END) as sum
 		 from mdm_func_location mfl
 		 inner join sys_code_mst plant on mfl.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
-		 left outer join wod_work_result_mst wwrm on wwrm.func_location_cd = mfl.func_location_cd
-		 left outer join wod_work_result_breakdown wwrb on wwrb.work_result_id = wwrm.work_result_id
+		 left outer join wod_work_plan_mst wwpm on wwpm.func_location_cd = mfl.func_location_cd
+		 left outer join wod_work_result_breakdown wwrb on wwpm.work_plan_id = wwpm.work_plan_id
 		 <where>
 			 <if test='plantCd != null and !"".equals(plantCd)'>
 				 AND mfl.plant_cd in
@@ -570,8 +582,8 @@
 			  +COUNT(CASE WHEN DATE_FORMAT(wwrb.breakdown_start_dt , '%m') = '12' THEN 1 END) as sum
 		 from mdm_dept md
 		 inner join sys_code_mst plant on md.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
-		 left outer join wod_work_result_mst wwrm on wwrm.work_dept_cd = md.dept_cd
-		 left outer join wod_work_result_breakdown wwrb on wwrb.work_result_id = wwrm.work_result_id
+		 left outer join wod_work_plan_mst wwrm on wwrm.work_dept_cd = md.dept_cd
+		 left outer join wod_work_result_breakdown wwrb on wwrb.work_plan_id = wwrm.work_plan_id
 		 <where>
 			 <if test='plantCd != null and !"".equals(plantCd)'>
 				 AND md.plant_cd in
@@ -848,14 +860,12 @@
 				    , mu2.user_name as real_user_name
 				    , code1.code_name as  work_type_name
 				    , case when wwpm.plan_start_dt = wwpm.plan_end_dt then wwpm.plan_start_dt else CONCAT_WS('~', wwpm.plan_start_dt, wwpm.plan_end_dt) end as plan_dts_str
-				    , case when wwrm.result_start_dt = wwrm.result_end_dt then wwrm.result_start_dt else CONCAT_WS('~', wwrm.result_start_dt, wwrm.result_end_dt) end as result_dts_str
+				    , case when wwpm.result_start_dt = wwpm.result_end_dt then wwpm.result_start_dt else CONCAT_WS('~', wwrm.result_start_dt, wwrm.result_end_dt) end as result_dts_str
 				    , me.equipment_cd
 				  from wod_work_plan_mst wwpm
 				 inner join sys_code_mst plant
 					on wwpm.plant_cd = plant.code
 				   and plant.code_grp_cd = 'PLANT_CD'
-				 left outer join wod_work_result_mst wwrm
-					on wwpm.work_plan_id  = wwrm.work_plan_id
 				 left outer join wod_work_request wwr
 					on wwr.wo_request_id  = wwpm.wo_request_id
 				 left outer join mdm_func_location mfl

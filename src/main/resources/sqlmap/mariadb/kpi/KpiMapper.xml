@@ -79,6 +79,8 @@
                     , date_format(wwpm.plan_start_dt, '%m') as start_date
               from wod_work_plan_mst wwpm
                WHERE wwpm.wo_work_type_cd = 'WWTC000001'
+                and wo_work_plan_step_cd in ('WWPSC00001', 'WWPSC00002')
+                and ifnull(pm_mst_id, '') != ''
                 <if test='year != null and !"".equals(year)'>
                    AND DATE_FORMAT(wwpm.plan_start_dt, '%Y') = #{year}
                 </if>
@@ -87,8 +89,10 @@
                    , wwrm.plant_cd
                    , wwrm.work_dept_cd as dept_cd
                    , date_format(wwrm.plan_start_dt, '%m') as start_date
-              from wod_work_result_mst wwrm
+              from wod_work_plan_mst wwrm
                WHERE wwrm.wo_work_type_cd = 'WWTC000001'
+                and wo_work_plan_step_cd in ('WWPSC00009', 'WWPSC00004', 'WWPSC00003')
+                and ifnull(pm_mst_id, '') != ''
                 <if test='year != null and !"".equals(year)'>
                    AND DATE_FORMAT(wwrm.plan_start_dt, '%Y') = #{year}
                 </if>
@@ -463,6 +467,8 @@
                   , date_format(wwpm.plan_start_dt, '%m') as start_date
             from wod_work_plan_mst wwpm
              WHERE wwpm.wo_work_type_cd = 'WWTC000001'
+              and wo_work_plan_step_cd in ('WWPSC00001', 'WWPSC00002')
+              and ifnull(pm_mst_id, '') != ''
                     <if test='year != null and !"".equals(year)'>
                        AND DATE_FORMAT(wwpm.plan_start_dt, '%Y') = #{year}
                     </if>
@@ -471,8 +477,10 @@
                  , wwrm.plant_cd
                  , wwrm.work_dept_cd as dept_cd
                  , date_format(wwrm.plan_start_dt, '%m') as start_date
-            from wod_work_result_mst wwrm
+            from wod_work_plan_mst wwrm
              WHERE wwrm.wo_work_type_cd = 'WWTC000001'
+              and wo_work_plan_step_cd in ('WWPSC00009', 'WWPSC00004', 'WWPSC00003')
+              and ifnull(pm_mst_id, '') != ''
                 <if test='year != null and !"".equals(year)'>
                    AND DATE_FORMAT(wwrm.plan_start_dt, '%Y') = #{year}
                 </if>

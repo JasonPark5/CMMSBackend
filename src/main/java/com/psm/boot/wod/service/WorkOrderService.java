@@ -7,21 +7,13 @@ import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-import com.amazonaws.services.s3.transfer.Upload;
 import com.psm.boot.base.config.GlobalSettings;
 import com.psm.boot.base.config.JasperSettings;
 import com.psm.boot.base.utils.Methods;
-import com.psm.boot.base.utils.aws.AwsS3Downloader;
-import com.psm.boot.base.utils.aws.AwsS3Uploader;
 import com.psm.boot.base.utils.aws.AwsS3Util;
 import com.psm.boot.common.controller.UploadCriteria;
 import com.psm.boot.common.mapper.UploadMapper;
 import com.psm.boot.common.model.UploadModel;
-import com.psm.boot.mdm.controller.SwsCriteria;
-import com.psm.boot.mdm.model.*;
-import com.psm.boot.min.controller.EquipmentInspectionCriteria;
-import com.psm.boot.min.model.EquipmentImportantCycleModel;
-import com.psm.boot.sys.mapper.AttachSettingMapper;
 import com.psm.boot.wod.model.*;
 import net.sf.jasperreports.engine.*;
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
@@ -29,7 +21,6 @@ import net.sf.jasperreports.engine.export.ooxml.JRXlsxExporter;
 import net.sf.jasperreports.export.SimpleExporterInput;
 import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
 import net.sf.jasperreports.export.SimpleXlsxReportConfiguration;
-import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -43,7 +34,6 @@ import com.psm.boot.sys.model.ApprovalLineModel;
 import com.psm.boot.sys.model.ApprovalRequestModel;
 import com.psm.boot.wod.controller.WorkOrderCriteria;
 import com.psm.boot.wod.mapper.WorkOrderMapper;
-import com.psm.boot.wod.mapper.WorkOrderResultMapper;
 
 @Service
 public class WorkOrderService {
@@ -51,8 +41,6 @@ public class WorkOrderService {
 	private WorkOrderMapper workOrderMapper;
 	@Autowired
 	private ApprovalMapper approvalMapper;
-	@Autowired
-	private WorkOrderResultMapper workOrderResultMapper;
 	@Autowired
 	private JasperSettings jasperSettings;
 	@Autowired
@@ -71,7 +59,6 @@ public class WorkOrderService {
     			WorkOrderCriteria defaultParam2 = new WorkOrderCriteria();
     			defaultParam2.setWorkResultWorkId(dom.getWorkResultWorkId());
     			defaultParam2.setWorkResultDailyId(dom.getWorkResultDailyId());
-    			dom.setUserLists(workOrderResultMapper.getWorkOrderResultInnerWorkersDaily(defaultParam2));
     			list.add(dom);
     		}
     		return list;
@@ -145,6 +132,31 @@ public class WorkOrderService {
     	WorkOrderPlanModel model = workOrderMapper.getWorkOrderPlan(defaultParam);
 		if (StringUtils.isNotBlank(model.getPlanStartDt())) {
 			model.setPlanDts(new String[]{model.getPlanStartDt(), model.getPlanEndDt()});
+		}
+    	model.setCostList(workOrderMapper.getWorkOrderPlanCosts(defaultParam));
+    	model.setWorkList(workOrderMapper.getWorkOrderPlanWorks(defaultParam));
+//		if (CollectionUtils.isNotEmpty(model.getWorkList())) {
+//			for (WorkOrderPlanWorkModel workModel : model.getWorkList()) {
+//				defaultParam.setWorkPlanWorkId(workModel.getWorkPlanWorkId());
+//				workModel.setWorkDts(new String[]{workModel.getWorkStartDt(), workModel.getWorkEndDt()});
+//				List<String> mList = new ArrayList<String>();
+//				for(WorkOrderPlanInnerWorkerModel dom : workOrderMapper.getWorkOrderPlanInnerWorkers(defaultParam)) {
+//					mList.add(dom.getWorkUserId());
+//				}
+//				String[] sArrays = (String[]) mList.toArray(new String[mList.size()]);
+//				workModel.setWorkUsers(sArrays);
+//
+//				workModel.setMaterialList(workOrderMapper.getWorkOrderPlanMaterials(defaultParam));
+//				workModel.setServiceList(workOrderMapper.getWorkOrderPlanServices(defaultParam));
+//			}
+//		}
+		return model;
+    } public WorkOrderPlanModel getWorkResultPlan(WorkOrderCriteria defaultParam) throws Exception {
+    	WorkOrderPlanModel model = workOrderMapper.getWorkResultPlan(defaultParam);
+		if (StringUtils.isNotBlank(model.getPlanStartDt())) {
+			model.setPlanDts(new String[]{model.getPlanStartDt(), model.getPlanEndDt()});
+		}if (StringUtils.isNotBlank(model.getResultStartDt())) {
+			model.setResultDts(new String[]{model.getResultStartDt(), model.getResultEndDt()});
 		}
     	model.setCostList(workOrderMapper.getWorkOrderPlanCosts(defaultParam));
     	model.setWorkList(workOrderMapper.getWorkOrderPlanWorks(defaultParam));
@@ -279,16 +291,37 @@ public class WorkOrderService {
 					workOrderMapper.deleteWorkOrderPlanEquipByMain(dom);
 				}
 				result += workOrderMapper.insertWorkOrderPlanEquip(dom);
+
+				WorkOrderPlanModel planModel = new WorkOrderPlanModel();
+				planModel.setWorkPlanId(dom.getWorkPlanId());
+				planModel.setEquipmentCd(dom.getEquipmentCd());
+				planModel.setFuncLocationCd(dom.getFuncLocationCd());
+				result += workOrderMapper.updateWorkOrderPlanEquip(planModel);
 			}
 		}
 		return result;
 	}	
 	@Transactional
-	public int deleteWorkOrderPlanEquip(List<WorkOrderPlanEquipModel> model) throws Exception {
+	public int deleteWorkOrderPlanEquips(List<WorkOrderPlanEquipModel> model) throws Exception {
 		int result = 0;
 		for (WorkOrderPlanEquipModel dom : model) {
 			result += workOrderMapper.deleteWorkOrderPlanEquip(dom);
 		}
+		return result;
+	}
+	@Transactional
+	public int deleteWorkOrderPlanEquip(String equipmentCd, String workPlanId) throws Exception {
+		int result = 0;
+		WorkOrderPlanEquipModel dom = new WorkOrderPlanEquipModel();
+		dom.setEquipmentCd(equipmentCd);
+		dom.setWorkPlanId(workPlanId);
+
+		WorkOrderPlanModel model = new WorkOrderPlanModel();
+		model.setWorkPlanId(workPlanId);
+		model.setEquipmentCd("");
+		model.setFuncLocationCd("");
+		result += workOrderMapper.updateWorkOrderPlanEquip(model);
+		result += workOrderMapper.deleteWorkOrderPlanEquip(dom);
 		return result;
 	}
 
@@ -308,12 +341,6 @@ public class WorkOrderService {
     public WorkOrderPlanWorkModel getWorkOrderPlanWork(WorkOrderCriteria defaultParam) throws Exception {
     	WorkOrderPlanWorkModel model = workOrderMapper.getWorkOrderPlanWork(defaultParam);
     	model.setWorkDts(new String[]{model.getWorkStartDt(), model.getWorkEndDt()});
-//    	List<String> mList = new ArrayList<String>();
-//    	for(WorkOrderPlanInnerWorkerModel dom : workOrderMapper.getWorkOrderPlanInnerWorkers(defaultParam)) {
-//    		mList.add(dom.getWorkUserId());
-//    	}
-//    	String[] sArrays = (String[]) mList.toArray(new String[mList.size()]);
-//    	model.setWorkUsers(sArrays);
 
 		model.setMaterialList(workOrderMapper.getWorkOrderPlanMaterials(defaultParam));
 		model.setServiceList(workOrderMapper.getWorkOrderPlanServices(defaultParam));
@@ -443,6 +470,7 @@ public class WorkOrderService {
 					for (WorkOrderPlanWorkerDailyModel dailyModel : workerModel.getDailyList()) {
 						dailyModel.setWorkPlanWorkerId(workerModel.getWorkPlanWorkerId());
 						dailyModel.setWorkPlanWorkId(model.getWorkPlanWorkId());
+						dailyModel.setWorkPlanId(model.getWorkPlanId());
 						workOrderMapper.insertWorkOrderPlanDaily(dailyModel);
 					}
 				}
@@ -515,8 +543,6 @@ public class WorkOrderService {
 	
 	@Transactional
 	public void insertWorkOrderPlan(WorkOrderPlanModel model) throws Exception {
-		model.setPlanStartDt(model.getPlanDts()[0]);
-		model.setPlanEndDt(model.getPlanDts()[1]);
 		workOrderMapper.insertWorkOrderPlan(model);
 		if (model.getEquipList().size() > 0) {
 			List<WorkOrderPlanEquipModel> _equip = model.getEquipList();
@@ -529,8 +555,6 @@ public class WorkOrderService {
 	}	
 	@Transactional
 	public void updateWorkOrderPlan(WorkOrderPlanModel model) throws Exception {
-		model.setPlanStartDt(model.getPlanDts()[0]);
-		model.setPlanEndDt(model.getPlanDts()[1]);
 		workOrderMapper.updateWorkOrderPlan(model);
 		saveWorkOrderPlanCost(model.getWorkPlanId(),model.getCostList());
 	}	
@@ -680,7 +704,6 @@ public class WorkOrderService {
 			  exporter.exportReport();
 
 		   }
-
 		   // 파일 압축
 		  ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(outputFileName + ".zip"));
 
@@ -834,5 +857,222 @@ public class WorkOrderService {
            return null;
        }
    }
+
+
+	@Transactional
+	public String insertWorkOrderResultWork(WorkOrderPlanWorkModel model) throws Exception {
+		model.setWorkStartDt(model.getWorkDts()[0]);
+		model.setWorkEndDt(model.getWorkDts()[1]);
+		int result = workOrderMapper.insertWorkOrderPlanWork(model);
+		this.subSave2(model);
+		return model.getWorkPlanWorkId();
+	}
+	@Transactional
+	public String updateWorkOrderResultWork(WorkOrderPlanWorkModel model) throws Exception {
+		model.setWorkStartDt(model.getWorkDts()[0]);
+		model.setWorkEndDt(model.getWorkDts()[1]);
+		int result =workOrderMapper.updateWorkOrderPlanWork(model);
+		this.subSave2(model);
+		return model.getWorkPlanWorkId();
+	}
+
+	public void subSave2(WorkOrderPlanWorkModel model) throws Exception {
+		if (CollectionUtils.isNotEmpty(model.getMaterialList())) {
+			for (WorkOrderPlanMaterialModel materialModel : model.getMaterialList()) {
+				if ("C".equals(materialModel.getEditFlag())) {
+					materialModel.setWorkPlanWorkId(model.getWorkPlanWorkId());
+					workOrderMapper.insertWorkOrderPlanMaterial(materialModel);
+				} else if ("U".equals(materialModel.getEditFlag())) {
+					workOrderMapper.updateWorkOrderPlanMaterial(materialModel);
+				}
+			}
+		}
+		if (CollectionUtils.isNotEmpty(model.getDeleteMaterialList())) {
+			for (WorkOrderPlanMaterialModel materialModel : model.getDeleteMaterialList()) {
+				workOrderMapper.deleteWorkOrderPlanMaterial(materialModel);
+			}
+		}
+		if (CollectionUtils.isNotEmpty(model.getServiceList())) {
+			for (WorkOrderPlanServiceModel serviceModel : model.getServiceList()) {
+				if ("C".equals(serviceModel.getEditFlag())) {
+					serviceModel.setWorkPlanWorkId(model.getWorkPlanWorkId());
+					workOrderMapper.insertWorkOrderPlanService(serviceModel);
+				} else if ("U".equals(serviceModel.getEditFlag())) {
+					workOrderMapper.updateWorkOrderPlanService(serviceModel);
+				}
+			}
+		}
+		if (CollectionUtils.isNotEmpty(model.getDeleteServiceList())) {
+			for (WorkOrderPlanServiceModel serviceModel : model.getDeleteServiceList()) {
+				workOrderMapper.deleteWorkOrderPlanService(serviceModel);
+			}
+		}
+		if (CollectionUtils.isNotEmpty(model.getToolList())) {
+			for (WorkOrderPlanToolModel toolModel : model.getToolList()) {
+				if ("C".equals(toolModel.getEditFlag())) {
+					toolModel.setWorkPlanWorkId(model.getWorkPlanWorkId());
+					workOrderMapper.insertWorkOrderPlanTool(toolModel);
+				} else if ("U".equals(toolModel.getEditFlag())) {
+					workOrderMapper.updateWorkOrderPlanTool(toolModel);
+				}
+			}
+		}
+		if (CollectionUtils.isNotEmpty(model.getDeleteToolList())) {
+			for (WorkOrderPlanToolModel toolModel : model.getDeleteToolList()) {
+				workOrderMapper.deleteWorkOrderPlanTool(toolModel);
+			}
+		}
+		if (CollectionUtils.isNotEmpty(model.getSpareList())) {
+			for (WorkOrderPlanSpareModel spareModel : model.getSpareList()) {
+				if ("C".equals(spareModel.getEditFlag())) {
+					spareModel.setWorkPlanWorkId(model.getWorkPlanWorkId());
+					workOrderMapper.insertWorkOrderPlanSpare(spareModel);
+				} else if ("U".equals(spareModel.getEditFlag())) {
+					workOrderMapper.updateWorkOrderPlanSpare(spareModel);
+				}
+			}
+		}
+		if (CollectionUtils.isNotEmpty(model.getDeleteSpareList())) {
+			for (WorkOrderPlanSpareModel spareModel : model.getDeleteSpareList()) {
+				workOrderMapper.deleteWorkOrderPlanSpare(spareModel);
+			}
+		}
+		if (CollectionUtils.isNotEmpty(model.getWorkerList())) {
+			for (WorkOrderPlanWorkerModel workerModel : model.getWorkerList()) {
+				if ("C".equals(workerModel.getEditFlag())) {
+					workerModel.setWorkPlanWorkId(model.getWorkPlanWorkId());
+					workOrderMapper.insertWorkOrderPlanWorker(workerModel);
+				} else if ("U".equals(workerModel.getEditFlag())) {
+					workOrderMapper.updateWorkOrderPlanWorker(workerModel);
+				}
+				if (CollectionUtils.isNotEmpty(workerModel.getDailyList())) {
+					workOrderMapper.deleteWorkOrderPlanDailies(workerModel.getWorkPlanWorkerId());
+					for (WorkOrderPlanWorkerDailyModel dailyModel : workerModel.getDailyList()) {
+						dailyModel.setWorkPlanWorkerId(workerModel.getWorkPlanWorkerId());
+						dailyModel.setWorkPlanWorkId(model.getWorkPlanWorkId());
+						dailyModel.setWorkPlanId(model.getWorkPlanId());
+						workOrderMapper.insertWorkOrderPlanDaily(dailyModel);
+					}
+				}
+			}
+		}
+		if (CollectionUtils.isNotEmpty(model.getDeleteWorkerList())) {
+			for (WorkOrderPlanWorkerModel workerModel : model.getDeleteWorkerList()) {
+				workOrderMapper.deleteWorkOrderPlanDailies(workerModel.getWorkPlanWorkerId());
+				workOrderMapper.deleteWorkOrderPlanWorker(workerModel);
+			}
+		}
+	}
+
+	public WorkOrderResultBreakdownModel getPrevBreakdownDate(WorkOrderCriteria defaultParam) throws Exception {
+		return workOrderMapper.getPrevBreakdownDate(defaultParam);
+	}
+
+	// 작업결과 고장정보
+	public WorkOrderResultBreakdownModel getWorkOrderResultBreakdown(WorkOrderCriteria defaultParam) throws Exception {
+		WorkOrderResultBreakdownModel model = workOrderMapper.getWorkOrderResultBreakdown(defaultParam);
+		if (model != null) {
+			defaultParam.setWorkResultBreakdownId(model.getWorkResultBreakdownId());
+			model.setActionList(workOrderMapper.getWorkOrderResultBreakdownCodes(defaultParam.getWorkResultBreakdownId(), "ACTION"));
+			model.setCauseList(workOrderMapper.getWorkOrderResultBreakdownCodes(defaultParam.getWorkResultBreakdownId(), "CAUSE"));
+			model.setPhenomenonList(workOrderMapper.getWorkOrderResultBreakdownCodes(defaultParam.getWorkResultBreakdownId(), "PHENOMENON"));
+			model.setActions(new String[] {});
+			model.setCauses(new String[] {});
+			model.setPhenomenons(new String[] {});
+			return model;
+		} else {
+			WorkOrderResultBreakdownModel modelsave = new WorkOrderResultBreakdownModel();
+			modelsave.setRegUserId(defaultParam.getUserId());
+			modelsave.setWorkResultId(defaultParam.getWorkResultId());
+			modelsave.setEquipmentCd(defaultParam.getEquipmentCd());
+			modelsave.setWorkPlanId(defaultParam.getWorkPlanId());
+			modelsave.setBreakdownFlag("N");
+			workOrderMapper.insertWorkOrderResultBreakdown(modelsave);
+			return modelsave;
+		}
+	}
+	@Transactional
+	public int insertWorkOrderResultBreakdown(WorkOrderResultBreakdownModel model) throws Exception {
+		int result = workOrderMapper.insertWorkOrderResultBreakdown(model);
+		for(WorkOrderResultBreakdownCodeModel dom: model.getActionList()) {
+			workOrderMapper.insertWorkOrderResultBreakdownCode(dom);
+		}
+		for(WorkOrderResultBreakdownCodeModel dom: model.getCauseList()) {
+			workOrderMapper.insertWorkOrderResultBreakdownCode(dom);
+		}
+		for(WorkOrderResultBreakdownCodeModel dom: model.getPhenomenonList()) {
+			workOrderMapper.insertWorkOrderResultBreakdownCode(dom);
+		}
+		return result;
+	}
+	@Transactional
+	public int updateWorkOrderResultBreakdown(WorkOrderResultBreakdownModel model) throws Exception {
+		int result = workOrderMapper.updateWorkOrderResultBreakdown(model);
+		workOrderMapper.deleteWorkOrderResultBreakdownCode(model);
+		for(WorkOrderResultBreakdownCodeModel dom: model.getActionList()) {
+			workOrderMapper.insertWorkOrderResultBreakdownCode(dom);
+		}
+		for(WorkOrderResultBreakdownCodeModel dom: model.getCauseList()) {
+			workOrderMapper.insertWorkOrderResultBreakdownCode(dom);
+		}
+		for(WorkOrderResultBreakdownCodeModel dom: model.getPhenomenonList()) {
+			workOrderMapper.insertWorkOrderResultBreakdownCode(dom);
+		}
+		return result;
+	}
+
+	public WorkOrderResultWorkDailyModel getWorkOrderResultWorkDaily(WorkOrderCriteria defaultParam) throws Exception {
+		WorkOrderResultWorkDailyModel model = workOrderMapper.getWorkOrderResultWorkDaily(defaultParam);
+		model.setWorkerList(workOrderMapper.getWorkOrderResultWorkerAndDaily(defaultParam));
+		return model;
+	}
+	@Transactional
+	public WorkOrderResultWorkDailyModel insertWorkOrderResultWorkDaily(WorkOrderResultWorkDailyModel model) throws Exception {
+		workOrderMapper.insertWorkOrderResultWorkDaily(model);
+		for (WorkOrderPlanWorkerModel workerModel : model.getWorkerList()) {
+			WorkOrderPlanWorkerDailyModel dailyModel = new WorkOrderPlanWorkerDailyModel();
+			dailyModel.setWorkDate(model.getWorkDt());
+			dailyModel.setWorkTime(workerModel.getWorkTime());
+			dailyModel.setWorkPlanWorkId(workerModel.getWorkPlanWorkId());
+			dailyModel.setWorkPlanWorkerId(workerModel.getWorkPlanWorkerId());
+			dailyModel.setWorkPlanDailyId(workerModel.getWorkPlanDailyId());
+
+
+			if ("C".equals(workerModel.getEditFlag())) {
+				workOrderMapper.insertWorkOrderPlanDaily(dailyModel);
+			} else if ("U".equals(workerModel.getEditFlag())) {
+				workOrderMapper.updateWorkOrderPlanDaily(dailyModel);
+			}
+		}
+
+		return model;
+	}
+	@Transactional
+	public WorkOrderResultWorkDailyModel updateWorkOrderResultWorkDaily(WorkOrderResultWorkDailyModel model) throws Exception {
+		if ("WDRC999999".equals(model.getWorkEndFlag())) { // 작업삭제 시
+			workOrderMapper.insertWorkOrderResultWorkDaily(model);
+		} else {
+			workOrderMapper.updateWorkOrderResultWorkDaily(model);
+			if (CollectionUtils.isNotEmpty(model.getWorkerList())) {
+				for (WorkOrderPlanWorkerModel workerModel : model.getWorkerList()) {
+					WorkOrderPlanWorkerDailyModel dailyModel = new WorkOrderPlanWorkerDailyModel();
+					dailyModel.setWorkDate(model.getWorkDt());
+					dailyModel.setWorkTime(workerModel.getWorkTime());
+					dailyModel.setWorkPlanWorkId(workerModel.getWorkPlanWorkId());
+					dailyModel.setWorkPlanWorkerId(workerModel.getWorkPlanWorkerId());
+					dailyModel.setWorkPlanDailyId(workerModel.getWorkPlanDailyId());
+
+
+					if ("C".equals(workerModel.getEditFlag())) {
+						workOrderMapper.insertWorkOrderPlanDaily(dailyModel);
+					} else if ("U".equals(workerModel.getEditFlag())) {
+						workOrderMapper.updateWorkOrderPlanDaily(dailyModel);
+					}
+				}
+			}
+
+		}
+		return model;
+	}
 
 }

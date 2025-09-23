@@ -91,6 +91,7 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String planEndTime;
 
 	private String resultStartDt;
+	private String resultEndDt;
 	private String[] resultDts;
 	private String resultDtsStr;
 
@@ -129,6 +130,7 @@ public class WorkOrderPlanModel extends BaseModel {
 	// 지시자/담당자
 	private String instructUserId;
 	private String instructUserName;
+
 
 	// 작업지시 사진
 	private String instructSrc;
