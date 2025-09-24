@@ -59,7 +59,6 @@
 		   and tt.work_dt = wwrwd.work_dt
 		 left outer join wod_work_plan_mst wpm 
 		 	on wwpm.work_plan_id = wpm.work_plan_id
-		 	and wpm.wo_work_plan_step_cd = 'WWPSC00003' 
 		 inner join sys_code_mst scm
 		    on wwpw.work_opr_type_cd = scm.code
 		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD' and scm.langs = #{lang}
