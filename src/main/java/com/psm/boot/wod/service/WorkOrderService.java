@@ -57,7 +57,7 @@ public class WorkOrderService {
     		List<WorkOrderDailyPlanModel> list = new ArrayList<WorkOrderDailyPlanModel>();
     		for(WorkOrderDailyPlanModel dom: model) {
     			WorkOrderCriteria defaultParam2 = new WorkOrderCriteria();
-    			defaultParam2.setWorkResultWorkId(dom.getWorkResultWorkId());
+    			defaultParam2.setWorkPlanWorkId(dom.getWorkPlanWorkId());
     			defaultParam2.setWorkResultDailyId(dom.getWorkResultDailyId());
     			list.add(dom);
     		}
