@@ -105,9 +105,7 @@
         <if test='workPlanWorkId != null and !"".equals(workPlanWorkId)'>
         	and wwpw.work_plan_work_id = #{workPlanWorkId}
         </if>
-<!--        <if test='mainFlag != null and "Y".equals(mainFlag)'>-->
-<!--        	and tt.work_dt = DATE_FORMAT(NOW(), '%Y-%m-%d')-->
-<!--        </if>-->
+		     and wpm.wo_work_plan_step_cd in ('WWPSC00003', 'WWPSC00004', 'WWPSC00009')
 		 order by tt.work_dt desc, wwpm.plant_cd, wwpm.work_plan_id desc, wwpw.work_plan_work_id
     </select>
     <select id="getWorkOrderPlanByRequest" resultType="com.psm.boot.wod.model.WorkOrderPlanModel">
@@ -1906,4 +1904,145 @@
 					 , #{resultTypeCd}
 					 )
 	</insert>
+	<select id="getWorkOrderResultAllWorkers" resultType="com.psm.boot.wod.model.WorkOrderResultWorkerModel">
+		/* WorkOrderMapper.getWorkOrderResultAllWorkers */
+		select
+		worker.work_plan_id
+		, worker.work_plan_work_id
+		, worker.work_plan_worker_id
+		, worker.worker_name
+		, worker.skill_name
+		, worker.dept_cd
+		, wwpw.work_plan_work_name
+		, wwpw.sort_order
+		, wwpw.work_start_dt
+		, wwpw.work_end_dt
+		, wwrm.work_plan_id
+		, wwrm.work_plan_id
+		, wwrm.work_plan_name
+		, wwpm.wo_work_plan_step_cd
+		, scm.code_name as work_opr_type_name
+		, case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
+		from wod_work_plan_worker worker
+		inner join wod_work_plan_work wwpw
+		on wwpw.work_plan_work_id = worker.work_plan_work_id
+		inner join wod_work_plan_mst wwrm
+		on wwrm.work_plan_id = wwpw.work_plan_id
+		inner join wod_work_plan_mst wwpm
+		on wwpm.work_plan_id = wwrm.work_plan_id
+		inner join sys_code_mst scm
+		on wwpw.work_opr_type_cd = scm.code
+		and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		<where>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+				and wwrm.plant_cd in
+				<foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+					#{item}
+				</foreach>
+			</if>
+			<if test='workDts != null and workDts.length > 0 and workDts[0] != null and workDts[1] != null'>
+				and (wwpw.work_start_dt between
+				<foreach collection="workDts" item="workDt" index= "index">
+					<if test='0 eq index'>
+						#{workDt}
+					</if>
+					<if test='1 eq index'>
+						and #{workDt}
+					</if>
+				</foreach>
+				or wwpw.work_end_dt between
+				<foreach collection="workDts" item="workDt" index= "index">
+					<if test='0 eq index'>
+						#{workDt}
+					</if>
+					<if test='1 eq index'>
+						and #{workDt})
+					</if>
+				</foreach>
+			</if>
+			<if test='workPlanId != null and !"".equals(workPlanId)'>
+				worker.work_plan_id = #{workPlanId}
+			</if>
+		</where>
+		order by wwpw.work_plan_work_id, wwpw.sort_order, wwpw.work_start_dt
+	</select>
+	<select id="getWorkOrderResultAllWorkers2" resultType="com.psm.boot.wod.model.WorkOrderResultWorkerModel">
+		/* WorkOrderMapper.getWorkOrderResultAllWorkers2 */
+		select
+			worker.work_plan_id
+			, worker.work_plan_work_id
+			, worker.work_plan_worker_id
+			, worker.worker_name
+			, worker.skill_name
+			, worker.dept_cd
+			, wwpw.work_plan_work_name
+			, wwpw.sort_order
+			, wwpw.work_start_dt
+			, wwpw.work_end_dt
+			, wwrm.work_plan_id
+			, wwrm.work_plan_id
+			, wwrm.work_plan_name
+			, wwpm.wo_work_plan_step_cd
+			, scm.code_name as work_opr_type_name
+			, case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
+		from wod_work_plan_worker worker
+		inner join wod_work_plan_work wwpw
+		 on wwpw.work_plan_work_id = worker.work_plan_work_id
+		inner join wod_work_plan_mst wwrm
+		 on wwrm.work_plan_id = wwpw.work_plan_id
+		inner join wod_work_plan_mst wwpm
+		 on wwpm.work_plan_id = wwrm.work_plan_id
+		inner join sys_code_mst scm
+		 on wwpw.work_opr_type_cd = scm.code
+		 and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		<where>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+				and wwrm.plant_cd in
+				<foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+					#{item}
+				</foreach>
+			</if>
+			<if test='workDts != null and workDts.length > 0 and workDts[0] != null and workDts[1] != null'>
+				and (wwpw.work_start_dt between
+				<foreach collection="workDts" item="workDt" index= "index">
+					<if test='0 eq index'>
+						#{workDt}
+					</if>
+					<if test='1 eq index'>
+						and #{workDt}
+					</if>
+				</foreach>
+				or wwpw.work_end_dt between
+				<foreach collection="workDts" item="workDt" index= "index">
+					<if test='0 eq index'>
+						#{workDt}
+					</if>
+					<if test='1 eq index'>
+						and #{workDt})
+					</if>
+				</foreach>
+			</if>
+			<if test='workPlanId != null and !"".equals(workPlanId)'>
+				worker.work_plan_id = #{workPlanId}
+			</if>
+			<if test='deptCds != null and deptCds.length > 0 '>
+				AND worker.dept_cd in
+				<foreach collection="deptCds" item="item" index="index" open="(" close=")" separator=",">
+					#{item}
+				</foreach>
+			</if>
+		</where>
+		order by worker.worker_name, wwpw.work_plan_work_id, wwpw.sort_order, wwpw.work_start_dt
+	</select>
+	<select id="getWorkOrderResultDailies" resultType="com.psm.boot.wod.model.WorkOrderResultWorkerDailyModel">
+		/* WorkOrderMapper.getWorkOrderResultDailies */
+		select
+			work_plan_daily_id
+				 , work_plan_worker_id
+				 , work_plan_work_id
+				 , work_date
+				 , work_time
+		from wod_work_plan_worker_daily
+		where work_plan_worker_id = #{workPlanWorkerId}
+	</select>
 </mapper>

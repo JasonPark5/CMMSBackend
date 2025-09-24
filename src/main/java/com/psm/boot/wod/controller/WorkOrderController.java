@@ -435,4 +435,24 @@ public class WorkOrderController {
 	public ResponseEntity<Integer> updateWorkOrderResultBreakdown(@RequestBody WorkOrderResultBreakdownModel model) throws Exception {
 		return ResponseEntity.ok(workOrderService.updateWorkOrderResultBreakdown(model));
 	}
+	/**
+	 * 작업계획 인력 가용성
+	 * @param
+	 * @return
+	 */
+	@GetMapping(value = "/result/workers")
+	public ResponseEntity<List<WorkOrderResultWorkerModel>> getWorkOrderResultAllWorkers(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultAllWorkers(defaultParam));
+	}
+
+	/**
+	 * 작업계획 인력 가용성
+	 * @param
+	 * @return
+	 */
+	@GetMapping(value = "/result/workers2")
+	public ResponseEntity<List<WorkOrderResultWorkerModel>> getWorkOrderResultAllWorkers2(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultAllWorkers2(defaultParam));
+	}
+
 }

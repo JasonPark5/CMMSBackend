@@ -20,7 +20,7 @@ public class WorkOrderResultWorkerModel extends BaseModel {
 	private String workResultWorkerId;
 	private String workPlanWorkerId;
 
-	private String workResultName;
+	private String workPlanName;
 
 	// 작업자
 	private String workerName;
@@ -34,7 +34,7 @@ public class WorkOrderResultWorkerModel extends BaseModel {
 	private String workResultDailyId;
 
 	private String workOprTypeName;
-	private String workResultWorkName;
+	private String workPlanWorkName;
 	private String sortOrder;
 	private String workDtsStr;
 	private String workStartDt;
