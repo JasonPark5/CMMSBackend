@@ -20,7 +20,7 @@ public class WorkOrderResultMaintanenceCostModel extends BaseModel {
 	private String workOrderNo;
 
 	// 작업명
-	private String workResultName;
+	private String workPlanName;
 
 	// 작업부서
 	private String workDeptCd;

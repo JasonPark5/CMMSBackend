@@ -455,4 +455,13 @@ public class WorkOrderController {
 		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultAllWorkers2(defaultParam));
 	}
 
+	/**
+	 * 수선비 목록
+	 * @param
+	 * @return
+	 */
+	@GetMapping(value = "/result/cost/list")
+	public ResponseEntity<List<WorkOrderResultMaintanenceCostModel>> getWorkOrderResultMaintanenceCosts(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultMaintanenceCosts(defaultParam));
+	}
 }

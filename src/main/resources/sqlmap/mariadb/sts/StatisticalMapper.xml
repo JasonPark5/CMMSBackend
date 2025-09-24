@@ -122,6 +122,7 @@
 		select
 			me.plant_cd
 			, plant.code_name as plant_name
+			, me.equipment_cd
 			, me.equipment_num
 			, me.equipment_name
 			, eqt.equipment_type_name
@@ -337,7 +338,7 @@
 				 , wwrm.plant_cd
 				 , wwrm.work_dept_cd as dept_cd
 				 , date_format(wwrm.plan_start_dt, '%Y') as start_date
-		   from wod_work_plan_mst wwm
+		   from wod_work_plan_mst wwrm
 			where wwrm.wo_work_type_cd = 'WWTC000001'
 		   and wo_work_plan_step_cd in ('WWPSC00009', 'WWPSC00004', 'WWPSC00003')
 			 and ifnull(pm_mst_id, '') != ''
@@ -860,7 +861,7 @@
 				    , mu2.user_name as real_user_name
 				    , code1.code_name as  work_type_name
 				    , case when wwpm.plan_start_dt = wwpm.plan_end_dt then wwpm.plan_start_dt else CONCAT_WS('~', wwpm.plan_start_dt, wwpm.plan_end_dt) end as plan_dts_str
-				    , case when wwpm.result_start_dt = wwpm.result_end_dt then wwpm.result_start_dt else CONCAT_WS('~', wwrm.result_start_dt, wwrm.result_end_dt) end as result_dts_str
+				    , case when wwpm.result_start_dt = wwpm.result_end_dt then wwpm.result_start_dt else CONCAT_WS('~', wwpm.result_start_dt, wwpm.result_end_dt) end as result_dts_str
 				    , me.equipment_cd
 				  from wod_work_plan_mst wwpm
 				 inner join sys_code_mst plant

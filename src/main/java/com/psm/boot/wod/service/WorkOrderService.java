@@ -1112,4 +1112,8 @@ public class WorkOrderService {
 		}
 		return workList;
 	}
+
+	public List<WorkOrderResultMaintanenceCostModel> getWorkOrderResultMaintanenceCosts(WorkOrderCriteria defaultParam) throws Exception {
+		return workOrderMapper.getWorkOrderResultMaintanenceCosts(defaultParam);
+	}
 }

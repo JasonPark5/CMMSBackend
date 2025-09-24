@@ -2050,4 +2050,104 @@
 		from wod_work_plan_worker_daily
 		where work_plan_worker_id = #{workPlanWorkerId}
 	</select>
+	<select id="getWorkOrderResultMaintanenceCosts" resultType="com.psm.boot.wod.model.WorkOrderResultMaintanenceCostModel">
+		/* WorkOrderResultMapper.getWorkOrderResultMaintanenceCosts */
+		select
+				wwpm.plant_cd
+				, plant.code_name as plant_name
+				, wwpm.work_plan_id
+				, wwpm.work_order_no
+				, wwpm.work_plan_name
+				, wwpm.work_dept_cd
+				, md.dept_name as work_dept_name
+				, ddp.work_dept_nm as wo_dept_name
+				, wwpm.equipment_cd
+				, me.equipment_no
+				, me.equipment_name
+				, me.equipment_type_cd
+				, met.equipment_type_name
+				, wwpm.func_location_cd
+				, mfl.func_location_name
+				, case when wwpm.result_start_dt = wwpm.result_end_dt then wwpm.result_start_dt else CONCAT_WS('~', wwpm.result_start_dt, wwpm.result_end_dt) end as result_dts_str
+				, material.price_cost as price_cost_material
+				, services.sum_cost as price_cost_service
+				, (material.price_cost + services.sum_cost) as total_cost
+				, wwpm.wo_work_plan_step_cd
+				, cost.cost_center_name
+				, cost.calculate_percent
+				, (material.price_cost + services.sum_cost) * (cost.calculate_percent / 100) as calculate_cost
+		 from wod_work_plan_mst wwpm
+		inner join sys_code_mst plant
+		 on wwpm.plant_cd = plant.code
+		 and plant.code_grp_cd = 'PLANT_CD'
+		left outer join (
+			select work_plan_id, GROUP_CONCAT(md.dept_name) as work_dept_nm from wod_work_plan_work wwpw
+				left outer join mdm_dept md
+				on wwpw.work_dept_cd = md.dept_cd
+				where case when work_dept_cd = null then '' else work_dept_cd end != ''
+				group by work_plan_id
+			) ddp
+		 on wwpm.work_plan_id = ddp.work_plan_id
+		left outer join mdm_func_location mfl
+		 on wwpm.func_location_cd = mfl.func_location_cd
+		left outer join mdm_equipment me
+		 on wwpm.equipment_cd = me.equipment_cd
+		left outer join mdm_equipment_type met
+		 on me.equipment_type_cd = met.equipment_type_cd
+		left outer join mdm_dept md
+		 on wwpm.work_dept_cd = md.dept_cd
+		left outer join (
+			select
+				work_plan_id
+				, SUM(price_cost) as price_cost
+			from wod_work_plan_material
+			group by work_plan_id
+		) material
+		on wwpm.work_plan_id = material.work_plan_id
+		left outer join (
+			select
+				work_plan_id
+				, SUM(sum_cost) as sum_cost
+			from wod_work_plan_service
+			group by work_plan_id
+		) services
+		on wwpm.work_plan_id = services.work_plan_id
+		left outer join (
+			select
+			wwrc.work_plan_id
+			, concat(mcc.cost_center_no,'/',mcc.cost_center_name) as cost_center_name
+			, wwrc.calculate_percent
+			from wod_work_plan_cost wwrc
+			inner join mdm_cost_center mcc
+			on wwrc.cost_center_cd = mcc.cost_center_cd
+		) cost
+		on wwpm.work_plan_id = cost.work_plan_id
+		WHERE wwpm.wo_work_plan_step_cd = 'WWPSC00009'
+		<if test='plantCd != null and !"".equals(plantCd)'>
+			and wwpm.plant_cd in
+			<foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			</foreach>
+		</if>
+		<if test='workDeptCd != null and !"".equals(workDeptCd)'>
+			and wwpm.work_dept_cd = #{workDeptCd}
+		</if>
+		<if test='equipmentCd != null and !"".equals(equipmentCd)'>
+			and wwpm.equipment_cd = #{equipmentCd}
+		</if>
+		<if test='reqDeptCd != null and !"".equals(reqDeptCd)'>
+			and wwpm.req_dept_cd = #{reqDeptCd}
+		</if>
+		<if test='resultDts != null and resultDts.length > 0 and resultDts[0] != null and resultDts[1] != null'>
+			<foreach collection="resultDts" item="resultDt" index= "index">
+				<if test='0 eq index'>
+					AND wwpm.result_end_dt <![CDATA[>=]]> #{resultDt}
+				</if>
+				<if test='1 eq index'>
+					AND wwpm.result_start_dt <![CDATA[<=]]> #{resultDt}
+				</if>
+			</foreach>
+		</if>
+		order by wwpm.work_plan_id desc
+	</select>
 </mapper>
