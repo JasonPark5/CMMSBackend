@@ -1886,6 +1886,11 @@
 		where work_result_breakdown_id = #{workResultBreakdownId}
 			and equipment_cd = #{equipmentCd}
 	</update>
+	<delete id="deleteWorkOrderResultBreakdown">
+		/* WorkOrderResultMapper.deleteWorkOrderResultBreakdown */
+		delete from wod_work_result_breakdown
+		where work_result_breakdown_id = #{workResultBreakdownId}
+	</delete>
 	<delete id="deleteWorkOrderResultBreakdownCode">
 		/* WorkOrderResultMapper.deleteWorkOrderResultBreakdownCode */
 		delete from wod_work_result_breakdown_code

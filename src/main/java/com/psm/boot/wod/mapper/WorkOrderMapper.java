@@ -97,6 +97,7 @@ public interface WorkOrderMapper {
 	List<WorkOrderResultBreakdownCodeModel> getWorkOrderResultBreakdownCodes(@Param("workResultBreakdownId") String workResultBreakdownId, @Param("breakdownResultTypeCd") String breakdownResultTypeCd) throws Exception;
 	int insertWorkOrderResultBreakdown(WorkOrderResultBreakdownModel model) throws Exception;
 	int updateWorkOrderResultBreakdown(WorkOrderResultBreakdownModel model) throws Exception;
+	int deleteWorkOrderResultBreakdown(WorkOrderResultBreakdownModel model) throws Exception;
 	int deleteWorkOrderResultBreakdownCode(WorkOrderResultBreakdownModel model) throws Exception;
 	int insertWorkOrderResultBreakdownCode(WorkOrderResultBreakdownCodeModel model) throws Exception;
 

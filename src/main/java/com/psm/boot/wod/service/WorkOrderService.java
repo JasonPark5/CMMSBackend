@@ -304,8 +304,17 @@ public class WorkOrderService {
 	@Transactional
 	public int deleteWorkOrderPlanEquips(List<WorkOrderPlanEquipModel> model) throws Exception {
 		int result = 0;
+		WorkOrderCriteria orderCriteria = new WorkOrderCriteria();
 		for (WorkOrderPlanEquipModel dom : model) {
 			result += workOrderMapper.deleteWorkOrderPlanEquip(dom);
+			orderCriteria.setWorkPlanId(dom.getWorkPlanId());
+			orderCriteria.setEquipmentCd(dom.getEquipmentCd());
+
+			WorkOrderResultBreakdownModel breakdownModel = workOrderMapper.getWorkOrderResultBreakdown(orderCriteria);
+
+			workOrderMapper.deleteWorkOrderResultBreakdown(breakdownModel);
+			workOrderMapper.deleteWorkOrderResultBreakdownCode(breakdownModel);
+
 		}
 		return result;
 	}
@@ -313,6 +322,7 @@ public class WorkOrderService {
 	public int deleteWorkOrderPlanEquip(String equipmentCd, String workPlanId) throws Exception {
 		int result = 0;
 		WorkOrderPlanEquipModel dom = new WorkOrderPlanEquipModel();
+		WorkOrderCriteria orderCriteria = new WorkOrderCriteria();
 		dom.setEquipmentCd(equipmentCd);
 		dom.setWorkPlanId(workPlanId);
 
@@ -322,6 +332,14 @@ public class WorkOrderService {
 		model.setFuncLocationCd("");
 		result += workOrderMapper.updateWorkOrderPlanEquip(model);
 		result += workOrderMapper.deleteWorkOrderPlanEquip(dom);
+
+		orderCriteria.setWorkPlanId(dom.getWorkPlanId());
+		orderCriteria.setEquipmentCd(dom.getEquipmentCd());
+
+		WorkOrderResultBreakdownModel breakdownModel = workOrderMapper.getWorkOrderResultBreakdown(orderCriteria);
+
+		workOrderMapper.deleteWorkOrderResultBreakdown(breakdownModel);
+		workOrderMapper.deleteWorkOrderResultBreakdownCode(breakdownModel);
 		return result;
 	}
 
@@ -1078,7 +1096,7 @@ public class WorkOrderService {
 		List<WorkOrderResultWorkerModel> workList = workOrderMapper.getWorkOrderResultAllWorkers(defaultParam);
 		if (CollectionUtils.isNotEmpty(workList)) {
 			for (WorkOrderResultWorkerModel workerModel : workList) {
-				defaultParam.setWorkResultWorkerId(workerModel.getWorkResultWorkerId());
+				defaultParam.setWorkPlanWorkerId(workerModel.getWorkPlanWorkerId());
 				workerModel.setDailyList(workOrderMapper.getWorkOrderResultDailies(defaultParam));
 			}
 		}
@@ -1088,7 +1106,7 @@ public class WorkOrderService {
 		List<WorkOrderResultWorkerModel> workList = workOrderMapper.getWorkOrderResultAllWorkers2(defaultParam);
 		if (CollectionUtils.isNotEmpty(workList)) {
 			for (WorkOrderResultWorkerModel workerModel : workList) {
-				defaultParam.setWorkResultWorkerId(workerModel.getWorkResultWorkerId());
+				defaultParam.setWorkPlanWorkerId(workerModel.getWorkPlanWorkerId());
 				workerModel.setDailyList(workOrderMapper.getWorkOrderResultDailies(defaultParam));
 			}
 		}
