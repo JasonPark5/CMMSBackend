@@ -48,6 +48,7 @@ public class WorkOrderCriteria extends ParamModel {
 	public String minEquipmentCheckId;
 	public String workPlanWorkerId;
 	public String workResultWorkerId;
+	public String isMobile;
 	public String[] workList;
 	public String woWorkTypeCd;
 	public String[] deptCds;

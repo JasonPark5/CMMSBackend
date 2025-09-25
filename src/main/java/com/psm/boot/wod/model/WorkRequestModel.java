@@ -64,5 +64,11 @@ public class WorkRequestModel extends BaseModel {
 	private String refusalReason;
 	private String companionFlag;
 
+	private String breakdownFlag;
+	private String breakRemark;
+	private String phenomenons;
+	private String causes;
+	private String actions;
+
 	private List<WorkRequestDeptModel> deptList;
 }

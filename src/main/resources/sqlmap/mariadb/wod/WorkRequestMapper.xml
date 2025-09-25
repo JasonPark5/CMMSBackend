@@ -28,6 +28,11 @@
 		    , wwr.emergency_flag
 		    , wwr.moc_id
 		    , wwr.moc_name
+				, breakdown_flag
+				, break_remark
+				, phenomenons
+				, causes
+				, actions
 		    , case when wwr.emergency_flag = 'Y' then '긴급' else '' end as emergency_flag_name
 		    , wwr.cost_center_cd
 		    , mcc.cost_center_name
@@ -134,6 +139,11 @@
 		    , wwr.moc_id
 		    , wwr.moc_name
 		    , wwr.refusal_reason
+				, breakdown_flag
+				, break_remark
+				, phenomenons
+				, causes
+				, actions
 			, wwr.daily_check_id
 			, wwr.min_equipment_check_id
 		    , wwr.companion_flag
@@ -189,8 +199,13 @@
 		    , cost_center_cd
 		    , refusal_reason
 		    , companion_flag
-			, daily_check_id
+				, daily_check_id
   			, min_equipment_check_id
+				, breakdown_flag
+				, break_remark
+				, phenomenons
+				, causes
+				, actions
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -213,8 +228,13 @@
 		    , #{costCenterCd}
 		    , #{refusalReason}
 		    , 'N'
-			, #{dailyCheckId}
+				, #{dailyCheckId}
 	  		, #{minEquipmentCheckId}
+	  		, #{breakdownFlag}
+	  		, #{breakRemark}
+	  		, #{phenomenons}
+	  		, #{causes}
+	  		, #{actions}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -235,6 +255,11 @@
 		    , moc_id = #{mocId}
 		    , moc_name = #{mocName}
 		    , cost_center_cd = #{costCenterCd}
+				 , breakdown_flag = #{breakdownFlag}
+				 , break_remark = #{breakRemark}
+				 , phenomenons = #{phenomenons}
+				 , causes = #{causes}
+				 , actions = #{actions}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where wo_request_id = #{woRequestId}
