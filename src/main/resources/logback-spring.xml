@@ -2,7 +2,7 @@
 <configuration scan="true" scanPeriod="30 seconds">
 
     <!-- 공통 로그 디렉토리 경로 -->
-    <property name="LOG_PATH" value="/data/shms/logs"/>
+    <property name="LOG_PATH" value="/data/cmms/logs"/>
 
     <!-- 콘솔 출력용 Appender -->
     <appender name="SQL-CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
