@@ -7,7 +7,7 @@ spring:
       dbname: cmms
       dbms: mariadb
       driver-class-name: net.sf.log4jdbc.sql.jdbcapi.DriverSpy
-      jdbc-url: jdbc:log4jdbc:mariadb://localhost:3306/cmms?allowMultiQueries=true&amp;useUnicode=yes&amp;characterEncoding=UTF-8&amp;autoReconnect=true
+      jdbc-url: jdbc:log4jdbc:mariadb://localhost:3307:3306/cmms?allowMultiQueries=true&amp;useUnicode=yes&amp;characterEncoding=UTF-8&amp;autoReconnect=true
       username: admin
       password: shms@1208!
       hikary:
