@@ -46,8 +46,8 @@ lang:
   jsonUrl: file://
 
 excel:
-  orifilepath: /data/cmms/excel   #엑셀템플릿 파일경로
-  filepath: /data/cmms/exceltemp #엑셀다운로드 Temp폴더
+  orifilepath: /srv/demo/cmms/excel   #엑셀템플릿 파일경로
+  filepath: /srv/demo/cmms/exceltemp #엑셀다운로드 Temp폴더
 
 
 ## Globals
