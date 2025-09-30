@@ -1,0 +1,106 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.im.mapper.CalibrationMapper">
+
+    <insert id="insertCalibration">
+        /* CalibrationMapper.insertCalibration  */
+        <selectKey keyProperty="calibrationId" resultType="String" order="BEFORE">
+            select seq_nextval('INSTRUMENT_CALIBRATION_ID')
+        </selectKey>
+        insert into mdm_instrument_calibration
+        (
+            calibration_id
+            , instrument_id
+            , instrumenting_vendor
+            , check_result_cd
+            , remark
+            , calibration_date
+            , reg_user_id
+            , reg_dt
+        )
+        values (
+            #{calibrationId}
+            , #{instrumentId}
+            , #{instrumentingVendor}
+            , #{checkResultCd}
+            , #{remark}
+            , #{calibrationDate}
+            , #{regUserId}
+            , #{regDt}
+        )
+    </insert>
+
+    <update id="updateCalibration">
+        /* CalibrationMapper.updateCalibration  */
+        update mdm_instrument_calibration
+        set instrument_id = #{item.instrumentId}
+        , instrumenting_vendor = #{item.instrumentingVendor}
+        , check_result_cd = #{item.checkResultCd}
+        , remark = #{item.remark}
+        , calibration_date = #{item.calibrationDate}
+        , chg_user_id = #{item.chgUserId}
+        ,chg_dt = #{item.chgDt}
+        where calibration_id = #{calibrationId}
+    </update>
+
+    <select id="getCalibration" resultType="com.psm.boot.im.model.CalibrationModel">
+        /* CalibrationMapper.getCalibration  */
+        select
+        mic.calibration_id
+        , mic.instrument_id
+        , mic.instrumenting_vendor
+        , mic.check_result_cd
+        , mic.remark
+        , mic.calibration_date
+        , mic.reg_user_id
+        , mic.reg_dt
+        , mic.chg_user_id
+        , mic.chg_dt
+        from mdm_instrument_calibration as mic
+        WHERE calibration_id = #{calibrationId}
+    </select>
+    <select id="getCalibrations"
+            parameterType="com.psm.boot.im.controller.CalibrationCriteria"
+            resultType="com.psm.boot.im.model.CalibrationModel">
+        /* CalibrationMapper.getCalibrations  */
+        select
+        mic.calibration_id
+        , mic.instrument_id
+        , mic.instrumenting_vendor
+        , mic.check_result_cd
+        , mic.remark
+        , mic.calibration_date
+        , mic.reg_user_id
+        , mic.reg_dt
+        , mic.chg_user_id
+        , mic.chg_dt
+        , mi.instrument_name
+        , result.code_name as check_result_name
+        from mdm_instrument_calibration as mic
+        left join mdm_instrument as mi on mic.instrument_id = mi.instrument_id
+        LEFT JOIN sys_code_mst result ON mic.check_result_cd = result.code AND result.code_grp_cd = 'MIM_CHECK_RESULT_CD'
+        <where>
+            <!-- instrumentId (일치) -->
+            <if test="instrumentId != null and instrumentId != ''">
+                AND mic.instrument_id = #{instrumentId}
+            </if>
+
+            <!-- checkResultCd (일치) -->
+            <if test="checkResultCd != null and checkResultCd != ''">
+                AND mic.check_result_cd = #{checkResultCd}
+            </if>
+
+            <!-- calibrationDate (기간 검색: 시작일 ~ 종료일) -->
+            <if test= "calibrationStartDate != null and !calibrationStartDate.equals('') and calibrationEndDate != null and !calibrationEndDate.equals('')">
+                AND DATE_FORMAT(mic.calibration_date, '%Y-%m-%d') BETWEEN  DATE_FORMAT(#{calibrationStartDate}, '%Y-%m-%d') and DATE_FORMAT(#{calibrationEndDate}, '%Y-%m-%d')
+            </if>
+        </where>
+        ORDER BY mic.reg_dt DESC
+    </select>
+    <select id="checkCalibrationSerial" resultType="int">
+        /* CalibrationMapper.checkCalibrationSerial */
+        SELECT count(*) as cnt
+        FROM mdm_instrument
+        WHERE instrument_serial = #{instrumentSerial}
+    </select>
+</mapper>

@@ -1,0 +1,195 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.im.mapper.InstrumentMapper">
+    <insert id="insertInstrument">
+        /*   InstrumentMapper.insertInstrument  */
+        <selectKey keyProperty="instrumentId" resultType="String" order="BEFORE">
+            select seq_nextval('INSTRUMENT_ID')
+        </selectKey>
+        insert into mdm_instrument
+        (
+            instrument_id
+            , instrument_model
+            , instrument_type_cd
+            , instrument_location
+            , device_unit
+            , process_range
+            , tolerance_type
+            , instrument_unit_cd
+            , criticality
+            , dept_cd
+            , cycle_amount
+            , calibration_due_date
+            , manufacturing_company
+            , equipment_cd
+            , plant_cd
+            , instrument_name
+            , instrument_serial
+            , cycle_unit
+            , device_range_min
+            , device_range_max
+            , tolerance_value
+            , reg_user_id
+            , reg_dt
+        )
+        values (
+            #{instrumentId}
+            , #{instrumentModel}
+            , #{instrumentTypeCd}
+            , #{instrumentLocation}
+            , #{deviceUnit}
+            , #{processRange}
+            , #{toleranceType}
+            , #{instrumentUnitCd}
+            , #{criticality}
+            , #{deptCd}
+            , #{cycleAmount}
+            , #{calibrationDueDate}
+            , #{manufacturingCompany}
+            , #{equipmentCd}
+            , #{plantCd}
+            , #{instrumentName}
+            , #{instrumentSerial}
+            , #{cycleUnit}
+            , #{deviceRangeMin}
+            , #{deviceRangeMax}
+            , #{toleranceValue}
+            , #{regUserId}
+            , #{regDt}
+        )
+    </insert>
+
+    <update id="updateInstrument">
+        /*    InstrumentMapper.updateInstrument    */
+        update mdm_instrument
+        set   instrument_model = #{item.instrumentModel}
+        , instrument_type_cd = #{item.instrumentTypeCd}
+        , instrument_location = #{item.instrumentLocation}
+        , device_unit = #{item.deviceUnit}
+        , process_range = #{item.processRange}
+        , tolerance_type = #{item.toleranceType}
+        , instrument_unit_cd = #{item.instrumentUnitCd}
+        , criticality = #{item.criticality}
+        , dept_cd = #{item.deptCd}
+        , cycle_amount = #{item.cycleAmount}
+        , calibration_due_date = #{item.calibrationDueDate}
+        , manufacturing_company = #{item.manufacturingCompany}
+        , equipment_cd = #{item.equipmentCd}
+        , chg_user_id = #{item.chgUserId}
+        , chg_dt = #{item.chgDt}
+        , plant_cd = #{item.plantCd}
+        , instrument_name = #{item.instrumentName}
+        , instrument_serial = #{item.instrumentSerial}
+        , cycle_unit = #{item.cycleUnit}
+        , device_range_min = #{item.deviceRangeMin}
+        , device_range_max = #{item.deviceRangeMax}
+        , tolerance_value = #{item.toleranceValue}
+        where instrument_id = #{instrumentId}
+    </update>
+
+    <select id="getInstrument" resultType="com.psm.boot.im.model.InstrumentModel">
+        /* instrumentMapper.getInstrument */
+        SELECT
+        instrument_id
+        , instrument_model
+        , instrument_type_cd
+        , instrument_location
+        , device_unit
+        , process_range
+        , tolerance_type
+        , instrument_unit_cd
+        , criticality
+        , dept_cd
+        , cycle_amount
+        , calibration_due_date
+        , manufacturing_company
+        , equipment_cd
+        , reg_user_id
+        , reg_dt
+        , chg_user_id
+        , chg_dt
+        , plant_cd
+        , instrument_name
+        , instrument_serial
+        , cycle_unit
+        , device_range_min
+        , device_range_max
+        , tolerance_value
+        FROM mdm_instrument
+        WHERE instrument_id = #{instrumentId}
+    </select>
+    <select id="getInstruments"
+            parameterType="com.psm.boot.im.controller.InstrumentCriteria"
+            resultType="com.psm.boot.im.model.InstrumentModel">
+        /* instrumentMapper.getInstruments  */
+        SELECT
+        mi.instrument_id
+        , mi.instrument_model
+        , mi.instrument_type_cd
+        , mi.instrument_location
+        , mi.device_unit
+        , mi.process_range
+        , mi.tolerance_type
+        , mi.instrument_unit_cd
+        , mi.criticality
+        ,fn_GetSplitName('RELATED_DEPT',mi.dept_cd) as management_dept_name
+        , mi.cycle_amount
+        , mi.calibration_due_date
+        , mi.manufacturing_company
+        , mi.equipment_cd
+        , me.equipment_name
+        , mi.plant_cd
+        , mi.instrument_name
+        , mi.instrument_serial
+        , mi.cycle_unit
+        , mi.device_range_min
+        , mi.device_range_max
+        , mi.tolerance_value
+        , CONCAT(mi.device_range_min, ' ~ ', mi.device_range_max) as deviceRange
+        , plant.code_name as plantName
+        FROM mdm_instrument as mi
+        LEFT JOIN mdm_equipment as me ON me.equipment_cd = mi.equipment_cd
+        LEFT JOIN sys_code_mst plant ON plant.code = mi.plant_cd
+        <where>
+            <!-- plantCd (일치) -->
+            <if test='plantCd != null and !"".equals(plantCd)'>
+                AND mi.plant_cd in
+                <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+
+            <!-- equipmentCd (일치) -->
+            <if test="equipmentCd != null and equipmentCd != ''">
+                AND mi.equipment_cd = #{equipmentCd}
+            </if>
+
+            <!-- deptCd (일치) -->
+            <if test="managementDept != null and managementDept != ''">
+                AND mi.dept_cd like concat('%',#{managementDept},'%')
+            </if>
+
+            <!-- instrumentTypeCd (일치) -->
+            <if test="instrumentTypeCd != null and instrumentTypeCd != ''">
+                AND mi.instrument_type_cd = #{instrumentTypeCd}
+            </if>
+
+            <!-- calibrationDueDate (기간 검색: 시작일 ~ 종료일) -->
+            <if test= "calibrationDueStartDate != null and !calibrationDueStartDate.equals('') and calibrationDueEndDate != null and !calibrationDueEndDate.equals('')">
+                AND DATE_FORMAT(mi.calibration_due_date, '%Y-%m-%d') BETWEEN  DATE_FORMAT(#{calibrationDueStartDate}, '%Y-%m-%d') and DATE_FORMAT(#{calibrationDueEndDate}, '%Y-%m-%d')
+            </if>
+        </where>
+        ORDER BY mi.reg_dt DESC
+    </select>
+    <select id="checkInstrumentSerial" resultType="int">
+        /* InstrumentMapper.checkInstrumentSerial */
+        SELECT count(*) as cnt
+        FROM mdm_instrument
+        WHERE instrument_serial = #{instrumentSerial}
+    </select>
+    <delete id="deleteInstrument">
+        /* InstrumentMapper.deleteInstrument */
+        delete from mdm_instrument
+        where instrument_id = #{instrumentId}
+    </delete>
+</mapper>
