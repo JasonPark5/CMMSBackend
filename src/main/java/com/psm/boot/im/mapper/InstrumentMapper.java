@@ -9,8 +9,7 @@ import com.psm.boot.im.model.InstrumentModel;
 public interface InstrumentMapper {
     int checkInstrumentSerial(String instrumentSerial) throws Exception;
     void insertInstrument(InstrumentModel model) throws Exception;
-    void updateInstrument(@Param("instrumentId") String instrumentId,
-                          @Param("item") InstrumentModel item) throws Exception;
+    void updateInstrument(InstrumentModel item) throws Exception;
     int deleteInstrument(String instrumentId) throws Exception;
     InstrumentModel getInstrument(String instrumentId) throws Exception;
     InstrumentModel[] getInstruments(InstrumentCriteria params) throws Exception;

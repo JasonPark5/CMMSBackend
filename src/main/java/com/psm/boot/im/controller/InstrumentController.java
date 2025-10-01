@@ -50,10 +50,9 @@ public class InstrumentController {
      * @param InstrumentModel _req
      * @return
      */
-    @PutMapping(value="/instrument/{instrumentId}")
-    public ResponseEntity<String> update(@PathVariable("instrumentId") String instrumentId, @RequestBody InstrumentModel _req) throws Exception {
-        instrumentService.updateInstrument(instrumentId, _req);
-        return ResponseEntity.ok(instrumentId);
+    @PutMapping(value="/instrument")
+    public ResponseEntity<String> update(@RequestBody InstrumentModel _req) throws Exception {
+        return ResponseEntity.ok(instrumentService.updateInstrument(_req));
     }
 
     /**
@@ -72,7 +71,7 @@ public class InstrumentController {
      * @return Array<InstrumentModel>
      */
     @GetMapping(value = "/instruments")
-    public ResponseEntity<InstrumentModel[]> get(@ModelAttribute InstrumentCriteria params) throws Exception {
+    public ResponseEntity<InstrumentModel[]> getInstruments(@ModelAttribute InstrumentCriteria params) throws Exception {
         return ResponseEntity.ok().body(instrumentService.getInstruments(params));
     }
 
@@ -82,7 +81,7 @@ public class InstrumentController {
      * @return Integer
      */
     @DeleteMapping(value = "/instrument/{instrumentId}")
-    public ResponseEntity<Integer>  delete(@PathVariable String instrumentId) throws Exception {
+    public ResponseEntity<Integer>  deleteInstrument(@PathVariable String instrumentId) throws Exception {
         return ResponseEntity.ok().body(instrumentService.deleteInstrument(instrumentId));
     }
 }

@@ -27,10 +27,11 @@ public class InstrumentService {
         return model.getInstrumentId();
     }
 
-    public void updateInstrument(String instrumentId, InstrumentModel model) throws Exception {
+    public String updateInstrument(InstrumentModel model) throws Exception {
         String userId = authenticationFacade.getUserName("");
         model.setChgUserId(userId);
-        instrumentMapper.updateInstrument(instrumentId, model);
+        instrumentMapper.updateInstrument(model);
+        return model.getInstrumentId();
     }
 
     public InstrumentModel getInstrument(String instrumentId) throws Exception {
