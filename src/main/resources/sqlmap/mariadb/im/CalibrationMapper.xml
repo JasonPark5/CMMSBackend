@@ -33,13 +33,13 @@
     <update id="updateCalibration">
         /* CalibrationMapper.updateCalibration  */
         update mdm_instrument_calibration
-        set instrument_id = #{item.instrumentId}
-        , instrumenting_vendor = #{item.instrumentingVendor}
-        , check_result_cd = #{item.checkResultCd}
-        , remark = #{item.remark}
-        , calibration_date = #{item.calibrationDate}
-        , chg_user_id = #{item.chgUserId}
-        ,chg_dt = #{item.chgDt}
+        set instrument_id = #{instrumentId}
+        , instrumenting_vendor = #{instrumentingVendor}
+        , check_result_cd = #{checkResultCd}
+        , remark = #{remark}
+        , calibration_date = #{calibrationDate}
+        , chg_user_id = #{chgUserId}
+        ,chg_dt = #{chgDt}
         where calibration_id = #{calibrationId}
     </update>
 
@@ -97,10 +97,14 @@
         </where>
         ORDER BY mic.reg_dt DESC
     </select>
-    <select id="checkCalibrationSerial" resultType="int">
-        /* CalibrationMapper.checkCalibrationSerial */
-        SELECT count(*) as cnt
-        FROM mdm_instrument
-        WHERE instrument_serial = #{instrumentSerial}
-    </select>
+    <delete id="deleteCalibrationHistoryByInstrumentId">
+        /* CalibrationMapper.deleteCalibrationHistoryByInstrumentId */
+        delete from mdm_instrument_calibration
+        where instrument_id = #{instrumentId}
+    </delete>
+    <delete id="deleteCalibration">
+        /* CalibrationMapper.deleteCalibration */
+        delete from mdm_instrument_calibration
+        where calibration_id = #{calibrationId}
+    </delete>
 </mapper>

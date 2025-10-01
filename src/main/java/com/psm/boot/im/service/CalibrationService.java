@@ -6,11 +6,14 @@ import com.psm.boot.im.mapper.CalibrationMapper;
 import com.psm.boot.im.model.CalibrationModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class CalibrationService {
     @Autowired
-    private CalibrationMapper instrumentMapper;
+    private CalibrationMapper calibrationMapper;
     @Autowired
     private IAuthenticationFacade authenticationFacade;
 
@@ -18,22 +21,26 @@ public class CalibrationService {
     public String insertCalibration(CalibrationModel model) throws Exception {
         String userId = authenticationFacade.getUserName("");
         model.setRegUserId(userId);
-        instrumentMapper.insertCalibration(model);
+        calibrationMapper.insertCalibration(model);
 
         return model.getCalibrationId();
     }
 
-    public void updateCalibration(String calibrationId, CalibrationModel model) throws Exception {
+    public void updateCalibration(CalibrationModel model) throws Exception {
         String userId = authenticationFacade.getUserName("");
         model.setChgUserId(userId);
-        instrumentMapper.updateCalibration(calibrationId, model);
+        calibrationMapper.updateCalibration(model);
     }
 
     public CalibrationModel getCalibration(String calibrationId) throws Exception {
-        return instrumentMapper.getCalibration(calibrationId);
+        return calibrationMapper.getCalibration(calibrationId);
     }
 
-    public CalibrationModel[] getCalibrations(CalibrationCriteria params) throws Exception {
-        return instrumentMapper.getCalibrations(params);
+    public List<CalibrationModel> getCalibrations(CalibrationCriteria params) throws Exception {
+        return calibrationMapper.getCalibrations(params);
     }
+    public void deleteCalibration(String calibrationId) throws Exception {
+        calibrationMapper.deleteCalibration(calibrationId);
+    }
+
 }

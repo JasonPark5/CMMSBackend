@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 
 @RestController
 @RequestMapping("/api/im")
@@ -30,10 +32,10 @@ public class CalibrationController {
      * @param CalibrationModel _req
      * @return
      */
-    @PutMapping(value="/calibration/{calibrationId}")
-    public ResponseEntity<String> update(@PathVariable("calibrationId") String calibrationId, @RequestBody CalibrationModel _req) throws Exception {
-        calibrationService.updateCalibration(calibrationId, _req);
-        return ResponseEntity.ok(calibrationId);
+    @PutMapping(value="/calibration")
+    public ResponseEntity<String> update(String calibrationId, @RequestBody CalibrationModel _req) throws Exception {
+        calibrationService.updateCalibration(_req);
+        return ResponseEntity.ok(_req.getCalibrationId());
     }
 
     /**
@@ -42,7 +44,7 @@ public class CalibrationController {
      * @return CalibrationModel
      */
     @GetMapping(value = "/calibration/{calibrationId}")
-    public ResponseEntity<CalibrationModel> get(@PathVariable String calibrationId) throws Exception {
+    public ResponseEntity<CalibrationModel> getCalibration(@PathVariable String calibrationId) throws Exception {
         return ResponseEntity.ok().body(calibrationService.getCalibration(calibrationId));
     }
 
@@ -52,8 +54,17 @@ public class CalibrationController {
      * @return Array<CalibrationModel>
      */
     @GetMapping(value = "/calibrations")
-    public ResponseEntity<CalibrationModel[]> get(@ModelAttribute CalibrationCriteria params) throws Exception {
+    public ResponseEntity<List<CalibrationModel>> getCalibrations(@ModelAttribute CalibrationCriteria params) throws Exception {
         return ResponseEntity.ok().body(calibrationService.getCalibrations(params));
     }
-
+    /**
+     * 계측기 삭제
+     * @param calibrationId
+     * @return Integer
+     */
+    @DeleteMapping(value = "/calibration/{calibrationId}")
+    public ResponseEntity<String>  deleteCalibration(@PathVariable String calibrationId) throws Exception {
+        calibrationService.deleteCalibration(calibrationId);
+        return ResponseEntity.ok().body(calibrationId);
+    }
 }

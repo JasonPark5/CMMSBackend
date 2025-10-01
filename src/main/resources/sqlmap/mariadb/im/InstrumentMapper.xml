@@ -62,28 +62,28 @@
     <update id="updateInstrument">
         /*    InstrumentMapper.updateInstrument    */
         update mdm_instrument
-        set   instrument_model = #{item.instrumentModel}
-        , instrument_type_cd = #{item.instrumentTypeCd}
-        , instrument_location = #{item.instrumentLocation}
-        , device_unit = #{item.deviceUnit}
-        , process_range = #{item.processRange}
-        , tolerance_type = #{item.toleranceType}
-        , instrument_unit_cd = #{item.instrumentUnitCd}
-        , criticality = #{item.criticality}
-        , dept_cd = #{item.deptCd}
-        , cycle_amount = #{item.cycleAmount}
-        , calibration_due_date = #{item.calibrationDueDate}
-        , manufacturing_company = #{item.manufacturingCompany}
-        , equipment_cd = #{item.equipmentCd}
-        , chg_user_id = #{item.chgUserId}
-        , chg_dt = #{item.chgDt}
-        , plant_cd = #{item.plantCd}
-        , instrument_name = #{item.instrumentName}
-        , instrument_serial = #{item.instrumentSerial}
-        , cycle_unit = #{item.cycleUnit}
-        , device_range_min = #{item.deviceRangeMin}
-        , device_range_max = #{item.deviceRangeMax}
-        , tolerance_value = #{item.toleranceValue}
+        set   instrument_model = #{instrumentModel}
+        , instrument_type_cd = #{instrumentTypeCd}
+        , instrument_location = #{instrumentLocation}
+        , device_unit = #{deviceUnit}
+        , process_range = #{processRange}
+        , tolerance_type = #{toleranceType}
+        , instrument_unit_cd = #{instrumentUnitCd}
+        , criticality = #{criticality}
+        , dept_cd = #{deptCd}
+        , cycle_amount = #{cycleAmount}
+        , calibration_due_date = #{calibrationDueDate}
+        , manufacturing_company = #{manufacturingCompany}
+        , equipment_cd = #{equipmentCd}
+        , chg_user_id = #{chgUserId}
+        , chg_dt = #{chgDt}
+        , plant_cd = #{plantCd}
+        , instrument_name = #{instrumentName}
+        , instrument_serial = #{instrumentSerial}
+        , cycle_unit = #{cycleUnit}
+        , device_range_min = #{deviceRangeMin}
+        , device_range_max = #{deviceRangeMax}
+        , tolerance_value = #{toleranceValue}
         where instrument_id = #{instrumentId}
     </update>
 
@@ -147,9 +147,13 @@
         , mi.tolerance_value
         , CONCAT(mi.device_range_min, ' ~ ', mi.device_range_max) as deviceRange
         , plant.code_name as plantName
+        , result.code_name as device_unit_name
+        , typeResult.code_name as instrument_type_name
         FROM mdm_instrument as mi
         LEFT JOIN mdm_equipment as me ON me.equipment_cd = mi.equipment_cd
-        LEFT JOIN sys_code_mst plant ON plant.code = mi.plant_cd
+        LEFT JOIN sys_code_mst plant ON plant.code = mi.plant_cd AND plant.code_grp_cd = 'PLANT_CD' AND plant.langs = #{lang}
+        LEFT JOIN sys_code_mst result ON result.code = mi.device_unit AND result.code_grp_cd = 'INSTRUMENT_UNIT_CD' AND result.langs = #{lang}
+        LEFT JOIN sys_code_mst typeResult ON typeResult.code = mi.instrument_type_cd AND typeResult.code_grp_cd = 'INSTRUMENT_TYPE_CD' AND typeResult.langs = #{lang}
         <where>
             <!-- plantCd (일치) -->
             <if test='plantCd != null and !"".equals(plantCd)'>

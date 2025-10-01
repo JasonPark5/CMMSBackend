@@ -2,15 +2,21 @@ package com.psm.boot.im.service;
 
 import com.psm.boot.base.security.auth.IAuthenticationFacade;
 import com.psm.boot.im.controller.InstrumentCriteria;
+import com.psm.boot.im.mapper.CalibrationMapper;
 import com.psm.boot.im.mapper.InstrumentMapper;
 import com.psm.boot.im.model.InstrumentModel;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;  import java.util.Map;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class InstrumentService {
 	@Autowired
 	private InstrumentMapper instrumentMapper;
+    @Autowired
+    private CalibrationMapper calibrationMapper;
     @Autowired
     private IAuthenticationFacade authenticationFacade;
 
@@ -31,6 +37,7 @@ public class InstrumentService {
         String userId = authenticationFacade.getUserName("");
         model.setChgUserId(userId);
         instrumentMapper.updateInstrument(model);
+
         return model.getInstrumentId();
     }
 
@@ -38,10 +45,14 @@ public class InstrumentService {
         return instrumentMapper.getInstrument(instrumentId);
     }
 
-    public InstrumentModel[] getInstruments(InstrumentCriteria params) throws Exception {
+    public List<InstrumentModel> getInstruments(InstrumentCriteria params) throws Exception {
         return instrumentMapper.getInstruments(params);
     }
-    public int deleteInstrument(String instrumentId) throws Exception {
-        return instrumentMapper.deleteInstrument(instrumentId);
+
+    @Transactional
+    public void deleteInstrument(String instrumentId) throws Exception {
+        instrumentMapper.deleteInstrument(instrumentId);
+        // 관련된 검교정 내역 삭제
+        calibrationMapper.deleteCalibrationHistoryByInstrumentId(instrumentId);
     }
 }

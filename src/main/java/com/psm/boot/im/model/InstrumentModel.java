@@ -33,6 +33,10 @@ public class InstrumentModel extends BaseModel {
 
 
     @Nullable
+    private  String deviceUnitName;
+    @Nullable
+    private  String instrumentTypeName;
+    @Nullable
     private String equipmentName;
     @Nullable
     private  String plantName;
