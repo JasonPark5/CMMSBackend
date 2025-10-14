@@ -1,5 +1,6 @@
 package com.psm.boot.im.controller;
 
+import com.beust.jcommander.internal.Nullable;
 import com.psm.boot.base.utils.aws.AwsS3Downloader;
 import com.psm.boot.im.model.InstrumentModel;
 import com.psm.boot.im.service.InstrumentService;
@@ -30,9 +31,9 @@ public class InstrumentController {
      * @param defaultParam
      * @return
      */
-    @GetMapping(value="/instrument/check/{instrumentSerial}")
-    public ResponseEntity<Integer> checkInstrumentSerial(@PathVariable String instrumentSerial) throws Exception {
-        return ResponseEntity.ok(instrumentService.checkInstrumentSerial(instrumentSerial));
+    @GetMapping(value="/instrument/check/{instrumentId}/{instrumentSerial}")
+    public ResponseEntity<Integer> checkInstrumentSerial(@PathVariable("instrumentId") String instrumentId, @PathVariable("instrumentSerial") String instrumentSerial) throws Exception {
+        return ResponseEntity.ok(instrumentService.checkInstrumentSerial(instrumentId, instrumentSerial));
     }
 
     /**

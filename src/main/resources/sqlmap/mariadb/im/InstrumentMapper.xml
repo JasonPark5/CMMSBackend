@@ -138,6 +138,7 @@
         , mi.manufacturing_company
         , mi.equipment_cd
         , me.equipment_name
+        , CONCAT(mi.device_range_min, ' ~ ', mi.device_range_max) as deviceRange
         , mi.plant_cd
         , mi.instrument_name
         , mi.instrument_serial
