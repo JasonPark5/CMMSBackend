@@ -104,6 +104,9 @@
         <if test='workPlanWorkId != null and !"".equals(workPlanWorkId)'>
         	and wwpw.work_plan_work_id = #{workPlanWorkId}
         </if>
+        <if test='workPlanId != null and !"".equals(workPlanId)'>
+        	and wwpw.work_plan_id = #{workPlanId}
+        </if>
 		     and wpm.wo_work_plan_step_cd in ('WWPSC00003', 'WWPSC00004', 'WWPSC00009')
 		 order by tt.work_dt desc, wwpm.plant_cd, wwpm.work_plan_id desc, wwpw.work_plan_work_id
     </select>
