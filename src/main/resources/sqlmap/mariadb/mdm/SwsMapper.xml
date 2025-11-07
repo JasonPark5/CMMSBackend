@@ -23,6 +23,8 @@
 		    , ms.sys_revision
 		    , ms.group_id
 			, ms.work_depts
+			, ms.term_tm
+			, ms.purpose
 		    , ms.revision_num
 		    , ms.revision_content
 		  from mdm_sws ms
@@ -67,6 +69,8 @@
 		    , sys_revision
 		    , revision_num
 		    , revision_content
+		    , term_tm
+		    , purpose
 		    , ppe.reg_dt as reg_dt_str
 		    , reg.user_name as reg_user_name
 		  from mdm_sws ppe left outer join mdm_user reg
@@ -96,6 +100,8 @@
 		    , ms.group_id
 		    , ms.revision_num
 		    , ms.revision_content
+		    , ms.term_tm
+		    , ms.purpose
 		  from mdm_sws ms
 		  left outer join mdm_user reg
 		    on ms.reg_user_id = reg.user_id
@@ -125,6 +131,8 @@
 		    , group_id
 		    , revision_num
 		    , revision_content
+				, term_tm
+				, purpose
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -142,15 +150,17 @@
 		    , #{workImportantCd}
 		    , #{swpFlag}
 		    , #{useFlag}
-			, #{sysRevision}
+				, #{sysRevision}
 			  <if test='sysRevision == 1'>
 			  , #{mdmSwsId}
 			  </if>
 			  <if test='sysRevision > 1'>
 			  , #{groupId}
 			  </if>
-			, #{revisionNum}
-			, #{revisionContent}
+				, #{revisionNum}
+				, #{revisionContent}
+				, #{termTm}
+				, #{purpose}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -170,6 +180,8 @@
 		    , work_important_cd = #{workImportantCd}
 		    , swp_flag = #{swpFlag}
 		    , use_flag = #{useFlag}
+		    , term_tm = #{termTm}
+		    , purpose = #{purpose}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where mdm_sws_id = #{mdmSwsId}
@@ -202,26 +214,27 @@
 		    , msw.mdm_sws_work_name
 		    , msw.sort_order
 		    , msw.work_opr_type_cd
-			, scm.code_name as work_opr_type_name
+				, scm.code_name as work_opr_type_name
 		    , msw.workpermit_types
 		    , msw.sop_work_permit_id
 		    , msw.work_risk_factors
 		    , msw.work_dept_cd
-			, md.dept_name as work_dept_name
+				, md.dept_name as work_dept_name
 		    , msw.vendor_cd
-			, mv.vendor_name
+				, mv.vendor_name
 		    , msw.vendor_worker_cnt
-			, fn_GetSplitName('SOP_WORK_TYPE_CD', msw.workpermit_types) as workpermit_type_names
-			, (select group_concat(mm.material_name)
-				from mdm_sws_material msm
-				inner join mdm_material mm
-				 on msm.material_cd = mm.material_cd
-				where msm.mdm_sws_work_id = msw.mdm_sws_work_id) as material_names
-			, (select group_concat(mv.vendor_name)
-				from mdm_sws_service mss
-				inner join mdm_vendor mv
-				 on mv.vendor_cd = mss.vendor_cd
-				where mss.mdm_sws_work_id = msw.mdm_sws_work_id) as vendor_names
+		    , msw.term_tm
+				, fn_GetSplitName('SOP_WORK_TYPE_CD', msw.workpermit_types) as workpermit_type_names
+				, (select group_concat(mm.material_name)
+					from mdm_sws_material msm
+					inner join mdm_material mm
+					 on msm.material_cd = mm.material_cd
+					where msm.mdm_sws_work_id = msw.mdm_sws_work_id) as material_names
+				, (select group_concat(mv.vendor_name)
+					from mdm_sws_service mss
+					inner join mdm_vendor mv
+					 on mv.vendor_cd = mss.vendor_cd
+					where mss.mdm_sws_work_id = msw.mdm_sws_work_id) as vendor_names
 		  from mdm_sws_work msw
 	     inner join sys_code_mst scm
 			on msw.work_opr_type_cd = scm.code
@@ -249,6 +262,7 @@
 		    , work_dept_cd
 		    , vendor_cd
 		    , vendor_worker_cnt
+		    , term_tm
 		  from mdm_sws_work
 		 where mdm_sws_work_id = #{mdmSwsWorkId}
 		 order by sort_order
@@ -271,6 +285,7 @@
 		    , work_dept_cd
 		    , vendor_cd
 		    , vendor_worker_cnt
+		    , term_tm
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -286,6 +301,7 @@
 		    , #{workDeptCd}
 		    , #{vendorCd}
 		    , #{vendorWorkerCnt}
+		    , #{termTm}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -302,6 +318,7 @@
 		    , work_dept_cd = #{workDeptCd}
 		    , vendor_cd = #{vendorCd}
 		    , vendor_worker_cnt = #{vendorWorkerCnt}
+		    , term_tm = #{termTm}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where mdm_sws_id = #{mdmSwsId}

@@ -928,6 +928,7 @@
 		    , vendor_worker_cnt
 		    , work_holiday_flag
 		    , remark
+		    , term_tm
 		  from wod_work_plan_work
 		 where work_plan_id = #{workPlanId}
 		   and work_plan_work_id = #{workPlanWorkId}
@@ -953,6 +954,7 @@
 		    , vendor_cd
 		    , vendor_worker_cnt
 		    , work_holiday_flag
+		    , term_tm
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -971,6 +973,7 @@
 		    , #{vendorCd}
 		    , #{vendorWorkerCnt}
 		    , #{workHolidayFlag}
+		    , #{termTm}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -990,6 +993,7 @@
 		     , vendor_cd = #{vendorCd}
 		     , vendor_worker_cnt = #{vendorWorkerCnt}
 		     , work_holiday_flag = #{workHolidayFlag}
+		     , term_tm = #{termTm}
 		     , chg_user_id = #{chgUserId}
 		     , chg_dt = #{chgDt}
 		 where work_plan_id = #{workPlanId}

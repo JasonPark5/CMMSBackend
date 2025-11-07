@@ -20,6 +20,8 @@ public class MaterialInOutMode extends BaseModel {
 	// 입고일
 	private String inoutDt;
 
+	private String equipmentName;
+
 	// 입고수량
 	private float inoutStock;
 }

@@ -66,6 +66,9 @@ public class SwsModel extends BaseModel {
 
 	private String revisionFlag;
 
+	private String termTm;
+	private String purpose;
+
 
 	private List<SwsEquipmentModel> equipList;
 

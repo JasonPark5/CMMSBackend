@@ -51,6 +51,8 @@ public class SwsWorkModel extends BaseModel {
 	private String vendorNames;
 	private String workpermitTypeNames;
 
+	private String termTm;
+
 	private List<SwsMaterialModel> materialList;
 	private List<SwsMaterialModel> deleteMaterialList;
 	private List<SwsServiceModel> serviceList;

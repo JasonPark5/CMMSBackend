@@ -583,23 +583,28 @@
     , ios.inout_type
     , ios.inout_dt
     , ios.inout_stock
+    , ios.equipment_name
     from
     (
-    select
-    material_cd
-    , '입고' as inout_type
-    , in_dt as inout_dt
-    , in_stock as inout_stock
-    from mdm_material_in
+      select
+        material_cd
+        , '입고' as inout_type
+        , in_dt as inout_dt
+        , in_stock as inout_stock
+        , '' as equipment_name
+      from mdm_material_in
 
-    union all
+      union all
 
-    select
-    material_cd
-    , '출고' as inout_type
-    , out_dt as inout_dt
-    , out_stock as inout_stock
-    from mdm_material_out
+      select
+        mmo.material_cd
+        , '출고' as inout_type
+        , mmo.out_dt as inout_dt
+        , mmo.out_stock as inout_stock
+        , me.equipment_name
+      from mdm_material_out mmo
+      left join mdm_equipment me
+       on me.equipment_cd = mmo.equipment_cd
     ) ios
     inner join mdm_material mm
     on ios.material_cd = mm.material_cd
