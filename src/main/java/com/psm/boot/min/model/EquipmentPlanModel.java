@@ -113,4 +113,7 @@ public class EquipmentPlanModel extends BaseModel {
     // 설비점검 개선
     private List<EquipmentImproveModel> equipmentImproveModels;
 
+    // 일정지연여부
+    private boolean delayFlag;
+
 }
