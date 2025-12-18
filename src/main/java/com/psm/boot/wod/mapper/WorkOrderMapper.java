@@ -29,6 +29,7 @@ public interface WorkOrderMapper {
 	int insertWorkOrderPlan(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlan(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlanEquip(WorkOrderPlanModel model) throws Exception;
+	int updateWorkOrderPlanReciptFlag(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlanInstruct(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlanByStep(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlanByStepAppr(WorkOrderPlanModel model) throws Exception;

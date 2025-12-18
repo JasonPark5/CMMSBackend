@@ -272,7 +272,11 @@ public class WorkOrderService {
 			}
 		}
 		return result;
-	}	
+	}
+	@Transactional
+	public int updateWorkOrderPlanReciptFlag(WorkOrderPlanModel model) throws Exception {
+		return workOrderMapper.updateWorkOrderPlanReciptFlag(model);
+	}
 	@Transactional
 	public int deleteWorkOrderPlanEquips(List<WorkOrderPlanEquipModel> model) throws Exception {
 		int result = 0;

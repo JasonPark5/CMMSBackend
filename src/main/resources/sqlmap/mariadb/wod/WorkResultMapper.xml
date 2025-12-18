@@ -93,7 +93,6 @@
 				 , vendor_cd
 				 , vendor_worker_cnt
 				 , work_holiday_flag
-				 , recipt_flag
 				 , remark
 				 , term_tm
 		from wod_work_result_work
@@ -121,7 +120,6 @@
 			, vendor_cd
 			, vendor_worker_cnt
 			, work_holiday_flag
-			, recipt_flag
 			, term_tm
 			, remark
 			, reg_user_id
@@ -142,7 +140,6 @@
 			, #{vendorCd}
 			, #{vendorWorkerCnt}
 			, #{workHolidayFlag}
-			, #{reciptFlag}
 			, #{termTm}
 			, #{remark}
 			, #{regUserId}
@@ -166,7 +163,6 @@
 			, work_holiday_flag = #{workHolidayFlag}
 			, remark = #{remark}
 			, term_tm = #{termTm}
-			, recipt_flag = #{reciptFlag}
 			, chg_user_id = #{chgUserId}
 			, chg_dt = #{chgDt}
 		where work_plan_id = #{workPlanId}
@@ -568,6 +564,7 @@
 				 , wwrw.work_result_work_id
 				 , #{workDt} as work_dt
 				 , wwrwd.work_content
+				 , wwrwd.work_remark
 				 , wwrw.work_opr_type_cd
 				 , case when wwrwd.workpermit_types is null then wwrw.workpermit_types else wwrwd.workpermit_types end as workpermit_types
 				 , swp.sop_work_permit_id
@@ -606,6 +603,7 @@
 		, vendor_cd
 		, vendor_worker_cnt
 		, work_end_flag
+		, work_remark
 		, reg_user_id
 		, reg_dt
 		)
@@ -622,6 +620,7 @@
 		, #{vendorCd}
 		, #{vendorWorkerCnt}
 		, #{workEndFlag}
+		, #{workRemark}
 		, #{regUserId}
 		, #{regDt}
 		)
@@ -637,6 +636,7 @@
 			, vendor_cd = #{vendorCd}
 			, vendor_worker_cnt = #{vendorWorkerCnt}
 			, work_end_flag = #{workEndFlag}
+			, work_remark = #{workRemark}
 			, chg_user_id = #{chgUserId}
 			, chg_dt = #{chgDt}
 		where work_result_daily_id = #{workResultDailyId}
@@ -885,37 +885,95 @@
 		from wod_work_result_worker
 		where work_result_work_id = #{workResultWorkId}
 	</select>
+
+	<select id="getWorkOrderResultAllWorkers" resultType="com.psm.boot.wod.model.WorkOrderResultWorkerModel">
+		/* WorkOrderMapper.getWorkOrderResultAllWorkers */
+		select
+			worker.work_plan_id
+			, worker.work_result_work_id
+			, worker.work_result_worker_id
+			, worker.worker_name
+			, worker.skill_name
+			, worker.dept_cd
+			, wwrw.work_result_work_name
+			, wwrw.sort_order
+			, wwrw.work_start_dt
+			, wwrw.work_end_dt
+			, wwrw.work_plan_id
+			, wwpm.work_plan_name
+			, wwpm.wo_work_plan_step_cd
+			, scm.code_name as work_opr_type_name
+			, case when wwrw.work_start_dt = wwrw.work_end_dt then wwrw.work_start_dt else CONCAT_WS('~', wwrw.work_start_dt, wwrw.work_end_dt) end as work_dts_str
+		from wod_work_result_worker worker
+		inner join wod_work_result_work wwrw
+		 on wwrw.work_result_work_id = worker.work_result_work_id
+		inner join wod_work_plan_mst wwpm
+		 on wwpm.work_plan_id = wwrw.work_plan_id
+		inner join sys_code_mst scm
+		 on wwrw.work_opr_type_cd = scm.code
+		 and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+		<where>
+			<if test='plantCd != null and !"".equals(plantCd)'>
+				and wwpm.plant_cd in
+				<foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+					#{item}
+				</foreach>
+			</if>
+			<if test='workDts != null and workDts.length > 0 and workDts[0] != null and workDts[1] != null'>
+				and (wwrw.work_start_dt between
+				<foreach collection="workDts" item="workDt" index= "index">
+					<if test='0 eq index'>
+						#{workDt}
+					</if>
+					<if test='1 eq index'>
+						and #{workDt}
+					</if>
+				</foreach>
+				or wwrw.work_end_dt between
+				<foreach collection="workDts" item="workDt" index= "index">
+					<if test='0 eq index'>
+						#{workDt}
+					</if>
+					<if test='1 eq index'>
+						and #{workDt})
+					</if>
+				</foreach>
+			</if>
+			<if test='workPlanId != null and !"".equals(workPlanId)'>
+				worker.work_plan_id = #{workPlanId}
+			</if>
+		</where>
+		order by wwrw.work_result_work_id, wwrw.sort_order, wwrw.work_start_dt
+	</select>
 	<select id="getWorkOrderResultAllWorkers2" resultType="com.psm.boot.wod.model.WorkOrderResultWorkerModel">
 		/* WorkOrderMapper.getWorkOrderResultAllWorkers2 */
 		select
-		worker.work_plan_id
-		, worker.work_result_work_id
-		, worker.work_result_worker_id
-		, worker.worker_name
-		, worker.skill_name
-		, worker.dept_cd
-		, wwpw.work_result_work_name
-		, wwpw.sort_order
-		, wwpw.work_start_dt
-		, wwpw.work_end_dt
-		, wwrm.work_plan_id
-		, wwrm.work_result_name
-		, wwpm.wo_work_plan_step_cd
-		, scm.code_name as work_opr_type_name
-		, case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
+			worker.work_plan_id
+			, worker.work_result_work_id
+			, worker.work_result_worker_id
+			, worker.worker_name
+			, worker.skill_name
+			, worker.dept_cd
+			, wwpw.work_result_work_name
+			, wwpw.sort_order
+			, wwpw.work_start_dt
+			, wwpw.work_end_dt
+			, wwpw.work_plan_id
+			, wwpm.work_plan_name
+			, wwpm.wo_work_plan_step_cd
+			, scm.code_name as work_opr_type_name
+			, case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
 		from wod_work_result_worker worker
 		inner join wod_work_result_work wwpw
 		on wwpw.work_result_work_id = worker.work_result_work_id
-		inner join wod_work_result_mst wwrm
-		on wwrm.work_plan_id = wwpw.work_plan_id
 		inner join wod_work_plan_mst wwpm
-		on wwpm.work_plan_id = wwrm.work_plan_id
+		on wwpm.work_plan_id = wwpw.work_plan_id
 		inner join sys_code_mst scm
 		on wwpw.work_opr_type_cd = scm.code
 		and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
 		<where>
 			<if test='plantCd != null and !"".equals(plantCd)'>
-				and wwrm.plant_cd in
+				and wwpm.plant_cd in
 				<foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
 					#{item}
 				</foreach>
@@ -1027,7 +1085,6 @@
 				 , work_holiday_flag
 				 , remark
 				 , term_tm
-				 , 'N' as recipt_flag
 		from wod_work_plan_work
 		where work_plan_id = #{workPlanId}
 	</select>

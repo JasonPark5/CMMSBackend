@@ -61,7 +61,6 @@ public class WorkOrderResultWorkModel extends BaseModel {
 	private String vendorNames;
 	private String workpermitTypeNames;
 
-	private String reciptFlag;
 	private String remark;
 	private String termTm;
 

@@ -194,6 +194,15 @@ public class WorkOrderController {
 		return ResponseEntity.ok(workOrderService.insertWorkOrderPlanEquip(model));
 	}
 	/**
+	 * 정비오더별 접수여부
+	 * @param
+	 * @return
+	 */
+	@PutMapping(value="/plan/recipt")
+	public ResponseEntity<Integer> updateWorkOrderPlanReciptFlag(@RequestBody WorkOrderPlanModel model) throws Exception {
+		return ResponseEntity.ok(workOrderService.updateWorkOrderPlanReciptFlag(model));
+	}
+	/**
 	 * 정비오더별 대상설비 삭제(복수)
 	 * @param 
 	 * @return
