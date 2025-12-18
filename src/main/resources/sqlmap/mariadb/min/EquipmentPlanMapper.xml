@@ -362,8 +362,9 @@
             , me.func_location_cd
             , me.cost_center_cd
             , CONCAT(me.equipment_name, '(', me.equipment_no, ')')  as equipment_cd_name
+            , mec.check_status_cd
             , case when (ifnull(mec.check_date, '') = '') and (mec.check_schedule_date <![CDATA[<]]> DATE_FORMAT(now(), '%Y-%m-%d') )
-                then 'MCSC000020' else mec.check_status_cd end as check_status_cd
+                then true else false end as delayFlag
             , mec.equipment_type_cd
             , met.equipment_type_name
             , mec.equipment_check_kind_cd
@@ -735,7 +736,7 @@
               , meci.check_method_cd
               , met.code_name as check_method_name
               , meci.check_item_part_name
-              , 'MCRC000015' as judgment_result_type_cd
+              , 'MCRC000005' as judgment_result_type_cd
               , meci.gauge_warn_ucl
               , meci.gauge_warn_lcl
               , meci.gauge_exec_ucl

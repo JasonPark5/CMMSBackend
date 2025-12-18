@@ -235,7 +235,7 @@
          , me.equipment_no
          , me.equipment_name
     from wod_work_plan_mst wwpm
-   inner join wod_work_plan_material wwrm2
+   inner join wod_work_result_material wwrm2
     on wwpm.work_plan_id = wwrm2.work_plan_id
    left outer join mdm_equipment me
     on wwrm2.equipment_cd = me.equipment_cd
