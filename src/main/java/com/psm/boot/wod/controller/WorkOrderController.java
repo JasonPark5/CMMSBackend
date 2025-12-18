@@ -234,18 +234,6 @@ public class WorkOrderController {
 	public @ResponseBody
 	byte[] printWorkOrderWork(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
 		return Methods.getFileToBytes(workOrderService.printWorkOrderWork(defaultParam));
-//		File file = workOrderService.printWorkOrderWork(defaultParam);
-//				InputStream inputStream = null;
-//				try {
-//					inputStream = new BufferedInputStream(new FileInputStream(file));
-//					byte[] encoded = Base64.encodeBase64(IOUtils.toByteArray(inputStream));
-//					String encodedString = new String(encoded);
-//					return encodedString.getBytes("UTF-8");
-//				} catch (FileNotFoundException e) {
-//					return null;
-//				} finally {
-//					inputStream.close();
-//				}
 	}
 
 	/**
@@ -372,20 +360,40 @@ public class WorkOrderController {
 		return Methods.getFileToBytes(workOrderService.printWorkOrderInstruct(defaultParam));
 	}
 
+
+
 	/**
-	 * 정비오더별 작업계획 저장
+	 * 정비오더별 작업결과
+	 * @param
+	 * @return
+	 */
+	@GetMapping(value = "/result/works")
+	public ResponseEntity<List<WorkOrderResultWorkModel>> getWorkOrderResultWorks(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultWorks(defaultParam));
+	}
+	@GetMapping(value = "/result/work")
+	public ResponseEntity<WorkOrderResultWorkModel> getWorkOrderResultWork(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultWork(defaultParam));
+	}
+
+	/**
+	 * 정비오더별 작업결과 저장
 	 * @param
 	 * @return
 	 */
 	@PostMapping(value="/result/work")
-	public ResponseEntity<String> insertWorkOrderResultWork(@RequestBody WorkOrderPlanWorkModel model) throws Exception {
+	public ResponseEntity<String> insertWorkOrderResultWork(@RequestBody WorkOrderResultWorkModel model) throws Exception {
 		return ResponseEntity.ok(workOrderService.insertWorkOrderResultWork(model));
 	}
 	@PutMapping(value="/result/work")
-	public ResponseEntity<String> updateWorkOrderResultWork(@RequestBody WorkOrderPlanWorkModel model) throws Exception {
+	public ResponseEntity<String> updateWorkOrderResultWork(@RequestBody WorkOrderResultWorkModel model) throws Exception {
 		return ResponseEntity.ok(workOrderService.updateWorkOrderResultWork(model));
 	}
 
+	@DeleteMapping(value="/result/work/{workPlanWorkId}")
+	public ResponseEntity<Integer> deleteWorkOrderResultWork(@PathVariable String workPlanWorkId) throws Exception {
+		return ResponseEntity.ok(workOrderService.deleteWorkOrderResultWork(workPlanWorkId));
+	}
 	/**
 	 * 일일작업계획
 	 * @param

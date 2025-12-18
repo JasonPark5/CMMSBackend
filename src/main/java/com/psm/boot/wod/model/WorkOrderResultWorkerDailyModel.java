@@ -19,4 +19,6 @@ public class WorkOrderResultWorkerDailyModel extends BaseModel {
 
 	// 작업계획 일련번호
 	private String workResultWorkId;
+
+	private String workPlanId;
 }

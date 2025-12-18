@@ -10,13 +10,13 @@ import java.util.List;
 public class WorkOrderResultWorkModel extends BaseModel {
 	// 작업결과번호
 	private String workResultId;
+	private String workPlanId;
 
 	// 작업결과 작업계획일련번호
 	private String workResultWorkId;
 	private String workPlanWorkId;
 
 	// 작업내용
-	private String workPlanWorkName;
 	private String workResultWorkName;
 
 	// 순번
@@ -60,6 +60,10 @@ public class WorkOrderResultWorkModel extends BaseModel {
 	private String materialNames;
 	private String vendorNames;
 	private String workpermitTypeNames;
+
+	private String reciptFlag;
+	private String remark;
+	private String termTm;
 
 	private int dailyCompleteCnt;
 	private int dailyAllCnt;

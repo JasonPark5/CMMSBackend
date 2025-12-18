@@ -8,6 +8,7 @@ import lombok.Data;
 public class WorkOrderResultInnerWorkerModel extends BaseModel {
 	// 작업결과번호
 	private String workResultId;
+	private String workPlanId;
 	// 작업계획 일련번호
 	private String workResultWorkId;
 

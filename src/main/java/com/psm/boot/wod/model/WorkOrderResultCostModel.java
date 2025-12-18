@@ -7,9 +7,6 @@ import lombok.Data;
 @Data
 public class WorkOrderResultCostModel extends BaseModel {
 
-	// 작업결과 일련번호
-	private String workResultId;
-
 	// 작업계획 일련번호
 	private String workPlanId;
 

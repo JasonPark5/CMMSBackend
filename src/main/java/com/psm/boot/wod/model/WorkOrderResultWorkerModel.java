@@ -12,12 +12,12 @@ public class WorkOrderResultWorkerModel extends BaseModel {
 	private String workPlanId;
 
 	// 작업계획일련번호
-	private String workPlanWorkId;
+	private String workResultWorkId;
 
 	private String woWorkPlanStepCd;
 
 	// 작업자 일련번호
-	private String workPlanWorkerId;
+	private String workResultWorkerId;
 
 	private String workPlanName;
 

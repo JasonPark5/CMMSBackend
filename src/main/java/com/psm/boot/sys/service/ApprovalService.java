@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import com.psm.boot.sys.model.*;
+import com.psm.boot.wod.mapper.WorkResultMapper;
 import com.psm.boot.wod.model.*;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +43,8 @@ public class ApprovalService {
 
 	@Autowired
 	private MaterialMapper materialMapper;
+	@Autowired
+	private WorkResultMapper workResultMapper;
 	
 
 	// 결재유형관리
@@ -281,6 +284,41 @@ public class ApprovalService {
         			_step2.setChgUserId(model.getRegUserId());
         			workOrderMapper.updateWorkOrderPlanByStepAppr(_step2);
         			// 작업계획 정보를 작업결과에 COPY
+					WorkOrderCriteria param = new WorkOrderCriteria();
+					param.setWorkPlanId(_modelRequest.getApprovalConnId());
+					// 작업결과별 작업계획 저장
+					for(WorkOrderResultWorkModel _work: workResultMapper.getWorkOrderResultWorkByPlan(param)) {
+						param.setWorkPlanId(_work.getWorkPlanId());
+						param.setWorkPlanWorkId(_work.getWorkPlanWorkId());
+						workResultMapper.insertWorkOrderResultWork(_work);
+						param.setWorkResultWorkId(_work.getWorkResultWorkId());
+						// 작업계획별 소요자재 저장
+						for(WorkOrderResultMaterialModel _material: workResultMapper.getWorkOrderResultMaterialByPlan(param)) {
+							workResultMapper.insertWorkOrderResultMaterial(_material);
+						}
+						// 작업계획별 서비스(외주) 저장
+						for(WorkOrderResultServiceModel _service: workResultMapper.getWorkOrderResultServiceByPlan(param)) {
+							workResultMapper.insertWorkOrderResultService(_service);
+						}
+						// 작업계획별 공기구 저장
+						for(WorkOrderResultToolModel _tool: workResultMapper.getWorkOrderResultToolByPlan(param)) {
+							workResultMapper.insertWorkOrderResultTool(_tool);
+						}
+						// 작업계획별 예비품 저장
+						for(WorkOrderResultSpareModel _spare: workResultMapper.getWorkOrderResultSpareByPlan(param)) {
+							workResultMapper.insertWorkOrderResultSpare(_spare);
+						}
+						// 작업계획별 작업자 저장
+						for(WorkOrderResultWorkerModel _worker: workResultMapper.getWorkOrderResultWorkerByPlan(param)) {
+							workResultMapper.insertWorkOrderResultWorker(_worker);
+							param.setWorkResultWorkerId(_worker.getWorkResultWorkerId());
+							for (WorkOrderResultWorkerDailyModel _daily : workResultMapper.getWorkOrderResultWorkerDailyByPlan(param)) {
+								_daily.setWorkResultWorkerId(_worker.getWorkResultWorkerId());
+								_daily.setWorkResultWorkId(_work.getWorkResultWorkId());
+								workResultMapper.insertWorkOrderResultDaily(_daily);
+							}
+						}
+					}
         			// 작업결과 마스터 저장
         			break;
         		case "APTC000006": // 작업결과 승인요청
