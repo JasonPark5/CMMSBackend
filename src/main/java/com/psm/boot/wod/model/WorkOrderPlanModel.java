@@ -141,7 +141,9 @@ public class WorkOrderPlanModel extends BaseModel {
 	private List<WorkOrderPlanCostModel> costList;
 
 	private List<WorkOrderPlanWorkModel> workList;
-	
+
+	private List<WorkOrderResultWorkModel> workResultList;
+
 	private String workPlanTotal;
 	
 	private String workOprTypeCd;

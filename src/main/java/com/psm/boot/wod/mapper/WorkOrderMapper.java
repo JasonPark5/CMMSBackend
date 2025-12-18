@@ -13,6 +13,7 @@ public interface WorkOrderMapper {
 	List<WorkOrderDailyPlanModel> getWorkOrderDailyPlans(WorkOrderCriteria defaultParam) throws Exception;
 	// 작업요청 완료시 작업지시서 초기데이터
 	List<WorkOrderPlanModel> getWorkOrderPlanByRequest(WorkOrderCriteria defaultParam) throws Exception;
+
 	// 작업계획 작성 시작 (작업요청서 있는 경우)
 	int updateWorkOrderPlanStart(WorkOrderPlanModel model) throws Exception;
 	// 작업취소
@@ -46,9 +47,6 @@ public interface WorkOrderMapper {
 	int updateWorkOrderPlanWork(WorkOrderPlanWorkModel model) throws Exception;
 	int updateWorkOrderPlanWorkInstruct(WorkOrderPlanWorkModel model) throws Exception;
 	int deleteWorkOrderPlanWork(WorkOrderPlanWorkModel model) throws Exception;
-	List<WorkOrderPlanInnerWorkerModel> getWorkOrderPlanInnerWorkers(WorkOrderCriteria defaultParam) throws Exception;
-	int saveWorkOrderPlanInnerWork(WorkOrderPlanInnerWorkerModel model) throws Exception;
-	int deleteWorkOrderPlanInnerWork(WorkOrderPlanWorkModel model) throws Exception;
 
 	List<WorkOrderPlanMaterialModel> getWorkOrderPlanMaterials(WorkOrderCriteria defaultParam) throws Exception;
 	List<WorkOrderPlanMaterialModel> getWorkOrderPlanMaterialsPrint(WorkOrderCriteria defaultParam) throws Exception;
@@ -100,15 +98,6 @@ public interface WorkOrderMapper {
 	int deleteWorkOrderResultBreakdown(WorkOrderResultBreakdownModel model) throws Exception;
 	int deleteWorkOrderResultBreakdownCode(WorkOrderResultBreakdownModel model) throws Exception;
 	int insertWorkOrderResultBreakdownCode(WorkOrderResultBreakdownCodeModel model) throws Exception;
-
-	WorkOrderResultWorkDailyModel getWorkOrderResultWorkDaily(WorkOrderCriteria defaultParam) throws Exception;
-	int insertWorkOrderResultWorkDaily(WorkOrderResultWorkDailyModel model) throws Exception;
-	int updateWorkOrderResultWorkDaily(WorkOrderResultWorkDailyModel model) throws Exception;
-
-	List<WorkOrderPlanWorkerModel> getWorkOrderResultWorkerAndDaily(WorkOrderCriteria defaultParam) throws Exception;
-	List<WorkOrderResultWorkerModel> getWorkOrderResultAllWorkers(WorkOrderCriteria defaultParam) throws Exception;
-	List<WorkOrderResultWorkerModel> getWorkOrderResultAllWorkers2(WorkOrderCriteria defaultParam) throws Exception;
-	List<WorkOrderResultWorkerDailyModel> getWorkOrderResultDailies(WorkOrderCriteria defaultParam) throws Exception;
 
 	List<WorkOrderResultMaintanenceCostModel> getWorkOrderResultMaintanenceCosts(WorkOrderCriteria defaultParam) throws Exception;
 

@@ -12,7 +12,7 @@ public class WorkOrderResultBreakdownModel extends BaseModel {
 	private String workResultBreakdownId;
 
 	// 작업결과번호
-	private String workResultId;
+	private String workPlanId;
 
 	// 설비코드
 	private String equipmentCd;
@@ -42,8 +42,6 @@ public class WorkOrderResultBreakdownModel extends BaseModel {
 	// 추가조치사항
 	private String remark;
 	private String breakRemark;
-
-	private String workPlanId;
 
 	private List<WorkOrderResultBreakdownCodeModel> causeList;
 	private List<WorkOrderResultBreakdownCodeModel> phenomenonList;

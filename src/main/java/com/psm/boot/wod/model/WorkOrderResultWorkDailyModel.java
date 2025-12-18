@@ -12,7 +12,7 @@ public class WorkOrderResultWorkDailyModel extends BaseModel {
 	private String workResultDailyId;
 
 	private String workPlanId;
-	private String workPlanWorkId;
+	private String workResultWorkId;
 
 	// 작업일
 	private String workDt;
@@ -44,5 +44,5 @@ public class WorkOrderResultWorkDailyModel extends BaseModel {
 	// 작업완료여부
 	private String workEndFlag;
 
-	private List<WorkOrderPlanWorkerModel> workerList;
+	private List<WorkOrderResultWorkerModel> workerList;
 }

@@ -3,75 +3,75 @@
 <mapper namespace= "com.psm.boot.wod.mapper.WorkOrderMapper">
     <select id="getWorkOrderDailyPlans" resultType="com.psm.boot.wod.model.WorkOrderDailyPlanModel">
         /* WorkOrderMapper.getWorkOrderDailyPlans */
-		with recursive dateTable as (
-				select work_holiday_flag, work_plan_id, work_plan_work_id, DATE_FORMAT(work_start_dt,'%Y-%m-%d') as work_dt, DATE_FORMAT(work_end_dt,'%Y-%m-%d') as endDate
-				from wod_work_plan_work
-				union all
-				select work_holiday_flag, work_plan_id, work_plan_work_id, work_dt + interval 1 day, endDate from dateTable where work_dt <![CDATA[<]]> DATE_FORMAT(endDate,'%Y-%m-%d')
-		)
-		select
+	    with recursive dateTable as (
+		    select work_holiday_flag, work_plan_id, work_result_work_id, DATE_FORMAT(work_start_dt,'%Y-%m-%d') as work_dt, DATE_FORMAT(work_end_dt,'%Y-%m-%d') as endDate
+		    from wod_work_result_work
+		    	union all
+		    select work_holiday_flag, work_plan_id, work_result_work_id, work_dt + interval 1 day, endDate from dateTable where work_dt  <![CDATA[<]]>  DATE_FORMAT(endDate,'%Y-%m-%d')
+	    )
+	    select
 		    wwpm.plant_cd
 		    , plant.code_name as plant_name
 		    , wwpm.work_plan_id
 		    , wwpm.work_order_no
 		    , wwpm.work_plan_name
 		    , wwpm.equipment_cd
-		    , wwpm.wo_request_id 
-		    , wwpw.work_plan_work_id
-		    , wwpw.work_plan_work_name
+		    , wwpm.wo_request_id
+		    , wwpw.work_result_work_id
+		    , wwpw.work_result_work_name
 		    , tt.work_dt
 		    , wwpw.sort_order
-		    , wwpw.work_opr_type_cd 
+		    , wwpw.work_opr_type_cd
 		    , scm.code_name as work_opr_type_name
 		    , wwpw.work_holiday_flag
-		    , wwrwd.work_result_daily_id 
-		    , wwrwd.work_content 
-		    , case when wwrwd.workpermit_types is null then wwpw.workpermit_types else wwrwd.workpermit_types end as workpermit_types 
+		    , wwrwd.work_result_daily_id
+		    , wwrwd.work_content
+		    , case when wwrwd.workpermit_types is null then wwpw.workpermit_types else wwrwd.workpermit_types end as workpermit_types
 		    , fn_GetSplitName('SOP_WORK_TYPE_CD',case when wwrwd.workpermit_types is null then wwpw.workpermit_types else wwrwd.workpermit_types end) as workpermit_types_name
 		    , swp.sop_work_permit_id
 		    , swp.permit_no
 		    , swp.permit_type_cd
-		    , case when wwrwd.work_risk_factors is null then wwpw.work_risk_factors else wwrwd.work_risk_factors end as work_risk_factors 
+		    , case when wwrwd.work_risk_factors is null then wwpw.work_risk_factors else wwrwd.work_risk_factors end as work_risk_factors
 		    , fn_GetSplitName('WO_RISK_FACTOR',case when wwrwd.work_risk_factors is null then wwpw.work_risk_factors else wwrwd.work_risk_factors end) as work_risk_factors_name
 		    , case when wwrwd.vendor_cd is null then wwpw.vendor_cd else wwrwd.vendor_cd end as vendor_cd
 		    , mv.vendor_name
 		    , case when wwrwd.work_dept_cd is null then wwpw.work_dept_cd else wwrwd.work_dept_cd end as vendor_cd
 		    , mdwork.dept_name as work_dept_name
-		    , case when wwrwd.vendor_worker_cnt is null then wwpw.vendor_worker_cnt else wwrwd.vendor_worker_cnt end as vendor_worker_cnt 
+		    , case when wwrwd.vendor_worker_cnt is null then wwpw.vendor_worker_cnt else wwrwd.vendor_worker_cnt end as vendor_worker_cnt
 		    , case when wwrwd.work_end_flag is null then 'WDRC000001' else wwrwd.work_end_flag end as work_end_flag
 		    , scm2.code_name as work_end_flag_name
 		    , wpm.wo_work_plan_step_cd
-		  from wod_work_plan_mst wwpm
-		 inner join wod_work_plan_work wwpw on wwpm.work_plan_id = wwpw.work_plan_id 
-		 inner join sys_code_mst plant on wwpm.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
-		 inner join (
-			select 
-				work_plan_id
-				, work_plan_work_id
-				, work_dt
-				, work_holiday_flag
-			from dateTable
-		 ) tt 
-		  on wwpw.work_plan_work_id = tt.work_plan_work_id
-		 left outer join wod_work_result_work_daily wwrwd
-		    on wwpm.work_plan_id = wwrwd.work_plan_id
-		   and wwpw.work_plan_work_id  = wwrwd.work_plan_work_id
-		   and tt.work_dt = wwrwd.work_dt
-		 left outer join wod_work_plan_mst wpm 
-		 	on wwpm.work_plan_id = wpm.work_plan_id
-		 inner join sys_code_mst scm
-		    on wwpw.work_opr_type_cd = scm.code
-		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD' and scm.langs = #{lang}
-		 inner join sys_code_mst scm2
-		    on (case when wwrwd.work_end_flag is null then 'WDRC000001' else wwrwd.work_end_flag end) = scm2.code
-		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD' and scm2.langs = #{lang}
-		 left outer join mdm_vendor mv
-		   on case when wwrwd.vendor_cd is null then wwpw.vendor_cd else wwrwd.vendor_cd end = mv.vendor_cd
-		 left outer join mdm_dept mdwork
-		   on case when wwrwd.work_dept_cd is null then wwpw.work_dept_cd else wwrwd.work_dept_cd end = mdwork.dept_cd
-		 left outer join sop_work_permit swp 
-		   on wwrwd.permit_no = swp.permit_no 
-		where (case when tt.work_holiday_flag = 'N' then (select case when GROUP_CONCAT(holiday_dt) is null then '' else GROUP_CONCAT(holiday_dt) end from sys_holiday
+	    from wod_work_plan_mst wwpm
+	    inner join wod_work_result_work wwpw on wwpm.work_plan_id = wwpw.work_plan_id
+	    inner join sys_code_mst plant on wwpm.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD' and plant.langs = 'kr'
+	    inner join (
+		    select
+			    work_plan_id
+			    , work_result_work_id
+			    , work_dt
+			    , work_holiday_flag
+		    from dateTable
+	    ) tt
+	    on wwpw.work_result_work_id = tt.work_result_work_id
+	    left outer join wod_work_result_work_daily wwrwd
+	     on wwpm.work_plan_id = wwrwd.work_plan_id
+	     and wwpw.work_result_work_id  = wwrwd.work_plan_work_id
+	     and tt.work_dt = wwrwd.work_dt
+	    left outer join wod_work_plan_mst wpm
+	     on wwpm.work_plan_id = wpm.work_plan_id
+	    inner join sys_code_mst scm
+	     on wwpw.work_opr_type_cd = scm.code
+	     and scm.code_grp_cd = 'WO_OPR_TYPE_CD' and scm.langs = 'kr'
+	    inner join sys_code_mst scm2
+	     on (case when wwrwd.work_end_flag is null then 'WDRC000001' else wwrwd.work_end_flag end) = scm2.code
+	     and scm.code_grp_cd = 'WO_OPR_TYPE_CD' and scm2.langs = 'kr'
+	    left outer join mdm_vendor mv
+	     on case when wwrwd.vendor_cd is null then wwpw.vendor_cd else wwrwd.vendor_cd end = mv.vendor_cd
+	    left outer join mdm_dept mdwork
+	     on case when wwrwd.work_dept_cd is null then wwpw.work_dept_cd else wwrwd.work_dept_cd end = mdwork.dept_cd
+	    left outer join sop_work_permit swp
+	     on wwrwd.permit_no = swp.permit_no
+	    where (case when tt.work_holiday_flag = 'N' then (select case when GROUP_CONCAT(holiday_dt) is null then '' else GROUP_CONCAT(holiday_dt) end from sys_holiday
 		        <if test='workDts != null and workDts.length > 0 and workDts[0] != null and workDts[1] != null'>
 		          where holiday_dt between 
 		          <foreach collection="workDts" item="workDt" index= "index">
@@ -101,38 +101,16 @@
             </if>
           </foreach>
         </if>
-        <if test='workPlanWorkId != null and !"".equals(workPlanWorkId)'>
-        	and wwpw.work_plan_work_id = #{workPlanWorkId}
+        <if test='workResultWorkId != null and !"".equals(workResultWorkId)'>
+        	and wwpw.work_result_work_id = #{workResultWorkId}
         </if>
         <if test='workPlanId != null and !"".equals(workPlanId)'>
         	and wwpw.work_plan_id = #{workPlanId}
         </if>
 		     and wpm.wo_work_plan_step_cd in ('WWPSC00003', 'WWPSC00004', 'WWPSC00009')
-		 order by tt.work_dt desc, wwpm.plant_cd, wwpm.work_plan_id desc, wwpw.work_plan_work_id
+		 order by tt.work_dt desc, wwpm.plant_cd, wwpm.work_plan_id desc, wwpw.work_result_work_id
     </select>
-    <select id="getWorkOrderPlanByRequest" resultType="com.psm.boot.wod.model.WorkOrderPlanModel">
-        /* WorkOrderMapper.getWorkOrderPlanByRequest */
-		select
-		    wwr.plant_cd
-		    , '' as work_plan_id
-		    , '' as work_order_no
-		    , wwr.wo_request_name as work_plan_name
-		    , wwrd.dept_cd as work_dept_cd
-		    , wwr.wo_request_id
-		    , wwr.dept_cd as req_dept_cd
-		    , wwr.user_id as req_user_id
-		    , wwr.wo_request_dt as req_dt
-		    , wwr.wo_work_type_cd
-		    , wwr.equipment_cd
-		    , wwr.func_location_cd
-		    , wwr.remark
-		    , 'N' as swp_flag
-		    , 'WWPSC00000' as wo_work_plan_step_cd
-		  from wod_work_request wwr 
-		 inner join wod_work_request_dept wwrd 
-		    on wwr.wo_request_id = wwrd.wo_request_id 
-		 where wwr.wo_request_id = #{woRequestId}
-    </select>
+
     <select id="getWorkOrderPlans" resultType="com.psm.boot.wod.model.WorkOrderPlanModel">
         /* WorkOrderMapper.getWorkOrderPlans */
 		select
@@ -447,21 +425,21 @@
 					, wwr.mdm_sws_id
 					, wwr.copy_flag
 					, wwr.daily_check_id
-				, wwr.work_depts
-				, fn_GetSplitName('RELATED_DEPT',wwr.work_depts) as work_depts_name
+				  , wwr.work_depts
+				  , fn_GetSplitName('RELATED_DEPT',wwr.work_depts) as work_depts_name
 					, wwr.min_equipment_check_id
 				-- [S]결재현황확인용 값
-				, appr.sys_approval_request_id
-				, appr.approval_type_cd
-				, appr.approval_status_cd
-						, fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,'kr') as approval_status_name
-				-- [E]결재현황확인용 값
-				, md.user_name as chg_user_name
-				, wwr.chg_dt as chg_dt_str
-				, case when mcc.cost_center_cd is null then mcc2.cost_center_cd else null end as cost_center_cd
-				, case when mcc.cost_center_no is null then mcc2.cost_center_no else null end as cost_center_no
-				, case when mcc.cost_center_name is null then mcc2.cost_center_name else null end as cost_center_name
-				from wod_work_plan_mst wwr
+					, appr.sys_approval_request_id
+					, appr.approval_type_cd
+					, appr.approval_status_cd
+					, fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,'kr') as approval_status_name
+					-- [E]결재현황확인용 값
+					, md.user_name as chg_user_name
+					, wwr.chg_dt as chg_dt_str
+					, case when mcc.cost_center_cd is null then mcc2.cost_center_cd else null end as cost_center_cd
+					, case when mcc.cost_center_no is null then mcc2.cost_center_no else null end as cost_center_no
+					, case when mcc.cost_center_name is null then mcc2.cost_center_name else null end as cost_center_name
+			from wod_work_plan_mst wwr
 			-- [S]결재현황확인용 join
 			left outer join (
 				select
@@ -954,6 +932,7 @@
 		    , vendor_cd
 		    , vendor_worker_cnt
 		    , work_holiday_flag
+		    , remark
 		    , term_tm
 		    , reg_user_id
 		    , reg_dt
@@ -973,6 +952,7 @@
 		    , #{vendorCd}
 		    , #{vendorWorkerCnt}
 		    , #{workHolidayFlag}
+		    , #{remark}
 		    , #{termTm}
 		    , #{regUserId}
 		    , #{regDt}
@@ -1026,42 +1006,6 @@
 		 where work_plan_work_id = #{workPlanWorkId};
 		delete from wod_work_plan_worker_daily
 		 where work_plan_work_id = #{workPlanWorkId};
-	</delete>
-    <select id="getWorkOrderPlanInnerWorkers" resultType="com.psm.boot.wod.model.WorkOrderPlanInnerWorkerModel">
-        /* WorkOrderMapper.getWorkOrderPlanInnerWorkers */
-		select
-			wwpiw.work_plan_id
-		    , wwpiw.work_plan_work_id
-		    , wwpiw.user_id as work_user_id
-		    , mu.user_name as work_user_name
-		    , mu.dept_cd as work_dept_cd
-		    , md.dept_name as work_dept_name
-		  from wod_work_plan_inner_worker wwpiw
-		 inner join mdm_user mu
-		    on wwpiw.user_id = mu.user_id
-		 inner join mdm_dept md
-		    on mu.dept_cd = md.dept_cd
-		 where wwpiw.work_plan_work_id = #{workPlanWorkId}
-		 order by wwpiw.user_id
-    </select>
-	<insert id="saveWorkOrderPlanInnerWork">
-		/* WorkOrderMapper.saveWorkOrderPlanInnerWork */
-		insert into wod_work_plan_inner_worker
-		(
-			work_plan_id
-		    , work_plan_work_id
-		    , user_id
-		)
-		 values (
-		    #{workPlanId}
-		    , #{workPlanWorkId}
-		    , #{workUserId}
-		)
-	</insert>
-	<delete id="deleteWorkOrderPlanInnerWork">
-		/* WorkOrderMapper.deleteWorkOrderPlanInnerWork */
-		delete from wod_work_plan_inner_worker
-		 where work_plan_work_id = #{workPlanWorkId}
 	</delete>
 	
     <select id="getWorkOrderPlanMaterials" resultType="com.psm.boot.wod.model.WorkOrderPlanMaterialModel">
@@ -1688,33 +1632,6 @@
 		where work_plan_id = #{workPlanId};
 	</delete>
 
-	<select id="getWorkOrderResultWorkDaily" resultType="com.psm.boot.wod.model.WorkOrderResultWorkDailyModel">
-		/* WorkOrderMapper.getWorkOrderResultWorkDaily */
-		select
-			wwrwd.work_result_daily_id
-				 , wwrw.work_plan_id
-				 , wwrw.work_plan_work_id
-				 , #{workDt} as work_dt
-				 , wwrwd.work_content
-				 , wwrw.work_opr_type_cd
-				 , case when wwrwd.workpermit_types is null then wwrw.workpermit_types else wwrwd.workpermit_types end as workpermit_types
-				 , swp.sop_work_permit_id
-				 , swp.permit_no
-				 , swp.permit_type_cd
-				 , case when wwrwd.work_dept_cd is null then wwrw.work_dept_cd else wwrwd.work_dept_cd end as work_dept_cd
-				 , case when wwrwd.work_risk_factors is null then wwrw.work_risk_factors else wwrwd.work_risk_factors end as work_risk_factors
-				 , case when wwrwd.vendor_cd is null then wwrw.vendor_cd else wwrwd.vendor_cd end as vendor_cd
-				 , case when wwrwd.vendor_worker_cnt is null then wwrw.vendor_worker_cnt else wwrwd.vendor_worker_cnt end as vendor_worker_cnt
-				 , case when wwrwd.work_end_flag is null then 'WDRC000001' else wwrwd.work_end_flag end as work_end_flag
-		from wod_work_plan_work wwrw
-	 left outer join wod_work_result_work_daily wwrwd
-		 on wwrw.work_plan_work_id = wwrwd.work_plan_work_id
-			 and wwrwd.work_dt = #{workDt}
-	 left outer join sop_work_permit swp
-		 on wwrwd.permit_no = swp.permit_no
-		where wwrw.work_plan_work_id = #{workPlanWorkId}
-	</select>
-
 	<insert id="insertWorkOrderResultWorkDaily">
 		/* WorkOrderMapper.insertWorkOrderResultWorkDaily */
 		<selectKey keyProperty="workResultDailyId" resultType="String" order="BEFORE">
@@ -1769,26 +1686,6 @@
 			, chg_dt = #{chgDt}
 		where work_result_daily_id = #{workResultDailyId}
 	</update>
-	<select id="getWorkOrderResultWorkerAndDaily" resultType="com.psm.boot.wod.model.WorkOrderPlanWorkerModel">
-		/* WorkOrderMapper.getWorkOrderResultWorkerAndDaily */
-		select
-			wwrw.work_plan_id
-				 , wwrw.work_plan_work_id
-				 , wwrw.work_plan_worker_id
-				 , wwrw.worker_name
-				 , wwrw.skill_name
-				 , wwrw.dept_cd
-				 , wwrwd.work_date
-				 , wwrwd.work_time
-				 , wwrwd.work_plan_daily_id
-				 , case when ifnull(wwrwd.work_plan_daily_id, '') = '' then 'C' else 'U' end as edit_flag
-		from wod_work_plan_worker wwrw
-		 left outer join wod_work_plan_worker_daily wwrwd
-			 on wwrw.work_plan_worker_id = wwrwd.work_plan_worker_id
-				 and wwrwd.work_date = #{workDt}
-		where wwrw.work_plan_work_id = #{workPlanWorkId}
-	</select>
-
 
 
 	<select id="getPrevBreakdownDate" resultType="com.psm.boot.wod.model.WorkOrderResultBreakdownModel">
@@ -1845,7 +1742,6 @@
 		insert into wod_work_result_breakdown
 		(
 		work_result_breakdown_id
-		, work_result_id
 		, work_plan_id
 		, equipment_cd
 		, breakdown_flag
@@ -1862,7 +1758,6 @@
 		)
 		values (
 		#{workResultBreakdownId}
-		, #{workResultId}
 		, #{workPlanId}
 		, #{equipmentCd}
 		, #{breakdownFlag}
@@ -1979,85 +1874,6 @@
 			</if>
 		</where>
 		order by wwpw.work_plan_work_id, wwpw.sort_order, wwpw.work_start_dt
-	</select>
-	<select id="getWorkOrderResultAllWorkers2" resultType="com.psm.boot.wod.model.WorkOrderResultWorkerModel">
-		/* WorkOrderMapper.getWorkOrderResultAllWorkers2 */
-		select
-			worker.work_plan_id
-			, worker.work_plan_work_id
-			, worker.work_plan_worker_id
-			, worker.worker_name
-			, worker.skill_name
-			, worker.dept_cd
-			, wwpw.work_plan_work_name
-			, wwpw.sort_order
-			, wwpw.work_start_dt
-			, wwpw.work_end_dt
-			, wwrm.work_plan_id
-			, wwrm.work_plan_id
-			, wwrm.work_plan_name
-			, wwpm.wo_work_plan_step_cd
-			, scm.code_name as work_opr_type_name
-			, case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
-		from wod_work_plan_worker worker
-		inner join wod_work_plan_work wwpw
-		 on wwpw.work_plan_work_id = worker.work_plan_work_id
-		inner join wod_work_plan_mst wwrm
-		 on wwrm.work_plan_id = wwpw.work_plan_id
-		inner join wod_work_plan_mst wwpm
-		 on wwpm.work_plan_id = wwrm.work_plan_id
-		inner join sys_code_mst scm
-		 on wwpw.work_opr_type_cd = scm.code
-		 and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
-		<where>
-			<if test='plantCd != null and !"".equals(plantCd)'>
-				and wwrm.plant_cd in
-				<foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-					#{item}
-				</foreach>
-			</if>
-			<if test='workDts != null and workDts.length > 0 and workDts[0] != null and workDts[1] != null'>
-				and (wwpw.work_start_dt between
-				<foreach collection="workDts" item="workDt" index= "index">
-					<if test='0 eq index'>
-						#{workDt}
-					</if>
-					<if test='1 eq index'>
-						and #{workDt}
-					</if>
-				</foreach>
-				or wwpw.work_end_dt between
-				<foreach collection="workDts" item="workDt" index= "index">
-					<if test='0 eq index'>
-						#{workDt}
-					</if>
-					<if test='1 eq index'>
-						and #{workDt})
-					</if>
-				</foreach>
-			</if>
-			<if test='workPlanId != null and !"".equals(workPlanId)'>
-				worker.work_plan_id = #{workPlanId}
-			</if>
-			<if test='deptCds != null and deptCds.length > 0 '>
-				AND worker.dept_cd in
-				<foreach collection="deptCds" item="item" index="index" open="(" close=")" separator=",">
-					#{item}
-				</foreach>
-			</if>
-		</where>
-		order by worker.worker_name, wwpw.work_plan_work_id, wwpw.sort_order, wwpw.work_start_dt
-	</select>
-	<select id="getWorkOrderResultDailies" resultType="com.psm.boot.wod.model.WorkOrderResultWorkerDailyModel">
-		/* WorkOrderMapper.getWorkOrderResultDailies */
-		select
-			work_plan_daily_id
-				 , work_plan_worker_id
-				 , work_plan_work_id
-				 , work_date
-				 , work_time
-		from wod_work_plan_worker_daily
-		where work_plan_worker_id = #{workPlanWorkerId}
 	</select>
 	<select id="getWorkOrderResultMaintanenceCosts" resultType="com.psm.boot.wod.model.WorkOrderResultMaintanenceCostModel">
 		/* WorkOrderResultMapper.getWorkOrderResultMaintanenceCosts */
