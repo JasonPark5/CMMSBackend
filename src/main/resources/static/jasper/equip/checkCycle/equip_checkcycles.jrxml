@@ -15,10 +15,10 @@
 	<field name="twoMonth" class="java.lang.String"/>
 	<field name="sixMonth" class="java.lang.String"/>
 	<field name="annualRemuneration" class="java.lang.String"/>
-	<field name="preventiveMaintenance" class="java.lang.String"/>
-	<field name="predictiveMaintenance" class="java.lang.String"/>
-	<field name="breakdownMaintenance" class="java.lang.String"/>
-	<field name="operationMaintenance" class="java.lang.String"/>
+	<field name="operFlag" class="java.lang.String"/>
+	<field name="predictiveFlag" class="java.lang.String"/>
+	<field name="pmFlag" class="java.lang.String"/>
+	<field name="cmFlag" class="java.lang.String"/>
 	<field name="gradeName" class="java.lang.String"/>
 	<detail>
 		<band height="30">
@@ -154,7 +154,7 @@
 					<font fontName="NanumGothic" size="9" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
 					<paragraph leftIndent="1"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{preventiveMaintenance}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{operFlag}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement x="750" y="0" width="30" height="30" uuid="114dc22d-afc1-4e19-95d6-daa737e971aa"/>
@@ -165,7 +165,7 @@
 					<font fontName="NanumGothic" size="9" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
 					<paragraph leftIndent="1"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{predictiveMaintenance}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{pmFlag}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement x="780" y="0" width="30" height="30" uuid="f51143b9-56cc-4475-9b3f-660c1b14fbc1"/>
@@ -176,7 +176,7 @@
 					<font fontName="NanumGothic" size="9" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
 					<paragraph leftIndent="1"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{breakdownMaintenance}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{predictiveFlag}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement x="810" y="0" width="30" height="30" uuid="c81ed8d9-07d6-4c57-94ce-a1b6b18bc5e3"/>
@@ -187,7 +187,7 @@
 					<font fontName="NanumGothic" size="9" pdfFontName="fonts/NanumGothic.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
 					<paragraph leftIndent="1"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{operationMaintenance}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{cmFlag}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement x="840" y="0" width="110" height="30" uuid="117a7b6c-0727-428e-ab5c-a7c7896d3f3f"/>
