@@ -55,7 +55,7 @@
 	    on wwpw.work_result_work_id = tt.work_result_work_id
 	    left outer join wod_work_result_work_daily wwrwd
 	     on wwpm.work_plan_id = wwrwd.work_plan_id
-	     and wwpw.work_result_work_id  = wwrwd.work_plan_work_id
+	     and wwpw.work_result_work_id  = wwrwd.work_result_work_id
 	     and tt.work_dt = wwrwd.work_dt
 	    left outer join wod_work_plan_mst wpm
 	     on wwpm.work_plan_id = wpm.work_plan_id
@@ -140,7 +140,16 @@
 		    , wwpm.wo_work_plan_step_cd
 		    , code2.code_name as wo_work_plan_step_name
 		    , case when wwpm.plan_start_dt = wwpm.plan_end_dt then wwpm.plan_start_dt else CONCAT_WS('~', wwpm.plan_start_dt, wwpm.plan_end_dt) end as plan_dts_str
-		    , case when wwpm.result_start_dt = wwpm.result_end_dt then wwpm.result_start_dt else CONCAT_WS('~', wwpm.result_start_dt, wwpm.result_end_dt) end as result_dts_str
+	      , (
+			    select case
+					        when MIN(wwrw.work_start_dt) = MAX(wwrw.work_end_dt)
+					            then wwrw.work_end_dt
+					        else CONCAT_WS('~', min(wwrw.work_start_dt), max(wwrw.work_end_dt))
+				         end
+			     from wod_work_result_work wwrw
+			    where wwrw.work_plan_id = wwpm.work_plan_id
+			    group by wwrw.work_plan_id
+		    ) as result_dts_str
 		    , wwpm.mdm_sws_id
 		    , wwpm.copy_flag
 				, wwpm.pm_mst_id

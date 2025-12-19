@@ -481,4 +481,16 @@ public class WorkOrderController {
 	public ResponseEntity<List<WorkOrderResultMaintanenceCostModel>> getWorkOrderResultMaintanenceCosts(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
 		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultMaintanenceCosts(defaultParam));
 	}
+
+
+	/**
+	 * 작업계획 서비스
+	 * @param
+	 * @return
+	 */
+	@GetMapping(value = "/result/allsubs")
+	public ResponseEntity<WorkOrderResultWorkSubModel> getWorkOrderResultAllSubs(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
+		return ResponseEntity.ok().body(workOrderService.getWorkOrderResultAllSubs(defaultParam));
+	}
+
 }

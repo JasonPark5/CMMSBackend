@@ -605,123 +605,148 @@ public class WorkOrderService {
 	}
 
 	public File printWorkOrderWork(WorkOrderCriteria defaultParam) throws Exception {
-	   File outputFile = null;
-       String outputFileName = "";
-       JasperPrint sheet = new JasperPrint();
-       String sheetName = new String();
-       if (defaultParam.getWorkList() != null && defaultParam.getWorkList().length > 0) {
+		// 1. 유효성 검사
+		if (defaultParam.getWorkList() == null || defaultParam.getWorkList().length == 0) {
+			return null;
+		}
 
-           sheetName = Pattern.compile(jasperSettings.getSheetNameExp()).matcher("작업지시서")
-                   .replaceAll(" ");
+		// 2. 단일 파일 여부 체크
+		boolean isSingle = (defaultParam.getWorkList().length == 1);
 
-           // 파일경로 setting
-           String reportPath = jasperSettings.getWorkPlan();
-           String subReportDir = jasperSettings.getWorkPlanSub();
-           String fileName = FilenameUtils.getBaseName(reportPath);
-           String fileExt = "." + FilenameUtils.getExtension(reportPath);
-           File file = Methods.getFileFixedBase64(reportPath, fileName, fileExt);
-           String reportFileName = file.getAbsolutePath();
-           outputFileName = Methods.getStoreFilePath() + File.separator + fileName + "_"
-                   + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date());
+		// 3. 기본 경로 및 폴더 설정 (항상 임시 폴더를 생성해서 작업함)
+		String reportPath = jasperSettings.getWorkPlan();
+		String subReportDir = jasperSettings.getWorkPlanSub();
+		String fileName = FilenameUtils.getBaseName(reportPath);
+		String fileExt = "." + FilenameUtils.getExtension(reportPath);
 
-		   File folder = new File(outputFileName);
-		   folder.setExecutable(false, true);
-		   folder.setReadable(true);
-		   folder.setWritable(false, true);
-		   if (!folder.exists()) {
-			   folder.mkdir();
-		   }
+		// Jasper 리포트 원본 파일 가져오기
+		File file = Methods.getFileFixedBase64(reportPath, fileName, fileExt);
+		String reportFileName = file.getAbsolutePath();
 
-		   for (String workPlanWorkId : defaultParam.getWorkList()) {
-				defaultParam.setWorkPlanWorkId(workPlanWorkId);
-				WorkOrderPlanWorkModel workModel = workOrderMapper.getWorkOrderPlanWorkPrint(defaultParam);
-			   // 서비스
-			   List<WorkOrderPlanServiceModel> serviceList = workOrderMapper.getWorkOrderPlanServicesPrint(defaultParam);
-			   JRDataSource datasourceService = new JRBeanCollectionDataSource(serviceList);
-			   // 자재
-			   List<WorkOrderPlanMaterialModel> materialList = workOrderMapper.getWorkOrderPlanMaterialsPrint(defaultParam);
-			   JRDataSource datasourceMaterial = new JRBeanCollectionDataSource(materialList);
-			   // 공기구
-			   List<WorkOrderPlanToolModel> toolList = workOrderMapper.getWorkOrderPlanTools(defaultParam);
-			   JRDataSource datasourceTool = new JRBeanCollectionDataSource(toolList);
-			   // 작업자
-			   List<WorkOrderPlanWorkerModel> workList = workOrderMapper.getWorkOrderPlanWorkers(defaultParam);
+		// 결과물이 저장될 임시 폴더 경로 생성 (파일명_날짜시간)
+		String tempFolderName = fileName + "_" + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date());
+		String fullPath = Methods.getStoreFilePath() + File.separator + tempFolderName;
 
-			   if(CollectionUtils.isNotEmpty(workList)) {
-				   if ((workList.size() % 2) == 1) {
-					   workList.add(new WorkOrderPlanWorkerModel());
-				   }
-			   }
-			   int count = 1;
+		File folder = new File(fullPath);
+		folder.setExecutable(false, true);
+		folder.setReadable(true);
+		folder.setWritable(false, true);
 
-			   List<WorkOrderPlanWorkerModel> leftWorker = new ArrayList<>();
-			   List<WorkOrderPlanWorkerModel> rightWorker = new ArrayList<>();
-			   for (WorkOrderPlanWorkerModel workerModel : workList) {
-				 if((count % 2) == 1) {
-					 leftWorker.add(workerModel);
-				 } else {
-					 rightWorker.add(workerModel);
-				 }
-				 count ++;
-			   }
-			   JRDataSource datasourceWorker1 = new JRBeanCollectionDataSource(leftWorker);
-			   JRDataSource datasourceWorker2 = new JRBeanCollectionDataSource(rightWorker);
+		if (!folder.exists()) {
+			folder.mkdir();
+		}
 
+		// 4. 반복문: 엑셀 파일 생성
+		for (String workPlanWorkId : defaultParam.getWorkList()) {
+			defaultParam.setWorkPlanWorkId(workPlanWorkId);
+			WorkOrderPlanWorkModel workModel = workOrderMapper.getWorkOrderPlanWorkPrint(defaultParam);
 
-			   // Compile the Jasper report from .jrxml to .japser
-			   JasperReport jasperReport = JasperCompileManager.compileReport(reportFileName);
+			// --- 데이터 조회 (기존 로직 유지) ---
+			List<WorkOrderPlanServiceModel> serviceList = workOrderMapper.getWorkOrderPlanServicesPrint(defaultParam);
+			JRDataSource datasourceService = new JRBeanCollectionDataSource(serviceList);
 
-			   List<WorkOrderPlanWorkModel> mstList = new ArrayList<>();
-			   mstList.add(workModel);
-			   JRDataSource datasource = new JRBeanCollectionDataSource(mstList);
-			  // 파라미터값
-			  Map<String, Object> parameters = new HashMap<String, Object>();
-			  parameters.put("subreport_dir", subReportDir);
-			  parameters.put("datasourceService", datasourceService);
-			  parameters.put("datasourceMaterial", datasourceMaterial);
-			  parameters.put("datasourceTool", datasourceTool);
-			  parameters.put("datasourceWorker1", datasourceWorker1);
-			  parameters.put("datasourceWorker2", datasourceWorker2);
+			List<WorkOrderPlanMaterialModel> materialList = workOrderMapper.getWorkOrderPlanMaterialsPrint(defaultParam);
+			JRDataSource datasourceMaterial = new JRBeanCollectionDataSource(materialList);
 
-		//            // Fill the report
-			  JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, datasource);
+			List<WorkOrderPlanToolModel> toolList = workOrderMapper.getWorkOrderPlanTools(defaultParam);
+			JRDataSource datasourceTool = new JRBeanCollectionDataSource(toolList);
 
-			  JRXlsxExporter exporter = new JRXlsxExporter();
-			  exporter.setExporterInput(new SimpleExporterInput(jasperPrint));
-			  outputFile = new File(outputFileName + File.separator + workModel.getWorkPlanWorkName() + "(" + workModel.getWorkDtsStr() + ") 작업 지시서" + ".xlsx");
-			  exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(outputFile));
-			  SimpleXlsxReportConfiguration configuration = new SimpleXlsxReportConfiguration();
-			  configuration.setOnePagePerSheet(false); // remove that it break on new page
-			  configuration.setDetectCellType(true);
-			  configuration.setAutoFitPageHeight(true);
-			  exporter.setConfiguration(configuration);
-			  exporter.exportReport();
+			List<WorkOrderPlanWorkerModel> workList = workOrderMapper.getWorkOrderPlanWorkers(defaultParam);
+			if (CollectionUtils.isNotEmpty(workList)) {
+				if ((workList.size() % 2) == 1) {
+					workList.add(new WorkOrderPlanWorkerModel());
+				}
+			}
 
-		   }
-		   // 파일 압축
-		  ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(outputFileName + ".zip"));
+			// 작업자 좌/우 분배
+			int count = 1;
+			List<WorkOrderPlanWorkerModel> leftWorker = new ArrayList<>();
+			List<WorkOrderPlanWorkerModel> rightWorker = new ArrayList<>();
+			for (WorkOrderPlanWorkerModel workerModel : workList) {
+				if ((count % 2) == 1) {
+					leftWorker.add(workerModel);
+				} else {
+					rightWorker.add(workerModel);
+				}
+				count++;
+			}
+			JRDataSource datasourceWorker1 = new JRBeanCollectionDataSource(leftWorker);
+			JRDataSource datasourceWorker2 = new JRBeanCollectionDataSource(rightWorker);
 
-		  File[] fileList = folder.listFiles();
+			// --- Jasper Report 컴파일 및 파라미터 설정 ---
+			JasperReport jasperReport = JasperCompileManager.compileReport(reportFileName);
 
-		  for (File file1 : fileList) {
-			  byte[] buf = new byte[1024];
-			  FileInputStream in = new FileInputStream(file1.getAbsoluteFile());
-			  zos.putNextEntry(new ZipEntry(file1.getName()));
+			List<WorkOrderPlanWorkModel> mstList = new ArrayList<>();
+			mstList.add(workModel);
+			JRDataSource datasource = new JRBeanCollectionDataSource(mstList);
 
-			  int len;
+			Map<String, Object> parameters = new HashMap<String, Object>();
+			parameters.put("subreport_dir", subReportDir);
+			parameters.put("datasourceService", datasourceService);
+			parameters.put("datasourceMaterial", datasourceMaterial);
+			parameters.put("datasourceTool", datasourceTool);
+			parameters.put("datasourceWorker1", datasourceWorker1);
+			parameters.put("datasourceWorker2", datasourceWorker2);
 
-			  while ((len = in.read(buf)) > 0) {
-				  zos.write(buf, 0, len);
-			  }
-			  zos.closeEntry();
-			  in.close();
-		  }
-		  zos.close();
-		  return new File(outputFileName + ".zip");
-       } else {
-           return null;
-       }
-   }
+			JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, datasource);
+
+			// --- 엑셀 파일 내보내기 ---
+			JRXlsxExporter exporter = new JRXlsxExporter();
+			exporter.setExporterInput(new SimpleExporterInput(jasperPrint));
+
+			// 파일명 생성 (특수문자 제거 등 안전처리 권장)
+			String safeWorkName = workModel.getWorkPlanWorkName().replaceAll("[\\\\/:*?\"<>|]", "_");
+			String outputExcelName = safeWorkName + "(" + workModel.getWorkDtsStr() + ") 작업 지시서.xlsx";
+
+			// 폴더 안에 파일 생성
+			File outputFile = new File(folder.getAbsolutePath() + File.separator + outputExcelName);
+
+			exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(outputFile));
+			SimpleXlsxReportConfiguration configuration = new SimpleXlsxReportConfiguration();
+			configuration.setOnePagePerSheet(false);
+			configuration.setDetectCellType(true);
+			configuration.setAutoFitPageHeight(true);
+			exporter.setConfiguration(configuration);
+			exporter.exportReport();
+		}
+
+		// 5. 결과 반환 (핵심 수정 부분)
+		if (isSingle) {
+			// [CASE 1] 파일이 1개일 때: 압축하지 않고 해당 엑셀 파일을 그대로 리턴
+			File[] files = folder.listFiles((dir, name) -> name.endsWith(".xlsx"));
+			if (files != null && files.length > 0) {
+				return files[0]; // 엑셀 파일 리턴
+			} else {
+				throw new Exception("Excel file creation failed.");
+			}
+		} else {
+			// [CASE 2] 파일이 여러 개일 때: 폴더를 압축해서 ZIP 파일 리턴
+			String zipFileName = fullPath + ".zip";
+			ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(zipFileName));
+			File[] fileList = folder.listFiles();
+
+			if (fileList != null) {
+				byte[] buf = new byte[1024];
+				for (File file1 : fileList) {
+					// 폴더 내 엑셀 파일만 압축 (혹시 모를 시스템 파일 제외)
+					if(file1.isFile() && file1.getName().endsWith(".xlsx")) {
+						FileInputStream in = new FileInputStream(file1);
+						zos.putNextEntry(new ZipEntry(file1.getName()));
+						int len;
+						while ((len = in.read(buf)) > 0) {
+							zos.write(buf, 0, len);
+						}
+						zos.closeEntry();
+						in.close();
+					}
+				}
+			}
+			zos.close();
+
+			// (선택사항) 압축 후 원본 엑셀 파일들이 있는 폴더 삭제 로직을 추가할 수 있음
+			return new File(zipFileName); // ZIP 파일 리턴
+		}
+	}
 
 	public File printWorkOrder(WorkOrderCriteria defaultParam, String workPlanId) throws Exception {
 
@@ -1121,5 +1146,11 @@ public class WorkOrderService {
 
 	public List<WorkOrderResultMaintanenceCostModel> getWorkOrderResultMaintanenceCosts(WorkOrderCriteria defaultParam) throws Exception {
 		return workOrderMapper.getWorkOrderResultMaintanenceCosts(defaultParam);
+	}
+	public WorkOrderResultWorkSubModel getWorkOrderResultAllSubs(WorkOrderCriteria defaultParam) throws Exception {
+		WorkOrderResultWorkSubModel subModel = new WorkOrderResultWorkSubModel();
+		subModel.setMaterialList(workResultMapper.getWorkOrderResultAllMaterials(defaultParam));
+		subModel.setServiceList(workResultMapper.getWorkOrderResultAllServices(defaultParam));
+		return subModel;
 	}
 }
