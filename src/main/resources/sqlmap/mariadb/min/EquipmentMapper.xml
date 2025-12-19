@@ -1125,7 +1125,6 @@
 			, me.predictive_flag
 			, me.cm_flag
 			, me.oper_flag
-			, me.equip_grade_cd
 			, me.mainten_vendor_cd
 			, mv1.vendor_name as mainten_vendor_name
 			, me.plan_non_operate
@@ -1154,9 +1153,26 @@
 		INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
 		LEFT OUTER JOIN mdm_equipment upMe ON upMe.equipment_cd = me.up_equipment_cd
 		INNER JOIN mdm_equipment_type eqt ON eqt.equipment_type_cd = me.equipment_type_cd
-		LEFT OUTER JOIN (select rk.equipment_cd,rk.plant_cd, rk.grade from mdm_equipment_rank rk inner join (
-											select plant_cd, equipment_cd, max(record_no) record_no from mdm_equipment_rank group by plant_cd, equipment_cd ) rd
-											on rk.plant_cd = rd.plant_cd and rk.equipment_cd = rd.equipment_cd and rk.record_no = rd.record_no) ranks ON ranks.equipment_cd = me.equipment_cd and me.plant_cd = ranks.plant_cd
+		LEFT OUTER JOIN (
+            select
+                rk.equipment_cd,
+                rk.plant_cd,
+                rk.grade
+            from mdm_equipment_rank rk
+            inner join (
+                select
+                    plant_cd,
+                    equipment_cd,
+                    max(record_no) record_no
+                from mdm_equipment_rank
+                group by plant_cd, equipment_cd
+                ) rd
+                on rk.plant_cd = rd.plant_cd
+                and rk.equipment_cd = rd.equipment_cd
+                and rk.record_no = rd.record_no
+            ) ranks
+            ON ranks.equipment_cd = me.equipment_cd
+            and me.plant_cd = ranks.plant_cd
 		left outer JOIN sys_code_mst code1 ON ranks.grade = code1.code AND code1.code_grp_cd = 'MDM_EQUIP_GRADE_CD' and code1.langs = #{lang}
 		LEFT OUTER JOIN sys_code_mst code4 ON me.inspection_cycle_cd = code4.code AND code4.code_grp_cd = 'MDM_EQUIP_CYCLE_CD' and code4.langs = #{lang}
 		LEFT OUTER JOIN mdm_vendor mv1 ON mv1.vendor_cd = me.mainten_vendor_cd

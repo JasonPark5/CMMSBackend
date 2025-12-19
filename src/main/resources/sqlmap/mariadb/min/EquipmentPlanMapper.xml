@@ -434,8 +434,6 @@
                         AND mec.check_status_cd = #{checkStatusCd}
                     </when>
                     <otherwise>
-                        AND (ifnull(mec.check_date, '') != ''
-                        OR mec.check_schedule_date <![CDATA[>]]> DATE_FORMAT(now(), '%Y-%m-%d'))
                         AND mec.check_status_cd = #{checkStatusCd}
                     </otherwise>
                 </choose>
@@ -684,7 +682,7 @@
             , mecir.gauge_exec_ucl
             , mecir.gauge_exec_lcl
             , mecir.cbm_type_cd
-            , cbmType.code_name as cbm_type_name
+            , CASE WHEN mecir.cbm_flag = 'Y' then cbmType.code_name else '' end as cbm_type_name
             , mecir.cbm_flag
             , mecir.cbm_value
             , mecir.sort_order
@@ -742,7 +740,7 @@
               , meci.gauge_exec_ucl
               , meci.gauge_exec_lcl
               , meci.cbm_type_cd
-              , cbmType.code_name as cbm_type_name
+              , CASE WHEN meci.cbm_flag = 'Y' then cbmType.code_name else '' end as cbm_type_name
               , meci.cbm_flag
               , meci.sort_order
               , "C" as edit_flag
@@ -1914,6 +1912,7 @@
             , me.equipment_no
             , concat(me.equipment_name, '\n(', me.equipment_no, ')') as equipment_name
             , code0.code_name as check_item_cycle_name
+            , CASE WHEN medcr.cbm_flag = 'Y' then cbmType.code_name else '' end as cbm_type_name
             , medcr.gauge_warn_ucl
             , medcr.gauge_warn_lcl
             , medcr.gauge_exec_ucl
