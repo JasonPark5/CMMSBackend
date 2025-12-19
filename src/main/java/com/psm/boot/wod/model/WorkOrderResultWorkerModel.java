@@ -33,7 +33,7 @@ public class WorkOrderResultWorkerModel extends BaseModel {
 	private String workResultDailyId;
 
 	private String workOprTypeName;
-	private String workPlanWorkName;
+	private String workResultWorkName;
 	private String sortOrder;
 	private String workDtsStr;
 	private String workStartDt;

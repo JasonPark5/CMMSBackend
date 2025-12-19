@@ -524,23 +524,38 @@
   
   <select id="getUserPlants" resultType="com.psm.boot.sys.model.AuthPlantModel">
     /* AuthMapper.getUserPlants */
-    select
-      md.plant_cd 
-      , plant.code_name as plant_name
-      , md.dept_cd 
-      , md.dept_name 
-      , mu.user_id as auth_id 
+    SELECT
+      md.plant_cd
+      , plant.code_name AS plant_name
+      , md.dept_cd
+      , md.dept_name
+      , mu.user_id AS auth_id
       , mu.emp_no
-      , mu.user_name 
-      , 'U' as auth_type
-      , GROUP_CONCAT(case when sap.plant_cd is null then '' else sap.plant_cd end) as plant_cds
-      from mdm_user mu left outer join sys_auth_plant sap
-        on mu.user_id = sap.auth_id 
-       and sap.auth_type = 'U'
-     inner join mdm_dept md 
-        on mu.dept_cd = md.dept_cd 
-     LEFT OUTER JOIN sys_code_mst plant on md.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
-         where mu.retire_flag = 'N'
+      , mu.user_name
+      , 'U' AS auth_type
+    -- [변경] chk_plant의 use_flag가 'Y'인 경우에만 합침
+    , GROUP_CONCAT(
+      CASE
+      WHEN chk_plant.use_flag = 'Y' THEN sap.plant_cd
+      ELSE NULL
+      END
+    ) AS plant_cds
+    FROM mdm_user mu
+    LEFT OUTER JOIN sys_auth_plant sap
+     ON mu.user_id = sap.auth_id
+     AND sap.auth_type = 'U'
+    LEFT OUTER JOIN sys_code_mst chk_plant
+     ON sap.plant_cd = chk_plant.code
+     AND chk_plant.code_grp_cd = 'PLANT_CD'
+     AND chk_plant.langs = #{lang}
+    INNER JOIN mdm_dept md
+     ON mu.dept_cd = md.dept_cd
+    LEFT OUTER JOIN sys_code_mst plant
+     ON md.plant_cd = plant.code
+     AND plant.code_grp_cd = 'PLANT_CD'
+     AND plant.langs = #{lang}
+    WHERE mu.retire_flag = 'N'
+     AND plant.use_flag = 'Y'
         <if test='plantCd != null and !"".equals(plantCd)'>
            and md.plant_cd  in 
            <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
@@ -550,22 +565,43 @@
         <if test='deptCd != null and !"".equals(deptCd)'>
            and md.dept_cd = #{deptCd}
         </if>
-       group by md.plant_cd, plant.code_name, md.dept_cd, md.dept_name, mu.user_id, mu.user_name  
+      GROUP BY
+      md.plant_cd
+      , plant.code_name
+      , md.dept_cd
+      , md.dept_name
+      , mu.user_id
+      , mu.emp_no
+      , mu.user_name
   </select>
   <select id="getDeptPlants" resultType="com.psm.boot.sys.model.AuthPlantModel">
     /* AuthMapper.getDeptPlants */
-    select
-      md.plant_cd 
-      , plant.code_name as plant_name
-      , md.dept_cd as auth_id  
-      , md.dept_name 
-      , 'D' as auth_type
-      , GROUP_CONCAT(case when sap.plant_cd is null then '' else sap.plant_cd end) as plant_cds
-      from mdm_dept md left outer join sys_auth_plant sap
-        on md.dept_cd = sap.auth_id 
-       and sap.auth_type = 'D'
-     LEFT OUTER JOIN sys_code_mst plant on md.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
-     where md.use_flag = 'Y'
+    SELECT
+      md.plant_cd
+      , plant.code_name AS plant_name
+      , md.dept_cd AS auth_id
+      , md.dept_name
+      , 'D' AS auth_type
+      , GROUP_CONCAT(
+          CASE
+          WHEN chk_plant.use_flag = 'Y' THEN sap.plant_cd
+          ELSE NULL
+          END
+      ) AS plant_cds
+    FROM mdm_dept md
+    LEFT OUTER JOIN sys_auth_plant sap
+     ON md.dept_cd = sap.auth_id
+     AND sap.auth_type = 'D'
+    LEFT OUTER JOIN sys_code_mst chk_plant
+     ON sap.plant_cd = chk_plant.code
+     AND chk_plant.code_grp_cd = 'PLANT_CD'
+     AND chk_plant.langs = #{lang}
+    LEFT OUTER JOIN sys_code_mst plant
+     ON md.plant_cd = plant.code
+     AND plant.code_grp_cd = 'PLANT_CD'
+     AND plant.langs = 'kr'
+    WHERE md.use_flag = 'Y'
+     AND plant.use_flag = 'Y'
         <if test='plantCd != null and !"".equals(plantCd)'>
            and md.plant_cd  in 
            <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">

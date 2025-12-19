@@ -44,5 +44,7 @@ public class WorkOrderResultWorkDailyModel extends BaseModel {
 	// 작업완료여부
 	private String workEndFlag;
 
+	private String workRemark;
+
 	private List<WorkOrderResultWorkerModel> workerList;
 }
