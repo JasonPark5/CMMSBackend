@@ -538,6 +538,7 @@
     , #{conductDt}
     , #{conductStock}
     , #{calcStock}
+    , #{remark}
     , #{regUserId}
     , #{regDt}
     )
