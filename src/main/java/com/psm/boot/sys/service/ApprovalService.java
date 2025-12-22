@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import com.psm.boot.sys.model.*;
+import com.psm.boot.wod.controller.WorkRequestCriteria;
 import com.psm.boot.wod.mapper.WorkResultMapper;
 import com.psm.boot.wod.model.*;
 import org.apache.commons.collections4.CollectionUtils;
@@ -265,17 +266,22 @@ public class ApprovalService {
         			workRequestMapper.updateWorkRequestStep(_step);
         			WorkOrderCriteria _woparam = new WorkOrderCriteria();
         			_woparam.setWoRequestId(_modelRequest.getApprovalConnId());
-        			List<WorkOrderPlanModel> _plans = workOrderMapper.getWorkOrderPlanByRequest(_woparam);
-        			for (WorkOrderPlanModel _dom : _plans) {
-        				_dom.setRegDt(null);
-        				_dom.setRegUserId(null);
-        				workOrderMapper.insertWorkOrderPlan(_dom);
-        				WorkOrderPlanEquipModel _equip = new WorkOrderPlanEquipModel();
-        				_equip.setWorkPlanId(_dom.getWorkPlanId());
-        				_equip.setMainEquipFlag("Y");
-        				_equip.setEquipmentCd(_dom.getEquipmentCd());
-        				workOrderMapper.insertWorkOrderPlanEquip(_equip);
-        			}
+        			WorkOrderPlanModel _dom = workOrderMapper.getWorkOrderPlanByRequest(_woparam);
+					_dom.setRegDt(null);
+					_dom.setRegUserId(null);
+					workOrderMapper.insertWorkOrderPlan(_dom);
+					WorkRequestCriteria _woReqParam = new WorkRequestCriteria();
+					_woReqParam.setWoRequestId(_modelRequest.getApprovalConnId());
+					List<WorkRequestEquipModel> equipList = workRequestMapper.getWorkRequestEquips(_woReqParam);
+					if (CollectionUtils.isNotEmpty(equipList)) {
+						for (WorkRequestEquipModel equipModel : equipList) {
+							WorkOrderPlanEquipModel orderPlanEquipModel = new WorkOrderPlanEquipModel();
+							orderPlanEquipModel.setWorkPlanId(_dom.getWorkPlanId());
+							orderPlanEquipModel.setEquipmentCd(equipModel.getEquipmentCd());
+							orderPlanEquipModel.setMainEquipFlag(equipModel.getMainEquipFlag());
+ 							workOrderMapper.insertWorkOrderPlanEquip(orderPlanEquipModel);
+						}
+					}
         			break;
         		case "APTC000005": // 작업계획 승인요청
         			WorkOrderPlanModel _step2 = new WorkOrderPlanModel();

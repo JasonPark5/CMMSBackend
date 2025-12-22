@@ -70,5 +70,9 @@ public class WorkRequestModel extends BaseModel {
 	private String causes;
 	private String actions;
 
-	private List<WorkRequestDeptModel> deptList;
+	private String workDeptCd;
+	private String workDeptName;
+
+	private List<WorkRequestEquipModel> equipList;
+	private List<WorkRequestEquipModel> deleteEquipList;
 }
