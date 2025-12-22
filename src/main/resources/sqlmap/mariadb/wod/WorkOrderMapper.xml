@@ -381,10 +381,8 @@
 					, fn_GetSplitName('RELATED_DEPT',wwr.work_depts) as work_depts_name
 					, wwr.min_equipment_check_id
 					 -- [S]결재현황확인용 값
-					,apprOrd.approval_status_cd as ord_sys_approval_request_id
-					,apprRes.approval_status_cd as res_sys_approval_request_id
+					,apprOrd.sys_approval_request_id as ord_sys_approval_request_id
 					,apprOrd.approval_status_cd as ord_approval_status_cd
-					,apprRes.approval_status_cd as res_approval_status_cd
 					 -- [E]결재현황확인용 값
 					, md.user_name as chg_user_name
 					, wwr.chg_dt as chg_dt_str
@@ -407,22 +405,6 @@
 						     INNER JOIN sys_approval_request sar ON sac.sys_approval_request_id = sar.sys_approval_request_id
 						AND sac.approval_type_cd = 'APTC000005'
 				) apprOrd ON wwr.work_plan_id = apprOrd.approval_conn_id
-					-- [S]결재현황확인용 join
-		     LEFT OUTER JOIN (
-					SELECT sac.approval_conn_id
-							 ,sac.approval_type_cd
-							 ,sar.approval_status_cd
-							 ,sac.sys_approval_request_id
-					FROM (SELECT approval_conn_id
-					           ,approval_type_cd
-					           ,MAX(sys_approval_request_id) sys_approval_request_id
-					      FROM sys_approval_connect
-					      GROUP BY approval_conn_id ,approval_type_cd
-					     ) sac
-						     INNER JOIN sys_approval_request sar ON sac.sys_approval_request_id = sar.sys_approval_request_id
-						AND sac.approval_type_cd = 'APTC000006'
-				) apprRes ON wwr.work_plan_id = apprRes.approval_conn_id
-			-- [E]결재현황확인용 join
 			left outer join mdm_user md
 				on wwr.chg_user_id = md.user_id
 			left outer join mdm_equipment me
@@ -496,12 +478,10 @@
 				  , fn_GetSplitName('RELATED_DEPT',wwr.work_depts) as work_depts_name
 					, wwr.min_equipment_check_id
 					, wwr.recipt_flag
-				-- [S]결재현황확인용 값
-					, appr.sys_approval_request_id
-					, appr.approval_type_cd
-					, appr.approval_status_cd
-					, fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,'kr') as approval_status_name
-					-- [E]결재현황확인용 값
+					 -- [S]결재현황확인용 값
+					,apprRes.sys_approval_request_id as res_sys_approval_request_id
+					,apprRes.approval_status_cd as res_approval_status_cd
+					 -- [E]결재현황확인용 값
 					, md.user_name as chg_user_name
 					, wwr.chg_dt as chg_dt_str
 					, case when mcc.cost_center_cd is null then mcc2.cost_center_cd else null end as cost_center_cd
@@ -518,8 +498,8 @@
 				from sys_approval_connect sac inner join sys_approval_request sar
 				on sac.sys_approval_request_id = sar.sys_approval_request_id
 				and sac.approval_type_cd = 'APTC000006'
-			) appr
-			on wwr.work_plan_id = appr.approval_conn_id
+			) apprRes
+			on wwr.work_plan_id = apprRes.approval_conn_id
 			left outer join mdm_user md
 				on wwr.chg_user_id = md.user_id
 			left outer join mdm_equipment me
@@ -661,6 +641,27 @@
 		   on mu.user_id = wwr.instruct_user_id
 		 where wwr.work_plan_id = #{workPlanId}
     </select>
+	<select id="getWorkOrderPlanByRequest" resultType="com.psm.boot.wod.model.WorkOrderPlanModel">
+		/* WorkOrderMapper.getWorkOrderPlanByRequest */
+		select
+			wwr.plant_cd
+				 , '' as work_plan_id
+				 , '' as work_order_no
+				 , wwr.wo_request_name as work_plan_name
+				 , wwr.work_dept_cd
+				 , wwr.wo_request_id
+				 , wwr.dept_cd as req_dept_cd
+				 , wwr.user_id as req_user_id
+				 , wwr.wo_request_dt as req_dt
+				 , wwr.wo_work_type_cd
+				 , wwr.equipment_cd
+				 , wwr.func_location_cd
+				 , wwr.remark
+				 , 'N' as swp_flag
+				 , 'WWPSC00000' as wo_work_plan_step_cd
+		from wod_work_request wwr
+		where wwr.wo_request_id = #{woRequestId}
+	</select>
 	<insert id="insertWorkOrderPlan">
 		/* WorkOrderMapper.insertWorkOrderPlan */
         <selectKey keyColumn="workPlanId,workOrderNo" keyProperty="workPlanId,workOrderNo" resultType="com.psm.boot.wod.model.WorkOrderPlanModel" order="BEFORE">
@@ -771,13 +772,6 @@
 		  , wo_work_plan_step_cd = 'WWPSC00004'
 		 where work_plan_id = #{workPlanId}
 	</update>
-	<update id="updateWorkOrderPlanEquip">
-		/* WorkOrderMapper.updateWorkOrderPlanEquip */
-		update wod_work_plan_mst
-		set equipment_cd = #{equipmentCd}
-			, func_location_cd = #{funcLocationCd}
-		 where work_plan_id = #{workPlanId}
-	</update>
 	<update id="updateWorkOrderPlanInstruct">
 		/* WorkOrderMapper.updateWorkOrderPlanInstruct */
 		update wod_work_plan_mst
@@ -846,13 +840,12 @@
 		    , me.func_location_cd
 		    , mfl.func_location_name
 		    , wwpe.main_equip_flag
-		    , case when wwpe.main_equip_flag = 'Y' then true else false end as disable
 		  from wod_work_plan_equip wwpe inner join mdm_equipment me
 		    on wwpe.equipment_cd = me.equipment_cd
 		  left outer join mdm_func_location mfl
 		    on me.func_location_cd = mfl.func_location_cd
 		 where wwpe.work_plan_id = #{workPlanId}
-		 order by wwpe.main_equip_flag desc, wwpe.equipment_cd
+		 order by wwpe.equipment_cd
     </select>
 	<insert id="insertWorkOrderPlanEquip">
 		/* WorkOrderMapper.insertWorkOrderPlanEquip */
@@ -872,6 +865,13 @@
 		    , #{regDt}
 		)
 	</insert>
+	<update id="updateWorkOrderPlanEquip">
+		/* WorkOrderMapper.updateWorkOrderPlanEquip */
+		update wod_work_plan_equip
+		set main_equip_flag = #{mainEquipFlag}
+		where work_plan_id = #{workPlanId}
+			and equipment_cd = #{equipmentCd}
+	</update>
 	<delete id="deleteWorkOrderPlanEquip">
 		/* WorkOrderMapper.deleteWorkOrderPlanEquip */
 		delete from wod_work_plan_equip
