@@ -149,6 +149,12 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String workOprTypeCd;
 	private String workOprTypeName;
 
+	private String ordSysApprovalRequestId;
+	private String resSysApprovalRequestId;
+
+	private String ordApprovalStatusCd;
+	private String resApprovalStatusCd;
+
 	private String ordApprovalStatusName;
 	private String resApprovalStatusName;
 

@@ -129,16 +129,16 @@ public class ApprovalService {
 	    		case "APTC000005": // 정비오더 승인요청
 	    			WorkOrderPlanModel _step2 = new WorkOrderPlanModel();
 	    			_step2.setWorkPlanId(_model.getApprovalConnId());
-	    			_step2.setWoWorkPlanStepCd("WWPSC00002"); // 승인요청 중
+	    			_step2.setWoWorkPlanStepCd("WWPSC00001"); // 승인요청 중
 	    			_step2.setChgUserId(model.getRegUserId());
 	    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step2);
 	    			break;
 	    		case "APTC000006": // 작업결과 승인요청
-	    			WorkOrderPlanModel _step3 = new WorkOrderPlanModel();
-	    			_step3.setWorkPlanId(_model.getApprovalConnId());
-	    			_step3.setWoWorkPlanStepCd("WWPSC00004"); // 승인요청 중
-	    			_step3.setChgUserId(model.getRegUserId());
-	    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
+//	    			WorkOrderPlanModel _step3 = new WorkOrderPlanModel();
+//	    			_step3.setWorkPlanId(_model.getApprovalConnId());
+//	    			_step3.setWoWorkPlanStepCd("WWPSC00004"); // 승인요청 중
+//	    			_step3.setChgUserId(model.getRegUserId());
+//	    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
 	    			break;
 	    	}
     		result = _model.getSysApprovalRequestId();
@@ -179,16 +179,16 @@ public class ApprovalService {
     		case "APTC000005": // 작업계획 승인요청
     			WorkOrderPlanModel _step2 = new WorkOrderPlanModel();
     			_step2.setWorkPlanId(_model.getApprovalConnId());
-    			_step2.setWoWorkPlanStepCd("WWPSC00002"); // 승인요청 중
+    			_step2.setWoWorkPlanStepCd("WWPSC00001"); // 승인요청 중
     			_step2.setChgUserId(model.getRegUserId());
     			workOrderMapper.updateWorkOrderPlanByStepAppr(_step2);
     			break;
     		case "APTC000006": // 작업결과 승인요청
-    			WorkOrderPlanModel _step3 = new WorkOrderPlanModel();
-    			_step3.setWorkPlanId(_model.getApprovalConnId());
-    			_step3.setWoWorkPlanStepCd("WWPSC00004"); // 승인요청 중
-    			_step3.setChgUserId(model.getRegUserId());
-    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
+//    			WorkOrderPlanModel _step3 = new WorkOrderPlanModel();
+//    			_step3.setWorkPlanId(_model.getApprovalConnId());
+//    			_step3.setWoWorkPlanStepCd("WWPSC00004"); // 승인요청 중
+//    			_step3.setChgUserId(model.getRegUserId());
+//    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
     			break;
     	}
 		return _model.getSysApprovalRequestId();
@@ -373,7 +373,7 @@ public class ApprovalService {
     		case "APTC000006": // 작업결과 승인요청
     			WorkOrderPlanModel _step3 = new WorkOrderPlanModel();
     			_step3.setWorkPlanId(_modelRequest.getApprovalConnId());
-    			_step3.setWoWorkPlanStepCd("WWPSC00003"); // 작업결과
+    			_step3.setWoWorkPlanStepCd("WWPSC00004"); // 작업결과
     			_step3.setChgUserId(_modellineUser.getRegUserId());
     			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
     			break;
@@ -426,11 +426,11 @@ public class ApprovalService {
     			workOrderMapper.updateWorkOrderPlanByStepAppr(_step2);
     			break;
     		case "APTC000006": // 작업결과 승인요청
-    			WorkOrderPlanModel _step3 = new WorkOrderPlanModel();
-    			_step3.setWorkPlanId(requestModel.getApprovalConnId());
-    			_step3.setWoWorkPlanStepCd("WWPSC00003"); // 작업계획 중
-    			_step3.setChgUserId(requestModel.getRegUserId());
-    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
+//    			WorkOrderPlanModel _step3 = new WorkOrderPlanModel();
+//    			_step3.setWorkPlanId(requestModel.getApprovalConnId());
+//    			_step3.setWoWorkPlanStepCd("WWPSC00003"); // 작업계획 중
+//    			_step3.setChgUserId(requestModel.getRegUserId());
+//    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
     			break;
     	}
 
