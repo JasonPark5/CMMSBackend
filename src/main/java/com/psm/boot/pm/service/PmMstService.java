@@ -28,8 +28,16 @@ public class PmMstService {
 	public PmMstModel getPmMst(PmMstCriteria defaultParam) throws Exception {
 		PmMstModel model = pmMstMapper.getPmMst(defaultParam);
 		model.setCostList(pmMstMapper.getPmMstCosts(defaultParam));
-		model.setWorkList(pmMstMapper.getPmMstWorks(defaultParam));
 		model.setEquipList(pmMstMapper.getPmMstEquipments(defaultParam));
+		model.setWorkList(pmMstMapper.getPmMstWorks(defaultParam));
+		if (CollectionUtils.isNotEmpty(model.getWorkList())) {
+			for (PmMstWorkModel workModel : model.getWorkList()) {
+				defaultParam.setPmMstWorkId(workModel.getPmMstWorkId());
+				workModel.setMaterialList(pmMstMapper.getPmMstMaterials(defaultParam));
+				workModel.setWorkerList(pmMstMapper.getPmMstWorkers(defaultParam));
+				workModel.setServiceList(pmMstMapper.getPmMstServices(defaultParam));
+			}
+		}
 		return model;
 	}
 	@Transactional
