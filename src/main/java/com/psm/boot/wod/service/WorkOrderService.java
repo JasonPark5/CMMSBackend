@@ -114,7 +114,6 @@ public class WorkOrderService {
 	public int updateWorkOrderPlanInstruct(WorkOrderPlanModel planModel) throws Exception {
 		int result = 0;
 		workOrderMapper.updateWorkOrderPlanInstruct(planModel);
-
 		if (CollectionUtils.isNotEmpty(planModel.getWorkList())) {
 			for (WorkOrderPlanWorkModel workModel : planModel.getWorkList()) {
 				if ("U".equals(workModel.getEditFlag())) {
@@ -136,6 +135,7 @@ public class WorkOrderService {
 		if (StringUtils.isNotBlank(model.getPlanStartDt())) {
 			model.setPlanDts(new String[]{model.getPlanStartDt(), model.getPlanEndDt()});
 		}
+		model.setEquipList(workOrderMapper.getWorkOrderPlanEquips(defaultParam));
     	model.setCostList(workOrderMapper.getWorkOrderPlanCosts(defaultParam));
     	model.setWorkList(workOrderMapper.getWorkOrderPlanWorks(defaultParam));
 		return model;
@@ -146,6 +146,7 @@ public class WorkOrderService {
 			model.setPlanDts(new String[]{model.getPlanStartDt(), model.getPlanEndDt()});
 		}
     	model.setCostList(workOrderMapper.getWorkOrderPlanCosts(defaultParam));
+    	model.setEquipList(workOrderMapper.getWorkOrderPlanEquips(defaultParam));
     	model.setWorkResultList(workResultMapper.getWorkOrderResultWorks(defaultParam));
 		return model;
     }
@@ -257,20 +258,13 @@ public class WorkOrderService {
 	@Transactional
 	public int insertWorkOrderPlanEquip(List<WorkOrderPlanEquipModel> model) throws Exception {
 		int result = 0;
-		for (WorkOrderPlanEquipModel dom : model) {
-			if (dom.getEditFlag().equals("C")) {
-				if (dom.getMainEquipFlag().equals("Y")) {
-					workOrderMapper.deleteWorkOrderPlanEquipByMain(dom);
-				}
-				result += workOrderMapper.insertWorkOrderPlanEquip(dom);
-
-				WorkOrderPlanModel planModel = new WorkOrderPlanModel();
-				planModel.setWorkPlanId(dom.getWorkPlanId());
-				planModel.setEquipmentCd(dom.getEquipmentCd());
-				planModel.setFuncLocationCd(dom.getFuncLocationCd());
-				result += workOrderMapper.updateWorkOrderPlanEquip(planModel);
-			}
-		}
+        if (CollectionUtils.isNotEmpty(model)) {
+            for (WorkOrderPlanEquipModel dom : model) {
+                if ("C".equals(dom.getEditFlag())) {
+                    workOrderMapper.insertWorkOrderPlanEquip(dom);
+                }
+            }
+        }
 		return result;
 	}
 	@Transactional
@@ -301,12 +295,6 @@ public class WorkOrderService {
 		WorkOrderCriteria orderCriteria = new WorkOrderCriteria();
 		dom.setEquipmentCd(equipmentCd);
 		dom.setWorkPlanId(workPlanId);
-
-		WorkOrderPlanModel model = new WorkOrderPlanModel();
-		model.setWorkPlanId(workPlanId);
-		model.setEquipmentCd("");
-		model.setFuncLocationCd("");
-		result += workOrderMapper.updateWorkOrderPlanEquip(model);
 		result += workOrderMapper.deleteWorkOrderPlanEquip(dom);
 
 		orderCriteria.setWorkPlanId(dom.getWorkPlanId());
@@ -349,18 +337,6 @@ public class WorkOrderService {
 		model.setWorkStartDt(model.getWorkDts()[0]);
 		model.setWorkEndDt(model.getWorkDts()[1]);
 		int result = workOrderMapper.insertWorkOrderPlanWork(model);
-
-//		if (model.getWorkUsers() != null) {
-//			for (String userId : model.getWorkUsers()) {
-//				if (userId != null) {
-//					WorkOrderPlanInnerWorkerModel dom = new WorkOrderPlanInnerWorkerModel();
-//					dom.setWorkUserId(userId);
-//					dom.setWorkPlanWorkId(model.getWorkPlanWorkId());
-//					dom.setWorkPlanId(model.getWorkPlanId());
-//					workOrderMapper.saveWorkOrderPlanInnerWork(dom);
-//				}
-//			}
-//		}
 		this.subSave(model);
 		return model.getWorkPlanWorkId();
 	}
@@ -369,19 +345,6 @@ public class WorkOrderService {
 		model.setWorkStartDt(model.getWorkDts()[0]);
 		model.setWorkEndDt(model.getWorkDts()[1]);
 		int result =workOrderMapper.updateWorkOrderPlanWork(model);
-		
-//		if (model.getWorkUsers() != null) {
-//			workOrderMapper.deleteWorkOrderPlanInnerWork(model);
-//			for (String userId : model.getWorkUsers()) {
-//				if (userId != null) {
-//					WorkOrderPlanInnerWorkerModel dom = new WorkOrderPlanInnerWorkerModel();
-//					dom.setWorkUserId(userId);
-//					dom.setWorkPlanWorkId(model.getWorkPlanWorkId());
-//					dom.setWorkPlanId(model.getWorkPlanId());
-//					workOrderMapper.saveWorkOrderPlanInnerWork(dom);
-//				}
-//			}
-//		}
 		this.subSave(model);
 		return model.getWorkPlanWorkId();
 	}
@@ -533,11 +496,12 @@ public class WorkOrderService {
 	@Transactional
 	public void insertWorkOrderPlan(WorkOrderPlanModel model) throws Exception {
 		workOrderMapper.insertWorkOrderPlan(model);
-		if (model.getEquipList().size() > 0) {
-			List<WorkOrderPlanEquipModel> _equip = model.getEquipList();
-			for(WorkOrderPlanEquipModel dom: _equip) {
-				dom.setWorkPlanId(model.getWorkPlanId());
-				workOrderMapper.insertWorkOrderPlanEquip(dom);
+		if (CollectionUtils.isNotEmpty(model.getEquipList())) {
+			for (WorkOrderPlanEquipModel dom : model.getEquipList()) {
+				if ("C".equals(dom.getEditFlag())) {
+					dom.setWorkPlanId(model.getWorkPlanId());
+					workOrderMapper.insertWorkOrderPlanEquip(dom);
+				}
 			}
 		}
 		saveWorkOrderPlanCost(model.getWorkPlanId(), model.getCostList());
@@ -545,6 +509,16 @@ public class WorkOrderService {
 	@Transactional
 	public void updateWorkOrderPlan(WorkOrderPlanModel model) throws Exception {
 		workOrderMapper.updateWorkOrderPlan(model);
+		if (CollectionUtils.isNotEmpty(model.getEquipList())) {
+			for (WorkOrderPlanEquipModel dom : model.getEquipList()) {
+				if ("C".equals(dom.getEditFlag())) {
+					dom.setWorkPlanId(model.getWorkPlanId());
+					workOrderMapper.insertWorkOrderPlanEquip(dom);
+				} else if ("U".equals(dom.getEditFlag())) {
+					workOrderMapper.updateWorkOrderPlanEquip(dom);
+				}
+			}
+		}
 		saveWorkOrderPlanCost(model.getWorkPlanId(),model.getCostList());
 	}	
 	@Transactional

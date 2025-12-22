@@ -12,7 +12,7 @@ public interface WorkOrderMapper {
 	// 일일작업계획 목록
 	List<WorkOrderDailyPlanModel> getWorkOrderDailyPlans(WorkOrderCriteria defaultParam) throws Exception;
 	// 작업요청 완료시 작업지시서 초기데이터
-	List<WorkOrderPlanModel> getWorkOrderPlanByRequest(WorkOrderCriteria defaultParam) throws Exception;
+	WorkOrderPlanModel getWorkOrderPlanByRequest(WorkOrderCriteria defaultParam) throws Exception;
 
 	// 작업계획 작성 시작 (작업요청서 있는 경우)
 	int updateWorkOrderPlanStart(WorkOrderPlanModel model) throws Exception;
@@ -28,7 +28,6 @@ public interface WorkOrderMapper {
 	WorkOrderPlanModel getWorkOrderPlanInstruct(WorkOrderCriteria defaultParam) throws Exception;
 	int insertWorkOrderPlan(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlan(WorkOrderPlanModel model) throws Exception;
-	int updateWorkOrderPlanEquip(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlanReciptFlag(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlanInstruct(WorkOrderPlanModel model) throws Exception;
 	int updateWorkOrderPlanByStep(WorkOrderPlanModel model) throws Exception;
@@ -39,6 +38,7 @@ public interface WorkOrderMapper {
 	List<WorkOrderPlanEquipModel> getWorkOrderPlanEquips(WorkOrderCriteria defaultParam) throws Exception;
 	int deleteWorkOrderPlanEquipByMain(WorkOrderPlanEquipModel model) throws Exception;
 	int insertWorkOrderPlanEquip(WorkOrderPlanEquipModel model) throws Exception;
+	int updateWorkOrderPlanEquip(WorkOrderPlanEquipModel model) throws Exception;
 	int deleteWorkOrderPlanEquip(WorkOrderPlanEquipModel model) throws Exception;
 
 	List<WorkOrderPlanWorkModel> getWorkOrderPlanWorks(WorkOrderCriteria defaultParam) throws Exception;

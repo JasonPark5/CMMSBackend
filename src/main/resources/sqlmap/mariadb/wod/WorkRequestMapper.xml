@@ -11,16 +11,11 @@
 		    , fn_GetCommCdNm('WO_WORK_TYPE_CD',wwr.wo_work_type_cd,#{lang}) as wo_work_type_name
 		    , wwr.dept_cd
 		    , md.dept_name
-		    , depts.dept_cds
-		    , depts.dept_names
+	    	, wwr.work_dept_cd
+		    , md2.dept_name as work_dept_name
 		    , wwr.wo_work_type_cd
-		    , wwr.equipment_cd
-		    , me.equipment_no
-		    , me.equipment_name
-		    , wwr.func_location_cd
 		    , fn_GetCommCdNm('WO_WORK_REQ_STEP_CD',wwr.wo_work_req_step_cd,#{lang}) as wo_work_req_step_name
 		    , wwr.wo_work_req_step_cd
-		    , mfl.func_location_name
 		    , wwr.remark
 		    , wwr.user_id
 		    , mu.user_name
@@ -36,6 +31,22 @@
 		    , case when wwr.emergency_flag = 'Y' then '긴급' else '' end as emergency_flag_name
 		    , wwr.cost_center_cd
 		    , mcc.cost_center_name
+		    , (select me.equipment_name
+		       from wod_work_request_equip wwre
+		       inner join mdm_equipment me
+		        on me.equipment_cd = wwre.equipment_cd
+		       where wwre.main_equip_flag = 'Y'
+		        and wwre.wo_request_id = wwr.wo_request_id
+		       limit 1) as equipment_name
+		    , (select mfl.func_location_name
+		       from wod_work_request_equip wwre
+				    inner join mdm_equipment me
+				    on me.equipment_cd = wwre.equipment_cd
+				    left outer join mdm_func_location mfl
+				    on me.func_location_cd = mfl.func_location_cd
+		       where wwre.main_equip_flag = 'Y'
+		        and wwre.wo_request_id = wwr.wo_request_id
+		       limit 1) as func_location_name
 	        -- [S]결재현황확인용 값
 	        ,appr.sys_approval_request_id
 	        ,appr.approval_type_cd
@@ -43,19 +54,17 @@
 	        ,fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,'kr') as approval_status_name
 	        -- [E]결재현황확인용 값
 		  from wod_work_request wwr
-         inner join sys_code_mst plant 
-            on wwr.plant_cd = plant.code 
-           and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
-         inner join mdm_user mu
-            on wwr.user_id = mu.user_id
-         inner join mdm_dept md
-            on wwr.dept_cd = md.dept_cd
-         left outer join mdm_func_location mfl 
-            on wwr.func_location_cd = mfl.func_location_cd
-         left outer join mdm_equipment me 
-            on wwr.equipment_cd = me.equipment_cd
-         left outer join mdm_cost_center mcc
-            on wwr.cost_center_cd = mcc.cost_center_cd
+     inner join sys_code_mst plant
+        on wwr.plant_cd = plant.code
+       and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
+     inner join mdm_user mu
+        on wwr.user_id = mu.user_id
+     inner join mdm_dept md
+        on wwr.dept_cd = md.dept_cd
+     inner join mdm_dept md2
+        on wwr.work_dept_cd = md2.dept_cd
+     left outer join mdm_cost_center mcc
+        on wwr.cost_center_cd = mcc.cost_center_cd
 		-- [S]결재현황확인용 join
 		left outer join (
 			select
@@ -68,19 +77,7 @@
 			and sac.approval_type_cd = 'APTC000004'
 		) appr
 		on wwr.wo_request_id = appr.approval_conn_id
-		-- [E]결재현황확인용 join
-         left outer join (
-         	select 
-         		wo_request_id 
-         		, GROUP_CONCAT(wwri.dept_cd) as dept_cds
-         		, GROUP_CONCAT(md.dept_name) as dept_names
-         	from wod_work_request_dept wwri 
-           inner join mdm_dept md 
-              on wwri.dept_cd = md.dept_cd 
-         	group by wo_request_id
-         ) depts
-            on wwr.wo_request_id = depts.wo_request_id
-        <where>
+      <where>
         <if test='plantCd != null and !"".equals(plantCd)'>
             and wwr.plant_cd in 
            <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
@@ -96,15 +93,15 @@
         <if test='woWorkReqStepCd != null and !"".equals(woWorkReqStepCd)'>
         	and wwr.wo_work_req_step_cd = #{woWorkReqStepCd}
         </if>
-		<if test='dailyCheckId != null and !"".equals(dailyCheckId)'>
-			and wwr.daily_check_id = #{dailyCheckId}
-		</if>
-		<if test='minEquipmentCheckId != null and !"".equals(minEquipmentCheckId)'>
-			and wwr.min_equipment_check_id = #{minEquipmentCheckId}
-		</if>
-		<if test='equipmentCd != null and !"".equals(equipmentCd)'>
-			and wwr.equipment_cd = #{equipmentCd}
-		</if>
+				<if test='dailyCheckId != null and !"".equals(dailyCheckId)'>
+					and wwr.daily_check_id = #{dailyCheckId}
+				</if>
+				<if test='minEquipmentCheckId != null and !"".equals(minEquipmentCheckId)'>
+					and wwr.min_equipment_check_id = #{minEquipmentCheckId}
+				</if>
+				<if test='equipmentCd != null and !"".equals(equipmentCd)'>
+					and wwr.equipment_cd = #{equipmentCd}
+				</if>
         <if test='requestDts != null and requestDts.length > 0 and requestDts[0] != null and requestDts[1] != null'>
           and wwr.wo_request_dt between 
           <foreach collection="requestDts" item="requestDt" index= "index">
@@ -128,6 +125,7 @@
 		    , wwr.dept_cd
 		    , wwr.user_id
 		    , wwr.wo_request_dt
+		    , wwr.work_dept_cd
 		    , wwr.wo_work_type_cd
 		    , wwr.equipment_cd
 		    , wwr.func_location_cd
@@ -185,6 +183,7 @@
 		    , wo_request_id
 		    , wo_request_name
 		    , dept_cd
+		    , work_dept_cd
 		    , user_id
 		    , wo_request_dt
 		    , wo_work_type_cd
@@ -214,6 +213,7 @@
 		    , #{woRequestId}
 		    , #{woRequestName}
 		    , #{deptCd}
+		    , #{workDeptCd}
 		    , #{userId}
 		    , #{woRequestDt}
 		    , #{woWorkTypeCd}
@@ -244,6 +244,7 @@
 		update wod_work_request
 		   set wo_request_name = #{woRequestName}
 		    , dept_cd = #{deptCd}
+		    , work_dept_cd = #{workDeptCd}
 		    , user_id = #{userId}
 		    , wo_request_dt = #{woRequestDt}
 		    , wo_work_type_cd = #{woWorkTypeCd}
@@ -286,47 +287,63 @@
 		/* WorkRequestMapper.deleteWorkRequest */
 		delete from wod_work_request
 		 where wo_request_id = #{woRequestId};
-		delete from wod_work_request_dept
+		delete from wod_work_request_equip
 		 where wo_request_id = #{woRequestId};
 	</delete>
-	
-    <select id="getWorkRequestDepts" resultType="com.psm.boot.wod.model.WorkRequestDeptModel">
-        /* WorkRequestMapper.getWorkRequestDepts */
+
+	<select id="getWorkRequestEquips" resultType="com.psm.boot.wod.model.WorkRequestEquipModel">
+		/* WorkOrderMapper.getWorkRequestEquips */
 		select
-		    md.plant_cd
-            , plant.code_name as plant_name
-		    , wwrd.wo_request_id
-		    , wwrd.dept_cd
-		    , md.dept_name
-		  from wod_work_request_dept wwrd
-         inner join mdm_dept md
-            on wwrd.dept_cd = md.dept_cd
-         inner join sys_code_mst plant 
-            on md.plant_cd = plant.code 
-           and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
-		 where wwrd.wo_request_id = #{woRequestId}
-		 order by wwrd.dept_cd
-    </select>
-	<insert id="insertWorkRequestDept">
-		/* WorkRequestMapper.insertWorkRequestDept */
-		insert into wod_work_request_dept
+			wwpe.wo_request_id
+				 , wwpe.equipment_cd
+				 , me.equipment_no
+				 , me.equipment_num
+				 , me.equipment_name
+				 , me.func_location_cd
+				 , mfl.func_location_name
+				 , wwpe.main_equip_flag
+		from wod_work_request_equip wwpe inner join mdm_equipment me
+		                                         on wwpe.equipment_cd = me.equipment_cd
+		                              left outer join mdm_func_location mfl
+		                                              on me.func_location_cd = mfl.func_location_cd
+		where wwpe.wo_request_id = #{woRequestId}
+		order by wwpe.equipment_cd
+	</select>
+	<insert id="insertWorkRequestEquip">
+		/* WorkOrderMapper.insertWorkRequestEquip */
+		insert into wod_work_request_equip
 		(
-		    wo_request_id
-		    , dept_cd
-		    , reg_user_id
-		    , reg_dt
+				wo_request_id
+			, equipment_cd
+			, main_equip_flag
+			, reg_user_id
+			, reg_dt
 		)
-		 values (
-		    #{woRequestId}
-		    , #{deptCd}
-		    , #{regUserId}
-		    , #{regDt}
-		)
+		values (
+	       #{woRequestId}
+       , #{equipmentCd}
+       , #{mainEquipFlag}
+       , #{regUserId}
+       , #{regDt}
+     )
 	</insert>
-	<delete id="deleteWorkRequestDept">
-		/* WorkRequestMapper.deleteWorkRequestDept */
-		delete from wod_work_request_dept
-		 where wo_request_id = #{woRequestId}
-		   and dept_cd = #{deptCd}
+	<insert id="updateWorkRequestEquip">
+		/* WorkOrderMapper.updateWorkRequestEquip */
+		UPDATE wod_work_request_equip
+			set main_equip_flag = #{mainEquipFlag}
+		where wo_request_id = #{woRequestId}
+			and equipment_cd = #{equipmentCd}
+	</insert>
+	<delete id="deleteWorkRequestEquip">
+		/* WorkOrderMapper.deleteWorkRequestEquip */
+		delete from wod_work_request_equip
+		where wo_request_id = #{woRequestId}
+			and equipment_cd = #{equipmentCd}
+	</delete>
+	<delete id="deleteWorkRequestEquipByMain">
+		/* WorkOrderMapper.deleteWorkRequestEquipByMain */
+		delete from wod_work_request_equip
+		where wo_request_id = #{woRequestId}
+			and main_equip_flag = 'Y'
 	</delete>
 </mapper>

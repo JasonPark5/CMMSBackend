@@ -5,6 +5,8 @@ import java.util.List;
 import com.psm.boot.sys.controller.ApprovalCriteria;
 import com.psm.boot.sys.mapper.ApprovalMapper;
 import com.psm.boot.sys.model.ApprovalExistModel;
+import com.psm.boot.wod.model.WorkRequestEquipModel;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,26 +29,44 @@ public class WorkRequestService {
     }
     public WorkRequestModel getWorkRequest(WorkRequestCriteria defaultParam) throws Exception {
     	WorkRequestModel model = workRequestMapper.getWorkRequest(defaultParam);
-    	model.setDeptList(workRequestMapper.getWorkRequestDepts(defaultParam));
+    	model.setEquipList(workRequestMapper.getWorkRequestEquips(defaultParam));
 		return model;
     }
 	@Transactional
 	public void insertWorkRequest(WorkRequestModel model) throws Exception {
 		workRequestMapper.insertWorkRequest(model);
-		for (WorkRequestDeptModel dom : model.getDeptList()) {
-			if (dom.getEditFlag().equals("C")) {
-				dom.setWoRequestId(model.getWoRequestId());
-				workRequestMapper.insertWorkRequestDept(dom);
+		if (CollectionUtils.isNotEmpty(model.getEquipList())) {
+			for (WorkRequestEquipModel dom : model.getEquipList()) {
+				if ("C".equals(dom.getEditFlag())) {
+					dom.setWoRequestId(model.getWoRequestId());
+					workRequestMapper.insertWorkRequestEquip(dom);
+				} else if ("U".equals(dom.getEditFlag())) {
+					workRequestMapper.updateWorkRequestEquip(dom);
+				}
+			}
+		}
+		if (CollectionUtils.isNotEmpty(model.getDeleteEquipList())) {
+			for (WorkRequestEquipModel dom : model.getDeleteEquipList()) {
+				workRequestMapper.deleteWorkRequestEquip(dom);
 			}
 		}
 	}	
 	@Transactional
 	public void updateWorkRequest(WorkRequestModel model) throws Exception {
 		workRequestMapper.updateWorkRequest(model);
-		for (WorkRequestDeptModel dom : model.getDeptList()) {
-			if (dom.getEditFlag().equals("C")) {
-				dom.setWoRequestId(model.getWoRequestId());
-				workRequestMapper.insertWorkRequestDept(dom);
+		if (CollectionUtils.isNotEmpty(model.getEquipList())) {
+			for (WorkRequestEquipModel dom : model.getEquipList()) {
+				if ("C".equals(dom.getEditFlag())) {
+					dom.setWoRequestId(model.getWoRequestId());
+					workRequestMapper.insertWorkRequestEquip(dom);
+				} else if ("U".equals(dom.getEditFlag())) {
+					workRequestMapper.updateWorkRequestEquip(dom);
+				}
+			}
+		}
+		if (CollectionUtils.isNotEmpty(model.getDeleteEquipList())) {
+			for (WorkRequestEquipModel dom : model.getDeleteEquipList()) {
+				workRequestMapper.deleteWorkRequestEquip(dom);
 			}
 		}
 	}
@@ -62,28 +82,5 @@ public class WorkRequestService {
 			approvalMapper.deleteApprovalLine(existModel.getSysApprovalRequestId());
 		}
 		return workRequestMapper.deleteWorkRequest(model);
-	}
-
-	// 작업부서
-    public List<WorkRequestDeptModel> getWorkRequestDepts(WorkRequestCriteria defaultParam) throws Exception {
-		return workRequestMapper.getWorkRequestDepts(defaultParam);
-    }
-	@Transactional
-	public int insertWorkRequestDept(List<WorkRequestDeptModel> model) throws Exception {
-		int result = 0;
-		for (WorkRequestDeptModel dom : model) {
-			if (dom.getEditFlag().equals("C")) {
-				result += workRequestMapper.insertWorkRequestDept(dom);
-			}
-		}
-		return result;
-	}	
-	@Transactional
-	public int deleteWorkRequestDept(List<WorkRequestDeptModel> model) throws Exception {
-		int result = 0;
-		for (WorkRequestDeptModel dom : model) {
-			result += workRequestMapper.deleteWorkRequestDept(dom);
-		}
-		return result;
 	}
 }

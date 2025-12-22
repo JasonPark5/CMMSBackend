@@ -619,7 +619,7 @@
 		, #{workDeptCd}
 		, #{vendorCd}
 		, #{vendorWorkerCnt}
-		, #{workEndFlag}
+		, 'WDRC000002'
 		, #{workRemark}
 		, #{regUserId}
 		, #{regDt}
@@ -1064,8 +1064,6 @@
 		delete from wod_work_result_worker
 		where work_result_worker_id = #{workResultWorkerId}
 	</delete>
-
-
 	<select id="getWorkOrderResultWorkByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultWorkModel">
 		/* WorkOrderResultMapper.getWorkOrderResultWorkByPlan */
 		select
@@ -1105,29 +1103,6 @@
 		from wod_work_plan_service
 		where work_plan_id = #{workPlanId}
 			and work_plan_work_id = #{workPlanWorkId}
-	</select>
-	<select id="getWorkOrderPlanByRequest" resultType="com.psm.boot.wod.model.WorkOrderPlanModel">
-		/* WorkOrderMapper.getWorkOrderPlanByRequest */
-		select
-			wwr.plant_cd
-				 , '' as work_plan_id
-				 , '' as work_order_no
-				 , wwr.wo_request_name as work_plan_name
-				 , wwrd.dept_cd as work_dept_cd
-				 , wwr.wo_request_id
-				 , wwr.dept_cd as req_dept_cd
-				 , wwr.user_id as req_user_id
-				 , wwr.wo_request_dt as req_dt
-				 , wwr.wo_work_type_cd
-				 , wwr.equipment_cd
-				 , wwr.func_location_cd
-				 , wwr.remark
-				 , 'N' as swp_flag
-				 , 'WWPSC00000' as wo_work_plan_step_cd
-		from wod_work_request wwr
-			     inner join wod_work_request_dept wwrd
-			                on wwr.wo_request_id = wwrd.wo_request_id
-		where wwr.wo_request_id = #{woRequestId}
 	</select>
 
 	<select id="getWorkOrderResultWorkerDailyByPlan" resultType="com.psm.boot.wod.model.WorkOrderResultWorkerDailyModel">
