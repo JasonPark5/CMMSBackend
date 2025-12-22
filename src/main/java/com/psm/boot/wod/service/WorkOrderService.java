@@ -258,6 +258,13 @@ public class WorkOrderService {
 	@Transactional
 	public int insertWorkOrderPlanEquip(List<WorkOrderPlanEquipModel> model) throws Exception {
 		int result = 0;
+        if (CollectionUtils.isNotEmpty(model)) {
+            for (WorkOrderPlanEquipModel dom : model) {
+                if ("C".equals(dom.getEditFlag())) {
+                    workOrderMapper.insertWorkOrderPlanEquip(dom);
+                }
+            }
+        }
 		return result;
 	}
 	@Transactional
