@@ -321,15 +321,10 @@ public class WorkOrderService {
 
 	// 작업계획 S
     public List<WorkOrderPlanWorkModel> getWorkOrderPlanWorks(WorkOrderCriteria defaultParam) throws Exception {
-		return workOrderMapper.getWorkOrderPlanWorks(defaultParam);
+			return workOrderMapper.getWorkOrderPlanWorks(defaultParam);
     }
     public List<WorkOrderPlanWorkModel> getCopyWorkOrderPlanWorks(WorkOrderCriteria defaultParam) throws Exception {
 		List<WorkOrderPlanWorkModel> workList = workOrderMapper.getWorkOrderPlanWorks(defaultParam);
-		if (CollectionUtils.isNotEmpty(workList)) {
-			for (WorkOrderPlanWorkModel workModel : workList) {
-
-			}
-		}
 		return workList;
     }
     public WorkOrderPlanWorkModel getWorkOrderPlanWork(WorkOrderCriteria defaultParam) throws Exception {
@@ -815,66 +810,98 @@ public class WorkOrderService {
        }
    }
 
-	public File printWorkOrderInstruct(WorkOrderCriteria defaultParam) throws Exception {
-	   WorkOrderPlanModel data = workOrderMapper.getWorkOrderPlanInstruct(defaultParam);
+	public File printWorkOrderInstruct(WorkOrderCriteria defaultParam, String workPlanId) throws Exception {
+		defaultParam.setWorkPlanId(workPlanId);
+		List<WorkOrderPlanModel> data = workOrderMapper.getWorkOrderPlans(defaultParam);
 		byte[] bytes = new byte[0];
 		InputStream inputStream = null;
 
 	   String outputFileName = "";
 	   JasperPrint sheet = new JasperPrint();
 	   String sheetName = new String();
-       if (data != null) {
-		   UploadCriteria uploadCriteria = new UploadCriteria();
-		   uploadCriteria.setTaskClassCd("WORK_ORDER_INSTRUCT");
-		   uploadCriteria.setTaskKey(defaultParam.getWorkPlanId());
-		   List<UploadModel> uploadList = uploadMapper.getUploadedFiles(uploadCriteria);
-		   if (CollectionUtils.isNotEmpty(uploadList)) {
-			 	UploadModel uploadModel = uploadList.get(0);
-				 data.setInstructSrc(awsS3Util.getUrl(uploadModel.getSaveFileNm(), uploadModel.getFilePhysicalPath()));
-		   }
+		 if (data.get(0) != null) {
+			  // 계획 결재정보
+			 JRDataSource apprSource = null;
+			 if (StringUtils.isNotEmpty(data.get(0).getSysApprovalRequestId())) {
+					ApprovalCriteria defaultParam2 = new ApprovalCriteria();
+					defaultParam2.setSysApprovalRequestId(data.get(0).getSysApprovalRequestId());
+					defaultParam2.setApprovalTypeCd("APTC000005");
+					List<ApprovalLineModel> apprLines = approvalMapper.getApprovalLines(defaultParam2);
+					if (CollectionUtils.isNotEmpty(apprLines)) {
+						for (ApprovalLineModel al : apprLines) {
+							if (al != null && StringUtils.isNotBlank(al.getElectronSignature())) {
+								byte[] decodedBytes = Base64.getDecoder().decode(al.getElectronSignature().split(",")[1]);
+								ByteArrayInputStream sigStream = new ByteArrayInputStream(decodedBytes);
+								al.setSignStream(sigStream);
+							}
+						}
+						apprSource = new JRBeanCollectionDataSource(apprLines);
+					}
+				}
+				// 설비
+			 List<WorkOrderPlanEquipModel> equips = workOrderMapper.getWorkOrderPlanEquips(defaultParam);
+			 JRDataSource equipSource = new JRBeanCollectionDataSource(equips);
+				// 작업계획
+			 List<WorkOrderPlanWorkModel> plans = workOrderMapper.getWorkOrderPlanWorks(defaultParam);
+			 JRDataSource planSource = new JRBeanCollectionDataSource(plans);
+			 // 소요자재
+			 List<WorkOrderPlanMaterialModel> mtrls = workOrderMapper.getWorkOrderPlanMaterials(defaultParam);
+			 JRDataSource mtrlSource = new JRBeanCollectionDataSource(mtrls);
+				// 외주서비스
+			 List<WorkOrderPlanServiceModel> services = workOrderMapper.getWorkOrderPlanServices(defaultParam);
+			 JRDataSource serviceSource = new JRBeanCollectionDataSource(services);
+			 // 작업자
+			 List<WorkOrderPlanWorkModel> plans2 = workOrderMapper.getWorkOrderPlanWorks2(defaultParam);
+			 List<String> days = Methods.getBetweenDates(plans2.get(0).getWorkStartDtMin(), plans2.get(0).getWorkEndDtMax());
+				defaultParam.setDays(days);
+			 List<WorkOrderPlanWorkerModel> workers = workOrderMapper.getWorkOrderPlanAllWorkers(defaultParam);
+			 JRDataSource workerSource = new JRBeanCollectionDataSource(workers);
 
-           // 파일경로 setting
-           String reportPath = jasperSettings.getWorkInstruct();
-           String subReportDir = jasperSettings.getWorkInstructSub();
+			 // 파일경로 setting
+			 String reportPath = jasperSettings.getWorkInstruct();
+			 String subReportDir = jasperSettings.getWorkInstructSub();
 
-           String fileName = FilenameUtils.getBaseName(reportPath);
-           String fileExt = "." + FilenameUtils.getExtension(reportPath);
+			 String fileName = FilenameUtils.getBaseName(reportPath);
+			 String fileExt = "." + FilenameUtils.getExtension(reportPath);
 
-           File file = Methods.getFileFixedBase64(reportPath, fileName, fileExt);
-           String reportFileName = file.getAbsolutePath();
-           outputFileName = Methods.getStoreFilePath() + File.separator + fileName + "_"
-                   + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()) + ".xlsx";
+			 File file = Methods.getFileFixedBase64(reportPath, fileName, fileExt);
+			 String reportFileName = file.getAbsolutePath();
+			 outputFileName = Methods.getStoreFilePath() + File.separator + fileName + "_"
+								 + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()) + ".xlsx";
 
-           // Compile the Jasper report from .jrxml to .japser
-           JasperReport jasperReport = JasperCompileManager.compileReport(reportFileName);
+			 // Compile the Jasper report from .jrxml to .japser
+			 JasperReport jasperReport = JasperCompileManager.compileReport(reportFileName);
 
 		   List<WorkOrderPlanModel> mstList = new ArrayList<>();
-		   mstList.add(data);
+		   mstList.add(data.get(0));
 		   JRDataSource datasource = new JRBeanCollectionDataSource(mstList);
-		   // 작업계획
-           List<WorkOrderPlanWorkModel> workList = workOrderMapper.getWorkOrderPlanWorks(defaultParam);
-           JRDataSource datasourceWork = new JRBeanCollectionDataSource(workList);
-           // 파라미터값
-           Map<String, Object> parameters = new HashMap<String, Object>();
-           parameters.put("subreport_dir", subReportDir);
-           parameters.put("datasourceWork", datasourceWork);
+			 // 파라미터값
+			 Map<String, Object> parameters = new HashMap<String, Object>();
+			 parameters.put("subreport_dir", subReportDir);
+			 parameters.put("apprSource", apprSource);
+			 parameters.put("equipSource", equipSource);
+			 parameters.put("planSource", planSource);
+			 parameters.put("mtrlSource", mtrlSource);
+			 parameters.put("serviceSource", serviceSource);
+			 parameters.put("workerSource", workerSource);
 //            // Fill the report
-           JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, datasource);
+			 JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, datasource);
 
-           JRXlsxExporter exporter = new JRXlsxExporter();
-           exporter.setExporterInput(new SimpleExporterInput(jasperPrint));
-           exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(new File(outputFileName)));
-           SimpleXlsxReportConfiguration configuration = new SimpleXlsxReportConfiguration();
-           configuration.setOnePagePerSheet(false); // remove that it break on new page
-           configuration.setDetectCellType(true);
-           configuration.setAutoFitPageHeight(true);
-           exporter.setConfiguration(configuration);
-           exporter.exportReport();
+			 JRXlsxExporter exporter = new JRXlsxExporter();
+			 exporter.setExporterInput(new SimpleExporterInput(jasperPrint));
+			 exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(new File(outputFileName)));
+			 SimpleXlsxReportConfiguration configuration = new SimpleXlsxReportConfiguration();
+			 configuration.setOnePagePerSheet(false); // remove that it break on new page
+			 configuration.setDetectCellType(true);
+			 configuration.setAutoFitPageHeight(true);
+			 configuration.setSheetNames(new String[] { "작업지시서" });
+			 exporter.setConfiguration(configuration);
+			 exporter.exportReport();
 
-           return new File(outputFileName);
-       } else {
-           return null;
-       }
+			 return new File(outputFileName);
+		 } else {
+				 return null;
+		 }
    }
 
 	// 작업계획 S

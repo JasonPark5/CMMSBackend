@@ -139,7 +139,7 @@
 		    , wwpm.swp_flag
 		    , wwpm.wo_work_plan_step_cd
 		    , code2.code_name as wo_work_plan_step_name
-		    , case when wwpm.plan_start_dt = wwpm.plan_end_dt then wwpm.plan_start_dt else CONCAT_WS('~', wwpm.plan_start_dt, wwpm.plan_end_dt) end as plan_dts_str
+		    , case when wwpm.plan_start_dt = wwpm.plan_end_dt then wwpm.plan_start_dt else CONCAT_WS(' ~ ', wwpm.plan_start_dt, wwpm.plan_end_dt) end as plan_dts_str
 	      , (
 			    select case
 					        when MIN(wwrw.work_start_dt) = MAX(wwrw.work_end_dt)
@@ -156,22 +156,22 @@
 				, wwpm.work_depts
 				, wwpm.work_plan_name
 				, wwr.wo_request_dt
-				, DATE_FORMAT(appr.approval_dt, '%Y-%m-%d') as approval_dt
+				, wwr.emergency_flag
+				, fn_GetUserName(wwr.user_id) as user_name
+				, fn_GetDeptNameUseUserId(wwr.user_id, 'N') as user_dept_name
 		    -- [S]결재현황확인용 값
-		    ,scmapprOrd.code_name as ord_approval_status_name
-		    ,scmapprRes.code_name as res_approval_status_name
+		    , appr.sys_approval_request_id
+				, appr.approval_type_cd
+				, appr.approval_status_cd
+				, fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,'kr') as approval_status_name
+				, appr2.sys_approval_request_id as sys_approval_request_id2
+				, appr2.approval_type_cd as approval_type_cd2
+				, appr2.approval_status_cd as approval_status_cd2
+				, fn_GetCommCdNm('APPROVAL_STATUS_CD',appr2.approval_status_cd,'kr') as approval_status_name2
 		    -- [E]결재현황확인용 값
 		  from wod_work_plan_mst wwpm
-		-- [S]결재현황확인용 join
-		left outer join (
-			select max(sal.approval_dt) as approval_dt
-				,sac.approval_conn_id
-			from sys_approval_line sal inner join sys_approval_connect sac
-			on sac.sys_approval_request_id = sal.sys_approval_request_id and sac.approval_type_cd = 'APTC000005'
-			group by sac.approval_conn_id
-		 ) appr on wwpm.work_plan_id = appr.approval_conn_id
 	    -- [S]결재현황확인용 join
-    LEFT OUTER JOIN (
+    LEFT JOIN (
 		    SELECT sac.approval_conn_id
 					    ,sac.approval_type_cd
 					    ,sar.approval_status_cd
@@ -180,15 +180,12 @@
 								    ,approval_type_cd
 								    ,MAX(sys_approval_request_id) sys_approval_request_id
 			    FROM sys_approval_connect
-			    GROUP BY approval_conn_id ,approval_type_cd
+			    GROUP BY approval_conn_id, approval_type_cd
 			  ) sac
-		    INNER JOIN sys_approval_request sar ON sac.sys_approval_request_id = sar.sys_approval_request_id
-    	   AND sac.approval_type_cd = 'APTC000005'
-	    ) apprOrd ON wwpm.work_plan_id = apprOrd.approval_conn_id
-	    -- [E]결재현황확인용 join
-     left outer join sys_code_mst scmapprOrd on apprOrd.approval_status_cd = scmapprOrd.code and scmapprOrd.code_grp_cd = 'APPROVAL_STATUS_CD' and scmapprOrd.langs = #{lang}
-	    -- [S]결재현황확인용 join
-    LEFT OUTER JOIN (
+		    INNER JOIN sys_approval_request sar
+				ON sac.sys_approval_request_id = sar.sys_approval_request_id AND sac.approval_type_cd = 'APTC000005'
+	    ) appr ON wwpm.work_plan_id = appr.approval_conn_id
+    LEFT JOIN (
 		    SELECT sac.approval_conn_id
 					    ,sac.approval_type_cd
 					    ,sar.approval_status_cd
@@ -197,21 +194,20 @@
 								    ,approval_type_cd
 								    ,MAX(sys_approval_request_id) sys_approval_request_id
 			    FROM sys_approval_connect
-			    GROUP BY approval_conn_id ,approval_type_cd
+			    GROUP BY approval_conn_id, approval_type_cd
 			  ) sac
-		    INNER JOIN sys_approval_request sar ON sac.sys_approval_request_id = sar.sys_approval_request_id
-    	   AND sac.approval_type_cd = 'APTC000006'
-	    ) apprRes ON wwpm.work_plan_id = apprRes.approval_conn_id
+		    INNER JOIN sys_approval_request sar
+				ON sac.sys_approval_request_id = sar.sys_approval_request_id AND sac.approval_type_cd = 'APTC000006'
+	    ) appr2 ON wwpm.work_plan_id = appr2.approval_conn_id
 	    -- [E]결재현황확인용 join
-     left outer join sys_code_mst scmapprRes on apprRes.approval_status_cd = scmapprRes.code and scmapprRes.code_grp_cd = 'APPROVAL_STATUS_CD' and scmapprRes.langs = #{lang}
 		 inner join sys_code_mst plant on wwpm.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
-		 left outer join wod_work_request wwr on wwr.wo_request_id  = wwpm.wo_request_id
-		 left outer join mdm_func_location mfl on wwpm.func_location_cd = mfl.func_location_cd
-		 left outer join mdm_equipment me on wwpm.equipment_cd = me.equipment_cd
-		 left outer join mdm_user mu1 on wwpm.req_user_id = mu1.user_id
-		 left outer join mdm_user mu2 on wwpm.plan_user_id = mu2.user_id
-		 left outer join mdm_dept md1 on wwpm.req_dept_cd = md1.dept_cd
-		 left outer join mdm_dept md2 on wwpm.work_dept_cd = md2.dept_cd
+		 left join wod_work_request wwr on wwr.wo_request_id  = wwpm.wo_request_id
+		 left join mdm_func_location mfl on wwpm.func_location_cd = mfl.func_location_cd
+		 left join mdm_equipment me on wwpm.equipment_cd = me.equipment_cd
+		 left join mdm_user mu1 on wwpm.req_user_id = mu1.user_id
+		 left join mdm_user mu2 on wwpm.plan_user_id = mu2.user_id
+		 left join mdm_dept md1 on wwpm.req_dept_cd = md1.dept_cd
+		 left join mdm_dept md2 on wwpm.work_dept_cd = md2.dept_cd
 		 inner join sys_code_mst code1 on wwpm.wo_work_type_cd = code1.code and code1.code_grp_cd = 'WO_WORK_TYPE_CD' and code1.langs = #{lang}
 		 inner join sys_code_mst code2 on wwpm.wo_work_plan_step_cd = code2.code and code2.code_grp_cd = 'WO_WORK_PLAN_STEP_CD' and code2.langs = #{lang}
         <where>
@@ -277,6 +273,9 @@
 					<if test='isMobile != null and "Y".equals(isMobile)'>
 							and wwpm.wo_work_plan_step_cd not in ('WWPSC00000', 'WWPSC99999')
 					 </if>
+					<if test='workPlanId != null and !"".equals(workPlanId)'>
+						and wwpm.work_plan_id = #{workPlanId}
+					</if>
         </where>
 		 order by wwpm.work_plan_id desc
     </select>
@@ -638,8 +637,7 @@
 		    , wwr.instruct_content
 		    , wwr.instruct_date
 		  from wod_work_plan_mst wwr
-		 left outer join mdm_user mu
-		   on mu.user_id = wwr.instruct_user_id
+		 left join mdm_user mu on mu.user_id = wwr.instruct_user_id
 		 where wwr.work_plan_id = #{workPlanId}
     </select>
 	<insert id="insertWorkOrderPlan">
@@ -828,10 +826,14 @@
 		    , mfl.func_location_name
 		    , wwpe.main_equip_flag
 		    , case when wwpe.main_equip_flag = 'Y' then true else false end as disable
-		  from wod_work_plan_equip wwpe inner join mdm_equipment me
-		    on wwpe.equipment_cd = me.equipment_cd
-		  left outer join mdm_func_location mfl
-		    on me.func_location_cd = mfl.func_location_cd
+				, me.equipment_type_cd
+				, met.equipment_type_name
+				, me.sub_process_cd
+				, fn_GetSplitName('RELATED_PROCESS_UNIT', me.sub_process_cd) as process_name
+		  from wod_work_plan_equip wwpe
+			inner join mdm_equipment me on wwpe.equipment_cd = me.equipment_cd
+			left join mdm_equipment_type met ON me.equipment_type_cd = met.equipment_type_cd
+		  left join mdm_func_location mfl on me.func_location_cd = mfl.func_location_cd
 		 where wwpe.work_plan_id = #{workPlanId}
 		 order by wwpe.main_equip_flag desc, wwpe.equipment_cd
     </select>
@@ -882,34 +884,38 @@
 		    , wwpw.sop_work_permit_id
 		    , wwpw.work_risk_factors
 		    , wwpw.work_dept_cd
-			, md.dept_name as work_dept_name
+				, md.dept_name as work_dept_name
 		    , wwpw.vendor_cd
 		    , mv.vendor_name
 		    , wwpw.work_holiday_flag
 		    , wwpw.vendor_worker_cnt
 		    , wwpw.remark
-			, fn_GetSplitName('SOP_WORK_TYPE_CD', wwpw.workpermit_types) as workpermit_type_names
-			, (select group_concat(mm.material_name)
-				from wod_work_plan_material wwpm
-				inner join mdm_material mm
-				 on wwpm.material_cd = mm.material_cd
-				where wwpm.work_plan_work_id = wwpw.work_plan_work_id) as material_names
-			, (select group_concat(mv.vendor_name)
-				from wod_work_plan_service wwps
-				inner join mdm_vendor mv
-				 on mv.vendor_cd = wwps.vendor_cd
-				where wwps.work_plan_work_id = wwpw.work_plan_work_id) as vendor_names
+				, fn_GetSplitName('SOP_WORK_TYPE_CD', wwpw.workpermit_types) as workpermit_type_names
+				, (select group_concat(mm.material_name)
+					from wod_work_plan_material wwpm
+					inner join mdm_material mm on wwpm.material_cd = mm.material_cd
+					where wwpm.work_plan_work_id = wwpw.work_plan_work_id) as material_names
+				, (select group_concat(mv.vendor_name)
+					from wod_work_plan_service wwps
+					inner join mdm_vendor mv on mv.vendor_cd = wwps.vendor_cd
+					where wwps.work_plan_work_id = wwpw.work_plan_work_id) as vendor_names
 		  from wod_work_plan_work wwpw
-		 inner join sys_code_mst scm
-		    on wwpw.work_opr_type_cd = scm.code
-		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD' and scm.langs = #{lang}
-		  left outer join mdm_vendor mv 
-		    on wwpw.vendor_cd = mv.vendor_cd
-		  left outer join mdm_dept md
-	    	on wwpw.work_dept_cd = md.dept_cd
+		 inner join sys_code_mst scm on wwpw.work_opr_type_cd = scm.code and scm.code_grp_cd = 'WO_OPR_TYPE_CD' and scm.langs = #{lang}
+		  left join mdm_vendor mv on wwpw.vendor_cd = mv.vendor_cd
+		  left join mdm_dept md on wwpw.work_dept_cd = md.dept_cd
 		 where wwpw.work_plan_id = #{workPlanId}
 		 order by wwpw.work_plan_work_id
     </select>
+
+		<select id="getWorkOrderPlanWorks2" resultType="com.psm.boot.wod.model.WorkOrderPlanWorkModel">
+			SELECT w1.work_plan_id,
+					MIN(w2.work_start_dt) AS work_start_dt_min,
+					MAX(w2.work_end_dt)   AS work_end_dt_max
+			FROM wod_work_plan_worker w1
+			INNER JOIN wod_work_plan_work w2 on w2.work_plan_work_id = w1.work_plan_work_id
+			WHERE w1.work_plan_id = #{workPlanId}
+			GROUP BY w1.work_plan_id
+		</select>
 
     <select id="getWorkOrderPlanWorkPrint" resultType="com.psm.boot.wod.model.WorkOrderPlanWorkModel">
         /* WorkOrderMapper.getWorkOrderPlanWorkPrint */
@@ -1072,6 +1078,7 @@
 		select
 		    wwpm.work_plan_id
 		    , wwpm.work_plan_work_id
+				, w.work_plan_work_name
 		    , wwpm.material_cd
 		    , mm.material_no
 		    , mm.material_name
@@ -1083,10 +1090,9 @@
 		    , me.equipment_no
 		    , me.equipment_name
 		  from wod_work_plan_material wwpm
-		 inner join mdm_material mm
-		    on wwpm.material_cd = mm.material_cd
-		 left outer join mdm_equipment me
-		    on wwpm.equipment_cd = me.equipment_cd
+			LEFT JOIN wod_work_plan_worker w ON wwpm.work_plan_work_id = w.work_plan_work_id
+		 inner join mdm_material mm on wwpm.material_cd = mm.material_cd
+		 left join mdm_equipment me on wwpm.equipment_cd = me.equipment_cd
 		<where>
 			<if test='workPlanId != null and !"".equals(workPlanId)'>
 				and wwpm.work_plan_id = #{workPlanId}
@@ -1222,6 +1228,7 @@
 		select
 		    wwps.work_plan_id
 		    , wwps.work_plan_work_id
+				, w.work_plan_work_name
 		    , wwps.vendor_cd
 		    , mv.vendor_name
 		    , wwps.work_contents
@@ -1235,11 +1242,9 @@
 		    , wwps.material_cost
 		    , wwps.sum_cost
 		  from wod_work_plan_service wwps
-		 left outer join sys_code_mst scm
-		 	on scm.code = wwps.cost_factor_cd
-		    and scm.code_grp_cd = 'WO_COST_FACOTR_CD'
-		 inner join mdm_vendor mv
-		    on wwps.vendor_cd = mv.vendor_cd
+			LEFT JOIN wod_work_plan_work w ON wwps.work_plan_work_id = w.work_plan_work_id
+		 left join sys_code_mst scm on scm.code = wwps.cost_factor_cd and scm.code_grp_cd = 'WO_COST_FACOTR_CD'
+		 inner join mdm_vendor mv on wwps.vendor_cd = mv.vendor_cd
 		<where>
 			<if test='workPlanId != null and !"".equals(workPlanId)'>
 				and wwps.work_plan_id = #{workPlanId}
@@ -1560,26 +1565,42 @@
     </select>
     <select id="getWorkOrderPlanAllWorkers" resultType="com.psm.boot.wod.model.WorkOrderPlanWorkerModel">
         /* WorkOrderMapper.getWorkOrderPlanAllWorkers */
-		select
-			worker.work_plan_id
-		    , worker.work_plan_work_id
-		    , worker.work_plan_worker_id
-		    , worker.worker_name
-		    , worker.skill_name
-		    , worker.dept_cd
-			, wwpw.work_plan_work_name
-			, wwpw.sort_order
-			, wwpw.work_start_dt
-			, wwpw.work_end_dt
-			, scm.code_name as work_opr_type_name
-			, case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str
+		select worker.work_plan_id
+					, worker.work_plan_work_id
+					, worker.work_plan_worker_id
+					, worker.worker_name
+					, worker.skill_name
+					, worker.dept_cd
+					, wwpw.work_plan_work_name
+					, wwpw.sort_order
+					, wwpw.work_start_dt
+					, wwpw.work_end_dt
+					, scm.code_name as work_opr_type_name
+					, d.work_date
+					, d.work_time
+					<foreach collection="days" item="day">
+						, MAX(CASE WHEN d.work_date = #{day} THEN d.work_time END) AS `${day}`
+					</foreach>
+<!--					, case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str-->
 		  from wod_work_plan_worker worker
-		 inner join wod_work_plan_work wwpw
-			on wwpw.work_plan_work_id = worker.work_plan_work_id
-		 inner join sys_code_mst scm
-			on wwpw.work_opr_type_cd = scm.code
-		   and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
-		  where worker.work_plan_id = #{workPlanId}
+			inner join wod_work_plan_work wwpw on wwpw.work_plan_work_id = worker.work_plan_work_id
+			inner join sys_code_mst scm on wwpw.work_opr_type_cd = scm.code and scm.code_grp_cd = 'WO_OPR_TYPE_CD'
+			LEFT JOIN wod_work_plan_worker_daily d ON worker.work_plan_id = d.work_plan_id
+				AND worker.work_plan_work_id = d.work_plan_work_id AND worker.work_plan_worker_id = d.work_plan_worker_id
+				AND d.work_date BETWEEN wwpw.work_start_dt AND wwpw.work_end_dt
+		 where worker.work_plan_id = #{workPlanId}
+			group by
+					worker.work_plan_id,
+					worker.work_plan_work_id,
+					worker.work_plan_worker_id,
+					worker.worker_name,
+					worker.skill_name,
+					worker.dept_cd,
+					wwpw.work_plan_work_name,
+					wwpw.sort_order,
+					wwpw.work_start_dt,
+					wwpw.work_end_dt,
+					scm.code_name
 		order by wwpw.sort_order, wwpw.work_start_dt
     </select>
 	<insert id="insertWorkOrderPlanWorker">

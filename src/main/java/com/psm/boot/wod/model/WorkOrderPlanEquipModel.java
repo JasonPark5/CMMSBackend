@@ -19,4 +19,9 @@ public class WorkOrderPlanEquipModel extends BaseModel {
 	// 기능위치
 	private String funcLocationCd;
 	private String funcLocationName;
+
+	private String equipmentTypeCd;
+	private String equipmentTypeName;
+	private String subProcessCd;
+	private String processName;
 }

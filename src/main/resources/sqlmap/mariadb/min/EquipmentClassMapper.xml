@@ -4,16 +4,16 @@
     <select id="getEquipmentClasses" resultType="com.psm.boot.mdm.model.EquipmentClassModel">
         /* EquipmentClassMapper.getEquipmentClasses */
         SELECT mqt.equipment_type_cd
-        ,mqt.plant_cd
-        ,mqt.equipment_type_name
-        ,mqt.up_equipment_type_cd
-        ,mqt.hazard_machine_flag
-        ,mqt.remarks
-        ,mqt.daily_flag
-        ,mqt.use_flag
-        ,case when mqt.daily_flag = 'Y' then '사용' else '미사용' end as daily_flag_name
-        ,case when mqt.hazard_machine_flag = 'Y' then '유해위험기계기구' else '일반' end as hazard_machine_flag_nm
-        ,case when mqt.use_flag = 'Y' then '사용' else '미사용' end as use_flag_nm
+            ,mqt.plant_cd
+            ,mqt.equipment_type_name
+            ,mqt.up_equipment_type_cd
+            ,mqt.hazard_machine_flag
+            ,mqt.remarks
+            ,mqt.daily_flag
+            ,mqt.use_flag
+            ,case when mqt.daily_flag = 'Y' then '사용' else '미사용' end as daily_flag_name
+            ,case when mqt.hazard_machine_flag = 'Y' then '유해위험기계기구' else '일반' end as hazard_machine_flag_nm
+            ,case when mqt.use_flag = 'Y' then '사용' else '미사용' end as use_flag_nm
         FROM mdm_equipment_type mqt
         INNER JOIN sys_code_mst plant ON mqt.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
         <where>
@@ -31,6 +31,9 @@
             </if>
             <if test='hazardMachineFlag != null and !"".equals(hazardMachineFlag)'>
                 AND mqt.hazard_machine_flag = #{hazardMachineFlag}
+            </if>
+            <if test='equipmentTypeCd != null and !"".equals(equipmentTypeCd)'>
+                AND mqt.equipment_type_cd = #{equipmentTypeCd}
             </if>
         </where>
         ORDER BY equipment_type_cd

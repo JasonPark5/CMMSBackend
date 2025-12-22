@@ -42,6 +42,7 @@ public interface WorkOrderMapper {
 	int deleteWorkOrderPlanEquip(WorkOrderPlanEquipModel model) throws Exception;
 
 	List<WorkOrderPlanWorkModel> getWorkOrderPlanWorks(WorkOrderCriteria defaultParam) throws Exception;
+	List<WorkOrderPlanWorkModel> getWorkOrderPlanWorks2(WorkOrderCriteria defaultParam) throws Exception;
 	WorkOrderPlanWorkModel getWorkOrderPlanWork(WorkOrderCriteria defaultParam) throws Exception;
 	WorkOrderPlanWorkModel getWorkOrderPlanWorkPrint(WorkOrderCriteria defaultParam) throws Exception;
 	int insertWorkOrderPlanWork(WorkOrderPlanWorkModel model) throws Exception;

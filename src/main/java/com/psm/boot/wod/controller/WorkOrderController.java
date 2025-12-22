@@ -363,10 +363,10 @@ public class WorkOrderController {
 	 * @param sopWorkPermitId
 	 * @return
 	 */
-	@GetMapping(value="/plan/instruct/print")
+	@GetMapping(value="/plan/instruct/print/{workPlanId}")
 	public @ResponseBody
-	byte[] printWorkOrderInstruct(@ModelAttribute WorkOrderCriteria defaultParam) throws Exception {
-		return Methods.getFileToBytes(workOrderService.printWorkOrderInstruct(defaultParam));
+	byte[] printWorkOrderInstruct(@ModelAttribute WorkOrderCriteria defaultParam, @PathVariable("workPlanId") String workPlanId) throws Exception {
+		return Methods.getFileToBytes(workOrderService.printWorkOrderInstruct(defaultParam, workPlanId));
 	}
 
 
