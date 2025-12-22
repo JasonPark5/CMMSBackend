@@ -411,10 +411,10 @@
 				on wwr.equipment_cd = me.equipment_cd
 			left outer join mdm_func_location mfl
 					on wwr.func_location_cd = mfl.func_location_cd
-			inner join sys_code_mst code2
+			left join sys_code_mst code2
 				on wwr.wo_work_plan_step_cd = code2.code
 				and code2.code_grp_cd = 'WO_WORK_PLAN_STEP_CD' and code2.langs = #{lang}
-			inner join sys_code_mst code1
+			left join sys_code_mst code1
 				on wwr.wo_work_type_cd = code1.code
 				and code1.code_grp_cd = 'WO_WORK_TYPE_CD' and code1.langs = #{lang}
 			left outer join wod_work_plan_mst wwpm

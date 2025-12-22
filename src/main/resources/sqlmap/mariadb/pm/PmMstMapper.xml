@@ -24,28 +24,28 @@
 			, CONCAT(pm.pm_cycle_term, code3.code_name)  as pm_cycle_unit_name
 			, pm.pm_first_dt
 			, pm.produce_flag
-			, wodPlan.plan_end_dt as pm_recent_dt
+            , wrRecent.work_end_dt as pm_recent_dt
 			, pm.use_flag
 			, case when pm.use_flag = 'Y' then '사용' else '미사용' end as use_flag_name
 			, case
-				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY)
-				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term * 7 DAY)
-				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term MONTH)
-				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term YEAR)
-				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term DAY)
-				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term * 7 DAY)
-				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term MONTH)
-				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term YEAR)
+				when ifnull(wrRecent.work_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY)
+				when ifnull(wrRecent.work_end_dt, '') = '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term * 7 DAY)
+				when ifnull(wrRecent.work_end_dt, '') = '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term MONTH)
+				when ifnull(wrRecent.work_end_dt, '') = '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term YEAR)
+				when ifnull(wrRecent.work_end_dt, '') != '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(wrRecent.work_end_dt, INTERVAL  pm_cycle_term DAY)
+				when ifnull(wrRecent.work_end_dt, '') != '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(wrRecent.work_end_dt, INTERVAL  pm_cycle_term * 7 DAY)
+				when ifnull(wrRecent.work_end_dt, '') != '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(wrRecent.work_end_dt, INTERVAL  pm_cycle_term MONTH)
+				when ifnull(wrRecent.work_end_dt, '') != '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(wrRecent.work_end_dt, INTERVAL  pm_cycle_term YEAR)
 			end as pm_next_dt
 			, case
-				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY), INTERVAL - pm.pm_base_date DAY)
-				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term * 7 DAY), INTERVAL - pm.pm_base_date DAY)
-				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term MONTH), INTERVAL - pm.pm_base_date DAY)
-				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term YEAR), INTERVAL - pm.pm_base_date DAY)
-				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term DAY), INTERVAL - pm.pm_base_date DAY)
-				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term * 7 DAY), INTERVAL - pm.pm_base_date DAY)
-				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term MONTH), INTERVAL - pm.pm_base_date DAY)
-				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term YEAR), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wrRecent.work_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wrRecent.work_end_dt, '') = '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term * 7 DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wrRecent.work_end_dt, '') = '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term MONTH), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wrRecent.work_end_dt, '') = '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term YEAR), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wrRecent.work_end_dt, '') != '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(DATE_ADD(wrRecent.work_end_dt, INTERVAL  pm_cycle_term DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wrRecent.work_end_dt, '') != '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(DATE_ADD(wrRecent.work_end_dt, INTERVAL  pm_cycle_term * 7 DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wrRecent.work_end_dt, '') != '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(DATE_ADD(wrRecent.work_end_dt, INTERVAL  pm_cycle_term MONTH), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wrRecent.work_end_dt, '') != '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(DATE_ADD(wrRecent.work_end_dt, INTERVAL  pm_cycle_term YEAR), INTERVAL - pm.pm_base_date DAY)
 			end as pm_order_date
 			, pm.remark
 			, pm.plan_period
@@ -57,12 +57,32 @@
 			, ccc.cost_center_no
 			, ccc.cost_center_name
 		  from pm_mst pm
-		 left outer join(
-				select max(wwpm.plan_end_dt) as plan_end_dt
-					  ,wwpm.pm_mst_id
-				from wod_work_plan_mst wwpm
-				group by pm_mst_id
-		 ) wodPlan on  wodPlan.pm_mst_id = pm.pm_mst_id
+        left outer join (
+            select
+                t.pm_mst_id,
+                max(t.work_plan_id) as work_plan_id
+            from wod_work_plan_mst t
+            join (
+                select
+                    pm_mst_id,
+                    max(plan_end_dt) as max_plan_end_dt
+                from wod_work_plan_mst
+                where <![CDATA[ ifnull(plan_end_dt,'') <> '' ]]>
+                group by pm_mst_id
+            ) x
+            on x.pm_mst_id = t.pm_mst_id
+            and x.max_plan_end_dt = t.plan_end_dt
+            group by t.pm_mst_id
+        ) lastPlan
+        on lastPlan.pm_mst_id = pm.pm_mst_id
+        left outer join (
+            select
+                wrrw.work_plan_id,
+                max(wrrw.work_end_dt) as work_end_dt
+            from wod_work_result_work wrrw
+            group by wrrw.work_plan_id
+        ) wrRecent
+        on wrRecent.work_plan_id = lastPlan.work_plan_id
 		 left outer join mdm_func_location mfl on pm.func_location_cd=mfl.func_location_cd
 		 left outer join mdm_cost_center ccc on pm.cost_center_cd=ccc.cost_center_cd
 		 inner join sys_code_mst code1 on pm.plant_cd = code1.code and code1.code_grp_cd = 'PLANT_CD' and code1.langs = #{lang}
@@ -251,38 +271,58 @@
 			, pm.work_depts
 			, pm.operation_time
 			, pm.operation_sum_time
-			, wodPlan.plan_end_dt as pm_recent_dt
+            , wrRecent.work_end_dt as pm_recent_dt
 			, case
-				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY)
-				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term * 7 DAY)
-				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term MONTH)
-				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term YEAR)
-				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term DAY)
-				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term * 7 DAY)
-				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term MONTH)
-				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term YEAR)
+				when ifnull(wrRecent.work_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY)
+				when ifnull(wrRecent.work_end_dt, '') = '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term * 7 DAY)
+				when ifnull(wrRecent.work_end_dt, '') = '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term MONTH)
+				when ifnull(wrRecent.work_end_dt, '') = '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term YEAR)
+				when ifnull(wrRecent.work_end_dt, '') != '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(wrRecent.work_end_dt, INTERVAL  pm_cycle_term DAY)
+				when ifnull(wrRecent.work_end_dt, '') != '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(wrRecent.work_end_dt, INTERVAL  pm_cycle_term * 7 DAY)
+				when ifnull(wrRecent.work_end_dt, '') != '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(wrRecent.work_end_dt, INTERVAL  pm_cycle_term MONTH)
+				when ifnull(wrRecent.work_end_dt, '') != '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(wrRecent.work_end_dt, INTERVAL  pm_cycle_term YEAR)
 			end as pm_next_dt
 			, case
-				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY), INTERVAL - pm.pm_base_date DAY)
-				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term * 7 DAY), INTERVAL - pm.pm_base_date DAY)
-				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term MONTH), INTERVAL - pm.pm_base_date DAY)
-				when ifnull(wodPlan.plan_end_dt, '') = '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term YEAR), INTERVAL - pm.pm_base_date DAY)
-				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term DAY), INTERVAL - pm.pm_base_date DAY)
-				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term * 7 DAY), INTERVAL - pm.pm_base_date DAY)
-				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term MONTH), INTERVAL - pm.pm_base_date DAY)
-				when ifnull(wodPlan.plan_end_dt, '') != '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(DATE_ADD(wodPlan.plan_end_dt, INTERVAL  pm_cycle_term YEAR), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wrRecent.work_end_dt, '') = '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wrRecent.work_end_dt, '') = '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term * 7 DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wrRecent.work_end_dt, '') = '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term MONTH), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wrRecent.work_end_dt, '') = '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(DATE_ADD(pm.pm_first_dt, INTERVAL  pm_cycle_term YEAR), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wrRecent.work_end_dt, '') != '' and pm.pm_cycle_unit_cd='D' then DATE_ADD(DATE_ADD(wrRecent.work_end_dt, INTERVAL  pm_cycle_term DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wrRecent.work_end_dt, '') != '' and pm.pm_cycle_unit_cd='W' then DATE_ADD(DATE_ADD(wrRecent.work_end_dt, INTERVAL  pm_cycle_term * 7 DAY), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wrRecent.work_end_dt, '') != '' and pm.pm_cycle_unit_cd='M' then DATE_ADD(DATE_ADD(wrRecent.work_end_dt, INTERVAL  pm_cycle_term MONTH), INTERVAL - pm.pm_base_date DAY)
+				when ifnull(wrRecent.work_end_dt, '') != '' and pm.pm_cycle_unit_cd='Y' then DATE_ADD(DATE_ADD(wrRecent.work_end_dt, INTERVAL  pm_cycle_term YEAR), INTERVAL - pm.pm_base_date DAY)
 			end as pm_order_date
 		    , fn_GetUserInfo(pm.reg_user_id) as reg_user_name
 		    , fn_GetUserInfo(pm.chg_user_id) as chg_user_name
 			, date_format(pm.reg_dt, '%Y-%m-%d %H:%i:%S') as reg_dt_str_time
 			, date_format(pm.chg_dt, '%Y-%m-%d %H:%i:%S') as chg_dt_str_time
 		  from pm_mst pm
-		  left outer join(
-				select max(wwpm.plan_end_dt) as plan_end_dt
-					  ,wwpm.pm_mst_id
-				from wod_work_plan_mst wwpm
-				group by pm_mst_id
-		 ) wodPlan on  wodPlan.pm_mst_id = pm.pm_mst_id
+        left outer join (
+            select
+                t.pm_mst_id,
+                max(t.work_plan_id) as work_plan_id
+            from wod_work_plan_mst t
+            join (
+                select
+                    pm_mst_id,
+                    max(plan_end_dt) as max_plan_end_dt
+                from wod_work_plan_mst
+                where <![CDATA[ ifnull(plan_end_dt,'') <> '' ]]>
+                group by pm_mst_id
+            ) x
+            on x.pm_mst_id = t.pm_mst_id
+            and x.max_plan_end_dt = t.plan_end_dt
+            group by t.pm_mst_id
+        ) lastPlan
+        on lastPlan.pm_mst_id = pm.pm_mst_id
+        left outer join (
+            select
+                wrrw.work_plan_id,
+                max(wrrw.work_end_dt) as work_end_dt
+            from wod_work_result_work wrrw
+            group by wrrw.work_plan_id
+        ) wrRecent
+        on wrRecent.work_plan_id = lastPlan.work_plan_id
 		 where pm.pm_mst_id = #{pmMstId}
     </select>
 	<insert id="insertPmMst">
