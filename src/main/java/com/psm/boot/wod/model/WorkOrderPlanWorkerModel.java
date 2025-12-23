@@ -31,6 +31,7 @@ public class WorkOrderPlanWorkerModel extends BaseModel {
 
 	private String workDate;
 	private String workTime;
+	private String workTotalTime;
 	private String workPlanDailyId;
 
 	private String deptCd;

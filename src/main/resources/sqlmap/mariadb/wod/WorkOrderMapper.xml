@@ -843,6 +843,7 @@
 				, met.equipment_type_name
 				, me.sub_process_cd
 				, fn_GetSplitName('RELATED_PROCESS_UNIT', me.sub_process_cd) as process_name
+				, me.discard_flag
 		  from wod_work_plan_equip wwpe
 			inner join mdm_equipment me on wwpe.equipment_cd = me.equipment_cd
 			left join mdm_equipment_type met ON me.equipment_type_cd = met.equipment_type_cd
@@ -1110,7 +1111,7 @@
 		    , me.equipment_no
 		    , me.equipment_name
 		  from wod_work_plan_material wwpm
-			LEFT JOIN wod_work_plan_worker w ON wwpm.work_plan_work_id = w.work_plan_work_id
+			LEFT JOIN wod_work_plan_work w ON wwpm.work_plan_work_id = w.work_plan_work_id
 		 inner join mdm_material mm on wwpm.material_cd = mm.material_cd
 		 left join mdm_equipment me on wwpm.equipment_cd = me.equipment_cd
 		<where>
@@ -1598,6 +1599,7 @@
 					, scm.code_name as work_opr_type_name
 					, d.work_date
 					, d.work_time
+					, sum(IFNULL(d.work_time, 0)) as work_total_time
 					<foreach collection="days" item="day">
 						, MAX(CASE WHEN d.work_date = #{day} THEN d.work_time END) AS `${day}`
 					</foreach>

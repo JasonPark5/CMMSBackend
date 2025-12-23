@@ -24,4 +24,5 @@ public class WorkOrderPlanEquipModel extends BaseModel {
 	private String equipmentTypeName;
 	private String subProcessCd;
 	private String processName;
+	private String discardFlag;
 }
