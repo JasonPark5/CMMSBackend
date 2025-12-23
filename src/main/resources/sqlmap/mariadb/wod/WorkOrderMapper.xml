@@ -1601,7 +1601,7 @@
 					, d.work_time
 					, sum(IFNULL(d.work_time, 0)) as work_total_time
 					<foreach collection="days" item="day">
-						, MAX(CASE WHEN d.work_date = #{day} THEN d.work_time END) AS `${day}`
+						, IFNULL(MAX(CASE WHEN d.work_date = #{day} THEN d.work_time END), 0) AS `${day}`
 					</foreach>
 <!--					, case when wwpw.work_start_dt = wwpw.work_end_dt then wwpw.work_start_dt else CONCAT_WS('~', wwpw.work_start_dt, wwpw.work_end_dt) end as work_dts_str-->
 		  from wod_work_plan_worker worker

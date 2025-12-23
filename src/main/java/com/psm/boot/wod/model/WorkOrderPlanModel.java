@@ -170,4 +170,10 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String userName;
 	private String userId;
 	private String userDeptName;
+	private InputStream signStream1;
+	private InputStream signStream2;
+	private String approvalName1;
+	private String approvalName2;
+	private String approvalDt1;
+	private String approvalDt2;
 }

@@ -810,6 +810,12 @@ public class WorkOrderService {
 							}
 						}
 						apprSource = new JRBeanCollectionDataSource(apprLines);
+						data.get(0).setSignStream1(apprLines.get(0).getSignStream());
+						data.get(0).setSignStream2(apprLines.get(1).getSignStream());
+						data.get(0).setApprovalName1(apprLines.get(0).getApprovalUserName());
+						data.get(0).setApprovalName2(apprLines.get(1).getApprovalUserName());
+						data.get(0).setApprovalDt1(apprLines.get(0).getApprovalDt());
+						data.get(0).setApprovalDt2(apprLines.get(1).getApprovalDt());
 					}
 				}
 				// 설비

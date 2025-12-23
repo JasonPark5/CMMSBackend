@@ -189,6 +189,7 @@
 					</if>
 				 , sal.return_reason
 				 , sal.electron_signature
+					, sal.approval_dt
 				 , case when tra.transfer_user_id is null then '' else tra.transfer_user_id end as approval_transfer_user_id
 		from sys_approval_request sar
 		<if test='approvalTypeCd != null and !"".equals(approvalTypeCd)'>
