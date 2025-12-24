@@ -223,9 +223,9 @@ public class MaterialService {
 		materialMapper.insertMaterialConduct(model);
 		// 실사 자재 저장
 		for (MaterialConductItemModel dom : model.getConductItem()) {
-			if (dom.getEditFlag().equals("C")) {
+			if ("C".equals(dom.getEditFlag())) {
 				materialMapper.insertMaterialConductItem(dom);
-			} else if (dom.getEditFlag().equals("U")) {
+			} else if ("U".equals(dom.getEditFlag())) {
 				materialMapper.updateMaterialConductItem(dom);
 			}
 			//실재고 업데이트
@@ -236,15 +236,17 @@ public class MaterialService {
 	public void updateMaterialConduct(MaterialConductModel model) throws Exception {
 		materialMapper.updateMaterialConduct(model);
 		// 실사 자재 저장
-		for (MaterialConductItemModel dom : model.getConductItem()) {
-			if (dom.getEditFlag().equals("C")) {
-				materialMapper.insertMaterialConductItem(dom);
-			} else if (dom.getEditFlag().equals("U")) {
-				materialMapper.updateMaterialConductItem(dom);
-			}
-			//실재고 업데이트
-			materialMapper.updateMaterialStock(dom.getMaterialCd());
-		}
+        if (CollectionUtils.isNotEmpty(model.getConductItem())) {
+            for (MaterialConductItemModel dom : model.getConductItem()) {
+                if ("C".equals(dom.getEditFlag())) {
+                    materialMapper.insertMaterialConductItem(dom);
+                } else if ("U".equals(dom.getEditFlag())) {
+                    materialMapper.updateMaterialConductItem(dom);
+                }
+                //실재고 업데이트
+                materialMapper.updateMaterialStock(dom.getMaterialCd());
+            }
+        }
 	}	
 	@Transactional
 	public int deleteMaterialConductItem(List<MaterialConductItemModel> model) throws Exception {
