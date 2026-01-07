@@ -14,10 +14,10 @@
 		    , depts.dept_cds
 		    , depts.dept_names
 		    , wwr.wo_work_type_cd
-		    , wwr.equipment_cd
+		    , wwre.equipment_cd
 		    , me.equipment_no
 		    , me.equipment_name
-		    , wwr.func_location_cd
+		    , me.func_location_cd
 		    , fn_GetCommCdNm('WO_WORK_REQ_STEP_CD',wwr.wo_work_req_step_cd,#{lang}) as wo_work_req_step_name
 		    , wwr.wo_work_req_step_cd
 		    , mfl.func_location_name
@@ -36,6 +36,8 @@
 		    , case when wwr.emergency_flag = 'Y' then '긴급' else '' end as emergency_flag_name
 		    , wwr.cost_center_cd
 		    , mcc.cost_center_name
+			, wwr.work_dept_cd
+			, fn_GetDeptName(wwr.work_dept_cd, '') AS work_dept_name
 	        -- [S]결재현황확인용 값
 	        ,appr.sys_approval_request_id
 	        ,appr.approval_type_cd
@@ -56,6 +58,8 @@
             on wwr.equipment_cd = me.equipment_cd
          left outer join mdm_cost_center mcc
             on wwr.cost_center_cd = mcc.cost_center_cd
+         LEFT OUTER JOIN wod_work_request_equip wwre
+             ON wwr.wo_request_id = wwre.wo_request_id AND wwre.main_equip_flag = 'y'
 		-- [S]결재현황확인용 join
 		left outer join (
 			select
@@ -147,6 +151,8 @@
 			, wwr.daily_check_id
 			, wwr.min_equipment_check_id
 		    , wwr.companion_flag
+			, wwr.work_dept_cd
+			, fn_GetDeptName(wwr.work_dept_cd, '') AS work_dept_name
 			-- [S]결재현황확인용 값
 			, appr.sys_approval_request_id
 			, appr.approval_type_cd
@@ -328,5 +334,48 @@
 		delete from wod_work_request_dept
 		 where wo_request_id = #{woRequestId}
 		   and dept_cd = #{deptCd}
+	</delete>
+
+	<select id="getWorkRequestEquipment" resultType="com.psm.boot.wod.model.WorkRequestEquipModel">
+		/* WorkRequestMapper.getWorkRequestEquipment */
+		SELECT
+			wre.main_equip_flag
+			 , wre.wo_request_id
+			 , me.equipment_cd
+			 , me.equipment_no
+			 , me.equipment_name
+			 , mfl.func_location_cd
+			 , mfl.func_location_name
+		FROM wod_work_request_equip wre
+				 LEFT OUTER JOIN mdm_equipment me ON me.equipment_cd = wre.equipment_cd
+				 LEFT OUTER JOIN mdm_func_location mfl ON me.func_location_cd = mfl.func_location_cd
+		WHERE wre.wo_request_id = #{woRequestId}
+		ORDER BY wre.main_equip_flag DESC, me.equipment_no
+	</select>
+
+	<insert id="insertWorkRequestEquipment">
+		/* WorkRequestMapper.insertWorkRequestEquipment */
+		INSERT INTO wod_work_request_equip
+		(
+		  wo_request_id
+		, main_equip_flag
+		, equipment_cd
+		, reg_user_id
+		, reg_dt
+		)
+		VALUES
+			(
+			  #{woRequestId}
+			, #{mainEquipFlag}
+			, #{equipmentCd}
+			, #{regUserId}
+			, #{regDt}
+			)
+	</insert>
+
+	<delete id="deleteWorkRequestEquipment">
+		/* WorkRequestMapper.insertWorkRequestEquipment */
+		DELETE FROM wod_work_request_equip
+		WHERE wo_request_id = #{woRequestId} AND equipment_cd = #{equipmentCd}
 	</delete>
 </mapper>
