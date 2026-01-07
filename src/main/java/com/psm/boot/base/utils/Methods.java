@@ -18,6 +18,10 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.*;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Date;
 
 /**
@@ -392,5 +396,17 @@ public class Methods {
         } finally {
             return somethingFile;
         }
+    }
+
+    public static List<String> getBetweenDates(String startDt, String endDt) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate start = LocalDate.parse(startDt, formatter);
+        LocalDate end   = LocalDate.parse(endDt, formatter);
+        List<String> dates = new ArrayList<>();
+        while (!start.isAfter(end)) {
+            dates.add(start.format(formatter));
+            start = start.plusDays(1);
+        }
+        return dates;
     }
 }

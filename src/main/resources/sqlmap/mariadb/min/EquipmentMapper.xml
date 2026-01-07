@@ -203,7 +203,7 @@
 		    , me.predictive_flag
 		    , me.cm_flag
 		    , me.oper_flag
-			, me.equip_grade_cd
+			, ranks.grade as equip_grade_cd
 	  		, me.mainten_vendor_cd
 	  		, me.plan_non_operate
 			, (select max(m.check_date) from min_equipment_check m

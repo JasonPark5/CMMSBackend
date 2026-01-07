@@ -68,6 +68,10 @@ public class WorkOrderPlanWorkModel extends BaseModel {
 
 	private String termTm;
 
+	// 작업 시작일 최소값, 종료일 최대값
+	private String workStartDtMin;
+	private String workEndDtMax;
+
 	private List<WorkOrderPlanMaterialModel> materialList;
 	private List<WorkOrderPlanMaterialModel> deleteMaterialList;
 	private List<WorkOrderPlanServiceModel> serviceList;

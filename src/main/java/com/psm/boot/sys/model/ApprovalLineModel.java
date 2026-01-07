@@ -5,6 +5,8 @@ import com.psm.boot.base.model.BaseModel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.io.InputStream;
+
 /**
  * 결재타입관리
  */
@@ -40,6 +42,10 @@ public class ApprovalLineModel extends BaseModel {
 
 	// 전자서명
 	private String electronSignature;
+	// 출력용
+	private InputStream signStream;
 
 	private boolean draggable;
+
+	private String approvalTypeCd;
 }

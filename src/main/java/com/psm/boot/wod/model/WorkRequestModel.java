@@ -1,6 +1,5 @@
 package com.psm.boot.wod.model;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.psm.boot.base.model.BaseModel;
@@ -71,11 +70,9 @@ public class WorkRequestModel extends BaseModel {
 	private String causes;
 	private String actions;
 
-	private List<WorkRequestDeptModel> deptList;
-	// 설비 목록
-	private List<WorkRequestEquipModel> equipList = new ArrayList<>();
-	private List<WorkRequestEquipModel> deleteEquipList = new ArrayList<>();
-	// 정비오더 발행부서
 	private String workDeptCd;
 	private String workDeptName;
+
+	private List<WorkRequestEquipModel> equipList;
+	private List<WorkRequestEquipModel> deleteEquipList;
 }

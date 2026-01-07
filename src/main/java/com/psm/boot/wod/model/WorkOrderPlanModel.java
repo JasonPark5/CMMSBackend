@@ -159,4 +159,21 @@ public class WorkOrderPlanModel extends BaseModel {
 	private String resApprovalStatusName;
 
 	private String reciptFlag;
+
+	// 결재관련
+	private String approvalTypeCd2;
+	private String approvalStatusCd2;
+	private String approvalStatusName2;
+	private String sysApprovalRequestId2;
+	// 출력관련
+	private String emergencyFlag;
+	private String userName;
+	private String userId;
+	private String userDeptName;
+	private InputStream signStream1;
+	private InputStream signStream2;
+	private String approvalName1;
+	private String approvalName2;
+	private String approvalDt1;
+	private String approvalDt2;
 }

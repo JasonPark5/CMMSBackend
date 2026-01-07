@@ -137,8 +137,7 @@
       on mm.material_cd = mmo.material_cd
       left outer join (select material_cd, sum(calc_stock) as calc_stock from mdm_material_conduct_item where material_cd = #{materialCd} group by material_cd) mmc
       on mm.material_cd = mmc.material_cd
-      set mm.real_stock = (case when mmi.in_stock is null then 0 else mmi.in_stock end)  - (case when mmo.out_stock is null then 0 else mmo.out_stock end)
-
+      set mm.real_stock = (case when mmi.in_stock is null then 0 else mmi.in_stock end)  - (case when mmo.out_stock is null then 0 else mmo.out_stock end) + (case when mmc.calc_stock is null then 0 else mmc.calc_stock end)
     where mm.material_cd = #{materialCd}
   </update>
   <delete id="deleteMaterial">
@@ -503,7 +502,17 @@
          , mm.supplant_material_cd
          , mm.rop_stock
          , mm.safety_stock
-         , mm.real_stock
+         , case
+            when mci.conduct_stock is not null then
+                case
+                    when mci.calc_stock is not null and mci.calc_stock <![CDATA[<]]> 0
+                        then mci.conduct_stock + abs(mci.calc_stock)
+                    when mci.calc_stock is not null and mci.calc_stock <![CDATA[>]]> 0
+                        then mci.conduct_stock - mci.calc_stock
+                    else mci.conduct_stock
+                end
+            else mm.real_stock
+          end as real_stock
          , mci.conduct_dt
          , mci.conduct_stock
          , mci.calc_stock
@@ -511,6 +520,7 @@
     from mdm_material_conduct_item mci
            inner join mdm_material mm
                       on mci.material_cd = mm.material_cd
+                    and mm.del_flag != 'Y'
     where mci.conduct_id = #{conductId}
     order by mci.conduct_item_id
   </select>
@@ -538,6 +548,7 @@
     , #{conductDt}
     , #{conductStock}
     , #{calcStock}
+    , #{remark}
     , #{regUserId}
     , #{regDt}
     )
@@ -548,7 +559,7 @@
     set material_cd = #{materialCd}
       , conduct_dt = #{conductDt}
       , conduct_stock = #{conductStock}
-      , calc_stock = #{conductStock}
+      , calc_stock = #{calcStock}
       , remark = #{remark}
       , chg_user_id = #{chgUserId}
       , chg_dt = #{chgDt}

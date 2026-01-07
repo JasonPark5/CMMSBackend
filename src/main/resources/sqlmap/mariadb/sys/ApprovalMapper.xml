@@ -184,25 +184,29 @@
 				 , udf_DATE_FORMAT(sal.approval_dt, '%Y-%m-%d %H:%i:%S') as approval_dt
 				 , sal.approval_status_cd
 				 , scm2.code_name as approval_status_name
+					<if test='approvalTypeCd != null and !"".equals(approvalTypeCd)'>
+						, sac.approval_type_cd
+					</if>
 				 , sal.return_reason
 				 , sal.electron_signature
+					, sal.approval_dt
 				 , case when tra.transfer_user_id is null then '' else tra.transfer_user_id end as approval_transfer_user_id
-		from sys_approval_request sar inner join sys_approval_line sal
-																						 on sar.sys_approval_request_id = sal.sys_approval_request_id
-																	inner join mdm_user mu
-																						 on sal.approval_user_id = mu.user_id
-																	inner join mdm_dept md
-																						 on mu.dept_cd = md.dept_cd
-																	left outer join (
-			select user_id, GROUP_CONCAT(transfer_user_id) as transfer_user_id  from sys_approval_transfer
+		from sys_approval_request sar
+		<if test='approvalTypeCd != null and !"".equals(approvalTypeCd)'>
+			LEFT JOIN sys_approval_connect sac ON sac.sys_approval_request_id = sar.sys_approval_request_id AND sac.approval_type_cd = #{approvalTypeCd}
+		</if>
+		inner join sys_approval_line sal on sar.sys_approval_request_id = sal.sys_approval_request_id
+		inner join mdm_user mu on sal.approval_user_id = mu.user_id
+		inner join mdm_dept md on mu.dept_cd = md.dept_cd
+		left join (
+			select user_id, GROUP_CONCAT(transfer_user_id) as transfer_user_id from sys_approval_transfer
 			where udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') between (case when forever_flag='N' then transfer_start_dt else udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') end)
 							and  (case when forever_flag='N' then transfer_end_dt else udf_DATE_FORMAT(udf_NOW(),'%Y-%m-%d') end)
 			group by user_id
 		) tra on sal.approval_user_id = tra.user_id
-																	left outer join mdm_user mu2
-																									on sal.approval_transfer_user_id = mu2.user_id
-																	left outer join sys_code_mst scm1 on sal.approval_kind_cd = scm1.code and scm1.code_grp_cd = 'APPROVAL_KIND_CD' and scm1.langs = #{lang}
-																	left outer join sys_code_mst scm2 on sal.approval_status_cd = scm2.code and scm2.code_grp_cd = 'APPROVAL_STATUS_CD' and scm2.langs = #{lang}
+		left join mdm_user mu2 on sal.approval_transfer_user_id = mu2.user_id
+		left join sys_code_mst scm1 on sal.approval_kind_cd = scm1.code and scm1.code_grp_cd = 'APPROVAL_KIND_CD' and scm1.langs = #{lang}
+		left join sys_code_mst scm2 on sal.approval_status_cd = scm2.code and scm2.code_grp_cd = 'APPROVAL_STATUS_CD' and scm2.langs = #{lang}
 		where sar.sys_approval_request_id = #{sysApprovalRequestId}
 		order by sal.approval_line_no
 	</select>

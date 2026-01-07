@@ -75,31 +75,4 @@ public class WorkRequestController {
 	public ResponseEntity<Integer> deleteWorkRequest(@PathVariable String woRequestId) throws Exception {
 		return ResponseEntity.ok(workRequestService.deleteWorkRequest(woRequestId));
 	}
-	/**
-	 * 작업요청 작업부서 목록
-	 * @param 
-	 * @return
-	 */
-    @GetMapping(value = "/workreq/depts")
-	public ResponseEntity<List<WorkRequestDeptModel>> getWorkRequestDepts(@ModelAttribute WorkRequestCriteria defaultParam) throws Exception {
-		return ResponseEntity.ok().body(workRequestService.getWorkRequestDepts(defaultParam));
-	}
-	/**
-	 * 작업요청 작업부서 저장
-	 * @param 
-	 * @return
-	 */
-	@PostMapping(value="/workreq/dept")
-	public ResponseEntity<Integer> insertWorkRequestDept(@RequestBody List<WorkRequestDeptModel> model) throws Exception {
-		return ResponseEntity.ok(workRequestService.insertWorkRequestDept(model));
-	}
-	/**
-	 * 작업요청 작업부서 삭제
-	 * @param 
-	 * @return
-	 */
-	@DeleteMapping(value="/workreq/dept/del")
-	public ResponseEntity<Integer> deleteWorkRequestDept(@RequestBody List<WorkRequestDeptModel> model) throws Exception {
-		return ResponseEntity.ok(workRequestService.deleteWorkRequestDept(model));
-	}
 }

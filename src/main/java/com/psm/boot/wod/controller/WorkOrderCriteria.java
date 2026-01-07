@@ -52,4 +52,5 @@ public class WorkOrderCriteria extends ParamModel {
 	public String[] workList;
 	public String woWorkTypeCd;
 	public String[] deptCds;
+	public List<String> days;
 }
