@@ -169,16 +169,17 @@
 				, appr2.approval_status_cd as approval_status_cd2
 				, fn_GetCommCdNm('APPROVAL_STATUS_CD',appr2.approval_status_cd,'kr') as approval_status_name2
 		    -- [E]결재현황확인용 값
-		  from wod_work_plan_mst wwpm
+			, DATE(appr_dt.approval_dt) AS approval_dt
+		from wod_work_plan_mst wwpm
 	    -- [S]결재현황확인용 join
-    LEFT JOIN (
+    	LEFT JOIN (
 		    SELECT sac.approval_conn_id
 					    ,sac.approval_type_cd
 					    ,sar.approval_status_cd
 					    ,sac.sys_approval_request_id
 		    FROM (SELECT approval_conn_id
-								    ,approval_type_cd
-								    ,MAX(sys_approval_request_id) sys_approval_request_id
+						,approval_type_cd
+						,MAX(sys_approval_request_id) sys_approval_request_id
 			    FROM sys_approval_connect
 			    GROUP BY approval_conn_id, approval_type_cd
 			  ) sac
@@ -200,7 +201,22 @@
 				ON sac.sys_approval_request_id = sar.sys_approval_request_id AND sac.approval_type_cd = 'APTC000006'
 	    ) appr2 ON wwpm.work_plan_id = appr2.approval_conn_id
 	    -- [E]결재현황확인용 join
-		 inner join sys_code_mst plant on wwpm.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
+	    -- [S]정비계획 승인 시점의 결재시간 조회
+		LEFT JOIN (
+		SELECT
+			sac.approval_conn_id
+			, MAX(sal.approval_dt) AS approval_dt
+		FROM sys_approval_connect sac
+			INNER JOIN sys_approval_line sal
+			ON sac.sys_approval_request_id = sal.sys_approval_request_id
+			AND sal.approval_status_cd = 'ASC9999999'
+		WHERE sac.approval_type_cd = 'APTC000005'
+		GROUP BY sac.approval_conn_id
+		) appr_dt
+		ON wwpm.work_plan_id = appr_dt.approval_conn_id
+		AND wwpm.wo_work_plan_step_cd IN ('WWPSC00003','WWPSC00004','WWPSC00009')
+		-- [E] 계획 결재 승인 시점 시간 조회 끝
+		inner join sys_code_mst plant on wwpm.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
 		 left join wod_work_request wwr on wwr.wo_request_id  = wwpm.wo_request_id
 		 left join mdm_func_location mfl on wwpm.func_location_cd = mfl.func_location_cd
 		 left join mdm_equipment me on wwpm.equipment_cd = me.equipment_cd
