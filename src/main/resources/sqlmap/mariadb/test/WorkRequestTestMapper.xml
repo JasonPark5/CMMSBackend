@@ -1,0 +1,294 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.test.mapper.WorkRequestTestMapper">
+    <select id="getWorkRequests" resultType="com.psm.boot.test.model.WorkRequestListTestModel">
+        /* WorkRequestTestMapper.getWorkRequests */
+        SELECT
+            twr.plant_cd
+            , plant.code_name AS plant_name
+            , twr.wo_request_id
+            , twr.wo_request_name
+            , twr.dept_cd AS request_dept_cd
+            , fn_GetDeptName(twr.dept_cd, '') AS request_dept_name
+            , twr.user_id AS request_user_id
+            , fn_GetUserName(twr.user_id) AS request_user_name
+            , twr.wo_request_dt
+            , twr.wo_work_type_cd
+            , fn_GetCommCdNm('WO_WORK_TYPE_CD',twr.wo_work_type_cd,#{lang}) AS wo_work_type_name
+            , twr.wo_work_req_step_cd
+            , fn_GetCommCdNm('WO_WORK_REQ_STEP_CD',twr.wo_work_req_step_cd,#{lang}) AS wo_work_req_step_name
+            , wre.equipment_cd
+            , me.equipment_no
+            , me.equipment_name
+            , me.func_location_cd
+            , mfl.func_location_name
+            , twr.emergency_flag
+            , CASE WHEN twr.emergency_flag = 'Y' THEN '긴급' ELSE '' END AS emergency_name
+            , twr.work_dept_cd AS wo_issue_dept_cd
+            , fn_GetDeptName(twr.work_dept_cd, '') AS wo_issue_dept_name
+        FROM test_work_request twr
+        INNER JOIN sys_code_mst plant ON twr.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' AND plant.langs = #{lang}
+        LEFT OUTER JOIN test_work_request_equip wre ON twr.wo_request_id = wre.wo_request_id AND wre.main_equip_flag = 'Y'
+        LEFT OUTER JOIN mdm_equipment me ON wre.equipment_cd = me.equipment_cd
+        LEFT OUTER JOIN mdm_func_location mfl ON me.func_location_cd = mfl.func_location_cd
+        LEFT OUTER JOIN mdm_cost_center mcc ON twr.cost_center_cd = mcc.cost_center_cd
+        <where>
+            <if test='plantCd != null and !"".equals(plantCd)'>
+                AND twr.plant_cd IN
+                <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test='issueDeptCd != null and !"".equals(issueDeptCd)'>
+                AND twr.work_dept_cd LIKE concat('%',#{issueDeptCd},'%')
+            </if>
+            <if test='requestDeptCd != null and !"".equals(requestDeptCd)'>
+                and twr.dept_cd = #{requestDeptCd}
+            </if>
+            <if test='woRequestStepCd != null and !"".equals(woRequestStepCd)'>
+                and twr.wo_work_req_step_cd = #{woRequestStepCd}
+            </if>
+            <if test='reqDateRange != null and reqDateRange.length > 0 and reqDateRange[0] != null and reqDateRange[1] != null'>
+                AND twr.wo_request_dt BETWEEN
+                <foreach collection="reqDateRange" item="requestDt" index= "index">
+                    <if test='0 eq index'>
+                        #{requestDt}
+                    </if>
+                    <if test='1 eq index'>
+                        AND #{requestDt}
+                    </if>
+                </foreach>
+            </if>
+        </where>
+        ORDER BY twr.reg_dt DESC
+    </select>
+
+    <select id="getWorkRequest" resultType="com.psm.boot.test.model.WorkRequestDetailTestModel">
+        /* WorkRequestTestMapper.getWorkRequest */
+        SELECT
+            twr.plant_cd
+            , plant.code_name AS plant_name
+            , twr.wo_request_id
+            , twr.wo_request_name
+            , twr.dept_cd AS request_dept_cd
+            , fn_GetDeptName(twr.dept_cd, '') AS request_dept_name
+            , twr.user_id AS request_user_id
+            , fn_GetUserName(twr.user_id) AS request_user_name
+            , twr.wo_request_dt
+            , twr.wo_work_type_cd
+            , fn_GetCommCdNm('WO_WORK_TYPE_CD',twr.wo_work_type_cd,#{lang}) AS wo_work_type_name
+            , twr.wo_work_req_step_cd
+            , fn_GetCommCdNm('WO_WORK_REQ_STEP_CD',twr.wo_work_req_step_cd,#{lang}) AS wo_work_req_step_name
+            , twr.equipment_cd
+            , me.equipment_no
+            , me.equipment_name
+            , twr.func_location_cd
+            , mfl.func_location_name
+            , twr.cost_center_cd
+            , mcc.cost_center_name
+            , twr.remark
+            , twr.emergency_flag
+            , CASE WHEN twr.emergency_flag = 'Y' THEN '긴급' ELSE '' END AS emergency_name
+            , twr.emergency_reason
+            , twr.moc_id
+            , twr.moc_name
+            , twr.breakdown_flag
+            , twr.break_remark
+            , twr.phenomenons
+            , twr.causes
+            , twr.actions
+            , twr.work_dept_cd AS wo_issue_dept_cd
+            , fn_GetDeptName(twr.work_dept_cd, '') AS wo_issue_dept_name
+            , twr.companion_flag AS is_rejected
+            , twr.refusal_reason AS rejection_reason
+            , twr.daily_check_id
+            , twr.min_equipment_check_id
+            -- [S]결재현황확인용 값
+            , appr.sys_approval_request_id
+            , appr.approval_type_cd
+            , appr.approval_status_cd
+            , fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,#{lang}) AS approval_status_name
+            -- [E]결재현황확인용 값
+            , twr.chg_dt AS chg_dt_str
+            , fn_GetUserInfo(twr.reg_user_id) AS reg_user_name
+            , fn_GetUserInfo(twr.chg_user_id) AS chg_user_name
+            , date_format(twr.reg_dt, '%Y-%m-%d %H:%i:%S') AS reg_dt_str_time
+            , date_format(twr.chg_dt, '%Y-%m-%d %H:%i:%S') AS chg_dt_str_time
+        FROM test_work_request twr
+                INNER JOIN sys_code_mst plant ON twr.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' AND plant.langs = #{lang}
+                LEFT OUTER JOIN mdm_func_location mfl ON twr.func_location_cd = mfl.func_location_cd
+                LEFT OUTER JOIN mdm_equipment me ON twr.equipment_cd = me.equipment_cd
+                LEFT OUTER JOIN mdm_cost_center mcc ON twr.cost_center_cd = mcc.cost_center_cd
+                -- [S]결재현황확인용 join
+                LEFT OUTER JOIN (
+                    SELECT
+                    sac.approval_conn_id
+                    , sac.approval_type_cd
+                    , sar.approval_status_cd
+                    , sac.sys_approval_request_id
+                    FROM sys_approval_connect sac
+                        INNER JOIN sys_approval_request sar
+                             ON sac.sys_approval_request_id = sar.sys_approval_request_id
+                             AND sac.approval_type_cd = 'APTC000004'
+                    ) appr
+                    ON twr.wo_request_id = appr.approval_conn_id
+        -- [E]결재현황확인용 join
+        WHERE wo_request_id = #{woRequestId}
+    </select>
+    <select id="getRequestEquipList" resultType="com.psm.boot.test.model.WorkRequestEquipModel">
+        /* WorkRequestTestMapper.getRequestEquipList */
+        SELECT
+            wre.main_equip_flag
+            , wre.wo_request_id
+            , me.equipment_cd
+            , me.equipment_no
+            , me.equipment_name
+            , mfl.func_location_cd
+            , mfl.func_location_name
+        FROM test_work_request_equip wre
+            LEFT OUTER JOIN mdm_equipment me ON me.equipment_cd = wre.equipment_cd
+            LEFT OUTER JOIN mdm_func_location mfl ON me.func_location_cd = mfl.func_location_cd
+        WHERE wre.wo_request_id = #{woRequestId}
+        ORDER BY wre.main_equip_flag DESC, me.equipment_no
+    </select>
+
+    <insert id="insertWorkRequest" parameterType="com.psm.boot.test.model.WorkRequestDetailTestModel">
+        /* WorkRequestTestMapper.insertWorkRequest */
+        <selectKey keyProperty="woRequestId" resultType="String" order="BEFORE">
+            SELECT SEQ_NEXTVAL('TEST_WO_REQUEST_ID')
+        </selectKey>
+            INSERT INTO test_work_request
+            (
+                plant_cd
+                , wo_request_id
+                , wo_request_name
+                , dept_cd
+                , user_id
+                , wo_request_dt
+                , wo_work_type_cd
+                , equipment_cd
+                , func_location_cd
+                , remark
+                , wo_work_req_step_cd
+                , emergency_flag
+                , emergency_reason
+                , moc_id
+                , moc_name
+                , cost_center_cd
+                , refusal_reason
+                , companion_flag
+                , daily_check_id
+                , min_equipment_check_id
+                , breakdown_flag
+                , break_remark
+                , phenomenons
+                , causes
+                , actions
+                , reg_user_id
+                , reg_dt
+                , work_dept_cd
+            )
+            VALUES (
+                #{plantCd}
+                , #{woRequestId}
+                , #{woRequestName}
+                , #{requestDeptCd}
+                , #{requestUserId}
+                , #{woRequestDt}
+                , #{woWorkTypeCd}
+                , #{equipmentCd}
+                , #{funcLocationCd}
+                , #{remark}
+                , #{woWorkReqStepCd}
+                , #{emergencyFlag}
+                , #{emergencyReason}
+                , #{mocId}
+                , #{mocName}
+                , #{costCenterCd}
+                , #{rejectionReason}
+                , 'N'
+                , #{dailyCheckId}
+                , #{minEquipmentCheckId}
+                , #{breakdownFlag}
+                , #{breakRemark}
+                , #{phenomenons}
+                , #{causes}
+                , #{actions}
+                , #{regUserId}
+                , #{regDt}
+                , #{woIssueDeptCd}
+            )
+    </insert>
+    <insert id="insertWoRequestEquipment" parameterType="com.psm.boot.test.model.WorkRequestEquipModel">
+        /* WorkRequestTestMapper.insertWoRequestEquipment */
+        INSERT INTO test_work_request_equip
+            (
+             wo_request_id
+            , main_equip_flag
+            , equipment_cd
+            , reg_user_id
+            , reg_dt
+            )
+        VALUES
+            (
+             #{woRequestId}
+            , #{mainEquipFlag}
+            , #{equipmentCd}
+            , #{regUserId}
+            , #{regDt}
+            )
+    </insert>
+
+    <update id="updateWorkRequest" parameterType="com.psm.boot.test.model.WorkRequestDetailTestModel">
+        /* WorkRequestTestMapper.updateWorkRequest */
+        UPDATE test_work_request
+        SET wo_request_name = #{woRequestName}
+          , dept_cd = #{requestDeptCd}
+          , user_id = #{requestUserId}
+          , wo_request_dt = #{woRequestDt}
+          , wo_work_type_cd = #{woWorkTypeCd}
+          , equipment_cd = #{equipmentCd}
+          , func_location_cd = #{funcLocationCd}
+          , remark = #{remark}
+          , wo_work_req_step_cd = #{woWorkReqStepCd}
+          , emergency_flag = #{emergencyFlag}
+          , emergency_reason = #{emergencyReason}
+          , moc_id = #{mocId}
+          , moc_name = #{mocName}
+          , cost_center_cd = #{costCenterCd}
+          , daily_check_id = #{dailyCheckId}
+          , min_equipment_check_id = #{minEquipmentCheckId}
+          , refusal_reason = #{rejectionReason}
+          , companion_flag = #{isRejected}
+          , chg_user_id = #{chgUserId}
+          , chg_dt = #{chgDt}
+          , breakdown_flag = #{breakdownFlag}
+          , break_remark = #{breakRemark}
+          , phenomenons = #{phenomenons}
+          , causes = #{causes}
+          , actions = #{actions}
+          , work_dept_cd = #{woIssueDeptCd}
+        WHERE wo_request_id = #{woRequestId}
+    </update>
+    <update id="updateWoRequestEquipment" parameterType="com.psm.boot.test.model.WorkRequestEquipModel">
+        /* WorkRequestTestMapper.updateWoRequestEquipment */
+        UPDATE test_work_request_equip
+        SET main_equip_flag = #{mainEquipFlag}
+          , chg_user_id = #{chgUserId}
+          , chg_dt = #{chgDt}
+        WHERE wo_request_id = #{woRequestId} AND equipment_cd = #{equipmentCd}
+    </update>
+
+    <delete id="deleteWoRequestEquipment">
+        /* WorkRequestTestMapper.deleteWoRequestEquipment */
+        DELETE FROM test_work_request_equip
+        WHERE wo_request_id = #{woRequestId} AND equipment_cd = #{equipmentCd}
+    </delete>
+    <delete id="deleteWorkRequest">
+        /* WorkRequestTestMapper.deleteWorkRequest */
+        DELETE FROM test_work_request
+        WHERE wo_request_id = #{woRequestId};
+        DELETE FROM test_work_request_equip
+        WHERE wo_request_id = #{woRequestId};
+    </delete>
+</mapper>
