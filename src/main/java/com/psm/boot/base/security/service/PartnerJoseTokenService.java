@@ -89,12 +89,12 @@ public class PartnerJoseTokenService {
             user = loginUserService.getUserByPortalId(loginId);
         } catch (Exception ex) {
             // 파트너 인증에 실패했습니다. 파트너를 찾을 수 없습니다.
-            throw new RestAuthException(HttpStatus.UNAUTHORIZED, "파트너 인증에 실패했습니다. 파트너를 찾을 수 없습니다.", ExceptionCode.UNAUTHORIZED.name());
+            throw new RestAuthException(HttpStatus.UNAUTHORIZED, "파트너 ID를 찾을 수 없습니다.", "NOT_USER_ID");
         }
 
         if (user == null) {
             // 파트너 인증에 실패했습니다. 파트너를 찾을 수 없습니다.
-            throw new RestAuthException(HttpStatus.UNAUTHORIZED, "파트너 인증에 실패했습니다. 파트너를 찾을 수 없습니다.", ExceptionCode.UNAUTHORIZED.name());
+            throw new RestAuthException(HttpStatus.UNAUTHORIZED, "파트너 ID를 찾을 수 없습니다.", "NOT_USER_ID");
         }
         
         if (!user.getPortalConnFlag().equals("Y")) {
@@ -105,7 +105,7 @@ public class PartnerJoseTokenService {
         String sha256hex = DigestUtils.sha256Hex(loginPwd);
         if (!sha256hex.equalsIgnoreCase(user.getPortalPw())) {
             // 파트너 인증에 실패했습니다.
-            throw new RestAuthException(HttpStatus.UNAUTHORIZED, "파트너 인증에 실패했습니다.", "WRONG_PASSWORD");
+            throw new RestAuthException(HttpStatus.UNAUTHORIZED, "패스워드가 다릅니다.", "WRONG_PASSWORD");
         }
 
         DateFormatConverter conv = new DateFormatConverter();

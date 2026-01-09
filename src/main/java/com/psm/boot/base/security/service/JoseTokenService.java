@@ -128,19 +128,19 @@ public class JoseTokenService {
             user = loginUserService.getUserByLoginId(loginId);
         } catch (Exception ex) {
             // 사용자 인증에 실패했습니다. 사용자를 찾을 수 없습니다.
-            throw new RestAuthException(HttpStatus.UNAUTHORIZED, "사용자 인증에 실패했습니다. 사용자를 찾을 수 없습니다.", ExceptionCode.UNAUTHORIZED.name());
+            throw new RestAuthException(HttpStatus.UNAUTHORIZED, "사용자 ID를 찾을 수 없습니다.", "NOT_USER_ID");
         }
 
         if (user == null) {
             // 사용자 인증에 실패했습니다. 사용자를 찾을 수 없습니다.
-            throw new RestAuthException(HttpStatus.UNAUTHORIZED, "사용자 인증에 실패했습니다. 사용자를 찾을 수 없습니다.", ExceptionCode.UNAUTHORIZED.name());
+            throw new RestAuthException(HttpStatus.UNAUTHORIZED, "사용자 ID를 찾을 수 없습니다.", "NOT_USER_ID");
         }
 
         // 사용자 비밀번호 SHA3_256으로 암호화
         String sha256hex = DigestUtils.sha256Hex(loginPwd);
         if (!sha256hex.equalsIgnoreCase(user.getLoginPwd())) {
             // 사용자 인증에 실패했습니다.
-            throw new RestAuthException(HttpStatus.UNAUTHORIZED, "사용자 인증에 실패했습니다.", "WRONG_PASSWORD");
+            throw new RestAuthException(HttpStatus.UNAUTHORIZED, "패스워드가 다릅니다.", "WRONG_PASSWORD");
         }
         if (isFirstLoginInitPwd) {
             throw new RestAuthException(HttpStatus.UNAUTHORIZED, "초기비밀번호로 접속하셨습니다. 비밀번호를 변경하시기 바랍니다.", "INIT_PASSWORD");

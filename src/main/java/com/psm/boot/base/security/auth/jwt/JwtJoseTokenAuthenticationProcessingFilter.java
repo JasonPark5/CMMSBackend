@@ -45,6 +45,12 @@ public class JwtJoseTokenAuthenticationProcessingFilter extends AbstractAuthenti
     @Override
     public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response) throws AuthenticationException, IOException, ServletException {
 
+        // ✅ 기존 인증된 경우 재인증 시도 금지
+        Authentication existingAuth = SecurityContextHolder.getContext().getAuthentication();
+        if (existingAuth != null && existingAuth.isAuthenticated()) {
+            return existingAuth;
+        }
+
         // ACCESS_TOKEN정보 조회
         String tokenPayload = request.getHeader(jwtSettings.getTokenHeader());
 

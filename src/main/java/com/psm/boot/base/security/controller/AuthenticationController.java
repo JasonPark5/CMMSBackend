@@ -79,6 +79,12 @@ public class AuthenticationController {
     @PostMapping(value = "/logout", headers = "Accept=application/json;charset=UTF-8")
     public ResponseEntity<RestOkResponse> userLogOut(HttpServletRequest request) throws RestAuthException, ValidationException {
 
+        if(request.getHeader(jwtSettings.getTokenHeader()) == null) {
+            Map<String, String> returnResult = new HashMap<String, String>();
+            returnResult.put("isOk", "true");
+            return new ResponseEntity<RestOkResponse>(new RestOkResponse(returnResult), HttpStatus.OK);
+        }
+
         String tokenPayload = tokenExtractor.extract(request.getHeader(jwtSettings.getTokenHeader()));
 
         AuthRequestInfoParam authParam = new AuthRequestInfoParam.Builder().setClientIP(AuthUtil.getClientIpAddress(request, request.getHeader(jwtSettings.getLocalIp()))).setConnService(request.getRequestURL().toString().toUpperCase()).build();

@@ -29,6 +29,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     public static final String JWT_TOKEN_HEADER_PARAM = "X-Authorization";
     public static final String LANG_ENTRY_POINT = PATH_PREFIX + "/api/system/langs";
     public static final String FORM_BASED_LOGIN_ENTRY_POINT = PATH_PREFIX + "/api/auth/login";
+    public static final String FORM_BASED_LOGOUT_ENTRY_POINT = PATH_PREFIX + "/api/auth/logout";
     public static final String FORM_BASED_LOGIN_CHANGEPWD_POINT = PATH_PREFIX + "/api/auth/user/changepw";
     public static final String FORM_BASED_LOGIN_NEXT_CHANGEPWD_POINT = PATH_PREFIX + "/api/auth/user/nextChangePw";
     public static final String TOKEN_REFRESH_ENTRY_POINT = PATH_PREFIX + "/api/auth/refresh";
@@ -63,8 +64,9 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         List<String> pathsToSkip = Arrays.asList(
         		TOKEN_REFRESH_ENTRY_POINT, 
         		LANG_ENTRY_POINT, 
-        		FORM_BASED_LOGIN_ENTRY_POINT, 
-        		OPENAPI_ENTRY_POINT, 
+        		FORM_BASED_LOGIN_ENTRY_POINT,
+                FORM_BASED_LOGOUT_ENTRY_POINT,
+        		OPENAPI_ENTRY_POINT,
         		FORM_BASED_LOGIN_CHANGEPWD_POINT, 
         		FORM_BASED_LOGIN_NEXT_CHANGEPWD_POINT,
         		FORM_BASED_LOGIN_ENTRY_POINT_PARTNER, 
