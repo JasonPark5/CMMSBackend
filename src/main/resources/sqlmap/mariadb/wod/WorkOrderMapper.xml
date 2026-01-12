@@ -1898,6 +1898,7 @@
 				, services.sum_cost as price_cost_service
 				, (material.price_cost + services.sum_cost) as total_cost
 				, wwpm.wo_work_plan_step_cd
+                , type.code_name AS wo_work_type_name
 				, cost.cost_center_name
 				, cost.calculate_percent
 				, (material.price_cost + services.sum_cost) * (cost.calculate_percent / 100) as calculate_cost
@@ -1905,6 +1906,7 @@
 		inner join sys_code_mst plant
 		 on wwpm.plant_cd = plant.code
 		 and plant.code_grp_cd = 'PLANT_CD'
+        left join sys_code_mst type on type.code = wwpm.wo_work_type_cd and type.code_grp_cd = 'WO_WORK_TYPE_CD' and type.langs = #{lang}
 		left outer join (
 			select work_plan_id, GROUP_CONCAT(md.dept_name) as work_dept_nm from wod_work_plan_work wwpw
 				left outer join mdm_dept md
