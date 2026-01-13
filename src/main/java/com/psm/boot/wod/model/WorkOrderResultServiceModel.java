@@ -16,6 +16,9 @@ public class WorkOrderResultServiceModel extends BaseModel {
 	private String vendorCd;
 	private String vendorName;
 
+    // 작업설비
+    private String equipmentCd;
+
 	// 작업내용
 	private String workContents;
 
