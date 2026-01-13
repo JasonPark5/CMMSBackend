@@ -567,7 +567,6 @@
 		   ,  eqt.equipment_type_name
 		   ,  me.equipment_no
 		   ,  me.equipment_num
-		, case when mse.main_equip_flag = 'Y' then true else false end as disable
 		 from pm_mst_equip mse join mdm_equipment me
 		   on mse.equipment_cd = me.equipment_cd
 		inner join mdm_equipment_type eqt on me.equipment_type_cd = eqt.equipment_type_cd

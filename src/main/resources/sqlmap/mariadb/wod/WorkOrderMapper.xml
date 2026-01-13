@@ -854,7 +854,6 @@
 		    , me.func_location_cd
 		    , mfl.func_location_name
 		    , wwpe.main_equip_flag
-		    , case when wwpe.main_equip_flag = 'Y' then true else false end as disable
 				, me.equipment_type_cd
 				, met.equipment_type_name
 				, me.sub_process_cd
