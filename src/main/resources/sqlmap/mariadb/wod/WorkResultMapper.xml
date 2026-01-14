@@ -313,6 +313,7 @@
 		, wwps.work_result_work_id
 		, wwps.vendor_cd
 		, mv.vendor_name
+        , wwps.equipment_cd
 		, wwps.work_contents
 		, wwps.work_contents
 		, wwps.work_dt
@@ -381,6 +382,7 @@
 				work_plan_id
 			, work_result_work_id
 			, vendor_cd
+            , equipment_cd
 			, work_contents
 			, work_dt
 			, man_cnt
@@ -396,6 +398,7 @@
 		       #{workPlanId}
 	       , #{workResultWorkId}
 	       , #{vendorCd}
+           , #{equipmentCd}
 	       , #{workContents}
 	       , #{workDt}
 	       , #{manCnt}
@@ -411,7 +414,8 @@
 	<update id="updateWorkOrderResultService">
 		/* WorkResultMapper.updateWorkOrderResultService */
 		update wod_work_result_service
-		set work_contents = #{workContents}
+		set equipment_cd = #{equipmentCd}
+            , work_contents = #{workContents}
 			, work_dt = #{workDt}
 			, man_cnt = #{manCnt}
 			, price_cost = #{priceCost}

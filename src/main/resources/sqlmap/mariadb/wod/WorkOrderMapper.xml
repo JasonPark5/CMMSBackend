@@ -1264,9 +1264,10 @@
 		select
 		    wwps.work_plan_id
 		    , wwps.work_plan_work_id
-				, w.work_plan_work_name
+            , w.work_plan_work_name
 		    , wwps.vendor_cd
 		    , mv.vendor_name
+            , wwps.equipment_cd
 		    , wwps.work_contents
 		    , wwps.work_contents
 		    , wwps.work_dt
@@ -1372,6 +1373,7 @@
 		    work_plan_id
 		    , work_plan_work_id
 		    , vendor_cd
+            , equipment_cd
 		    , work_contents
 		    , work_dt
 		    , man_cnt
@@ -1387,6 +1389,7 @@
 		    #{workPlanId}
 		    , #{workPlanWorkId}
 		    , #{vendorCd}
+            , #{equipmentCd}
 		    , #{workContents}
 		    , #{workDt}
 		    , #{manCnt}
@@ -1402,7 +1405,8 @@
 	<update id="updateWorkOrderPlanService">
 		/* WorkOrderMapper.updateWorkOrderPlanService */
 		update wod_work_plan_service
-		   set work_contents = #{workContents}
+		   set equipment_cd = #{equipmentCd}
+            , work_contents = #{workContents}
 		    , work_dt = #{workDt}
 		    , man_cnt = #{manCnt}
 		    , price_cost = #{priceCost}
@@ -1895,15 +1899,17 @@
 				, case when wwpm.result_start_dt = wwpm.result_end_dt then wwpm.result_start_dt else CONCAT_WS('~', wwpm.result_start_dt, wwpm.result_end_dt) end as result_dts_str
 				, material.price_cost as price_cost_material
 				, services.sum_cost as price_cost_service
-				, (material.price_cost + services.sum_cost) as total_cost
+				, (COALESCE(material.price_cost, 0) + COALESCE(services.sum_cost, 0)) as total_cost
 				, wwpm.wo_work_plan_step_cd
+                , type.code_name AS wo_work_type_name
 				, cost.cost_center_name
 				, cost.calculate_percent
-				, (material.price_cost + services.sum_cost) * (cost.calculate_percent / 100) as calculate_cost
+				, (COALESCE(material.price_cost, 0) + COALESCE(services.sum_cost, 0)) * (cost.calculate_percent / 100) as calculate_cost
 		 from wod_work_plan_mst wwpm
 		inner join sys_code_mst plant
 		 on wwpm.plant_cd = plant.code
 		 and plant.code_grp_cd = 'PLANT_CD'
+        left join sys_code_mst type on type.code = wwpm.wo_work_type_cd and type.code_grp_cd = 'WO_WORK_TYPE_CD' and type.langs = #{lang}
 		left outer join (
 			select work_plan_id, GROUP_CONCAT(md.dept_name) as work_dept_nm from wod_work_plan_work wwpw
 				left outer join mdm_dept md

@@ -82,21 +82,48 @@
 			, me.equipment_cd
 			, me.equipment_num
 			, me.equipment_name
-			, 0 as mon1
-			, 0 as mon2
-			, 0 as mon3
-			, 0 as mon4
-			, 0 as mon5
-			, 0 as mon6
-			, 0 as mon7
-			, 0 as mon8
-			, 0 as mon9
-			, 0 as mon10
-			, 0 as mon11
-			, 0 as mon12
-			, 0 as sum
-		 from mdm_equipment me
+            , SUM(CASE WHEN cost.ym = CONCAT(#{year}, '-01') THEN IFNULL(cost.cost, 0) ELSE 0 END) AS mon1
+            , SUM(CASE WHEN cost.ym = CONCAT(#{year}, '-02') THEN IFNULL(cost.cost, 0) ELSE 0 END) AS mon2
+            , SUM(CASE WHEN cost.ym = CONCAT(#{year}, '-03') THEN IFNULL(cost.cost, 0) ELSE 0 END) AS mon3
+            , SUM(CASE WHEN cost.ym = CONCAT(#{year}, '-04') THEN IFNULL(cost.cost, 0) ELSE 0 END) AS mon4
+            , SUM(CASE WHEN cost.ym = CONCAT(#{year}, '-05') THEN IFNULL(cost.cost, 0) ELSE 0 END) AS mon5
+            , SUM(CASE WHEN cost.ym = CONCAT(#{year}, '-06') THEN IFNULL(cost.cost, 0) ELSE 0 END) AS mon6
+            , SUM(CASE WHEN cost.ym = CONCAT(#{year}, '-07') THEN IFNULL(cost.cost, 0) ELSE 0 END) AS mon7
+            , SUM(CASE WHEN cost.ym = CONCAT(#{year}, '-08') THEN IFNULL(cost.cost, 0) ELSE 0 END) AS mon8
+            , SUM(CASE WHEN cost.ym = CONCAT(#{year}, '-09') THEN IFNULL(cost.cost, 0) ELSE 0 END) AS mon9
+            , SUM(CASE WHEN cost.ym = CONCAT(#{year}, '-10') THEN IFNULL(cost.cost, 0) ELSE 0 END) AS mon10
+            , SUM(CASE WHEN cost.ym = CONCAT(#{year}, '-11') THEN IFNULL(cost.cost, 0) ELSE 0 END) AS mon11
+            , SUM(CASE WHEN cost.ym = CONCAT(#{year}, '-12') THEN IFNULL(cost.cost, 0) ELSE 0 END) AS mon12
+            , SUM(IFNULL(cost.cost, 0)) AS sum
+        from mdm_equipment me
 		 inner join sys_code_mst plant on me.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD'
+        LEFT JOIN (
+            SELECT
+                s.equipment_cd
+                ,LEFT(s.work_dt, 7) AS ym
+                ,SUM(IFNULL(s.sum_cost, 0)) AS cost
+            FROM wod_work_result_service s
+            WHERE s.work_dt IS NOT NULL
+            AND s.work_dt != ''
+            AND LEFT(s.work_dt,4) = #{year}
+            GROUP BY s.equipment_cd, LEFT(s.work_dt, 7)
+
+            UNION ALL
+
+            SELECT
+                m.equipment_cd
+                ,LEFT(w.work_end_dt,7) AS ym
+                ,SUM(IFNULL(m.price_cost, 0)) AS cost
+            FROM wod_work_result_material m
+            INNER JOIN wod_work_result_work w
+            ON w.work_plan_id = m.work_plan_id
+            AND w.work_result_work_id = m.work_result_work_id
+            WHERE w.work_end_dt IS NOT NULL
+            AND w.work_end_dt != ''
+            AND LEFT(w.work_end_dt, 4) = #{year}
+            GROUP BY m.equipment_cd, LEFT(w.work_end_dt, 7)
+        ) cost
+            ON cost.equipment_cd = me.equipment_cd
 		 <where>
 			 <if test='plantCd != null and !"".equals(plantCd)'>
 					and me.plant_cd in
@@ -105,15 +132,18 @@
 			   </foreach>
 			</if>
 			<if test='equipmentTypeCd != null and !"".equals(equipmentTypeCd)'>
-			   AND eqt.equipment_type_cd = #{equipmentTypeCd}
+			   AND me.equipment_type_cd = #{equipmentTypeCd}
 			</if>
 			<if test='funcLocationCd != null and !"".equals(funcLocationCd)'>
 			   AND me.func_location_cd = #{funcLocationCd}
 			</if>
-			<if test='deptCd != null and !"".equals(deptCd)'>
-			   AND me.management_depts like concat('%',#{deptCd},'%')
-			</if>
 		 </where>
+        GROUP BY
+            me.plant_cd
+            , plant.code_name
+            , me.equipment_cd
+            , me.equipment_num
+            , me.equipment_name
 		order by me.equipment_no
 	 </select>
 
