@@ -7,6 +7,13 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import com.psm.boot.sys.model.*;
+import com.psm.boot.test.controller.WorkOrderTestCriteria;
+import com.psm.boot.test.mapper.WorkOrderTestMapper;
+import com.psm.boot.test.mapper.WorkRequestTestMapper;
+import com.psm.boot.test.mapper.WorkResultTestMapper;
+import com.psm.boot.test.model.WorkOrderPlanDetailTestModel;
+import com.psm.boot.test.model.WorkRequestDetailTestModel;
+import com.psm.boot.test.model.WorkRequestEquipTestModel;
 import com.psm.boot.wod.controller.WorkRequestCriteria;
 import com.psm.boot.wod.mapper.WorkResultMapper;
 import com.psm.boot.wod.model.*;
@@ -46,7 +53,13 @@ public class ApprovalService {
 	private MaterialMapper materialMapper;
 	@Autowired
 	private WorkResultMapper workResultMapper;
-	
+    @Autowired
+    private WorkRequestTestMapper workRequestTestMapper;
+    @Autowired
+    private WorkOrderTestMapper workOrderTestMapper;
+	@Autowired
+	private WorkResultTestMapper workResultTestMapper;
+
 
 	// 결재유형관리
     public List<ApprovalTypeModel> getApprovalTypes(ApprovalCriteria defaultParam) throws Exception {
@@ -141,6 +154,20 @@ public class ApprovalService {
 //	    			_step3.setChgUserId(model.getRegUserId());
 //	    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
 	    			break;
+	    		case "APTC001007": // 작업요청 승인요청 테스트
+					WorkRequestDetailTestModel _step4 = new WorkRequestDetailTestModel();
+					_step4.setWoRequestId(_model.getApprovalConnId());
+					_step4.setWoWorkReqStepCd("WWRSC00002"); // 승인요청 중
+					_step4.setChgUserId(model.getRegUserId());
+					workRequestTestMapper.updateWorkRequestStep(_step4);
+					break;
+				case "APTC002007": // 정비오더 승인요청 테스트
+					WorkOrderPlanDetailTestModel _step5 = new WorkOrderPlanDetailTestModel();
+					_step5.setWoRequestId(_model.getApprovalConnId());
+					_step5.setWoWorkReqStepCd("WWPSC00001");
+					_step5.setChgUserId(model.getRegUserId());
+					workOrderTestMapper.updateWorkOrderPlanByStepAppr(_step5);
+					break;
 	    	}
     		result = _model.getSysApprovalRequestId();
 		} else {
@@ -191,6 +218,20 @@ public class ApprovalService {
 //    			_step3.setChgUserId(model.getRegUserId());
 //    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
     			break;
+			case "APTC001007": // 작업요청 승인요청 테스트
+				WorkRequestDetailTestModel _step4 = new WorkRequestDetailTestModel();
+				_step4.setWoRequestId(_model.getApprovalConnId());
+				_step4.setWoWorkReqStepCd("WWRSC00002"); // 승인요청 중
+				_step4.setChgUserId(model.getRegUserId());
+				workRequestTestMapper.updateWorkRequestStep(_step4);
+				break;
+			case "APTC002007": // 작업계획 승인요청
+				WorkOrderPlanDetailTestModel _step5 = new WorkOrderPlanDetailTestModel();
+				_step5.setWorkPlanId(_model.getApprovalConnId());
+				_step5.setWoWorkPlanStepCd("WWPSC00001");
+				_step5.setChgUserId(model.getRegUserId());
+				workOrderTestMapper.updateWorkOrderPlanByStepAppr(_step5);
+				break;
     	}
 		return _model.getSysApprovalRequestId();
 	}
@@ -340,6 +381,77 @@ public class ApprovalService {
         				materialMapper.updateMaterialStock(_out.getMaterialCd());
         			}
         			break;
+				case "APTC001007": // 작업요청 승인요청 테스트
+					WorkRequestDetailTestModel _step4 = new WorkRequestDetailTestModel();
+					_step4.setWoRequestId(_modelRequest.getApprovalConnId());
+					_step4.setWoWorkReqStepCd("WWRSC00003"); // 승인요청 중
+					_step4.setChgUserId(model.getRegUserId());
+					workRequestTestMapper.updateWorkRequestStep(_step4);
+					WorkOrderPlanDetailTestModel newWoPlan =
+							workOrderTestMapper.getWorkOrderPlanByRequestId(_modelRequest.getApprovalConnId());
+					newWoPlan.setRegDt(null);
+					newWoPlan.setRegUserId(null);
+					workOrderTestMapper.insertWorkOrderPlan(newWoPlan);
+					List<WorkRequestEquipTestModel> equipTestList =
+							workRequestTestMapper.getRequestEquipList(_modelRequest.getApprovalConnId());
+					if (CollectionUtils.isNotEmpty(equipTestList)) {
+						for (WorkRequestEquipTestModel equipModel : equipTestList) {
+							equipModel.setWorkPlanId(newWoPlan.getWorkPlanId());
+							workOrderTestMapper.insertWorkOrderPlanEquip(equipModel);
+						}
+					}
+					break;
+				case "APTC002007": // 작업계획 승인요청
+					WorkOrderPlanDetailTestModel _step5 = new WorkOrderPlanDetailTestModel();
+					_step5.setWorkPlanId(_modelRequest.getApprovalConnId());
+					_step5.setWoWorkPlanStepCd("WWPSC00003"); // 승인요청 중
+					_step5.setChgUserId(model.getRegUserId());
+					workOrderTestMapper.updateWorkOrderPlanByStepAppr(_step5);
+					// 작업계획 정보를 작업결과에 COPY
+					WorkOrderTestCriteria param2 = new WorkOrderTestCriteria();
+					param2.setWorkPlanId(_modelRequest.getApprovalConnId());
+					// 작업결과별 작업계획 저장
+					for(WorkOrderResultWorkModel _work: workResultTestMapper.getWorkOrderResultWorkByPlan(param2)) {
+						param2.setWorkPlanId(_work.getWorkPlanId());
+						param2.setWorkPlanWorkId(_work.getWorkPlanWorkId());
+						workResultTestMapper.insertWorkOrderResultWork(_work);
+						param2.setWorkResultWorkId(_work.getWorkResultWorkId());
+						// 작업계획별 소요자재 저장
+						for(WorkOrderResultMaterialModel _material: workResultTestMapper.getWorkOrderResultMaterialByPlan(param2)) {
+							workResultTestMapper.insertWorkOrderResultMaterial(_material);
+						}
+						// 작업계획별 서비스(외주) 저장
+						for(WorkOrderResultServiceModel _service: workResultTestMapper.getWorkOrderResultServiceByPlan(param2)) {
+							workResultTestMapper.insertWorkOrderResultService(_service);
+						}
+						// 작업계획별 공기구 저장
+						for(WorkOrderResultToolModel _tool: workResultTestMapper.getWorkOrderResultToolByPlan(param2)) {
+							workResultTestMapper.insertWorkOrderResultTool(_tool);
+						}
+						// 작업계획별 예비품 저장
+						for(WorkOrderResultSpareModel _spare: workResultTestMapper.getWorkOrderResultSpareByPlan(param2)) {
+							workResultTestMapper.insertWorkOrderResultSpare(_spare);
+						}
+						// 작업계획별 작업자 저장
+						for(WorkOrderResultWorkerModel _worker: workResultTestMapper.getWorkOrderResultWorkerByPlan(param2)) {
+							workResultTestMapper.insertWorkOrderResultWorker(_worker);
+							param2.setWorkResultWorkerId(_worker.getWorkResultWorkerId());
+							for (WorkOrderResultWorkerDailyModel _daily : workResultTestMapper.getWorkOrderResultWorkerDailyByPlan(param2)) {
+								_daily.setWorkResultWorkerId(_worker.getWorkResultWorkerId());
+								_daily.setWorkResultWorkId(_work.getWorkResultWorkId());
+								workResultTestMapper.insertWorkOrderResultDaily(_daily);
+							}
+						}
+					}
+					// 작업결과 마스터 저장
+					break;
+				case "APTC003007": // 작업결과 승인요청
+					WorkOrderPlanDetailTestModel _step6 = new WorkOrderPlanDetailTestModel();
+					_step6.setWorkPlanId(_modelRequest.getApprovalConnId());
+					_step6.setWoWorkPlanStepCd("WWPSC00009"); // 작업완료
+					_step6.setChgUserId(model.getRegUserId());
+					workOrderTestMapper.updateWorkOrderPlanByStepAppr(_step6);
+					break;
         	}
         	
     	} else {
@@ -383,6 +495,27 @@ public class ApprovalService {
     			_step3.setChgUserId(_modellineUser.getRegUserId());
     			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
     			break;
+			case "APTC001007": // 작업요청 승인요청 테스트
+				WorkRequestDetailTestModel _step4 = new WorkRequestDetailTestModel();
+				_step4.setWoRequestId(_modelRequest.getApprovalConnId());
+				_step4.setWoWorkReqStepCd("WWRSC00009"); // 접수 반려
+				_step4.setChgUserId(_modellineUser.getRegUserId());
+				workRequestTestMapper.updateWorkRequestRetrieveStep(_step4);
+				break;
+			case "APTC002007": // 작업계획 승인요청
+				WorkOrderPlanDetailTestModel _step5 = new WorkOrderPlanDetailTestModel();
+				_step5.setWorkPlanId(_modelRequest.getApprovalConnId());
+				_step5.setWoWorkPlanStepCd("WWPSC00001"); // 작업계획 중
+				_step5.setChgUserId(_modellineUser.getRegUserId());
+				workOrderTestMapper.updateWorkOrderPlanByStepAppr(_step5);
+				break;
+			case "APTC003007": // 작업결과 승인요청
+				WorkOrderPlanDetailTestModel _step6 = new WorkOrderPlanDetailTestModel();
+				_step6.setWorkPlanId(_modelRequest.getApprovalConnId());
+				_step6.setWoWorkPlanStepCd("WWPSC00004"); // 정비중
+				_step6.setChgUserId(_modellineUser.getRegUserId());
+				workOrderTestMapper.updateWorkOrderPlanByStepAppr(_step6);
+				break;
     	}
     	
 		return approvalMapper.updateApprovalLine(_modellineUser);
@@ -438,6 +571,20 @@ public class ApprovalService {
 //    			_step3.setChgUserId(requestModel.getRegUserId());
 //    			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
     			break;
+			case "APTC001007": // 작업요청 승인요청 테스트
+				WorkRequestDetailTestModel _step4 = new WorkRequestDetailTestModel();
+				_step4.setWoRequestId(requestModel.getApprovalConnId());
+				_step4.setWoWorkReqStepCd("WWRSC00001"); // 작성중
+				_step4.setChgUserId(requestModel.getRegUserId());
+				workRequestTestMapper.updateWorkRequestRetrieveStep(_step4);
+				break;
+			case "APTC002007": // 작업계획 승인요청
+				WorkOrderPlanDetailTestModel _step5 = new WorkOrderPlanDetailTestModel();
+				_step5.setWorkPlanId(requestModel.getApprovalConnId());
+				_step5.setWoWorkPlanStepCd("WWPSC00001"); // 작업계획 중
+				_step5.setChgUserId(requestModel.getRegUserId());
+				workOrderTestMapper.updateWorkOrderPlanByStepAppr(_step5);
+				break;
     	}
 
 		return result;

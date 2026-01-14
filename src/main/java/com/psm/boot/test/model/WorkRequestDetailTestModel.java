@@ -69,6 +69,6 @@ public class WorkRequestDetailTestModel extends BaseModel {
     private String woIssueDeptName;
 
     // 설비 목록
-    private List<WorkRequestEquipModel> equipList = new ArrayList<>();
-    private List<WorkRequestEquipModel> equipDeleteList = new ArrayList<>();
+    private List<WorkRequestEquipTestModel> equipList = new ArrayList<>();
+    private List<WorkRequestEquipTestModel> equipDeleteList = new ArrayList<>();
 }

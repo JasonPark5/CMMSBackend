@@ -129,13 +129,13 @@
                     FROM sys_approval_connect sac
                         INNER JOIN sys_approval_request sar
                              ON sac.sys_approval_request_id = sar.sys_approval_request_id
-                             AND sac.approval_type_cd = 'APTC000004'
+                             AND sac.approval_type_cd = 'APTC001007'
                     ) appr
                     ON twr.wo_request_id = appr.approval_conn_id
         -- [E]결재현황확인용 join
         WHERE wo_request_id = #{woRequestId}
     </select>
-    <select id="getRequestEquipList" resultType="com.psm.boot.test.model.WorkRequestEquipModel">
+    <select id="getRequestEquipList" resultType="com.psm.boot.test.model.WorkRequestEquipTestModel">
         /* WorkRequestTestMapper.getRequestEquipList */
         SELECT
             wre.main_equip_flag
@@ -219,7 +219,7 @@
                 , #{woIssueDeptCd}
             )
     </insert>
-    <insert id="insertWoRequestEquipment" parameterType="com.psm.boot.test.model.WorkRequestEquipModel">
+    <insert id="insertWoRequestEquipment" parameterType="com.psm.boot.test.model.WorkRequestEquipTestModel">
         /* WorkRequestTestMapper.insertWoRequestEquipment */
         INSERT INTO test_work_request_equip
             (
@@ -270,13 +270,31 @@
           , work_dept_cd = #{woIssueDeptCd}
         WHERE wo_request_id = #{woRequestId}
     </update>
-    <update id="updateWoRequestEquipment" parameterType="com.psm.boot.test.model.WorkRequestEquipModel">
+    <update id="updateWoRequestEquipment" parameterType="com.psm.boot.test.model.WorkRequestEquipTestModel">
         /* WorkRequestTestMapper.updateWoRequestEquipment */
         UPDATE test_work_request_equip
         SET main_equip_flag = #{mainEquipFlag}
           , chg_user_id = #{chgUserId}
           , chg_dt = #{chgDt}
         WHERE wo_request_id = #{woRequestId} AND equipment_cd = #{equipmentCd}
+    </update>
+    <update id="updateWorkRequestStep">
+        /* WorkRequestTestMapper.updateWorkRequestStep */
+        UPDATE test_work_request
+        SET wo_work_req_step_cd = #{woWorkReqStepCd}
+          , chg_user_id = #{chgUserId}
+          , chg_dt = #{chgDt}
+        WHERE wo_request_id = #{woRequestId}
+    </update>
+    <update id="updateWorkRequestRetrieveStep">
+        /* WorkRequestTestMapper.updateWorkRequestRetrieveStep */
+        UPDATE test_work_request
+        SET wo_work_req_step_cd = #{woWorkReqStepCd}
+          , companion_flag = 'N'
+          , refusal_reason = ''
+          , chg_user_id = #{chgUserId}
+          , chg_dt = #{chgDt}
+        WHERE wo_request_id = #{woRequestId}
     </update>
 
     <delete id="deleteWoRequestEquipment">

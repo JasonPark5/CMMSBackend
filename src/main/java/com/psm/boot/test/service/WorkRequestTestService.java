@@ -5,7 +5,7 @@ import com.psm.boot.sys.model.ApprovalExistModel;
 import com.psm.boot.test.controller.WorkRequestTestCriteria;
 import com.psm.boot.test.mapper.WorkRequestTestMapper;
 import com.psm.boot.test.model.WorkRequestDetailTestModel;
-import com.psm.boot.test.model.WorkRequestEquipModel;
+import com.psm.boot.test.model.WorkRequestEquipTestModel;
 import com.psm.boot.test.model.WorkRequestListTestModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -28,7 +28,7 @@ public class WorkRequestTestService {
     // 정비요청 상세정보 불러오기
     public WorkRequestDetailTestModel getWorkRequest(String woRequestId, String lang) throws Exception {
         WorkRequestDetailTestModel woReqDetailTestModel = workRequestTestMapper.getWorkRequest(woRequestId, lang);
-        woReqDetailTestModel.setEquipList(workRequestTestMapper.getRequestEquipList(woRequestId, lang));
+        woReqDetailTestModel.setEquipList(workRequestTestMapper.getRequestEquipList(woRequestId));
         return woReqDetailTestModel;
     }
 
@@ -36,11 +36,9 @@ public class WorkRequestTestService {
     @Transactional
     public void insertWorkRequest(WorkRequestDetailTestModel model) throws Exception {
         workRequestTestMapper.insertWorkRequest(model);
-        for (WorkRequestEquipModel equip : model.getEquipList()) {
-            if (equip.getEditFlag().equals("C")) {
-                equip.setWoRequestId(model.getWoRequestId());
-                workRequestTestMapper.insertWoRequestEquipment(equip);
-            }
+        for (WorkRequestEquipTestModel equip : model.getEquipList()) {
+            equip.setWoRequestId(model.getWoRequestId());
+            workRequestTestMapper.insertWoRequestEquipment(equip);
         }
     }
 
@@ -48,15 +46,15 @@ public class WorkRequestTestService {
     @Transactional
     public void updateWorkRequest(WorkRequestDetailTestModel model) throws Exception {
         workRequestTestMapper.updateWorkRequest(model);
-        for (WorkRequestEquipModel equip : model.getEquipList()) {
-                equip.setWoRequestId(model.getWoRequestId());
+        for (WorkRequestEquipTestModel equip : model.getEquipList()) {
             if ("C".equals(equip.getEditFlag())) {
+                equip.setWoRequestId(model.getWoRequestId());
                 workRequestTestMapper.insertWoRequestEquipment(equip);
             } else if ("U".equals(equip.getEditFlag())) {
                 workRequestTestMapper.updateWoRequestEquipment(equip);
             }
         }
-        for (WorkRequestEquipModel delEquip : model.getEquipDeleteList()) {
+        for (WorkRequestEquipTestModel delEquip : model.getEquipDeleteList()) {
             delEquip.setWoRequestId(model.getWoRequestId());
             workRequestTestMapper.deleteWoRequestEquipment(delEquip);
         }
@@ -67,6 +65,7 @@ public class WorkRequestTestService {
         WorkRequestDetailTestModel model = new WorkRequestDetailTestModel();
         model.setWoRequestId(woRequestId);
 
+        // 결재완료된 항목이 삭제되었을 때
         ApprovalExistModel existModel = approvalMapper.getApprovalExist("APTC001007", woRequestId);
         if (existModel != null) {
             approvalMapper.deleteApprovalRequest(existModel.getSysApprovalRequestId());
