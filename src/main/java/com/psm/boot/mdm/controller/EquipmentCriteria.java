@@ -51,9 +51,10 @@ public class EquipmentCriteria extends ParamModel {
 	private String breakdownStartTime;
 
 	private String workResultBreakdownId;
-
-
 	public String groupId;
-
 	public String materialCd;
+
+	// 설비상태 (가동중, 비가동, 폐기)
+	private String equipmentStatusCd;
+	private String equipmentStatusName;
 }
