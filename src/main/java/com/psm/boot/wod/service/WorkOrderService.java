@@ -504,48 +504,6 @@ public class WorkOrderService {
 				}
 			}
 		}
-		WorkOrderCriteria defaultParam = new WorkOrderCriteria();
-		// 작업계획
-		if (CollectionUtils.isNotEmpty(model.getWorkList())) {
-			for (WorkOrderPlanWorkModel _dom3 : model.getWorkList()) {
-				_dom3.setWorkPlanId(model.getWorkPlanId());
-				_dom3.setRegUserId(model.getRegUserId());
-				workOrderMapper.insertWorkOrderPlanWork(_dom3);
-				defaultParam.setWorkPlanWorkId(_dom3.getWorkPlanWorkId());
-				// 작업자
-				if (CollectionUtils.isNotEmpty(_dom3.getWorkerList())) {
-					for (WorkOrderPlanWorkerModel _subDom0 : _dom3.getWorkerList()) {
-						_subDom0.setWorkPlanId(model.getWorkPlanId());
-						_subDom0.setWorkPlanWorkId(_dom3.getWorkPlanWorkId());
-						workOrderMapper.insertWorkOrderPlanWorker(_subDom0);
-					}
-				}
-				// 서비스
-				if (CollectionUtils.isNotEmpty(_dom3.getServiceList())) {
-					for (WorkOrderPlanServiceModel _subDom1 : _dom3.getServiceList()) {
-						_subDom1.setWorkPlanId(model.getWorkPlanId());
-						_subDom1.setWorkPlanWorkId(_dom3.getWorkPlanWorkId());
-						workOrderMapper.insertWorkOrderPlanService(_subDom1);
-					}
-				}
-				// 자재
-				if (CollectionUtils.isNotEmpty(_dom3.getMaterialList())) {
-					for (WorkOrderPlanMaterialModel _subDom2 : _dom3.getMaterialList()) {
-						_subDom2.setWorkPlanId(model.getWorkPlanId());
-						_subDom2.setWorkPlanWorkId(_dom3.getWorkPlanWorkId());
-						workOrderMapper.insertWorkOrderPlanMaterial(_subDom2);
-					}
-				}
-				// 공구비
-				if (CollectionUtils.isNotEmpty(_dom3.getToolList())) {
-					for (WorkOrderPlanToolModel _subDom3 : _dom3.getToolList()) {
-						_subDom3.setWorkPlanId(model.getWorkPlanId());
-						_subDom3.setWorkPlanWorkId(_dom3.getWorkPlanWorkId());
-						workOrderMapper.insertWorkOrderPlanTool(_subDom3);
-					}
-				}
-			}
-		}
 		saveWorkOrderPlanCost(model.getWorkPlanId(), model.getCostList());
 	}	
 	@Transactional
