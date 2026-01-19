@@ -100,6 +100,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
                 .and().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and().authorizeRequests().antMatchers(FORM_BASED_LOGIN_ENTRY_POINT).permitAll() // Login
                 .and().authorizeRequests().antMatchers(FORM_BASED_LOGIN_CHANGEPWD_POINT).permitAll()
+                .and().authorizeRequests().antMatchers(FORM_BASED_LOGOUT_ENTRY_POINT).permitAll()
                 .antMatchers(LANG_ENTRY_POINT).permitAll()
                 .antMatchers(TOKEN_REFRESH_ENTRY_POINT).permitAll()
                 .antMatchers(OPENAPI_ENTRY_POINT).permitAll()

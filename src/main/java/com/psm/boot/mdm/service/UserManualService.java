@@ -59,6 +59,7 @@ public class UserManualService {
         uploadCriteria.setTaskKey(userManualId);
         UploadModel uploadModel = uploadMapper.getUploadedFileTop(uploadCriteria);
         userManualModel.setPdfDownPath(uploadModel.getFileDownPath());
+        userManualModel.setTaskKey(uploadModel.getTaskKey());
         return userManualModel;
     }
 }
