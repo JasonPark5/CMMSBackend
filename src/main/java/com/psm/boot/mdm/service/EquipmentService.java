@@ -493,4 +493,9 @@ public class EquipmentService {
 	public List<EquipmentManageLogModel> getEquipmentManageLogs(EquipmentCriteria defaultParam) throws Exception {
 		return equipmentMapper.getEquipmentManageLogs(defaultParam);
 	}
+
+	// 설비 상세 화면 설비 상태 (가동중, 비가동, 폐기) 코드 업데이트
+	public void updateEquipmentStatus(EquipmentModel model) throws Exception {
+		equipmentMapper.updateEquipmentStatus(model);
+	}
 }

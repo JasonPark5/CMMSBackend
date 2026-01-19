@@ -86,6 +86,17 @@ public class EquipmentController {
 	}
 
 	/**
+	 * 설비마스터 상세 가동상태 수정
+	 * @param EquipmentModel
+	 * @return
+	 */
+	@PutMapping(value="/equipment/status")
+	public ResponseEntity<EquipmentModel> updateEquipmentStatus(@RequestBody EquipmentModel model) throws Exception {
+		equipmentService.updateEquipmentStatus(model);
+		return ResponseEntity.ok(model);
+	}
+
+	/**
 	 * 설비마스터 목록
 	 * @param
 	 * @return

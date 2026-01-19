@@ -1313,4 +1313,12 @@
 		) a
 	</select>
 
+	<update id="updateEquipmentStatus">
+		/* EquipmentMapper.updateEquipmentStatus */
+		UPDATE mdm_equipment
+		SET equipment_status_cd = #{equipmentStatusCd}
+		WHERE plant_cd = #{plantCd}
+			AND equipment_cd = #{equipmentCd}
+	</update>
+
 </mapper>
