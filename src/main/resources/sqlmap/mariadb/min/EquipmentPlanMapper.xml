@@ -132,19 +132,6 @@
                 when inspection_cycle_cd='MECC000035' then DATE_ADD(recent_inspection_date, INTERVAL 3 YEAR)
                 when inspection_cycle_cd='MECC000040' then DATE_ADD(recent_inspection_date, INTERVAL 4 YEAR)
                 end as inspectionRequestDate
-                ,case
-                when self_cycle_cd='MECC000001' then DATE_ADD(recent_self_date, INTERVAL 1 DAY)
-                when self_cycle_cd='MECC000005' then DATE_ADD(recent_self_date, INTERVAL 14 DAY)
-                when self_cycle_cd='MECC000010' then DATE_ADD(recent_self_date, INTERVAL 1 MONTH)
-                when self_cycle_cd='MECC000015' then DATE_ADD(recent_self_date, INTERVAL 3 MONTH)
-                when self_cycle_cd='MECC000020' then DATE_ADD(recent_self_date, INTERVAL 6 MONTH)
-                when self_cycle_cd='MECC000025' then DATE_ADD(recent_self_date, INTERVAL 1 YEAR)
-                when self_cycle_cd='MECC000030' then DATE_ADD(recent_self_date, INTERVAL 2 YEAR)
-                when self_cycle_cd='MECC000035' then DATE_ADD(recent_self_date, INTERVAL 3 YEAR)
-                when self_cycle_cd='MECC000040' then DATE_ADD(recent_self_date, INTERVAL 4 YEAR)
-                end as selfRequestDate
-                ,equipment_cd
-                from mdm_equipment
             )
         select
             plant_name
@@ -169,7 +156,6 @@
             ,law_equipment_flag
             ,recent_inspection_date
             ,recent_self_date
-            ,selfRequestDate
             ,inspectionRequestDate
             ,CASE WHEN (DATE_FORMAT(inspectionRequestDate, '%Y') = DATE_FORMAT(NOW(), '%Y') OR IFNULL(inspectionRequestDate, '') = '')
               and law_equipment_flag = 'Y' THEN 'Y' ELSE 'N' end as target_yn
@@ -200,7 +186,6 @@
                 ,me.inspection_cycle_cd
                 ,mer.estimation_score
                 ,fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.inspection_cycle_cd,#{lang})  as inspection_cycle_name
-                ,fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.self_cycle_cd,#{lang})  as selfCycleName
                 ,fn_GetSplitName('RELATED_LAW',me.related_laws) as related_laws_name
                 ,fn_GetCommCdNm('MDM_EQUIP_GRADE_CD',mer.grade,#{lang}) as gradeName
                 ,md.dept_name as checkDeptName
@@ -258,9 +243,6 @@
                     </if>
                     <if test='inspectionCycleCd != null and !"".equals(inspectionCycleCd)'>
                         AND me.inspection_cycle_cd = #{inspectionCycleCd}
-                    </if>
-                    <if test='selfCycleCd != null and !"".equals(selfCycleCd)'>
-                        AND me.self_cycle_cd = #{selfCycleCd}
                     </if>
 <!--                    <if test= "recentStartInspectionDate != null and !recentStartInspectionDate.equals('') and recentEndInspectionDate != null and !recentEndInspectionDate.equals('')">-->
 <!--                        AND DATE_FORMAT(me.recent_inspection_date, '%Y-%m-%d') BETWEEN  DATE_FORMAT(#{recentStartInspectionDate}, '%Y-%m-%d')-->
@@ -331,7 +313,6 @@
             , me.recent_self_date
             , me.law_equipment_flag
             , fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.inspection_cycle_cd,#{lang}) as inspection_cycle_name
-            , fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.self_cycle_cd,#{lang}) as selfCycleName
             , fn_GetSplitName('RELATED_LAW',me.related_laws) as related_laws_name
             , concat(mocType.code_name, ' / ', moc_no) as sop_moc_name
         from min_equipment_check mec
@@ -387,9 +368,7 @@
             , status.stepper_mst_nm as check_status_name
             , me.related_laws
             , me.inspection_cycle_cd
-            , case when mec.equipment_check_kind_cd = 'MCKC000010' then
-              fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.inspection_cycle_cd,#{lang}) else
-              fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.self_cycle_cd,#{lang}) end as inspection_cycle_name
+            , fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.inspection_cycle_cd,#{lang}) as inspection_cycle_name
             , fn_GetSplitName('RELATED_LAW',me.related_laws) as related_laws_name
             , case when mec.no_plan_result_enroll_flag = 'Y' then '무계획' else '계획' end as no_plan_name
         from min_equipment_check mec
@@ -506,9 +485,7 @@
                 and m.equipment_cd = mec.equipment_cd and m.equipment_type_cd = mec.equipment_type_cd
                 ) as recent_inspection_date
             , status.stepper_mst_nm as check_status_nm
-            , case when mec.equipment_check_kind_cd = 'MCKC000010' then
-              fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.inspection_cycle_cd,#{lang}) else
-              fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.self_cycle_cd,#{lang}) end as inspection_cycle_name
+            , fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.inspection_cycle_cd,#{lang}) as inspection_cycle_name
             , fn_GetSplitName('RELATED_LAW',me.related_laws) as related_laws_name
             , concat(mocType.code_name, ' / ', moc_no) as sop_moc_name
         from min_equipment_check mec

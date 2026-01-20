@@ -88,8 +88,6 @@ public class EquipmentPlanModel extends BaseModel {
     private String inspectionCycleCd;
     private String inspectionCycleName;
 
-    private String selfCycleCd;
-    private String selfCycleName;
 
     private String recentInspectionDate;
     private String recentSelfDate;

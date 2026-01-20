@@ -10,8 +10,7 @@ public class UserManualModel extends BaseModel {
 
     // 업무명
     private String taskName;
-
-    // 업무키
+    // 업무명
     private String taskKey;
 
     // 업무개요

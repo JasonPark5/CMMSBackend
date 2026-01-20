@@ -19,7 +19,7 @@
         AND umm.sys_revision = rev.sys_revision
         INNER JOIN mdm_user mu ON mu.user_id = umm.reg_user_id
         LEFT OUTER JOIN sys_attach_file saf
-        ON saf.task_class_cd = 'MANUAL_FILE' AND saf.task_key = umm.user_manual_id
+        ON saf.task_class_cd = 'USER_MANUAL' AND saf.task_key = umm.user_manual_id
         WHERE umm.delete_flag = 'N'
         ORDER BY umm.user_manual_id DESC
     </select>

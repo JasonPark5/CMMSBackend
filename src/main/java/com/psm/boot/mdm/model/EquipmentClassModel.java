@@ -10,10 +10,6 @@ public class EquipmentClassModel extends BaseModel  {
     private String plantName;
     private String equipmentTypeName;
     private String upEquipmentTypeCd;
-    private String hazardMachineFlag;
-    private String dailyFlag;
-    private String dailyFlagName;
-    private String hazardMachineFlagNm;
     private String remarks;
     private String useFlag;
     private String useFlagNm;

@@ -45,9 +45,6 @@ public class EquipmentModel extends BaseModel {
 	// 관리부서
 	private String managementDepts;
 	private String managementDeptName;
-
-	// 설비위치
-	private String equipmentLocation;
 	// 기능위치 코드
 	private String funcLocationCd;
 	// 기능위치 명
@@ -75,9 +72,6 @@ public class EquipmentModel extends BaseModel {
 
 	// 폐기일자
 	private String discardDate;
-
-	// PSM 대상 여부
-	private String psmFlag;
 
 	// 법정설비 여부
 	private String lawEquipmentFlag;
@@ -116,9 +110,6 @@ public class EquipmentModel extends BaseModel {
 
 	// 유지보수업체
 	private String outsourcingVendor;
-
-	private String selfCycleCd;
-	private String selfCycleName;
 
 	private String hazardousFlag;
 
@@ -169,8 +160,4 @@ public class EquipmentModel extends BaseModel {
 	private String equipTotal;
 	
 	private String materialCd;
-
-	// 설비상태 (가동중, 비가동, 폐기)
-	private String equipmentStatusCd;
-	private String equipmentStatusName;
 }

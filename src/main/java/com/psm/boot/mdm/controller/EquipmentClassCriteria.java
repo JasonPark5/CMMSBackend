@@ -12,9 +12,6 @@ public class EquipmentClassCriteria extends ParamModel {
 
     private String equipmentTypeCd;
 
-    private String hazardMachineFlag;
-
     // 사용여부
     private String useFlag;
-    private String dailyFlag;
 }

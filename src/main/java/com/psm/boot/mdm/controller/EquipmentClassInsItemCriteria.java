@@ -12,8 +12,6 @@ public class EquipmentClassInsItemCriteria extends ParamModel {
 
     private String equipmentTypeCd;
 
-    private String hazardMachineFlag;
-
     // 사용여부
     private String useFlag;
 }

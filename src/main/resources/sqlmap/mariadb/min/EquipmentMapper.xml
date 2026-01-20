@@ -16,31 +16,26 @@
 		    , CONCAT(me.equipment_no, ' / ', me.equipment_name) as equip_total
 		    , me.management_depts
 		    , fn_GetSplitName('RELATED_DEPT',me.management_depts) as management_dept_name
-		    , me.equipment_location
 		    , me.func_location_cd
 		    , mfl.func_location_name
 		    , case when me.discard_flag = 'N' then '가동중' else '폐기' end as discard_flag_name
 		    , me.discard_flag
 		    , me.inspection_cycle_cd
 		    , me.pm_cycle_cd
-		    , me.self_cycle_cd
 		    , code3.code_name  as pm_cycle_name
 				, code4.code_name  as inspection_cycle_name
-				, code5.code_name  as self_cycle_name
 				, me.recent_maintain_date
 				, me.related_laws
 		    , me.pm_flag
 		    , me.predictive_flag
 		    , me.cm_flag
 		    , me.oper_flag
-		    , me.hazardous_flag
 				, (select max(m.check_date) from min_equipment_check m
 					where m.equipment_cd = me.equipment_cd
 					) as recent_inspection_date
 				, me.recent_self_date
 		    , me.outsourcing_vendor
 		    , me.cost_center_cd
-		    , me.equip_grade_cd
 		    , me.mainten_vendor_cd
 		    , mcc.cost_center_no
 		    , mcc.cost_center_name
@@ -50,8 +45,6 @@
 				, me.revision_content
 				, me.up_equipment_cd
 				, upMe.equipment_name as up_equipment_name
-			, me.equipment_status_cd
-			, fn_GetCommCdNm('EQUIPMENT_STATUS_CD', me.equipment_status_cd, #{lang}) AS equipment_status_name
 			FROM mdm_equipment me
 		 INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
 		 LEFT OUTER JOIN mdm_equipment upMe ON upMe.equipment_cd = me.up_equipment_cd
@@ -63,7 +56,6 @@
 		 left outer JOIN sys_code_mst code1 ON ranks.grade = code1.code AND code1.code_grp_cd = 'MDM_EQUIP_GRADE_CD' and code1.langs = #{lang}
 		 left outer JOIN sys_code_mst code3 ON me.pm_cycle_cd = code3.code AND code3.code_grp_cd = 'MDM_EQUIP_CYCLE_CD' and code3.langs = #{lang}
 		 left outer JOIN sys_code_mst code4 ON me.inspection_cycle_cd = code4.code AND code4.code_grp_cd = 'MDM_EQUIP_CYCLE_CD' and code4.langs = #{lang}
-		 left outer JOIN sys_code_mst code5 ON me.self_cycle_cd = code5.code AND code5.code_grp_cd = 'MDM_EQUIP_CYCLE_CD' and code5.langs = #{lang}
 		 left outer JOIN mdm_cost_center mcc ON me.cost_center_cd = mcc.cost_center_cd
 			inner join (select group_id, max(sys_revision) as sys_revision
 				from mdm_equipment
@@ -112,20 +104,14 @@
 		<if test='equipInspectionTypeCd != null and "EITC000001".equals(equipInspectionTypeCd)'>
 				AND me.inspection_cycle_cd is not null and me.inspection_cycle_cd <![CDATA[<>]]> ''
 		</if>
-		<if test='equipInspectionTypeCd != null and "EITC000002".equals(equipInspectionTypeCd)'>
-				AND me.self_cycle_cd is not null and me.self_cycle_cd <![CDATA[<>]]> ''
-		</if>
-		<if test='hazardousFlag != null and !"".equals(hazardousFlag)'>
-			AND me.hazardous_flag = #{hazardousFlag}
-		</if>
 		<if test='inspectionCycleCd != null and !"".equals(inspectionCycleCd)'>
 			<choose>
-		<when test='inspectionCycleCd.equals("moreThanYear")'>
-			AND me.inspection_cycle_cd in ('MECC000025', 'MECC000030', 'MECC000035', 'MECC000040')
-		</when>
-		<when test='inspectionCycleCd != null and !"".equals(inspectionCycleCd)'>
-			AND me.inspection_cycle_cd = #{inspectionCycleCd}
-		</when>
+			<when test='inspectionCycleCd.equals("moreThanYear")'>
+				AND me.inspection_cycle_cd in ('MECC000025', 'MECC000030', 'MECC000035', 'MECC000040')
+			</when>
+			<when test='inspectionCycleCd != null and !"".equals(inspectionCycleCd)'>
+				AND me.inspection_cycle_cd = #{inspectionCycleCd}
+			</when>
 	</choose>
 		</if>
 		<if test='equipmentCd != null and !"".equals(equipmentCd)'>
@@ -148,9 +134,6 @@
 							and me.equipment_cd = meb.equipment_cd
 							and meb.equipment_bom_type_cd = 'EBTC000002'
 			)
-		</if>
-		<if test='equipmentStatusCd != null and !"".equals(equipmentStatusCd)'>
-			AND me.equipment_status_cd = #{equipmentStatusCd}
 		</if>
 		</where>
 		order by me.up_equipment_cd, me.equipment_cd
@@ -185,7 +168,6 @@
 		    , me.sub_process_cd
 		    , mp.process_name 
 		    , me.management_depts
-		    , me.equipment_location
 		    , me.func_location_cd
 		    , me.install_date
 		    , me.install_vendor
@@ -194,16 +176,13 @@
 		    , me.check_pass_date
 		    , me.discard_flag
 		    , me.discard_date
-		    , me.psm_flag
 		    , me.law_equipment_flag
 		    , me.amount
 		    , me.inspection_cycle_cd
 			, code4.code_name  as inspection_cycle_name
 		    , me.pm_cycle_cd
-		    , me.self_cycle_cd
 		    , fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.pm_cycle_cd,#{lang}) as pm_cycle_name
 		    , me.related_laws
-		    , me.hazardous_flag
 		    , me.pm_flag
 		    , me.predictive_flag
 		    , me.cm_flag
@@ -231,8 +210,6 @@
 		  	, me.operation_sum_time
 		  	, me.operation_percent
 		  	, me.up_equipment_cd
-			, me.equipment_status_cd
-			, fn_GetCommCdNm('EQUIPMENT_STATUS_CD', me.equipment_status_cd, #{lang}) AS equipment_status_name
           FROM mdm_equipment me
          INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
          INNER JOIN mdm_equipment_type eqt ON eqt.equipment_type_cd = me.equipment_type_cd
@@ -271,7 +248,6 @@
 		    , equipment_name
 		    , sub_process_cd
 		    , management_depts
-		    , equipment_location
 		    , func_location_cd
 		    , install_date
 		    , install_vendor
@@ -280,22 +256,18 @@
 		    , check_pass_date
 		    , discard_flag
 		    , discard_date
-		    , psm_flag
 		    , law_equipment_flag
 		    , amount
 		    , inspection_cycle_cd
-		    , self_cycle_cd
 		    , pm_cycle_cd
 		    , related_laws
 		    , pm_flag
 		    , predictive_flag
 		    , cm_flag
 		    , oper_flag
-		    , hazardous_flag
 		    , recent_inspection_date
 		    , outsourcing_vendor
 		    , cost_center_cd
-			, equip_grade_cd
   			, mainten_vendor_cd
 			, plan_non_operate
 			, sys_revision
@@ -310,7 +282,6 @@
 			, operation_percent
 		    , reg_user_id
 		    , reg_dt
-			, equipment_status_cd
 		)
 		 values (
 		    #{plantCd}
@@ -322,7 +293,6 @@
 		    , #{equipmentName}
 		    , #{subProcessCd}
 		    , #{managementDepts}
-		    , #{equipmentLocation}
 		    , #{funcLocationCd}
 		    , #{installDate}
 		    , #{installVendor}
@@ -331,22 +301,18 @@
 		    , #{checkPassDate}
 		    , #{discardFlag}
 		    , #{discardDate}
-		    , #{psmFlag}
 		    , #{lawEquipmentFlag}
 		    , #{amount}
 		    , #{inspectionCycleCd}
-		    , #{selfCycleCd}
 		    , #{pmCycleCd}
 		    , #{relatedLaws}
 		    , #{pmFlag}
 		    , #{predictiveFlag}
 		    , #{cmFlag}
 		    , #{operFlag}
-		    , #{hazardousFlag}
 		    , #{recentInspectionDate}
 		    , #{outsourcingVendor}
 		    , #{costCenterCd}
-		    , #{equipGradeCd}
 		    , #{maintenVendorCd}
 		    , #{planNonOperate}
 			, #{sysRevision}
@@ -366,7 +332,6 @@
 		    , #{operationPercent}
 		    , #{regUserId}
 		    , #{regDt}
-			, #{equipmentStatusCd}
 		)
 	</insert>
 	<update id="updateEquipment">
@@ -379,7 +344,6 @@
 		    , equipment_name = #{equipmentName}
 		    , sub_process_cd = #{subProcessCd}
 		    , management_depts = #{managementDepts}
-		    , equipment_location = #{equipmentLocation}
 		    , func_location_cd = #{funcLocationCd}
 		    , install_date = #{installDate}
 		    , install_vendor = #{installVendor}
@@ -389,22 +353,18 @@
 		    , discard_flag = #{discardFlag}
 		    , discard_date = #{discardDate}
 		    , plan_non_operate = #{planNonOperate}
-		    , psm_flag = #{psmFlag}
 		    , law_equipment_flag = #{lawEquipmentFlag}
 		    , amount = #{amount}
 		    , inspection_cycle_cd = #{inspectionCycleCd}
-		    , self_cycle_cd = #{selfCycleCd}
 		    , pm_cycle_cd = #{pmCycleCd}
 		    , related_laws = #{relatedLaws}
 		    , pm_flag = #{pmFlag}
 		    , predictive_flag = #{predictiveFlag}
 		    , cm_flag = #{cmFlag}
 		    , oper_flag = #{operFlag}
-		    , hazardous_flag = #{hazardousFlag}
 		    , recent_inspection_date = #{recentInspectionDate}
 		    , outsourcing_vendor = #{outsourcingVendor}
 		    , cost_center_cd = #{costCenterCd}
-			, equip_grade_cd = #{equipGradeCd}
     		, mainten_vendor_cd = #{maintenVendorCd}
 			, operation_start_date = #{operationStartDate}
 			, operate_time = #{operateTime}
@@ -414,7 +374,6 @@
 			, operation_percent = #{operationPercent}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
-		   	, equipment_status_cd = #{equipmentStatusCd}
 		 where plant_cd = #{plantCd}
 		   and equipment_cd = #{equipmentCd}
 	</update>
@@ -1108,7 +1067,6 @@
 			, fn_GetSplitName('RELATED_PROCESS_UNIT',me.sub_process_cd) as sub_process_name
 			, me.management_depts
 			, fn_GetSplitName('RELATED_DEPT',me.management_depts) as management_dept_name
-			, me.equipment_location
 			, me.func_location_cd
 			, mfl.func_location_name
 			, me.install_date
@@ -1119,18 +1077,14 @@
 			, me.check_pass_date
 			, me.discard_flag
 			, me.discard_date
-			, me.psm_flag
 			, me.law_equipment_flag
 			, me.amount
 			, me.inspection_cycle_cd
 			, code4.code_name  as inspection_cycle_name
 			, code3.code_name  as pm_cycle_name
-			, code5.code_name  as self_cycle_name
 			, me.pm_cycle_cd
-			, me.self_cycle_cd
 			, fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.pm_cycle_cd,#{lang}) as pm_cycle_name
 			, me.related_laws
-			, me.hazardous_flag
 			, me.pm_flag
 			, me.predictive_flag
 			, me.cm_flag
@@ -1188,7 +1142,6 @@
 		LEFT OUTER JOIN mdm_vendor mv1 ON mv1.vendor_cd = me.mainten_vendor_cd
 		LEFT OUTER JOIN mdm_vendor mv2 ON mv2.vendor_cd = me.install_vendor
 		LEFT OUTER JOIN mdm_process mp on me.sub_process_cd = mp.process_cd
-		left outer JOIN sys_code_mst code5 ON me.self_cycle_cd = code5.code AND code5.code_grp_cd = 'MDM_EQUIP_CYCLE_CD' and code5.langs = #{lang}
 		left outer JOIN sys_code_mst code3 ON me.pm_cycle_cd = code3.code AND code3.code_grp_cd = 'MDM_EQUIP_CYCLE_CD' and code3.langs = #{lang}
 		left outer join mdm_func_location mfl on me.func_location_cd=mfl.func_location_cd
 		where me.equipment_cd = #{equipmentCd}
@@ -1312,13 +1265,5 @@
 			</if>
 		) a
 	</select>
-
-	<update id="updateEquipmentStatus">
-		/* EquipmentMapper.updateEquipmentStatus */
-		UPDATE mdm_equipment
-		SET equipment_status_cd = #{equipmentStatusCd}
-		WHERE plant_cd = #{plantCd}
-			AND equipment_cd = #{equipmentCd}
-	</update>
 
 </mapper>

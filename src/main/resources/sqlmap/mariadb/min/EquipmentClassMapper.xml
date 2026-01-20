@@ -7,12 +7,8 @@
             ,mqt.plant_cd
             ,mqt.equipment_type_name
             ,mqt.up_equipment_type_cd
-            ,mqt.hazard_machine_flag
             ,mqt.remarks
-            ,mqt.daily_flag
             ,mqt.use_flag
-            ,case when mqt.daily_flag = 'Y' then '사용' else '미사용' end as daily_flag_name
-            ,case when mqt.hazard_machine_flag = 'Y' then '유해위험기계기구' else '일반' end as hazard_machine_flag_nm
             ,case when mqt.use_flag = 'Y' then '사용' else '미사용' end as use_flag_nm
         FROM mdm_equipment_type mqt
         INNER JOIN sys_code_mst plant ON mqt.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
@@ -23,14 +19,8 @@
                     #{item}
                 </foreach>
             </if>
-            <if test='dailyFlag != null and !"".equals(dailyFlag)'>
-                AND mqt.daily_flag = #{dailyFlag}
-            </if>
             <if test='useFlag != null and !"".equals(useFlag)'>
                 AND mqt.use_flag = #{useFlag}
-            </if>
-            <if test='hazardMachineFlag != null and !"".equals(hazardMachineFlag)'>
-                AND mqt.hazard_machine_flag = #{hazardMachineFlag}
             </if>
             <if test='equipmentTypeCd != null and !"".equals(equipmentTypeCd)'>
                 AND mqt.equipment_type_cd = #{equipmentTypeCd}
@@ -45,9 +35,7 @@
              ,mqt.plant_cd
              ,mqt.equipment_type_name
              ,mqt.up_equipment_type_cd
-             ,mqt.hazard_machine_flag
              ,mqt.remarks
-             ,mqt.daily_flag
              ,mqt.use_flag
         FROM mdm_equipment_type mqt
         <where>
@@ -75,8 +63,6 @@
             , plant_cd
             , equipment_type_name
             , up_equipment_type_cd
-            , hazard_machine_flag
-            , daily_flag
             , remarks
             , use_flag
             , reg_user_id
@@ -87,8 +73,6 @@
             , #{plantCd}
             , #{equipmentTypeName}
             , #{upEquipmentTypeCd}
-            , #{hazardMachineFlag}
-            , #{dailyFlag}
             , #{remarks}
             , #{useFlag}
             , #{regUserId}
@@ -101,8 +85,6 @@
         UPDATE mdm_equipment_type
         SET equipment_type_name = #{equipmentTypeName}
           ,up_equipment_type_cd = #{upEquipmentTypeCd}
-          ,hazard_machine_flag = #{hazardMachineFlag}
-          ,daily_flag = #{dailyFlag}
           ,remarks = #{remarks}
           ,use_flag = #{useFlag}
           ,chg_user_id = #{chgUserId}

@@ -12,7 +12,6 @@ public class CheckStatusModel extends BaseModel {
     private String equipmentNum;
     private String equipmentName;
     private String managementDeptName;
-    private String equipmentLocation;
     private String funcLocationName;
 
     private String orderCount;

@@ -32,9 +32,7 @@
                     --  and m.equipment_check_kind_cd = mec.equipment_check_kind_cd
                     ) as recent_type_name
                     , me.inspection_cycle_cd
-                    , case when mec.equipment_check_kind_cd = 'MCKC000010' then
-                    fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.inspection_cycle_cd,#{lang}) else
-                    fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.self_cycle_cd,#{lang}) end as cycleName
+                    , fn_GetCommCdNm('MDM_EQUIP_CYCLE_CD',me.inspection_cycle_cd,#{lang}) as cycleName
                     , fn_GetSplitName('RELATED_LAW',me.related_laws) as related_laws_name
                     , me.related_laws
                     , me.law_equipment_flag
