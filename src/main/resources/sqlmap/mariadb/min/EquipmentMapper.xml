@@ -45,6 +45,8 @@
 				, me.revision_content
 				, me.up_equipment_cd
 				, upMe.equipment_name as up_equipment_name
+				, me.equipment_status_cd
+				, fn_GetCommCdNm('EQUIPMENT_STATUS_CD', me.equipment_status_cd, #{lang}) AS equipment_status_name
 			FROM mdm_equipment me
 		 INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
 		 LEFT OUTER JOIN mdm_equipment upMe ON upMe.equipment_cd = me.up_equipment_cd
@@ -1266,4 +1268,11 @@
 		) a
 	</select>
 
+	<update id="updateEquipmentStatus">
+		/* EquipmentMapper.updateEquipmentStatus */
+		UPDATE mdm_equipment
+		SET equipment_status_cd = #{equipmentStatusCd}
+		WHERE plant_cd = #{plantCd}
+			AND equipment_cd = #{equipmentCd}
+	</update>
 </mapper>
