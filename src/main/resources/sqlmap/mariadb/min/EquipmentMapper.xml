@@ -137,6 +137,9 @@
 							and meb.equipment_bom_type_cd = 'EBTC000002'
 			)
 		</if>
+			<if test='equipmentStatusCd != null and !"".equals(equipmentStatusCd)'>
+				AND me.equipment_status_cd = #{equipmentStatusCd}
+			</if>
 		</where>
 		order by me.up_equipment_cd, me.equipment_cd
 	</select>
@@ -212,6 +215,8 @@
 		  	, me.operation_sum_time
 		  	, me.operation_percent
 		  	, me.up_equipment_cd
+				, me.equipment_status_cd
+				, fn_GetCommCdNm('EQUIPMENT_STATUS_CD', me.equipment_status_cd, #{lang}) AS equipment_status_name
           FROM mdm_equipment me
          INNER JOIN sys_code_mst plant ON me.plant_cd = plant.code AND plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
          INNER JOIN mdm_equipment_type eqt ON eqt.equipment_type_cd = me.equipment_type_cd
@@ -282,6 +287,8 @@
 			, lapse_time
 			, operation_sum_time
 			, operation_percent
+		, equipment_status_cd
+
 		    , reg_user_id
 		    , reg_dt
 		)
@@ -332,6 +339,7 @@
 		    , #{lapseTime}
 		    , #{operationSumTime}
 		    , #{operationPercent}
+			, #{equipmentStatusCd}
 		    , #{regUserId}
 		    , #{regDt}
 		)
@@ -374,6 +382,7 @@
 			, lapse_time = #{lapseTime}
 			, operation_sum_time = #{operationSumTime}
 			, operation_percent = #{operationPercent}
+			   , equipment_status_cd = #{equipmentStatusCd}
 		    , chg_user_id = #{chgUserId}
 		    , chg_dt = #{chgDt}
 		 where plant_cd = #{plantCd}

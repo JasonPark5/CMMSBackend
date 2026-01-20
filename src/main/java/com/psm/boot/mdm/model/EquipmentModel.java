@@ -160,4 +160,8 @@ public class EquipmentModel extends BaseModel {
 	private String equipTotal;
 	
 	private String materialCd;
+
+	// 설비상태 (가동중, 비가동, 폐기)
+	private String equipmentStatusCd;
+	private String equipmentStatusName;
 }
