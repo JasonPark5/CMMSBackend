@@ -142,6 +142,16 @@ public class WorkOrderController {
 		workOrderService.copyWorkOrder(model);
 		return ResponseEntity.ok(model);
 	}
+	/**
+	 * 정비오더 불러오기 저장 (정비요청 있는 경우)
+	 * @param
+	 * @return
+	 */
+	@PutMapping(value="/plan/copy")
+	public ResponseEntity<WorkOrderPlanModel> copyWorkOrderExistsRequest(@RequestBody WorkOrderPlanModel model) throws Exception {
+		workOrderService.copyWorkOrderExistsRequest(model);
+		return ResponseEntity.ok(model);
+	}
 
 	/**
 	 * 정비오더 저장

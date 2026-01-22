@@ -1751,6 +1751,10 @@
 		where work_plan_id = #{workPlanId};
 		delete from wod_work_plan_work
 		where work_plan_id = #{workPlanId};
+		DELETE FROM wod_work_plan_cost
+		WHERE work_plan_id = #{workPlanId};
+		DELETE FROM wod_work_plan_equip
+		WHERE work_plan_id = #{workPlanId};
 	</delete>
 
 	<select id="getPrevBreakdownDate" resultType="com.psm.boot.wod.model.WorkOrderResultBreakdownModel">
