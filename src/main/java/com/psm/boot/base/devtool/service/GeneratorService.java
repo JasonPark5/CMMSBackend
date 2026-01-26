@@ -1,5 +1,23 @@
 package com.psm.boot.base.devtool.service;
 
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+import com.psm.boot.base.devtool.controller.GeneratorCriteria;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.io.FilenameUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
 import com.psm.boot.base.config.JasperSettings;
 import com.psm.boot.base.devtool.mapper.GeneratorMapper;
 import com.psm.boot.base.devtool.model.GeneratorModel;
@@ -9,59 +27,52 @@ import com.psm.boot.base.devtool.model.GeneratorTableListModel;
 import com.psm.boot.base.model.ParamModel;
 import com.psm.boot.base.security.util.StringUtil;
 import com.psm.boot.base.utils.Methods;
-import net.sf.jasperreports.engine.*;
+
+import net.sf.jasperreports.engine.JRDataSource;
+import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
 import net.sf.jasperreports.engine.export.ooxml.JRXlsxExporter;
 import net.sf.jasperreports.export.SimpleExporterInput;
 import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
 import net.sf.jasperreports.export.SimpleXlsxReportConfiguration;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.io.FilenameUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
-
-import java.io.File;
-import java.text.SimpleDateFormat;
-import java.util.*;
-import java.util.regex.Pattern;
 
 @Service
 @Transactional
 public class GeneratorService {
 	@Autowired
 	private GeneratorMapper generatorMapper;
-	
-    @Value("${spring.default.datasource.dbname}")  //데이터베이스명
-    private String DATABASE_NAME;
-	
+
+	@Value("${spring.default.datasource.dbname}")  //데이터베이스명
+	private String DATABASE_NAME;
+
 	@Autowired
 	private JasperSettings jasperSettings;
 
-    public String outputFileName = "";
+	public String outputFileName = "";
 
-	public List<GeneratorTableListModel> selectDbTables() {
-		return generatorMapper.selectDbTables(DATABASE_NAME);
+	public List<GeneratorTableListModel> selectDbTables(GeneratorCriteria criteria) {
+		return generatorMapper.selectDbTables(DATABASE_NAME, criteria.getTableId());
 	}
 
-    public File getTableErdPrint(List<GeneratorTableListModel> data) throws Exception {
-        List<JasperPrint> sheets = new ArrayList<JasperPrint>();
-        String[] sheetNames = new String[data.size() + 1];
-        if (CollectionUtils.isNotEmpty(data)) {
-        	int sheetIdx = 0;
-        	 
-        	sheetNames[sheetIdx] = "테이블 목록";
-        	sheets.add(this.erdTableIndex(data, sheetIdx));
-        	sheetIdx++;
-        	
-        	for (GeneratorTableListModel item : data) {	    
-	        	sheetNames[sheetIdx] = Pattern.compile(jasperSettings.getSheetNameExp()).matcher(item.getNum()).replaceAll(" ");
-	        	sheets.add(this.erdTableInfo(item, sheetIdx));
-	        	sheetIdx++;
-        	}
-        	sheetIdx++;
+	public File getTableErdPrint(List<GeneratorTableListModel> data) throws Exception {
+		List<JasperPrint> sheets = new ArrayList<JasperPrint>();
+		String[] sheetNames = new String[data.size() + 1];
+		if (CollectionUtils.isNotEmpty(data)) {
+			int sheetIdx = 0;
+
+			sheetNames[sheetIdx] = "테이블 목록";
+			sheets.add(this.erdTableIndex(data, sheetIdx));
+			sheetIdx++;
+
+			for (GeneratorTableListModel item : data) {
+				sheetNames[sheetIdx] = Pattern.compile(jasperSettings.getSheetNameExp()).matcher(item.getNum()).replaceAll(" ");
+				sheets.add(this.erdTableInfo(item, sheetIdx));
+				sheetIdx++;
+			}
+			sheetIdx++;
 
 			JRXlsxExporter exporter = new JRXlsxExporter();
 			exporter.setExporterInput(SimpleExporterInput.getInstance(sheets));
@@ -70,34 +81,34 @@ public class GeneratorService {
 			configuration.setSheetNames(sheetNames); //sheets names is an array of the different names.
 			configuration.setOnePagePerSheet(false); //remove that it break on new page
 			configuration.setDetectCellType(true);
-        	configuration.setAutoFitPageHeight(true);
-        	configuration.setRemoveEmptySpaceBetweenRows(true);
+			configuration.setAutoFitPageHeight(true);
+			configuration.setRemoveEmptySpaceBetweenRows(true);
 			exporter.setConfiguration(configuration);
 			exporter.exportReport();
-			
-        	return new File(outputFileName);
-        } else {
-        	return null;
-        }
-    }
 
-    public File getTableErdPrintAll() throws Exception {
-    	List<GeneratorTableListModel> data = generatorMapper.selectDbTables(DATABASE_NAME);
-        List<JasperPrint> sheets = new ArrayList<JasperPrint>();
-        String[] sheetNames = new String[data.size() + 1];
-        if (CollectionUtils.isNotEmpty(data)) {
-        	int sheetIdx = 0;
-        	 
-        	sheetNames[sheetIdx] = "테이블 목록";
-        	sheets.add(this.erdTableIndex(data, sheetIdx));
-        	sheetIdx++;
-        	
-        	for (GeneratorTableListModel item : data) {	    
-	        	sheetNames[sheetIdx] = Pattern.compile(jasperSettings.getSheetNameExp()).matcher(item.getTableId()).replaceAll(" ");
-	        	sheets.add(this.erdTableInfo(item, sheetIdx));
-	        	sheetIdx++;
-        	}
-        	sheetIdx++;
+			return new File(outputFileName);
+		} else {
+			return null;
+		}
+	}
+
+	public File getTableErdPrintAll() throws Exception {
+		List<GeneratorTableListModel> data = generatorMapper.selectDbTables(DATABASE_NAME, null);
+		List<JasperPrint> sheets = new ArrayList<JasperPrint>();
+		String[] sheetNames = new String[data.size() + 1];
+		if (CollectionUtils.isNotEmpty(data)) {
+			int sheetIdx = 0;
+
+			sheetNames[sheetIdx] = "테이블 목록";
+			sheets.add(this.erdTableIndex(data, sheetIdx));
+			sheetIdx++;
+
+			for (GeneratorTableListModel item : data) {
+				sheetNames[sheetIdx] = Pattern.compile(jasperSettings.getSheetNameExp()).matcher(item.getTableId()).replaceAll(" ");
+				sheets.add(this.erdTableInfo(item, sheetIdx));
+				sheetIdx++;
+			}
+			sheetIdx++;
 
 			JRXlsxExporter exporter = new JRXlsxExporter();
 			exporter.setExporterInput(SimpleExporterInput.getInstance(sheets));
@@ -106,78 +117,78 @@ public class GeneratorService {
 			configuration.setSheetNames(sheetNames); //sheets names is an array of the different names.
 			configuration.setOnePagePerSheet(false); //remove that it break on new page
 			configuration.setDetectCellType(true);
-        	configuration.setAutoFitPageHeight(true);
-        	configuration.setRemoveEmptySpaceBetweenRows(true);
+			configuration.setAutoFitPageHeight(true);
+			configuration.setRemoveEmptySpaceBetweenRows(true);
 			exporter.setConfiguration(configuration);
 			exporter.exportReport();
-			
-        	return new File(outputFileName);
-        } else {
-        	return null;
-        }
-    }
-    
-    public JasperPrint erdTableIndex(List<GeneratorTableListModel> item, int idx) throws Exception {
-    	JRDataSource listSource = new JRBeanCollectionDataSource(item);
-    	
-    	List<GeneratorTableListModel> datasourceKras = new ArrayList<GeneratorTableListModel>();
-    	datasourceKras.add(item.get(0));
-    	JRDataSource datasource = new JRBeanCollectionDataSource(datasourceKras);
-    	
-    	// 파일경로 setting
-    	String reportPath = jasperSettings.getErdIndex();
-    	String subReportDir = jasperSettings.getErdSub();
 
-    	String fileName = FilenameUtils.getBaseName(reportPath);
-    	String fileExt = "." + FilenameUtils.getExtension(reportPath);
-    	
-    	File file = Methods.getFileFixedBase64(reportPath, fileName, fileExt);
-    	String reportFileName = file.getAbsolutePath();
-    	outputFileName = Methods.getStoreFilePath() + File.separator + fileName + "_" + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()) + ".xlsx";
-    	
-    	JasperReport jasperReport = JasperCompileManager.compileReport(reportFileName);
-    	
-    	// 파라미터값
-    	Map<String, Object> parameters = new HashMap<String, Object>();
-    	parameters.put("subreport_dir", subReportDir);
-    	parameters.put("tablelist", listSource);
-    	
-    	// Fill the report
-    	return JasperFillManager.fillReport(jasperReport, parameters, datasource);
-    }
-    
-    public JasperPrint erdTableInfo(GeneratorTableListModel item, int idx) throws Exception {
+			return new File(outputFileName);
+		} else {
+			return null;
+		}
+	}
+
+	public JasperPrint erdTableIndex(List<GeneratorTableListModel> item, int idx) throws Exception {
+		JRDataSource listSource = new JRBeanCollectionDataSource(item);
+
+		List<GeneratorTableListModel> datasourceKras = new ArrayList<GeneratorTableListModel>();
+		datasourceKras.add(item.get(0));
+		JRDataSource datasource = new JRBeanCollectionDataSource(datasourceKras);
+
+		// 파일경로 setting
+		String reportPath = jasperSettings.getErdIndex();
+		String subReportDir = jasperSettings.getErdSub();
+
+		String fileName = FilenameUtils.getBaseName(reportPath);
+		String fileExt = "." + FilenameUtils.getExtension(reportPath);
+
+		File file = Methods.getFileFixedBase64(reportPath, fileName, fileExt);
+		String reportFileName = file.getAbsolutePath();
+		outputFileName = Methods.getStoreFilePath() + File.separator + fileName + "_" + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()) + ".xlsx";
+
+		JasperReport jasperReport = JasperCompileManager.compileReport(reportFileName);
+
+		// 파라미터값
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("subreport_dir", subReportDir);
+		parameters.put("tablelist", listSource);
+
+		// Fill the report
+		return JasperFillManager.fillReport(jasperReport, parameters, datasource);
+	}
+
+	public JasperPrint erdTableInfo(GeneratorTableListModel item, int idx) throws Exception {
 		List<GeneratorTableInfoModel> list = generatorMapper.selectDbTableInfo(DATABASE_NAME, item.getTableId());
-    	JRDataSource listSource = new JRBeanCollectionDataSource(list);
-    	
-    	List<GeneratorTableListModel> datasourceKras = new ArrayList<GeneratorTableListModel>();
-    	datasourceKras.add(item);
-    	JRDataSource datasource = new JRBeanCollectionDataSource(datasourceKras);
-    	
-    	// 파일경로 setting
-    	String reportPath = jasperSettings.getErd();
-    	String subReportDir = jasperSettings.getErdSub();
+		JRDataSource listSource = new JRBeanCollectionDataSource(list);
 
-    	String fileName = FilenameUtils.getBaseName(reportPath);
-    	String fileExt = "." + FilenameUtils.getExtension(reportPath);
-    	
-    	File file = Methods.getFileFixedBase64(reportPath, fileName, fileExt);
-    	String reportFileName = file.getAbsolutePath();
-    	outputFileName = Methods.getStoreFilePath() + File.separator + fileName + "_" + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()) + ".xlsx";
-    	
-    	JasperReport jasperReport = JasperCompileManager.compileReport(reportFileName);
-    	
-    	// 파라미터값
-    	Map<String, Object> parameters = new HashMap<String, Object>();
-    	parameters.put("subreport_dir", subReportDir);
-    	parameters.put("sheetIndex", String.valueOf(idx + 1));
-    	parameters.put("tableNameOri", item.getTableNameOri());
-    	parameters.put("tableId", item.getTableId());
-    	parameters.put("erdlist", listSource);
-    	
-    	// Fill the report
-    	return JasperFillManager.fillReport(jasperReport, parameters, datasource);
-    }
+		List<GeneratorTableListModel> datasourceKras = new ArrayList<GeneratorTableListModel>();
+		datasourceKras.add(item);
+		JRDataSource datasource = new JRBeanCollectionDataSource(datasourceKras);
+
+		// 파일경로 setting
+		String reportPath = jasperSettings.getErd();
+		String subReportDir = jasperSettings.getErdSub();
+
+		String fileName = FilenameUtils.getBaseName(reportPath);
+		String fileExt = "." + FilenameUtils.getExtension(reportPath);
+
+		File file = Methods.getFileFixedBase64(reportPath, fileName, fileExt);
+		String reportFileName = file.getAbsolutePath();
+		outputFileName = Methods.getStoreFilePath() + File.separator + fileName + "_" + new SimpleDateFormat("yyyyMMddHHmmss").format(new Date()) + ".xlsx";
+
+		JasperReport jasperReport = JasperCompileManager.compileReport(reportFileName);
+
+		// 파라미터값
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("subreport_dir", subReportDir);
+		parameters.put("sheetIndex", String.valueOf(idx + 1));
+		parameters.put("tableNameOri", item.getTableNameOri());
+		parameters.put("tableId", item.getTableId());
+		parameters.put("erdlist", listSource);
+
+		// Fill the report
+		return JasperFillManager.fillReport(jasperReport, parameters, datasource);
+	}
 
 	/**
 	 * 테이블 정보 Generator
@@ -308,10 +319,10 @@ public class GeneratorService {
 		}
 		return new GeneratorModel(sb.toString());
 	}
-	
+
 	private String setClassDataType2(String datatype) {
 		String returnType = "";
-		
+
 		switch(datatype.toLowerCase()) {
 			case "varchar":
 			case "varchar2":
@@ -350,10 +361,10 @@ public class GeneratorService {
 		}
 		return returnType;
 	}
-	
+
 	private String setClassDataType(String datatype) {
 		String returnType = "";
-		
+
 		switch(datatype.toLowerCase()) {
 			case "varchar":
 			case "varchar2":
@@ -392,7 +403,7 @@ public class GeneratorService {
 		}
 		return returnType;
 	}
-	
+
 	private String setCamelCase(String target) {
 		StringBuffer buffer = new StringBuffer();
 		for (String token : target.toLowerCase().split("_")){
@@ -407,8 +418,8 @@ public class GeneratorService {
 	 */
 	public GeneratorModel convertDbMssql() {
 		StringBuffer sb = new StringBuffer();
-		List<GeneratorTableListModel> _tables = generatorMapper.selectDbTables(DATABASE_NAME);
-		
+		List<GeneratorTableListModel> _tables = generatorMapper.selectDbTables(DATABASE_NAME, null);
+
 		for(GeneratorTableListModel table : _tables) {
 			List<GeneratorTableInfoModel> tableinfo = generatorMapper.selectDbTable(DATABASE_NAME, table.getTableId());
 			if(tableinfo.size() > 0) {
@@ -449,7 +460,7 @@ public class GeneratorService {
 			sb.append("CREATE NONCLUSTERED INDEX "+_index.getIndexName()+" ON dbo." + _index.getTableName());
 			sb.append("("+_index.getColumnName()+") WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]\r\n");
 		}
-		
+
 		return new GeneratorModel(sb.toString());
 	}
 }

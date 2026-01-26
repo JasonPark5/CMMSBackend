@@ -27,13 +27,14 @@ public class GeneratorController {
 	@Autowired
 	private GeneratorService generatorService;
 
+
 	/**
 	 * 테이블 목록
 	 * @return
 	 */
 	@GetMapping(value="/generators")
-	public List<GeneratorTableListModel> selectDbTables() {
-		return generatorService.selectDbTables();
+	public List<GeneratorTableListModel> selectDbTables(@ModelAttribute GeneratorCriteria criteria) {
+		return generatorService.selectDbTables(criteria);
 	}
 
 	/**

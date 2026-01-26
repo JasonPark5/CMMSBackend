@@ -9,7 +9,10 @@
 		concat(table_name,' - ',table_comment) AS table_name ,
 		table_comment AS table_name_ori
 		FROM INFORMATION_SCHEMA.TABLES
-		WHERE table_schema = #{databasename}
+		WHERE table_schema = #{databasename}	AND table_type = 'BASE TABLE'
+		<if test='tableId != null and !"".equals(tableId)'>
+			and table_name like concat('%', #{tableId}, '%')
+		</if>
 		ORDER BY table_name
 	</select>
 	<select id="selectDbTable" resultType="com.psm.boot.base.devtool.model.GeneratorTableInfoModel">
