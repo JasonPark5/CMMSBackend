@@ -219,7 +219,8 @@
 		inner join sys_code_mst plant on wwpm.plant_cd = plant.code and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
 		 left join wod_work_request wwr on wwr.wo_request_id  = wwpm.wo_request_id
 		 left join mdm_func_location mfl on wwpm.func_location_cd = mfl.func_location_cd
-		 left join mdm_equipment me on wwpm.equipment_cd = me.equipment_cd
+		 LEFT JOIN wod_work_plan_equip wpe ON wpe.work_plan_id = wwpm.work_plan_id AND wpe.main_equip_flag = 'Y'
+		 LEFT JOIN mdm_equipment me ON wpe.equipment_cd = me.equipment_cd
 		 left join mdm_user mu1 on wwpm.req_user_id = mu1.user_id
 		 left join mdm_user mu2 on wwpm.plan_user_id = mu2.user_id
 		 left join mdm_dept md1 on wwpm.req_dept_cd = md1.dept_cd
@@ -1751,6 +1752,10 @@
 		where work_plan_id = #{workPlanId};
 		delete from wod_work_plan_work
 		where work_plan_id = #{workPlanId};
+		DELETE FROM wod_work_plan_cost
+		WHERE work_plan_id = #{workPlanId};
+		DELETE FROM wod_work_plan_equip
+		WHERE work_plan_id = #{workPlanId};
 	</delete>
 
 	<select id="getPrevBreakdownDate" resultType="com.psm.boot.wod.model.WorkOrderResultBreakdownModel">

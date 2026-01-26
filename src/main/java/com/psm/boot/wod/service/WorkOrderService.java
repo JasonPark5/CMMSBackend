@@ -251,6 +251,69 @@ public class WorkOrderService {
 			}
 		}
 	}
+
+	// 정비요청(통지)이 있는 작업계획에서 '불러오기' 통해 저장하는 경우
+	@Transactional
+	public void copyWorkOrderExistsRequest(WorkOrderPlanModel model) throws Exception {
+		workOrderMapper.deleteWorkOrderPlanAll(model);
+		// 관련설비 저장
+		if (CollectionUtils.isNotEmpty(model.getEquipList())) {
+			for (WorkOrderPlanEquipModel _dom1 : model.getEquipList()) {
+				_dom1.setWorkPlanId(model.getWorkPlanId());
+				_dom1.setRegUserId(model.getRegUserId());
+				workOrderMapper.insertWorkOrderPlanEquip(_dom1);
+			}
+		}
+		// 관련 코스트센터 저장
+		if (CollectionUtils.isNotEmpty(model.getCostList())) {
+			for (WorkOrderPlanCostModel _dom2 : model.getCostList()) {
+				_dom2.setWorkPlanId(model.getWorkPlanId());
+				_dom2.setRegUserId(model.getRegUserId());
+				workOrderMapper.insertWorkOrderPlanCost(_dom2);
+			}
+		}
+		// 작업계획
+		if (CollectionUtils.isNotEmpty(model.getWorkList())) {
+			for (WorkOrderPlanWorkModel _dom3 : model.getWorkList()) {
+				_dom3.setWorkPlanId(model.getWorkPlanId());
+				_dom3.setRegUserId(model.getRegUserId());
+				workOrderMapper.insertWorkOrderPlanWork(_dom3);
+				// 작업자
+				if (CollectionUtils.isNotEmpty(_dom3.getWorkerList())) {
+					for (WorkOrderPlanWorkerModel _subDom0 : _dom3.getWorkerList()) {
+						_subDom0.setWorkPlanId(model.getWorkPlanId());
+						_subDom0.setWorkPlanWorkId(_dom3.getWorkPlanWorkId());
+						workOrderMapper.insertWorkOrderPlanWorker(_subDom0);
+					}
+				}
+				// 서비스
+				if (CollectionUtils.isNotEmpty(_dom3.getServiceList())) {
+					for (WorkOrderPlanServiceModel _subDom1 : _dom3.getServiceList()) {
+						_subDom1.setWorkPlanId(model.getWorkPlanId());
+						_subDom1.setWorkPlanWorkId(_dom3.getWorkPlanWorkId());
+						workOrderMapper.insertWorkOrderPlanService(_subDom1);
+					}
+				}
+				// 자재
+				if (CollectionUtils.isNotEmpty(_dom3.getMaterialList())) {
+					for (WorkOrderPlanMaterialModel _subDom2 : _dom3.getMaterialList()) {
+						_subDom2.setWorkPlanId(model.getWorkPlanId());
+						_subDom2.setWorkPlanWorkId(_dom3.getWorkPlanWorkId());
+						workOrderMapper.insertWorkOrderPlanMaterial(_subDom2);
+					}
+				}
+				// 공구비
+				if (CollectionUtils.isNotEmpty(_dom3.getToolList())) {
+					for (WorkOrderPlanToolModel _subDom3 : _dom3.getToolList()) {
+						_subDom3.setWorkPlanId(model.getWorkPlanId());
+						_subDom3.setWorkPlanWorkId(_dom3.getWorkPlanWorkId());
+						workOrderMapper.insertWorkOrderPlanTool(_subDom3);
+					}
+				}
+			}
+		}
+	}
+
 	// 작업계획별 대상설비
     public List<WorkOrderPlanEquipModel> getWorkOrderPlanEquips(WorkOrderCriteria defaultParam) throws Exception {
 		return workOrderMapper.getWorkOrderPlanEquips(defaultParam);
