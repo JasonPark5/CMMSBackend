@@ -55,4 +55,7 @@ public class MaterialModel extends BaseModel {
 	private List<MaterialOutModel> materialOutData;
 	private List<MaterialOutModel> materialOutInputData;
 	private List<EquipmentModel> materialEquipments;
+
+	// 관련 설비명
+	private String relatedEquipmentNames;
 }

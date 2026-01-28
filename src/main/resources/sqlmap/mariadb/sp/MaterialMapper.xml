@@ -3,45 +3,62 @@
 <mapper namespace= "com.psm.boot.sp.mapper.MaterialMapper">
   <select id="getMaterials" resultType="com.psm.boot.sp.model.MaterialModel">
     /* MaterialMapper.getMaterials */
-    select
-    mm.plant_cd
-    ,plant.code_name as plant_name
-    , mm.material_cd
-    , mm.material_no
-    , mm.material_name
-    , mm.material_unit_cd
-    , fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
-    , mm.material_standard
-    , mm.material_quality
-    , mm.vendor_cd
-    , mv.vendor_name
-    , mm.supplant_material_cd
-    , mm.rop_stock
-    , mm.safety_stock
-    , mm.real_stock
-    , mm.del_flag
-    , mm.price
-    from mdm_material mm
-    inner join sys_code_mst plant
-    on mm.plant_cd = plant.code
-    and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
-    left outer join mdm_vendor mv
-    on mm.vendor_cd = mv.vendor_cd
-    <where>
-      <if test='plantCd != null and !"".equals(plantCd)'>
-        and mm.plant_cd in
-        <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
-          #{item}
-        </foreach>
-      </if>
-      <if test='delFlag != null and !"".equals(delFlag)'>
-        and mm.del_flag = #{delFlag}
-      </if>
-      <if test='supplantMaterialCd != null and !"".equals(supplantMaterialCd)'>
-        and mm.material_cd <![CDATA[<>]]> #{supplantMaterialCd}
-      </if>
-    </where>
-    order by mm.material_cd desc
+    SELECT
+        mats.*,
+        GROUP_CONCAT(DISTINCT me.equipment_name SEPARATOR ', ') AS related_equipment_names
+    FROM (
+      select
+      mm.plant_cd
+      ,plant.code_name as plant_name
+      , mm.material_cd
+      , mm.material_no
+      , mm.material_name
+      , mm.material_unit_cd
+      , fn_GetCommCdNm('MATERIAL_UNIT_CD',mm.material_unit_cd,#{lang}) as material_unit_name
+      , mm.material_standard
+      , mm.material_quality
+      , mm.vendor_cd
+      , mv.vendor_name
+      , mm.supplant_material_cd
+      , mm.rop_stock
+      , mm.safety_stock
+      , mm.real_stock
+      , mm.del_flag
+      , mm.price
+      from mdm_material mm
+      inner join sys_code_mst plant
+      on mm.plant_cd = plant.code
+      and plant.code_grp_cd = 'PLANT_CD' and plant.langs = #{lang}
+      left outer join mdm_vendor mv
+      on mm.vendor_cd = mv.vendor_cd
+      <where>
+        <if test='plantCd != null and !"".equals(plantCd)'>
+          and mm.plant_cd in
+          <foreach collection="plantCdList" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+          </foreach>
+        </if>
+        <if test='delFlag != null and !"".equals(delFlag)'>
+          and mm.del_flag = #{delFlag}
+        </if>
+        <if test='supplantMaterialCd != null and !"".equals(supplantMaterialCd)'>
+          and mm.material_cd <![CDATA[<>]]> #{supplantMaterialCd}
+        </if>
+        <if test='equipmentCd != null and !"".equals(equipmentCd)'>
+          AND EXISTS(
+          SELECT 1
+          FROM mdm_material_equipment mme
+          WHERE mme.material_cd = mm.material_cd AND mme.equipment_cd = #{equipmentCd}
+          )
+        </if>
+      </where>
+      ) mats
+        LEFT JOIN mdm_material_equipment mme
+            ON mme.material_cd = mats.material_cd
+        LEFT JOIN mdm_equipment me
+            ON me.equipment_cd = mme.equipment_cd
+        GROUP BY mats.material_cd
+    order by mats.material_cd desc
   </select>
   <select id="getMaterial" resultType="com.psm.boot.sp.model.MaterialModel">
     /* MaterialMapper.getMaterial */
