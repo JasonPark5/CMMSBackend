@@ -1284,4 +1284,26 @@
 		WHERE plant_cd = #{plantCd}
 			AND equipment_cd = #{equipmentCd}
 	</update>
+
+	<update id="updateEquipmentOperationBatch">
+		/* EquipmentMapper.updateEquipmentOperationBatch */
+		UPDATE mdm_equipment_operation meo
+		SET meo.break_time =
+			GREATEST(
+				0,
+				FLOOR(
+					TIMESTAMPDIFF(
+						MINUTE,
+						STR_TO_DATE(CONCAT(meo.break_start_dt, ' ', meo.break_start_time),
+									'%Y-%m-%d %H:%i'),
+						STR_TO_DATE(DATE_FORMAT(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+09:00'),
+												'%Y-%m-%d 00:00:00'),
+									'%Y-%m-%d %H:%i:%s'
+						)
+					) / 30
+				) / 2
+			)
+		WHERE (meo.break_end_dt IS NULL OR meo.break_end_dt = '')
+			OR (meo.break_end_time IS NULL OR meo.break_end_time = '')
+	</update>
 </mapper>

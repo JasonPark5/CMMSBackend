@@ -30,7 +30,7 @@ public class EquipmentOperationModel extends BaseModel {
 	private String breakEndTime;
 
 	// 가동정지시간
-	private Long breakTime;
+	private Double breakTime;
 
 	// 비고
 	private String remark;

@@ -65,4 +65,5 @@ public interface EquipmentMapper {
 	List<EquipmentManageLogModel> getEquipmentManageLogs(EquipmentCriteria defaultParam) throws Exception;
 
 	void updateEquipmentStatus(EquipmentModel model) throws Exception;
+	void updateEquipmentOperationBatch() throws Exception;
 }
