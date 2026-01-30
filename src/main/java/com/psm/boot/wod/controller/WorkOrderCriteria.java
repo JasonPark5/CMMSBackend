@@ -2,8 +2,6 @@ package com.psm.boot.wod.controller;
 
 import com.psm.boot.base.model.ParamModel;
 
-import com.psm.boot.wod.model.WorkOrderPlanModel;
-import com.psm.boot.wod.model.WorkOrderPlanWorkModel;
 import lombok.Data;
 
 import java.util.List;
@@ -53,4 +51,7 @@ public class WorkOrderCriteria extends ParamModel {
 	public String woWorkTypeCd;
 	public String[] deptCds;
 	public List<String> days;
+	public String equipmentCds;
+	public List<String> equipmentCdList;
+	public String mainEquipFlag;
 }

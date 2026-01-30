@@ -170,6 +170,14 @@
 				, fn_GetCommCdNm('APPROVAL_STATUS_CD',appr2.approval_status_cd,'kr') as approval_status_name2
 		    -- [E]결재현황확인용 값
 			, DATE(appr_dt.approval_dt) AS approval_dt
+		    -- [S] 정비 대상 설비 조회
+			, (
+			    SELECT GROUP_CONCAT(me2.equipment_name ORDER BY me2.equipment_name SEPARATOR ', ')
+			    FROM wod_work_plan_equip wwpe
+			    INNER JOIN mdm_equipment me2 ON me2.equipment_cd = wwpe.equipment_cd
+			    WHERE wwpm.work_plan_id = wwpe.work_plan_id
+			) AS related_equipment_names
+			-- [E] 정비 대상 설비 조회
 		from wod_work_plan_mst wwpm
 	    -- [S]결재현황확인용 join
     	LEFT JOIN (
@@ -293,7 +301,21 @@
 					<if test='workPlanId != null and !"".equals(workPlanId)'>
 						and wwpm.work_plan_id = #{workPlanId}
 					</if>
-        </where>
+					<if test='equipmentCdList != null and equipmentCdList.size() > 0'>
+						AND EXISTS (
+						SELECT 1
+						FROM wod_work_plan_equip wpea
+						WHERE wpea.work_plan_id = wwpm.work_plan_id
+						AND wpea.equipment_cd IN
+						<foreach collection="equipmentCdList" item="cd" open="(" separator="," close=")">
+							#{cd}
+						</foreach>
+						<if test='("Y").equals(mainEquipFlag)'>
+							AND wpea.main_equip_flag = 'Y'
+						</if>
+						)
+					</if>
+		</where>
 		 order by wwpm.work_plan_id desc
     </select>
     <select id="getWorkOrderPlansCalendar" resultType="com.psm.boot.wod.model.WorkOrderPlanCalendarModel">
@@ -1925,8 +1947,10 @@
 		 on wwpm.work_plan_id = ddp.work_plan_id
 		left outer join mdm_func_location mfl
 		 on wwpm.func_location_cd = mfl.func_location_cd
+		LEFT JOIN wod_work_plan_equip wwpe
+		     ON wwpm.work_plan_id = wwpe.work_plan_id AND wwpe.main_equip_flag = 'Y'
 		left outer join mdm_equipment me
-		 on wwpm.equipment_cd = me.equipment_cd
+		 on wwpe.equipment_cd = me.equipment_cd
 		left outer join mdm_equipment_type met
 		 on me.equipment_type_cd = met.equipment_type_cd
 		left outer join mdm_dept md

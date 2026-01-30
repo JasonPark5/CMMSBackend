@@ -4,6 +4,7 @@ import java.io.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -125,6 +126,17 @@ public class WorkOrderService {
 	}
 	// 작업계획
     public List<WorkOrderPlanModel> getWorkOrderPlans(WorkOrderCriteria defaultParam) throws Exception {
+		// 관련 설비 문자열 -> 배열 변환
+		if (!"".equals(defaultParam.getEquipmentCds())) {
+			defaultParam.setEquipmentCdList(
+					defaultParam.getEquipmentCds() == null ? Collections.emptyList()
+							: Arrays.stream(defaultParam.getEquipmentCds().split(","))
+							.map(String::trim)
+							.filter(s -> !s.isEmpty())
+							.distinct()
+							.collect(Collectors.toList())
+			);
+		}
 		return workOrderMapper.getWorkOrderPlans(defaultParam);
     }
     public List<WorkOrderPlanCalendarModel> getWorkOrderPlansCalendar(WorkOrderCriteria defaultParam) throws Exception {
