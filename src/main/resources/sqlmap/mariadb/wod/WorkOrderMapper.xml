@@ -1916,7 +1916,7 @@
 				, wwpm.work_dept_cd
 				, md.dept_name as work_dept_name
 				, ddp.work_dept_nm as wo_dept_name
-				, wwpm.equipment_cd
+				, wwpe.equipment_cd
 				, me.equipment_no
 				, me.equipment_name
 				, me.equipment_type_cd
@@ -1941,14 +1941,14 @@
 			select work_plan_id, GROUP_CONCAT(md.dept_name) as work_dept_nm from wod_work_plan_work wwpw
 				left outer join mdm_dept md
 				on wwpw.work_dept_cd = md.dept_cd
-				where case when work_dept_cd = null then '' else work_dept_cd end != ''
+				where case when work_dept_cd IS NULL then '' else work_dept_cd end != ''
 				group by work_plan_id
 			) ddp
 		 on wwpm.work_plan_id = ddp.work_plan_id
 		left outer join mdm_func_location mfl
 		 on wwpm.func_location_cd = mfl.func_location_cd
 		LEFT JOIN wod_work_plan_equip wwpe
-		     ON wwpm.work_plan_id = wwpe.work_plan_id AND wwpe.main_equip_flag = 'Y'
+		     ON wwpm.work_plan_id = wwpe.work_plan_id
 		left outer join mdm_equipment me
 		 on wwpe.equipment_cd = me.equipment_cd
 		left outer join mdm_equipment_type met
@@ -1958,19 +1958,21 @@
 		left outer join (
 			select
 				work_plan_id
+			    , equipment_cd
 				, SUM(price_cost) as price_cost
-			from wod_work_plan_material
-			group by work_plan_id
+			from wod_work_result_material
+			group by work_plan_id, equipment_cd
 		) material
-		on wwpm.work_plan_id = material.work_plan_id
+		on wwpm.work_plan_id = material.work_plan_id AND wwpe.equipment_cd = material.equipment_cd
 		left outer join (
 			select
 				work_plan_id
+			    , equipment_cd
 				, SUM(sum_cost) as sum_cost
-			from wod_work_plan_service
-			group by work_plan_id
+			from wod_work_result_service
+			group by work_plan_id, equipment_cd
 		) services
-		on wwpm.work_plan_id = services.work_plan_id
+		on wwpm.work_plan_id = services.work_plan_id AND wwpe.equipment_cd = services.equipment_cd
 		left outer join (
 			select
 			wwrc.work_plan_id
@@ -1992,7 +1994,7 @@
 			and wwpm.work_dept_cd = #{workDeptCd}
 		</if>
 		<if test='equipmentCd != null and !"".equals(equipmentCd)'>
-			and wwpm.equipment_cd = #{equipmentCd}
+			and wwpe.equipment_cd = #{equipmentCd}
 		</if>
 		<if test='reqDeptCd != null and !"".equals(reqDeptCd)'>
 			and wwpm.req_dept_cd = #{reqDeptCd}

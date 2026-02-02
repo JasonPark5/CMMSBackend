@@ -285,7 +285,7 @@ public class ApprovalService {
         		case "APTC000005": // 작업계획 승인요청
         			WorkOrderPlanModel _step2 = new WorkOrderPlanModel();
         			_step2.setWorkPlanId(_modelRequest.getApprovalConnId());
-        			_step2.setWoWorkPlanStepCd("WWPSC00003"); // 승인요청 중
+        			_step2.setWoWorkPlanStepCd("WWPSC00003"); // W/O 발행
         			_step2.setChgUserId(model.getRegUserId());
         			workOrderMapper.updateWorkOrderPlanByStepAppr(_step2);
         			// 작업계획 정보를 작업결과에 COPY
@@ -334,10 +334,10 @@ public class ApprovalService {
         			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
         			
         			// 자재출고 이력 저장
-        			for(MaterialOutModel _out:  materialMapper.getMaterialOutTargets(_modelRequest.getApprovalConnId())) {
-        				materialMapper.insertMaterialOut(_out);
-        				materialMapper.updateMaterialStock(_out.getMaterialCd());
-        			}
+//        			for(MaterialOutModel _out:  materialMapper.getMaterialOutTargets(_modelRequest.getApprovalConnId())) {
+//        				materialMapper.insertMaterialOut(_out);
+//        				materialMapper.updateMaterialStock(_out.getMaterialCd());
+//        			}
         			break;
         	}
         	
