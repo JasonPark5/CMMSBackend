@@ -103,4 +103,5 @@ public interface WorkOrderMapper {
 
 	List<WorkOrderResultMaintanenceCostModel> getWorkOrderResultMaintanenceCosts(WorkOrderCriteria defaultParam) throws Exception;
 
+	void updateWorkOrderPlanResultDates(WorkOrderResultWorkModel model) throws Exception;
 }

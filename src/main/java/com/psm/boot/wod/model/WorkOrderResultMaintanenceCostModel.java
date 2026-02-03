@@ -37,6 +37,7 @@ public class WorkOrderResultMaintanenceCostModel extends BaseModel {
 	private String funcLocationCd;
 	private String funcLocationName;
 	private String resultDtsStr;
+	private String workEndDt;
 
 	private String priceCostMaterial;
 	private String priceCostService;

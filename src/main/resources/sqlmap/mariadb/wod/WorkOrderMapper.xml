@@ -1924,7 +1924,8 @@
 				, wwpm.func_location_cd
 				, mfl.func_location_name
 				, case when wwpm.result_start_dt = wwpm.result_end_dt then wwpm.result_start_dt else CONCAT_WS('~', wwpm.result_start_dt, wwpm.result_end_dt) end as result_dts_str
-				, material.price_cost as price_cost_material
+				, wwpm.result_end_dt AS work_end_dt
+		     	, material.price_cost as price_cost_material
 				, services.sum_cost as price_cost_service
 				, (COALESCE(material.price_cost, 0) + COALESCE(services.sum_cost, 0)) as total_cost
 				, wwpm.wo_work_plan_step_cd
@@ -2011,4 +2012,22 @@
 		</if>
 		order by wwpm.work_plan_id desc
 	</select>
+
+	<update id="updateWorkOrderPlanResultDates">
+		UPDATE wod_work_plan_mst wwpm
+		JOIN (
+		    SELECT
+		        work_plan_id
+		    	, MAX(work_end_dt) AS max_work_end_dt
+		    	, MIN(work_start_dt) AS min_work_start_dt
+			FROM wod_work_result_work wwrw
+			WHERE wwrw.work_plan_id = #{workPlanId}
+				AND work_end_dt IS NOT NULL AND work_end_dt != ''
+				AND work_start_dt IS NOT NULL AND work_start_dt != ''
+			) rd ON wwpm.work_plan_id = rd.work_plan_id
+		SET
+		    wwpm.result_end_dt = rd.max_work_end_dt
+			, wwpm.result_start_dt = rd.min_work_start_dt
+		WHERE wwpm.work_plan_id = #{workPlanId}
+	</update>
 </mapper>

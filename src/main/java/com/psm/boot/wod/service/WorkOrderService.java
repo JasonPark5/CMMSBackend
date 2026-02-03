@@ -987,6 +987,7 @@ public class WorkOrderService {
 		model.setWorkEndDt(model.getWorkDts()[1]);
 		workResultMapper.insertWorkOrderResultWork(model);
 		this.subSave2(model);
+		this.updateWorkOrderPlanResultDates(model);
 		return model.getWorkResultWorkId();
 	}
 	@Transactional
@@ -995,7 +996,14 @@ public class WorkOrderService {
 		model.setWorkEndDt(model.getWorkDts()[1]);
 		workResultMapper.updateWorkOrderResultWork(model);
 		this.subSave2(model);
+		this.updateWorkOrderPlanResultDates(model);
 		return model.getWorkResultWorkId();
+	}
+
+	// 정비계획 마스터 테이블에 result 날짜 업데이트 (임시)
+	@Transactional
+	public void updateWorkOrderPlanResultDates(WorkOrderResultWorkModel model) throws Exception {
+		workOrderMapper.updateWorkOrderPlanResultDates(model);
 	}
 
 	@Transactional
