@@ -334,10 +334,10 @@ public class ApprovalService {
         			workOrderMapper.updateWorkOrderPlanByStepAppr(_step3);
         			
         			// 자재출고 이력 저장
-//        			for(MaterialOutModel _out:  materialMapper.getMaterialOutTargets(_modelRequest.getApprovalConnId())) {
-//        				materialMapper.insertMaterialOut(_out);
-//        				materialMapper.updateMaterialStock(_out.getMaterialCd());
-//        			}
+        			for(MaterialOutModel _out:  materialMapper.getMaterialOutTargets(_modelRequest.getApprovalConnId())) {
+        				materialMapper.insertMaterialOut(_out);
+        				materialMapper.updateMaterialStock(_out.getMaterialCd());
+        			}
         			break;
         	}
         	
