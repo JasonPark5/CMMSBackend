@@ -1,0 +1,580 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.fol.mapper.DryerOperationLogMapper">
+    <select id="getDryerOperationLogs" parameterType="com.psm.boot.fol.controller.DryerOperationLogCriteria"
+            resultType="com.psm.boot.fol.model.DryerOperationLogModel">
+        /* DryerOperationLogMapper.getDryerOperationLogs */
+        SELECT
+        fdlm.dryer_log_id
+        , fdlm.log_dt
+        , CONCAT(
+        DATE_FORMAT(fdlm.log_dt, '%Y-%m-%d'),
+        ' (',
+        CASE DAYOFWEEK(fdlm.log_dt)
+        WHEN 1 THEN '일'
+        WHEN 2 THEN '월'
+        WHEN 3 THEN '화'
+        WHEN 4 THEN '수'
+        WHEN 5 THEN '목'
+        WHEN 6 THEN '금'
+        WHEN 7 THEN '토'
+        END,
+        ') 운영일지'
+        ) AS operation_log_name
+        , fdlm.night_worker_id
+        , fn_GetUserName(fdlm.night_worker_id) AS night_worker_name
+        , fdlm.day_worker_id
+        , fn_GetUserName(fdlm.day_worker_id) AS day_worker_name
+        , fdlm.evening_worker_id
+        , fn_GetUserName(fdlm.evening_worker_id) AS evening_worker_name
+        , fdlm.equipment_cd
+        , me.equipment_name
+        , fdlm.write_user_id
+        , fn_GetUserName(fdlm.write_user_id) AS write_user_name
+        , fdlm.write_status_cd
+        , fn_GetCommCdNm('FOL_WRITE_STATUS_CD',fdlm.write_status_cd,#{lang}) AS write_status_name
+        , fdlm.reg_user_id
+        , fdlm.reg_dt
+        , fdlm.chg_user_id
+        , fdlm.chg_dt
+        -- [S]결재현황확인용 값
+        , appr.sys_approval_request_id
+        , appr.approval_type_cd
+        , appr.approval_status_cd
+        , fn_GetCommCdNm('APPROVAL_STATUS_CD',appr.approval_status_cd,'kr') as approval_status_name
+        -- [E]결재현황확인용 값
+        FROM fol_dryer_log_mst fdlm
+        -- [S]결재현황확인용 join
+        LEFT OUTER JOIN (
+        SELECT
+        sac.approval_conn_id
+        , sac.approval_type_cd
+        , sar.approval_status_cd
+        , sac.sys_approval_request_id
+        FROM sys_approval_connect sac INNER JOIN sys_approval_request sar
+        ON sac.sys_approval_request_id = sar.sys_approval_request_id
+        AND sac.approval_type_cd = 'APTC004007'
+        ) appr ON fdlm.dryer_log_id = appr.approval_conn_id
+        -- [E]결재현황확인용 join
+        LEFT JOIN mdm_equipment me ON me.equipment_cd = fdlm.equipment_cd
+        <where>
+            <if test='month != null and !"".equals(month)'>
+                AND LEFT(TRIM(fdlm.log_dt), 7) = #{month}
+            </if>
+            <if test='writeUserId != null and !"".equals(writeUserId)'>
+                AND fdlm.write_user_id = #{writeUserId}
+            </if>
+            <if test='equipmentCdList != null and equipmentCdList.size() > 0'>
+                AND fdlm.equipment_cd IN
+                <foreach collection="equipmentCdList" item="cd" open="(" separator="," close=")">
+                    #{cd}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY fdlm.log_dt DESC
+    </select>
+
+    <select id="getDryerOperationLogById" resultType="com.psm.boot.fol.model.DryerOperationLogModel">
+        /* DryerOperationLogMapper.getDryerOperationLogById */
+        SELECT fdlm.dryer_log_id
+             , fdlm.log_dt
+             , CONCAT(fdlm.log_dt, ' 운영일지')                                        AS operation_log_name
+             , fdlm.night_worker_id
+             , fn_GetUserName(fdlm.night_worker_id)                                AS night_worker_name
+             , fdlm.day_worker_id
+             , fn_GetUserName(fdlm.day_worker_id)                                  AS day_worker_name
+             , fdlm.evening_worker_id
+             , fn_GetUserName(fdlm.evening_worker_id)                              AS evening_worker_name
+             , fdlm.equipment_cd
+             , me.equipment_name
+             , fdlm.write_user_id
+             , fn_GetUserName(fdlm.write_user_id)                                  AS write_user_name
+             , fdlm.write_status_cd
+             , fn_GetCommCdNm('FOL_WRITE_STATUS_CD', fdlm.write_status_cd, 'kr')   AS write_status_name
+             , fdlm.reg_user_id
+             , fdlm.reg_dt
+             , fdlm.chg_user_id
+             , fdlm.chg_dt
+             -- [S]결재현황확인용 값
+             , appr.sys_approval_request_id
+             , appr.approval_type_cd
+             , appr.approval_status_cd
+             , fn_GetCommCdNm('APPROVAL_STATUS_CD', appr.approval_status_cd, 'kr') as approval_status_name
+        -- [E]결재현황확인용 값
+        FROM fol_dryer_log_mst fdlm
+                 -- [S]결재현황확인용 join
+                 LEFT OUTER JOIN (SELECT sac.approval_conn_id
+                                       , sac.approval_type_cd
+                                       , sar.approval_status_cd
+                                       , sac.sys_approval_request_id
+                                  FROM sys_approval_connect sac
+                                           INNER JOIN sys_approval_request sar
+                                                      ON sac.sys_approval_request_id = sar.sys_approval_request_id
+                                                          AND sac.approval_type_cd = 'APTC004007') appr
+                                 ON fdlm.dryer_log_id = appr.approval_conn_id
+            -- [E]결재현황확인용 join
+                 LEFT JOIN mdm_equipment me ON me.equipment_cd = fdlm.equipment_cd
+        WHERE fdlm.dryer_log_id = #{dryerLogId}
+    </select>
+
+    <select id="getDryerOperationLogDetails" resultType="com.psm.boot.fol.model.DryerOperationLogDetailModel">
+        /* DryerOperationLogMapper.getDryerOperationLogDetails */
+        SELECT dryer_log_dtl_id
+             , dryer_log_id
+             , log_time
+             , log_type
+             , furnace_st_temp_c
+             , furnace_load_pct
+             , aux_furnace_load_pct
+             , furnace_water_level_pct
+             , cooling_water_level_pct
+             , blower_hz
+             , dryer_diff_pressure
+             , steam_usage_disk
+             , steam_usage_jacket
+             , cooling_tower_temp_set_c
+             , cooling_tower_temp_cur_c
+             , condenser1_temp_upper_c
+             , condenser1_temp_lower_c
+             , condenser2_temp_upper_c
+             , condenser2_temp_lower_c
+             , condenser3_temp_upper_c
+             , condenser3_temp_lower_c
+             , sludge_feed_hz
+             , sludge_feed_qty_kg
+             , disk_speed_hz
+             , rotator_rpm
+             , load_ampere_a
+             , temp_front_c
+             , temp_mid_c
+             , temp_rear_c
+             , gate_height_cm
+             , material_moisture_pct
+             , drum_separator_temp_c
+             , drum_separator_moisture_pct
+             , feed_production_tph
+             , feed_stock_qty_kg
+             , reg_user_id
+             , reg_dt
+             , chg_user_id
+             , chg_dt
+        FROM fol_dryer_log_dtl
+        WHERE dryer_log_id = #{dryerOperationLogId}
+        ORDER BY log_time, log_type
+    </select>
+
+    <insert id="insertDryerOperationLog" parameterType="com.psm.boot.fol.model.DryerOperationLogModel">
+        /* DryerOperationLogMapper.insertDryerOperationLog */
+        <selectKey keyProperty="dryerLogId" resultType="String" order="BEFORE">
+            SELECT seq_nextval('FOL_DRYER_LOG_ID')
+        </selectKey>
+        INSERT INTO fol_dryer_log_mst
+        (
+        dryer_log_id
+        , log_dt
+        , night_worker_id
+        , day_worker_id
+        , evening_worker_id
+        , equipment_cd
+        , write_user_id
+        , reg_user_id
+        , reg_dt
+        )
+        VALUES (
+        #{dryerLogId}
+        , #{logDt}
+        , #{nightWorkerId}
+        , #{dayWorkerId}
+        , #{eveningWorkerId}
+        , #{equipmentCd}
+        , #{writeUserId}
+        , #{regUserId}
+        , #{regDt}
+        )
+    </insert>
+
+    <insert id="insertDryerOperationLogDetailReserve"
+            parameterType="com.psm.boot.fol.model.DryerOperationLogMobileModel">
+        /* DryerOperationLogMapper.insertDryerOperationLogDetailReserve */
+        <selectKey keyProperty="dryerLogDtlId" resultType="String" order="BEFORE">
+            select seq_nextval('FOL_DRYER_LOG_DETAIL_ID')
+        </selectKey>
+        INSERT INTO fol_dryer_log_dtl
+        (
+        dryer_log_dtl_id
+        , dryer_log_id
+        , log_time
+        , log_type
+        , reg_user_id
+        , reg_dt
+        )
+        VALUES (
+        #{dryerLogDtlId}
+        , #{dryerLogId}
+        , #{logTime}
+        , #{logType}
+        , #{regUserId}
+        , #{regDt}
+        )
+    </insert>
+
+    <insert id="insertDryerOperationLogDetail" parameterType="com.psm.boot.fol.model.DryerOperationLogDetailModel">
+        /* DryerOperationLogMapper.insertDryerOperationLogDetail */
+        <selectKey keyProperty="dryerLogDtlId" resultType="String" order="BEFORE">
+            select seq_nextval('FOL_DRYER_LOG_DETAIL_ID')
+        </selectKey>
+        INSERT INTO fol_dryer_log_dtl
+        ( dryer_log_dtl_id
+        , dryer_log_id
+        , log_time
+        , log_type
+        , furnace_st_temp_c
+        , furnace_load_pct
+        , aux_furnace_load_pct
+        , furnace_water_level_pct
+        , cooling_water_level_pct
+        , blower_hz
+        , dryer_diff_pressure
+        , steam_usage_disk
+        , steam_usage_jacket
+        , cooling_tower_temp_set_c
+        , cooling_tower_temp_cur_c
+        , condenser1_temp_upper_c
+        , condenser1_temp_lower_c
+        , condenser2_temp_upper_c
+        , condenser2_temp_lower_c
+        , condenser3_temp_upper_c
+        , condenser3_temp_lower_c
+        , sludge_feed_hz
+        , sludge_feed_qty_kg
+        , disk_speed_hz
+        , rotator_rpm
+        , load_ampere_a
+        , temp_front_c
+        , temp_mid_c
+        , temp_rear_c
+        , gate_height_cm
+        , material_moisture_pct
+        , drum_separator_temp_c
+        , drum_separator_moisture_pct
+        , feed_production_tph
+        , feed_stock_qty_kg
+        , reg_user_id
+        , reg_dt)
+        VALUES ( #{dryerLogDtlId}
+        , #{dryerLogId}
+        , #{logTime}
+        , #{logType}
+        , #{furnaceStTempC}
+        , #{furnaceLoadPct}
+        , #{auxFurnaceLoadPct}
+        , #{furnaceWaterLevelPct}
+        , #{coolingWaterLevelPct}
+        , #{blowerHz}
+        , #{dryerDiffPressure}
+        , #{steamUsageDisk}
+        , #{steamUsageJacket}
+        , #{coolingTowerTempSetC}
+        , #{coolingTowerTempCurC}
+        , #{condenser1TempUpperC}
+        , #{condenser1TempLowerC}
+        , #{condenser2TempUpperC}
+        , #{condenser2TempLowerC}
+        , #{condenser3TempUpperC}
+        , #{condenser3TempLowerC}
+        , #{sludgeFeedHz}
+        , #{sludgeFeedQtyKg}
+        , #{diskSpeedHz}
+        , #{rotatorRpm}
+        , #{loadAmpereA}
+        , #{tempFrontC}
+        , #{tempMidC}
+        , #{tempRearC}
+        , #{gateHeightCm}
+        , #{materialMoisturePct}
+        , #{drumSeparatorTempC}
+        , #{drumSeparatorMoisturePct}
+        , #{feedProductionTph}
+        , #{feedStockQtyKg}
+        , #{regUserId}
+        , #{regDt})
+    </insert>
+
+    <update id="updateDryerOperationLog" parameterType="com.psm.boot.fol.model.DryerOperationLogModel">
+        /* DryerOperationLogMapper.updateDryerOperationLog */
+        UPDATE fol_dryer_log_mst
+        SET log_dt            = #{logDt}
+          , night_worker_id   = #{nightWorkerId}
+          , day_worker_id     = #{dayWorkerId}
+          , evening_worker_id = #{eveningWorkerId}
+          , equipment_cd      = #{equipmentCd}
+          , write_user_id     = #{writeUserId}
+          , write_status_cd   = #{writeStatusCd}
+          , chg_user_id       = #{chgUserId}
+          , chg_dt            = #{chgDt}
+        WHERE dryer_log_id = #{dryerLogId}
+    </update>
+
+    <update id="updateDryerOperationLogDetail" parameterType="com.psm.boot.fol.model.DryerOperationLogDetailModel">
+        /* DryerOperationLogMapper.updateDryerOperationLogDetail */
+        UPDATE fol_dryer_log_dtl
+        SET dryer_log_id                = #{dryerLogId}
+          , log_time                    = #{logTime}
+          , log_type                    = #{logType}
+          , furnace_st_temp_c           = #{furnaceStTempC}
+          , furnace_load_pct            = #{furnaceLoadPct}
+          , aux_furnace_load_pct        = #{auxFurnaceLoadPct}
+          , furnace_water_level_pct     = #{furnaceWaterLevelPct}
+          , cooling_water_level_pct     = #{coolingWaterLevelPct}
+          , blower_hz                   = #{blowerHz}
+          , dryer_diff_pressure         = #{dryerDiffPressure}
+          , steam_usage_disk            = #{steamUsageDisk}
+          , steam_usage_jacket          = #{steamUsageJacket}
+          , cooling_tower_temp_set_c    = #{coolingTowerTempSetC}
+          , cooling_tower_temp_cur_c    = #{coolingTowerTempCurC}
+          , condenser1_temp_upper_c     = #{condenser1TempUpperC}
+          , condenser1_temp_lower_c     = #{condenser1TempLowerC}
+          , condenser2_temp_upper_c     = #{condenser2TempUpperC}
+          , condenser2_temp_lower_c     = #{condenser2TempLowerC}
+          , condenser3_temp_upper_c     = #{condenser3TempUpperC}
+          , condenser3_temp_lower_c     = #{condenser3TempLowerC}
+          , sludge_feed_hz              = #{sludgeFeedHz}
+          , sludge_feed_qty_kg          = #{sludgeFeedQtyKg}
+          , disk_speed_hz               = #{diskSpeedHz}
+          , rotator_rpm                 = #{rotatorRpm}
+          , load_ampere_a               = #{loadAmpereA}
+          , temp_front_c                = #{tempFrontC}
+          , temp_mid_c                  = #{tempMidC}
+          , temp_rear_c                 = #{tempRearC}
+          , gate_height_cm              = #{gateHeightCm}
+          , material_moisture_pct       = #{materialMoisturePct}
+          , drum_separator_temp_c       = #{drumSeparatorTempC}
+          , drum_separator_moisture_pct = #{drumSeparatorMoisturePct}
+          , feed_production_tph         = #{feedProductionTph}
+          , feed_stock_qty_kg           = #{feedStockQtyKg}
+          , chg_user_id                 = #{chgUserId}
+          , chg_dt                      = #{chgDt}
+        WHERE dryer_log_dtl_id = #{dryerLogDtlId}
+    </update>
+
+    <delete id="deleteDryerOperationDetail">
+        /* DryerOperationLogMapper.deleteDryerOperationDetail */
+        DELETE
+        FROM fol_dryer_log_dtl
+        WHERE dryer_log_dtl_id = #{dryerLogDtlId}
+    </delete>
+
+    <delete id="deleteDryerOperationLog">
+        /* DryerOperationLogMapper.deleteDryerOperationLog */
+        DELETE
+        FROM fol_dryer_log_mst
+        WHERE dryer_log_id = #{dryerLogId};
+        DELETE
+        FROM fol_dryer_log_dtl
+        WHERE dryer_log_id = #{dryerLogId};
+    </delete>
+
+    <delete id="deleteDryerOperationLogDetail">
+        /* DryerOperationLogMapper.deleteDryerOperationLogDetail */
+        DELETE FROM fol_dryer_log_dtl
+        WHERE dryer_log_dtl_id = #{dryerLogDtlId}
+    </delete>
+
+    <select id="getDryerLogIdByDate" parameterType="com.psm.boot.fol.controller.DryerOperationLogMobileCriteria"
+            resultType="java.lang.String">
+        /* DryerOperationLogMapper.getDryerLogIdByDate */
+        SELECT fdlm.dryer_log_id
+        FROM fol_dryer_log_mst fdlm
+        WHERE fdlm.log_dt = #{date}
+        <where>
+            <if test='equipmentCdList != null and equipmentCdList.size() > 0'>
+                AND fdlm.equipment_cd IN
+                <foreach collection="equipmentCdList" item="cd" open="(" separator="," close=")">
+                    #{cd}
+                </foreach>
+            </if>
+            <if test='equipmentCd != null and !"".equals(equipmentCd)'>
+                AND fdlm.equipment_cd = #{equipmentCd}
+            </if>
+        </where>
+    </select>
+
+    <select id="getDryerOperationLogsMobileById" resultType="com.psm.boot.fol.model.DryerOperationLogMobileModel">
+        /* DryerOperationLogMapper.getDryerOperationLogsMobileById */
+        SELECT fdld.dryer_log_dtl_id
+             , fdld.dryer_log_id
+             , fdld.log_time
+             , fdld.log_type
+             , fdld.furnace_st_temp_c
+             , fdld.furnace_load_pct
+             , fdld.aux_furnace_load_pct
+             , fdld.furnace_water_level_pct
+             , fdld.cooling_water_level_pct
+             , fdld.blower_hz
+             , fdld.dryer_diff_pressure
+             , fdld.steam_usage_disk
+             , fdld.steam_usage_jacket
+             , fdld.cooling_tower_temp_set_c
+             , fdld.cooling_tower_temp_cur_c
+             , fdld.condenser1_temp_upper_c
+             , fdld.condenser1_temp_lower_c
+             , fdld.condenser2_temp_upper_c
+             , fdld.condenser2_temp_lower_c
+             , fdld.condenser3_temp_upper_c
+             , fdld.condenser3_temp_lower_c
+             , fdld.sludge_feed_hz
+             , fdld.sludge_feed_qty_kg
+             , fdld.disk_speed_hz
+             , fdld.rotator_rpm
+             , fdld.load_ampere_a
+             , fdld.temp_front_c
+             , fdld.temp_mid_c
+             , fdld.temp_rear_c
+             , fdld.gate_height_cm
+             , fdld.material_moisture_pct
+             , fdld.drum_separator_temp_c
+             , fdld.drum_separator_moisture_pct
+             , fdld.feed_production_tph
+             , fdld.feed_stock_qty_kg
+             , fdld.reg_user_id
+             , fdld.reg_dt
+             , fdld.chg_user_id
+             , fdld.chg_dt
+             , fdlm.log_dt
+             , fdlm.equipment_cd
+             , fdlm.write_user_id
+             , fn_GetUserName(fdlm.write_user_id) AS write_user_name
+             , me.equipment_name
+        FROM fol_dryer_log_dtl fdld
+        LEFT JOIN fol_dryer_log_mst fdlm ON fdld.dryer_log_id = fdlm.dryer_log_id
+        LEFT JOIN mdm_equipment me ON me.equipment_cd = fdlm.equipment_cd
+        WHERE fdld.dryer_log_id = #{dryerLogId}
+        ORDER BY fdld.log_time, fdld.log_type
+    </select>
+
+    <select id="getDryerOperationLogDetailMobileById" resultType="com.psm.boot.fol.model.DryerOperationLogMobileModel">
+        /* DryerOperationLogMapper.getDryerOperationLogDetailMobileById */
+        SELECT fdld.dryer_log_dtl_id
+             , fdld.dryer_log_id
+             , fdld.log_time
+             , fdld.log_type
+             , fdld.furnace_st_temp_c
+             , fdld.furnace_load_pct
+             , fdld.aux_furnace_load_pct
+             , fdld.furnace_water_level_pct
+             , fdld.cooling_water_level_pct
+             , fdld.blower_hz
+             , fdld.dryer_diff_pressure
+             , fdld.steam_usage_disk
+             , fdld.steam_usage_jacket
+             , fdld.cooling_tower_temp_set_c
+             , fdld.cooling_tower_temp_cur_c
+             , fdld.condenser1_temp_upper_c
+             , fdld.condenser1_temp_lower_c
+             , fdld.condenser2_temp_upper_c
+             , fdld.condenser2_temp_lower_c
+             , fdld.condenser3_temp_upper_c
+             , fdld.condenser3_temp_lower_c
+             , fdld.sludge_feed_hz
+             , fdld.sludge_feed_qty_kg
+             , fdld.disk_speed_hz
+             , fdld.rotator_rpm
+             , fdld.load_ampere_a
+             , fdld.temp_front_c
+             , fdld.temp_mid_c
+             , fdld.temp_rear_c
+             , fdld.gate_height_cm
+             , fdld.material_moisture_pct
+             , fdld.drum_separator_temp_c
+             , fdld.drum_separator_moisture_pct
+             , fdld.feed_production_tph
+             , fdld.feed_stock_qty_kg
+             , fdld.reg_user_id
+             , fdld.reg_dt
+             , fdld.chg_user_id
+             , fdld.chg_dt
+             , fdlm.log_dt
+             , fdlm.equipment_cd
+             , fdlm.write_user_id
+             , fn_GetUserName(fdlm.write_user_id) AS write_user_name
+             , me.equipment_name
+        FROM fol_dryer_log_dtl fdld
+        LEFT JOIN fol_dryer_log_mst fdlm ON fdld.dryer_log_id = fdlm.dryer_log_id
+        LEFT JOIN mdm_equipment me ON me.equipment_cd = fdlm.equipment_cd
+        WHERE fdld.dryer_log_dtl_id = #{dryerLogDtlId}
+    </select>
+
+    <insert id="insertDryerOperationLogAuto" parameterType="com.psm.boot.fol.model.DryerOperationLogModel">
+        /* DryerOperationLogMapper.insertDryerOperationLogAuto */
+        <selectKey keyProperty="dryerLogId" resultType="String" order="BEFORE">
+            SELECT seq_nextval('FOL_DRYER_LOG_ID')
+        </selectKey>
+        INSERT INTO fol_dryer_log_mst (
+            dryer_log_id
+            , log_dt
+            , equipment_cd
+            , write_user_id
+            , reg_user_id
+            , reg_dt
+        )
+        VALUES (
+            #{dryerLogId}
+            , #{logDt}
+            , #{equipmentCd}
+            , #{writeUserId}
+            , #{regUserId}
+            , #{regDt}
+        )
+    </insert>
+
+    <update id="updateDryerOperationLogMobile" parameterType="com.psm.boot.fol.model.DryerOperationLogModel">
+        /* DryerOperationLogMapper.updateDryerOperationLogMobile */
+        UPDATE fol_dryer_log_mst
+        SET equipment_cd      = #{equipmentCd}
+          , chg_user_id       = #{chgUserId}
+          , chg_dt            = #{chgDt}
+        WHERE dryer_log_id = #{dryerLogId}
+    </update>
+
+    <update id="updateDryerOperationLogDetailMobile" parameterType="com.psm.boot.fol.model.DryerOperationLogMobileModel">
+        /* DryerOperationLogMapper.updateDryerOperationLogDetailMobile */
+        UPDATE fol_dryer_log_dtl
+        SET dryer_log_id                = #{dryerLogId}
+        , log_time                    = #{logTime}
+        , log_type                    = #{logType}
+        , furnace_st_temp_c           = #{furnaceStTempC}
+        , furnace_load_pct            = #{furnaceLoadPct}
+        , aux_furnace_load_pct        = #{auxFurnaceLoadPct}
+        , furnace_water_level_pct     = #{furnaceWaterLevelPct}
+        , cooling_water_level_pct     = #{coolingWaterLevelPct}
+        , blower_hz                   = #{blowerHz}
+        , dryer_diff_pressure         = #{dryerDiffPressure}
+        , steam_usage_disk            = #{steamUsageDisk}
+        , steam_usage_jacket          = #{steamUsageJacket}
+        , cooling_tower_temp_set_c    = #{coolingTowerTempSetC}
+        , cooling_tower_temp_cur_c    = #{coolingTowerTempCurC}
+        , condenser1_temp_upper_c     = #{condenser1TempUpperC}
+        , condenser1_temp_lower_c     = #{condenser1TempLowerC}
+        , condenser2_temp_upper_c     = #{condenser2TempUpperC}
+        , condenser2_temp_lower_c     = #{condenser2TempLowerC}
+        , condenser3_temp_upper_c     = #{condenser3TempUpperC}
+        , condenser3_temp_lower_c     = #{condenser3TempLowerC}
+        , sludge_feed_hz              = #{sludgeFeedHz}
+        , sludge_feed_qty_kg          = #{sludgeFeedQtyKg}
+        , disk_speed_hz               = #{diskSpeedHz}
+        , rotator_rpm                 = #{rotatorRpm}
+        , load_ampere_a               = #{loadAmpereA}
+        , temp_front_c                = #{tempFrontC}
+        , temp_mid_c                  = #{tempMidC}
+        , temp_rear_c                 = #{tempRearC}
+        , gate_height_cm              = #{gateHeightCm}
+        , material_moisture_pct       = #{materialMoisturePct}
+        , drum_separator_temp_c       = #{drumSeparatorTempC}
+        , drum_separator_moisture_pct = #{drumSeparatorMoisturePct}
+        , feed_production_tph         = #{feedProductionTph}
+        , feed_stock_qty_kg           = #{feedStockQtyKg}
+        , chg_user_id                 = #{chgUserId}
+        , chg_dt                      = #{chgDt}
+        WHERE dryer_log_dtl_id = #{dryerLogDtlId}
+    </update>
+</mapper>
