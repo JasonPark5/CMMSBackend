@@ -1098,6 +1098,7 @@
 		     , vendor_cd = #{vendorCd}
 		     , vendor_worker_cnt = #{vendorWorkerCnt}
 		     , work_holiday_flag = #{workHolidayFlag}
+		     , remark = #{remark}
 		     , term_tm = #{termTm}
 		     , chg_user_id = #{chgUserId}
 		     , chg_dt = #{chgDt}
