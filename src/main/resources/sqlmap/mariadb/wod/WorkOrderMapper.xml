@@ -194,7 +194,7 @@
 		    INNER JOIN sys_approval_request sar
 				ON sac.sys_approval_request_id = sar.sys_approval_request_id AND sac.approval_type_cd = 'APTC000005'
 	    ) appr ON wwpm.work_plan_id = appr.approval_conn_id
-    LEFT JOIN (
+    	LEFT JOIN (
 		    SELECT sac.approval_conn_id
 					    ,sac.approval_type_cd
 					    ,sar.approval_status_cd
@@ -252,7 +252,7 @@
 						and wwpm.work_dept_cd = #{workDeptCd}
 					</if>
 					<if test='equipmentCd != null and !"".equals(equipmentCd)'>
-						and wwpm.equipment_cd = #{equipmentCd}
+						and me.equipment_cd = #{equipmentCd}
 					</if>
 					<if test='reqDeptCd != null and !"".equals(reqDeptCd)'>
 						and wwpm.req_dept_cd = #{reqDeptCd}
