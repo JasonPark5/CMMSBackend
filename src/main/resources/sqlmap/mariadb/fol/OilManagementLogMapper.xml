@@ -1,0 +1,18 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psm.boot.fol.mapper.OilManagementLogMapper">
+    <select id="getOilManagementLogs" resultType="com.psm.boot.fol.model.OilManagementLogModel">
+        /* OilManagementLogMapper.getOilManagementLogs */
+        select
+            oil_log_id
+             , log_dt
+             , equipment_cd
+             , write_user_id
+             , write_status_cd
+             , reg_user_id
+             , reg_dt
+             , chg_user_id
+             , chg_dt
+        from fol_oil_log_mst
+    </select>
+</mapper>

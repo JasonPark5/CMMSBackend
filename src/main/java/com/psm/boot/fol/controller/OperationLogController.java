@@ -173,7 +173,8 @@ public class OperationLogController {
      * @return
      */
     @GetMapping(value="/oils")
-    public void getOilManagementLogs() throws Exception {
-        return;
+    public ResponseEntity<List<OilManagementLogModel>> getOilManagementLogs(
+            @ModelAttribute OilManagementLogCriteria defaultParam) throws Exception {
+        return ResponseEntity.ok().body(operationLogService.getOilManagementLogs(defaultParam));
     }
 }

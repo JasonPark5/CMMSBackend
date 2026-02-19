@@ -1,11 +1,14 @@
 package com.psm.boot.fol.service;
 
 import com.psm.boot.fol.controller.DryerOperationLogMobileCriteria;
+import com.psm.boot.fol.controller.OilManagementLogCriteria;
 import com.psm.boot.fol.mapper.DryerOperationLogMapper;
 import com.psm.boot.fol.controller.DryerOperationLogCriteria;
+import com.psm.boot.fol.mapper.OilManagementLogMapper;
 import com.psm.boot.fol.model.DryerOperationLogDetailModel;
 import com.psm.boot.fol.model.DryerOperationLogMobileModel;
 import com.psm.boot.fol.model.DryerOperationLogModel;
+import com.psm.boot.fol.model.OilManagementLogModel;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +24,9 @@ import java.util.stream.Collectors;
 public class OperationLogService {
     @Autowired
     private DryerOperationLogMapper dryerOperationLogMapper;
+
+    @Autowired
+    private OilManagementLogMapper oilManagementLogMapper;
 
     public List<DryerOperationLogModel> getDryerOperationLogs(DryerOperationLogCriteria defaultParam) throws Exception{
         if (!"".equals(defaultParam.getEquipmentCds())) {
@@ -168,5 +174,10 @@ public class OperationLogService {
         logModel.setChgDt(model.getChgDt());
         dryerOperationLogMapper.updateDryerOperationLogMobile(logModel);
         dryerOperationLogMapper.updateDryerOperationLogDetailMobile(model);
+    }
+
+    // 유분관리일지
+    public List<OilManagementLogModel> getOilManagementLogs(OilManagementLogCriteria defaultParam) throws Exception {
+        return oilManagementLogMapper.getOilManagementLogs(defaultParam);
     }
 }
