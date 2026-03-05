@@ -608,6 +608,7 @@
     , mm.material_no
     , mm.material_name
     , mm.material_unit_cd
+    , mm.real_stock
     , ios.inout_type
     , ios.inout_dt
     , ios.inout_stock

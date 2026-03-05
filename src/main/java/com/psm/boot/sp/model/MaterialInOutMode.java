@@ -24,4 +24,6 @@ public class MaterialInOutMode extends BaseModel {
 
 	// 입고수량
 	private float inoutStock;
+	// 현재 재고량
+	private long realStock;
 }
