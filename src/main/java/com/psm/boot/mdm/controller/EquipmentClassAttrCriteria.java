@@ -1,0 +1,14 @@
+package com.psm.boot.mdm.controller;
+
+import com.psm.boot.base.model.ParamModel;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+@Data
+@EqualsAndHashCode(callSuper=false)
+public class EquipmentClassAttrCriteria extends ParamModel {
+    private String plantCd;
+    private String equipmentTypeCd;
+    // 사용여부
+    private String useFlag;
+}

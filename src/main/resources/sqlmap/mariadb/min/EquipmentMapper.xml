@@ -474,6 +474,7 @@
             , item_desc 
             , item_value 
             , item_unit 
+            , data_type
             , '' as edit_flag
           from mdm_equipment_spec 
          where equipment_cd = #{equipmentCd}
@@ -494,6 +495,7 @@
 		    , item_desc
 		    , item_value
 		    , item_unit
+		    , data_type
 		)
 		 values (
 		    #{plantCd}
@@ -504,6 +506,7 @@
 		    , #{itemDesc}
 		    , #{itemValue}
 		    , #{itemUnit}
+		    , #{dataType}
 		)
 	</insert>
 	<update id="updateEquipmentSpec">
@@ -514,6 +517,7 @@
 		    , item_desc = #{itemDesc}
 		    , item_value = #{itemValue}
 		    , item_unit = #{itemUnit}
+		    , data_type = #{dataType}
 		 where plant_cd = #{plantCd}
 		   and equipment_cd = #{equipmentCd}
 		   and equipment_spec_id = #{equipmentSpecId}

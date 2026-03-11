@@ -1,0 +1,95 @@
+<?xml version= "1.0" encoding= "UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace= "com.psm.boot.mdm.mapper.EquipmentClassAttrMapper">
+	<select id="getEquipmentClassAttrs" resultType="com.psm.boot.mdm.model.EquipmentClassAttrDefModel">
+		/* EquipmentClassAttrMapper.getEquipmentClassAttrs */
+		SELECT
+			mead.attr_def_id
+			, mead.equipment_type_cd
+			, met.equipment_type_name
+			, mead.attr_name
+			, mead.data_type
+			, mead.unit
+			, mead.sort_order
+			, mead.use_flag
+			, CASE WHEN mead.equipment_type_cd = #{equipmentTypeCd} THEN 'CHILD'
+					ELSE 'PARENT'
+					END AS source_type
+		FROM mdm_equipment_attr_def mead
+		LEFT JOIN mdm_equipment_type met ON met.equipment_type_cd = mead.equipment_type_cd
+		WHERE mead.equipment_type_cd IN (
+							 (SELECT up_equipment_type_cd
+							  FROM mdm_equipment_type
+							  WHERE equipment_type_cd = #{equipmentTypeCd}), #{equipmentTypeCd}
+			)
+		ORDER BY
+			CASE WHEN mead.equipment_type_cd = #{equipmentTypeCd} THEN 2 ELSE 1 END
+			, mead.sort_order
+	</select>
+	<select id="getEquipmentClassNewAttrs" resultType="com.psm.boot.mdm.model.EquipmentSpecModel">
+		/* EquipmentClassAttrMapper.getEquipmentClassAttrs */
+		SELECT
+			  #{plantCd} as plant_cd
+			, #{equipmentCd} as equipment_cd
+			, mead.sort_order
+			, mead.attr_name as item
+			, mead.data_type
+			, mead.unit as item_unit
+			, 'C' as edit_flag
+		FROM mdm_equipment_attr_def mead
+		LEFT JOIN mdm_equipment_type met ON met.equipment_type_cd = mead.equipment_type_cd
+		WHERE mead.equipment_type_cd IN (
+							 (SELECT up_equipment_type_cd
+							  FROM mdm_equipment_type
+							  WHERE equipment_type_cd = #{equipmentTypeCd}), #{equipmentTypeCd}
+			)
+			and  mead.use_flag = 'Y'
+		ORDER BY
+			CASE WHEN mead.equipment_type_cd = #{equipmentTypeCd} THEN 2 ELSE 1 END
+			, mead.sort_order
+	</select>
+
+	<insert id="insertEquipmentClassAttrDef" parameterType="com.psm.boot.mdm.model.EquipmentClassAttrDefModel">
+		/* EquipmentClassAttrMapper.insertEquipmentClassAttrDef */
+		<selectKey keyProperty="attrDefId" resultType="String" order="BEFORE">
+			select seq_nextval('EQUIPMENT_ATTRIBUTE_DEF_ID')
+		</selectKey>
+		INSERT INTO mdm_equipment_attr_def
+		(
+			  attr_def_id
+			, equipment_type_cd
+			, attr_name
+			, data_type
+			, unit
+			, sort_order
+			, reg_user_id
+			, reg_dt
+			, use_flag
+		)
+		VALUES (
+			 #{attrDefId}
+		   , #{equipmentTypeCd}
+		   , #{attrName}
+		   , #{dataType}
+		   , #{unit}
+		   , #{sortOrder}
+		   , #{regUserId}
+		   , #{regDt}
+		   , #{useFlag}
+		   )
+	</insert>
+
+	<update id="updateEquipmentClassAttrDef" parameterType="com.psm.boot.mdm.model.EquipmentClassAttrDefModel">
+		/* EquipmentClassAttrMapper.updateEquipmentClassAttrDef */
+		UPDATE mdm_equipment_attr_def
+		SET equipment_type_cd = #{equipmentTypeCd}
+		  , attr_name = #{attrName}
+		  , data_type = #{dataType}
+		  , unit = #{unit}
+		  , sort_order = #{sortOrder}
+		  , chg_user_id = #{chgUserId}
+		  , chg_dt = #{chgDt}
+		  , use_flag = #{useFlag}
+		WHERE attr_def_id = #{attrDefId}
+	</update>
+</mapper>

@@ -9,7 +9,7 @@ import com.psm.boot.common.service.CommService;
 import com.psm.boot.common.service.UploadService;
 import com.psm.boot.mdm.controller.EquipmentBomCriteria;
 import com.psm.boot.mdm.controller.EquipmentClassItemCriteria;
-import com.psm.boot.mdm.mapper.EquipmentClassItemMapper;
+import com.psm.boot.mdm.mapper.*;
 import com.psm.boot.mdm.model.*;
 import com.psm.boot.min.model.EquipmentDailyItemModel;
 import org.apache.commons.collections4.CollectionUtils;
@@ -19,9 +19,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.psm.boot.mdm.controller.EquipmentCriteria;
-import com.psm.boot.mdm.mapper.EquipmentBomMapper;
-import com.psm.boot.mdm.mapper.EquipmentMapper;
-import com.psm.boot.mdm.mapper.ProcessMapper;
 
 @Service
 public class EquipmentService {
@@ -39,6 +36,8 @@ public class EquipmentService {
 	private UploadService uploadService;
 	@Autowired
 	private CommService commService;
+	@Autowired
+	private EquipmentClassAttrMapper equipmentClassAttrMapper;
 
     public List<EquipmentModel> getEquipments(EquipmentCriteria defaultParam) throws Exception {
 		return equipmentMapper.getEquipments(defaultParam);
@@ -289,7 +288,13 @@ public class EquipmentService {
 	}
 
     public List<EquipmentSpecModel> getEquipmentSpecs(EquipmentCriteria defaultParam) throws Exception {
-		return equipmentMapper.getEquipmentSpecs(defaultParam);
+		List<EquipmentSpecModel> list = equipmentMapper.getEquipmentSpecs(defaultParam);
+		if (list == null || list.size() == 0) {
+			list = equipmentClassAttrMapper.getEquipmentClassNewAttrs(defaultParam);
+		}
+		return list;
+
+
     }
 	@Transactional
 	public int saveEquipmentSpec(List<EquipmentSpecModel> model) throws Exception {

@@ -20,4 +20,6 @@ public class EquipmentSpecModel extends BaseModel {
 
 	private String equipmentCd;
 	private String equipmentName;
+
+	private String dataType;
 }
